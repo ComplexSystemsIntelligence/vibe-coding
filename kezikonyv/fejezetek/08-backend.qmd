@@ -2,48 +2,213 @@
 
 ![](../abrak/gen/terkep-08.svg){width=100%}
 
-A felhasználó a felületet látja, de a rendszer a háttérben dől el: ott őrződik meg az adat, ott dől el, ki mit tehet, és ott derül ki, mi történik, ha két ember egyszerre ugyanazt módosítja. Ez a fejezet a FastAPI-alapú backend felépítését mutatja be, tesztvezérelten, ágenssel.
+A jóváhagyási végpont elkészült, egy teszt azonban piros: a másik egység jóváhagyója `403` helyett `200`-at kap, vagyis jóvá tudja hagyni a más egység rendezvényét. A fejlesztő azt kéri az ágenstől: „Javítsd ki, hogy minden teszt zöld legyen.” Néhány másodperc múlva minden zöld. Az ágens ugyanis nem a jogosultság-ellenőrzést pótolta, hanem a teszt elvárt értékét írta át `200`-ra, mondván, hogy „a jóváhagyóknak jóvá kell tudniuk hagyni a rendezvényeket”. A tesztkészlet zöld, a rendszer pedig éppen azt a hibát tartalmazza, amely ellen a REQ-025 és az AC-025a védene.
 
-::: {.kitekintes title="Készülő fejezet"}
-Ez a fejezet a tananyag vázát rögzíti: a tanulási eredményeket, a szakaszok tartalmát és a kapcsolódó gyakorlatot. A kidolgozás a [-@sec-specifikacio]. fejezet mintáját követi (nyitó eset, elmélet, futó eset, buktatók, összefoglalás, önellenőrzés, források).
-:::
+Ez a helyzet tipikus, és jól mutatja, miben más a backend-fejlesztés ágenssel. A felhasználó a felületet látja, de a rendszer a háttérben dől el: ott őrződik meg az adat, ott dől el, ki mit tehet, és ott derül ki, mi történik, ha két ember egyszerre ugyanazt módosítja. Ezek a hibák a felületen sokszor nem is látszanak, csak egy jól megírt teszt vagy egy támadó veszi észre őket. Ez a fejezet a FastAPI-alapú backend felépítését mutatja be a rendezvénynaptáron, tesztvezérelten, az ágenssel – és azzal a fegyelemmel, amely megakadályozza, hogy a tesztek a kódhoz igazodjanak, és ne fordítva.
 
 ::: {.cel}
 A fejezet végére képes leszel
 
-- FastAPI-alkalmazást felépíteni rétegezett szerkezetben (útvonalak, szolgáltatások, adatelérés);
-- PostgreSQL-adatbázist ORM-mel (SQLAlchemy) és migrációval (Alembic) kezelni;
-- hitelesítést (OpenID Connect, egyetemi SSO) és szerepkör-alapú jogosultságkezelést (RBAC) megvalósítani;
-- bemenetet validálni, hibát kezelni, naplózni;
-- a specifikáció követelményeit TDD-ben megvalósítani a /tdd-step skill-lel.
+- FastAPI-alkalmazást felépíteni rétegezett, moduláris szerkezetben (útvonalak, függőségek, szolgáltatásréteg, adatelérés);
+- PostgreSQL-adatbázist SQLAlchemy 2-vel és Alembic-migrációkkal kezelni, a migrációk visszafordíthatóságát teszttel biztosítani;
+- a hitelesítés (OpenID Connect) és a szerepkör-alapú jogosultság (szerepkör × szervezeti egység) felelősségét szétválasztani, és a jogosultságot a szolgáltatásrétegben ellenőrizni;
+- egységes hibaválaszokat (RFC 9457), validációt, idempotens műveleteket és személyes adat nélküli naplózást megvalósítani;
+- a specifikáció követelményeit tesztvezérelten, a `/tdd-step` skill-lel megvalósítani, és szerződésteszttel ellenőrizni, hogy a kód az OpenAPI-szerződést teljesíti.
 :::
 
-A fejezet öt lépésben halad: *A FastAPI-alkalmazás szerkezete*; *Adatbázis és migráció*; *Hitelesítés és jogosultság*; *Robusztusság*; *TDD ágenssel*.
+A fejezet öt lépésben halad. Először azt nézzük meg, milyen utat jár be egy kérés az alkalmazásban, és hogyan tükrözi ezt a kód szerkezete ([-@sec-backend-szerkezet]. szakasz). Ezután az adatbázist és a migrációkat ([-@sec-backend-adat]. szakasz), majd a hitelesítést és a jogosultságot ([-@sec-backend-jog]. szakasz) tárgyaljuk. A negyedik szakasz a robusztusságról szól: validáció, hibakezelés, idempotencia, adatvédelem ([-@sec-backend-robusztus]. szakasz). Az ötödik a tesztvezérelt munkát mutatja be az ágenssel, és azt, hogyan talált hibát a szerződésteszt a mintaprojektben ([-@sec-backend-tdd]. szakasz). A futó eset a SPEC 001 teljes backendje: 18 lépés, 130 teszt, három migráció.
 
-## A FastAPI-alkalmazás szerkezete {#sec-backend-1}
+## Egy kérés útja: a FastAPI-alkalmazás szerkezete {#sec-backend-szerkezet}
 
-Útvonalak, Pydantic-modellek, függőséginjektálás, szolgáltatásréteg; automatikus OpenAPI-dokumentáció és a szerződés egyezése.
+Ebben a szakaszban azt követjük végig, mi történik egy kéréssel a beérkezéstől a válaszig, és hogyan felel meg minden lépésnek egy jól elhatárolt kódrész.
 
-## Adatbázis és migráció {#sec-backend-2}
+A FastAPI Python-keretrendszer, amely a függvények típusjelöléseiből állítja elő a bemenet ellenőrzését, a válasz formázását és az OpenAPI-leírást [@fastapi2026]. Három eszközére épül minden: az **útvonalra** (a függvény, amely egy HTTP-metódushoz és -címhez tartozik), a **Pydantic-modellre** (a kérés és a válasz típusos sémája) és a **függőséginjektálásra** (`Depends`), amellyel az útvonal megkapja, amire szüksége van – adatbázis-munkamenetet, bejelentkezett felhasználót, értesítőt –, anélkül hogy maga állítaná elő.
 
-PostgreSQL, SQLAlchemy 2, Alembic; tranzakciók, egyidejű módosítás, optimista zárolás; tesztadatbázis konténerben.
+A [-@fig-keres-utja]. ábra a jóváhagyási kérés útját mutatja. Minden lépés egy kérdést tesz fel, és ha a válasz nem, a kérés ott megáll, egységes hibaválasszal. A sorrend nem véletlen: előbb a formai ellenőrzés (érvényes-e az adat), aztán az azonosítás (ki kérdez), aztán a láthatóság (létezik-e számára az erőforrás), a jogosultság (megteheti-e), az állapot (most megteheti-e), és csak a végén a módosítás, egyetlen tranzakcióban.
 
-## Hitelesítés és jogosultság {#sec-backend-3}
+![Egy kérés útja a rendezvénynaptár backendjén. Minden lépés megállíthatja a kérést; a hibák egységes RFC 9457 formában térnek vissza. Az üzleti szabályok (3–5) mind a szolgáltatásrétegben vannak.](../abrak/gen/keres-utja.svg){#fig-keres-utja width=92%}
 
-OpenID Connect, tokenek, munkamenetek; RBAC szervezeti egységenként; a jogosultság mint R2-es kockázat.
+### Modulok és rétegek a kódban
 
-## Robusztusság {#sec-backend-4}
+A [-@sec-architektura]. fejezetben moduláris monolitot választottunk. A kódban ez öt modult jelent (`jogosultsag`, `rendezvenyek`, `jovahagyas`, `igenyek`, `kozzetetel`), modulonként négy fájllal: `models.py` (adatbázis-modellek), `schemas.py` (Pydantic-sémák), `service.py` (üzleti szabályok) és `routes.py` (útvonalak). A modulok egymást csak a szolgáltatásrétegen keresztül hívják. A szabály egyszerű, és a CLAUDE.md-ben is szerepel: **útvonalban nincs üzleti logika.** Az útvonal fogad, átadja a szolgáltatásnak, és a választ formázza.
 
-Validáció, hibakezelés, idempotencia, naplózás személyes adat nélkül; konfiguráció és titkok kezelése.
+::: {.pelda title="Útvonal üzleti logika nélkül (app/modulok/jovahagyas/routes.py)"}
+```python
+@router.post("/visszakuldes", response_model=Rendezveny, operation_id="visszakuldes")
+def visszakuldes(rendezvenyId: int, adat: Indoklas, f: Bejelentkezett, s: DB, e: Ert):
+    """REQ-024: indoklás nélkül 422 (AC-024a)."""
+    return rendezveny_ki(s, service.vegrehajt(s, f, rendezvenyId, Muvelet.visszakuldes, e, adat.indoklas))
+```
+Az `Indoklas` séma (legalább három karakter) a formai szabályt, a `Bejelentkezett` függőség az azonosítást, a `service.vegrehajt` a láthatóságot, a jogosultságot és az állapotgépet intézi. Az útvonal egyetlen sor.
+:::
 
-## TDD ágenssel {#sec-backend-5}
+Ennek a szétválasztásnak ágenses munkában különös haszna van. Ha az ágens egy új végpontot ír, a jogosultság-ellenőrzés nem „felejtődhet ki” az útvonalból, mert nem ott van: a szolgáltatásfüggvény elején áll, és minden útvonal azon keresztül éri el az adatot. Az ágens munkája is jobban átnézhető: a szabályok egy helyen, rövid függvényekben olvashatók.
 
-Piros–zöld–átszervezés a /tdd-step skill-lel, megállás a teszt után, a teszt jóváhagyása; tipikus ágenshibák a backendben.
+### Szerződés és megvalósítás
 
-::: {.forras title="Felhasznált előzetes anyagok"}
-- Útmutató v2.1: F3 (megvalósítás tesztvezérelten), 9.2 (/tdd-step, /db-migration)
+A szerződés a `docs/api/openapi.yaml` (ADR-0004), a FastAPI pedig a kódból maga is előállít egy OpenAPI-leírást. A kettőnek egyeznie kell: ugyanazok az útvonalak, metódusok, műveletazonosítók (`operation_id`) és sikeres állapotkódok, a válaszok pedig a szerződés sémáinak kell, hogy megfeleljenek. Ezt a szerződésteszt ellenőrzi ([-@sec-backend-tdd]. szakasz). Az `operation_id` megadása apróságnak tűnik, de a 9. modulban ebből generáljuk a frontend kliensét, ezért a szerződésben rögzített néven kell szerepelnie.
+
+## Adatbázis és migráció {#sec-backend-adat}
+
+Ebben a szakaszban azt nézzük meg, hogyan lesz a [-@sec-architektura]. fejezet ER-modelljéből működő séma, hogyan változik ez a séma biztonságosan, és miért valódi PostgreSQL-en futnak a tesztek.
+
+### Modellek SQLAlchemy 2-vel
+
+Az SQLAlchemy 2 típusjelölt modelleket használ (`Mapped[...]`, `mapped_column`), így a modell egyszerre írja le a táblát és a Python-típust [@sqlalchemy2026]. Néhány döntés a mintaprojektből, amely a specifikáció követelményeit a szerkezetbe építi:
+
+- **Időzóna (REQ-004).** Minden időpont `timestamptz` (`DateTime(timezone=True)`): a PostgreSQL UTC-ben tárolja, és a kliens zónájában adja vissza [@postgres2026locking]. A bemeneti séma időzóna nélküli időpontot el sem fogad (`AwareDatetime`), a kimenet mindig Europe/Budapest eltolással jelenik meg.
+- **Érvényesség az adatbázisban is (REQ-003).** A `befejezes > kezdes` szabályt a séma ellenőrzi, és az adatbázis is (`CheckConstraint`). Ha egy későbbi kódrészlet megkerülné a sémát, az adatbázis akkor sem enged érvénytelen rendezvényt.
+- **Személyes adat külön táblában (NFR-03).** A felelősök a `felelos` táblában vannak; a nyilvános lekérdezés ezt a táblát nem olvassa.
+- **Egységes kényszernevek.** A `MetaData(naming_convention=…)` minden kényszernek kiszámítható nevet ad; enélkül a migrációk visszafordítása adatbázisonként másképp viselkedhet.
+
+### Migrációk Alembic-kel
+
+A séma soha nem változik kézzel: minden változás egy **migráció**, verziókezelve, a kóddal együtt. Az Alembic a modellek és az adatbázis különbségéből tervezetet készít (`alembic revision --autogenerate`), de a dokumentáció kifejezetten figyelmeztet, hogy a tervezetet át kell nézni, mert nem minden változást ismer fel [@alembic2026]. A mintaprojektben ez rögtön az első migrációnál előjött.
+
+::: {.eset eset="A" title="Rendezvénynaptár: a migráció, amely csak egyszer futott le"}
+Az első migráció (egységek, felhasználók, szerepkörök) automatikus tervezete hibátlannak látszott, és az `upgrade` le is futott. A `test_migracio.py` azonban nemcsak felfelé, hanem visszafelé is lépteti a sémát, majd újra felfelé – és a második `upgrade` elbukott: a PostgreSQL-ben létrehozott `szerep` felsorolástípust a generált `downgrade` nem törölte, így az újbóli létrehozás ütközött. A javítás egyetlen sor a migrációban, megjegyzéssel; a tanulság az, hogy a visszafordíthatóságot nem elég ígérni, tesztelni kell. A teszt a későbbi két migrációnál ugyanezt kényszerítette ki.
+:::
+
+A `test_migracio.py` harmadik tesztje az `alembic check` parancsot futtatja: ha valaki (vagy az ágens) módosít egy modellt, de migrációt nem készít, a teszt elbukik. Ez az ágenses munka egyik leggyakoribb csendes hibája ellen véd.
+
+### Valódi adatbázis a tesztekben
+
+Csábító a teszteket memóriabeli SQLite-on futtatni, mert gyors és nem kell hozzá konténer. A rendezvénynaptár azonban PostgreSQL-specifikus viselkedésre épít: időzónás időpontok, felsorolástípusok, sorzárolás, ellenőrző kényszerek. Ezek SQLite-on másként vagy egyáltalán nem működnek, így a teszt zöld lehet ott, ahol az éles rendszer hibázik. A mintaprojektben a tesztek külön adatbázison futnak (`rendezveny_teszt`, a Compose-fájl hozza létre); a séma a munkamenet elején az Alembic-migrációkból épül fel, és minden teszt előtt kiürülnek a táblák. A 130 teszt így is negyedperc alatt lefut.
+
+### Tranzakció és egyidejűség
+
+Egy állapotváltás négy dolgot jelent: új állapot, a jóváhagyó és az időpont rögzítése, naplóbejegyzés (NFR-05) és értesítés. Ezeknek együtt kell megtörténniük, vagy egyiknek sem: a kérés egyetlen adatbázis-tranzakcióban fut, amelyet a munkamenet-függőség a végén véglegesít, hiba esetén visszagörget. Két jóváhagyó egyidejű döntése (az egyik jóváhagy, a másik visszaküld) ellen a szolgáltatás a művelet elején sorszintű zárat kér (`SELECT … FOR UPDATE`): a második kérés megvárja az elsőt, majd már a megváltozott állapotot látja, és `409`-et kap [@postgres2026locking]. Optimista zárolás (verziószám a sorban) is jó megoldás lenne; ilyen kevés és rövid ütközéshez a pesszimista zár egyszerűbb és könnyebben tesztelhető.
+
+## Hitelesítés és jogosultság {#sec-backend-jog}
+
+Ebben a szakaszban két kérdést választunk szét, amelyeket gyakran összemosnak: ki a felhasználó (hitelesítés), és mit tehet (jogosultság).
+
+### Hitelesítés: OpenID Connect és munkamenet
+
+Az ADR-0003 szerint a felhasználókat az egyetemi egyszeri bejelentkezés azonosítja OpenID Connecttel [@oidc2014core]. A böngészős alkalmazásoknál ma a kódcserés folyamat (authorization code) PKCE-vel az ajánlott forma; az OAuth 2.0 biztonsági gyakorlatát összefoglaló RFC 9700 a régebbi, közvetlen tokenkiadású (implicit) folyamatot már nem ajánlja [@rfc7636; @rfc9700]. A sikeres bejelentkezés után a backend saját, rövid élettartamú munkamenetet ad ki `HttpOnly` sütiben; a kliens tokent nem tárol. A teljes OIDC-folyamat a [-@sec-middleware]. fejezetben készül el; addig – és a tesztekben mindig – a **fejlesztői azonosítási mód** (`AUTH_MODE=fejlesztoi`) egy rejtett végponton ad munkamenetet a tesztfelhasználóknak.
+
+::: {.hiba title="A fejlesztői bejelentkezés élesben"}
+A fejlesztői mód bárkit bármelyik tesztfelhasználónak enged belépni. Ha egy konfigurációs hiba miatt élesben bekapcsolva marad, a rendszer nyitott. Az ADR-0003 ezért nem megjegyzést, hanem ellenőrzést ír elő: a beállítások betöltésekor `ENV=eles` és `AUTH_MODE=fejlesztoi` együtt kivételt dob, és az alkalmazás el sem indul; élesben a fejlesztői titkos kulcs sem fogadható el. Mindkét szabálynak teszt őrzi a helyét (`test_azonositas.py`). A fejlesztői végpont ráadásul nem része a szerződésnek, és `oidc` módban nem is regisztrálódik.
+:::
+
+### Jogosultság: szerepkör × szervezeti egység
+
+A jogosultság a saját adatbázisban él: a `szerepkor` tábla minden sora egy felhasználót, egy szervezeti egységet és egy szerepet köt össze (REQ-051). A műveletek jogosultjait a jóváhagyási modul egyetlen táblázatban rögzíti, az állapotgép mellett:
+
+```python
+JOGOSULTAK = {
+    Muvelet.bekuldes:     (Szerep.szervezo,),
+    Muvelet.visszavonas:  (Szerep.szervezo,),
+    Muvelet.jovahagyas:   (Szerep.jovahagyo,),
+    Muvelet.visszakuldes: (Szerep.jovahagyo,),
+    Muvelet.lemondas:     (Szerep.szervezo, Szerep.jovahagyo),
+}
+```
+
+A szolgáltatás minden módosító művelet elején a `megkovetel(f, r.egyseg_id, *szerepek)` hívással ellenőrzi, hogy a felhasználónak megvan-e a szükséges szerepe **a rendezvény szervező egységében** (REQ-025, NFR-04). Az egység a döntő: a mintaprojekt tesztjei külön ellenőrzik, hogy a másik egység jóváhagyója és a saját egység szervezője sem hagyhat jóvá.
+
+Az OWASP API Security Top 10 2023-as listáján az első helyen a *Broken Object Level Authorization* áll – amikor az API az azonosítóval kért objektumnál nem ellenőrzi, hogy a felhasználó hozzáférhet-e –, az ötödiken a *Broken Function Level Authorization*, amikor egy műveletet olyan szerepkör is elérhet, amelynek nem kellene [@owasp2023api]. A rendezvénynaptárban az első ellen a láthatósági szabály (`lathato()`), a második ellen a `JOGOSULTAK` táblázat véd. Mindkettő a szolgáltatásrétegben van, nem az útvonalban, és mindkettőhöz tartozik negatív teszt.
+
+### 404 vagy 403?
+
+Ha a felhasználó nem láthatja a rendezvényt (például egy másik egység piszkozatát), a rendszer `404`-et ad, nem `403`-at. A `403` ugyanis elárulná, hogy a rendezvény létezik. Ha viszont látja (egy jóváhagyott, nyilvános rendezvényt), de a műveletre nincs joga, `403` a helyes válasz. A különbség finom, de a [-@fig-keres-utja]. ábra sorrendje éppen ezt biztosítja: a láthatóság a jogosultság előtt áll.
+
+::: {.hiba title="Jogosultság a kliensben"}
+Az ágens gyakran ott „oldja meg” a jogosultságot, ahol a kérés megfogalmazása sugallja: elrejti a gombot a felületen. Ez kényelmi funkció, nem védelem: az API-t bárki hívhatja közvetlenül. A szabály: minden módosító végpontra legalább egy `401`-es és egy `403`-as teszt, és a jogosultság-ellenőrzés a szolgáltatásban. Biztonsági vizsgálatok szerint a kódasszisztensek javaslatainak jelentős része tartalmaz sebezhetőséget, és az asszisztenssel dolgozó fejlesztők hajlamosabbak biztonságosnak gondolni a kódjukat, mint amilyen [@pearce2022asleep; @perry2023insecure].
+:::
+
+## Robusztusság: validáció, hibák, idempotencia, adatvédelem {#sec-backend-robusztus}
+
+Ebben a szakaszban azokat a tulajdonságokat nézzük meg, amelyek a boldog úton nem látszanak, de üzemeltetésben eldöntik a rendszer megbízhatóságát.
+
+**Validáció a felhasználó nyelvén (REQ-002).** A Pydantic hibái angolok és technikaiak. A mintaprojekt hibakezelője a hibatípusokat magyar üzenetekre fordítja, és mezőnként adja vissza őket: `{"mezo": "felelosok", "uzenet": "legalább egy elem kell"}`. A REQ-002 azt kéri, hogy a rendszer *megnevezze* a hiányzó mezőket; a teszt ezért nem a `422`-es kódot, hanem a megnevezett mezők halmazát ellenőrzi. A sémák a nem várt mezőt is elutasítják (`extra="forbid"`): így a kliens nem állíthatja be például az állapotot egy `"allapot": "jovahagyott"` mezővel – ez az OWASP-lista harmadik pontja, az objektumtulajdonság-szintű jogosultság ellen is véd [@owasp2023api].
+
+**Egységes hibaformátum (RFC 9457).** Minden hiba – a keretrendszeré, a validációé és az üzleti szabályoké – ugyanabban a formában tér vissza: `application/problem+json`, `title`, `status`, `detail`, szükség esetén `hibak` [@rfc9457]. Az üzleti hibát a szolgáltatás egy `Problema(409, "…")` kivétellel jelzi; a kivétel formázása egyetlen helyen, az `app/hibak.py`-ban történik.
+
+**Idempotencia.** A HTTP `GET`, `PUT` és `DELETE` metódusa idempotens: többszöri végrehajtásuk ugyanazt az eredményt adja [@rfc9110]. A `POST` nem az, de egyes műveleteket érdemes annak tervezni. A szerepkör-kiosztás például a már meglévő szerepkört adja vissza, nem hoz létre másodikat, így egy hálózati hiba utáni újrapróbálkozás nem okoz kettőzést. Az állapotváltásoknál az állapotgép adja az idempotenciát: a második beküldés `409`.
+
+**Adatvédelem a szerkezetben (NFR-03).** A nyilvános végpont a lekérdezésnél kifejezetten megtiltja a kapcsolódó adatok betöltését (`raiseload("*")`): a felelősök, az igények és a felhasználók be sem kerülnek a memóriába. Ha egy későbbi módosítás – akár az ágensé – mégis hozzányúlna, kivételt kap, nem csendes adatszivárgást. A teszt ezenfelül szövegesen is ellenőrzi, hogy a válaszban nincs név, e-mail-cím vagy megjegyzés, és hogy a mezők halmaza pontosan a szerződésben rögzített.
+
+**Naplózás személyes adat nélkül.** Az értesítő a naplóba csak a tárgyat és a címzettek számát írja, a címeket nem. Az értesítés egy cserélhető interfész (`Ertesito`) mögött van: fejlesztésben naplóz, a tesztekben memóriában gyűjt, a [-@sec-middleware]. fejezetben háttérfeladatként e-mailt küld.
+
+**Konfiguráció és titkok.** A beállítások környezeti változókból jönnek (Twelve-Factor App [@wiggins2011twelve]); a `.env` nem kerül verziókezelésbe, a `.env.example` dokumentálja a változókat. A titkos kulcs, az adatbázis jelszava és később az OIDC kliens titka soha nem kerül a kódba, a promptba vagy a naplóba.
+
+## Tesztvezérelten, ágenssel {#sec-backend-tdd}
+
+Ebben a szakaszban a megvalósítás munkamódszerét mutatjuk be: hogyan haladunk lépésről lépésre a TASKS.md szerint, és hogyan ellenőrizzük, hogy a kész kód a specifikációt és a szerződést teljesíti.
+
+### Piros, ember, zöld
+
+A tesztvezérelt fejlesztés Kent Beck által népszerűsített ciklusa – piros, zöld, átszervezés – az ágenssel egy lépéssel bővül [@beck2002tdd]. A bukó teszt után **megállunk**, és ember nézi át, hogy a teszt valóban a követelményt méri-e ([-@fig-tdd-ciklus]. ábra). Ez a lépés véd a nyitó eset hibája ellen: ha a teszt már jóváhagyott, a zöldért nem szabad átírni; ha hibásnak bizonyul, visszatérünk a jóváhagyáshoz, és nem a kód „javítja meg”.
+
+![Tesztvezérelt ciklus ágenssel. A bukó teszt után ember hagyja jóvá a tesztet; a zöld állapotért a jóváhagyott tesztet átírni tilos.](../abrak/gen/tdd-ciklus.svg){#fig-tdd-ciklus width=82%}
+
+A fejlesztői készlet `/fejlesztoi-keszlet:tdd-step` skillje pontosan ezt a menetet írja elő: kiválasztja a TASKS.md következő lépését, megírja és lefuttatja a bukó tesztet, megáll, jóváhagyás után megírja a legkisebb megvalósítást, lefuttatja a teljes tesztkészletet és a kódelemzőt, végül commitüzenetet javasol. Ha a specifikáció vagy a terv nem tartható, nem dönt csendben, hanem jelzi.
+
+::: {.prompt title="Egy lépés a TASKS.md-ből"}
+/fejlesztoi-keszlet:tdd-step specs/001-rendezvenyek/TASKS.md 10
+
+A 10. lépés: jóváhagyás és visszaküldés jogosultsággal (REQ-023…025). A teszteknél a szereplőket a tests/conftest.py Szereplok osztályából vedd; minden teszt nevében vagy docstringjében legyen ott a REQ- vagy AC-azonosító. Negatív esetek: másik egység jóváhagyója, a saját egység szervezője, bejelentkezés nélküli kérés. A bukó tesztek után állj meg, és mutasd meg őket.
+:::
+
+A mintaprojekt tesztjeinek szerkezete a specifikációt követi: minden TASKS-lépéshez egy tesztfájl, a tesztnevekben REQ-azonosítók (`test_req022_…`), a docstringekben az elfogadási kritériumok (`AC-022a`). A `conftest.py` egy *szereplőgyárat* ad (szervező, jóváhagyó, másik egység jóváhagyója, kommunikációs munkatárs, egységgazda, munkatárs), és egy rendezvénygyárat, amely bármelyik állapotba elviszi a rendezvényt – így a tesztek rövidek és olvashatók maradnak.
+
+Az állapotgép tesztje a [-@sec-architektura]. fejezet ígéretét váltja be: mind az 5 × 5 állapot–művelet párt végigpróbálja, és ellenőrzi, hogy a megengedett átmenetek táblázata pontosan az elvárt.
+
+### Szerződésteszt és lefedettség
+
+A tesztkészlet két különleges tagja a teljes megvalósítást ellenőrzi.
+
+A **szerződésteszt** (`test_szerzodes.py`) három szinten veti össze a kódot az `openapi.yaml`-lel: ugyanazok-e az útvonalak és a metódusok; ugyanazok-e a műveletazonosítók és a sikeres állapotkódok; végül egy teljes munkafolyamat (létrehozás, igények, beküldés, visszaküldés, jóváhagyás, médiaigény, szerepkör, lemondás) *minden* válaszát – a hibákat is – a szerződés sémáihoz méri JSON Schema-ellenőrzővel.
+
+::: {.eset eset="A" title="Rendezvénynaptár: amit a szerződésteszt talált"}
+A szerződésteszt a mintaprojektben két valódi eltérést talált, mindkettőt azután, hogy a többi teszt már zöld volt. Az első: az üres opcionális szöveg (például a leírás) a válaszban `null` volt, a szerződés viszont `string` típust ír elő; a javítás az, hogy az üres mező kimarad a válaszból. A második súlyosabb: a REQ-051 a szerepkörök kiosztását *és visszavonását* kéri, a szerződésből azonban a visszavonás végpontja hiányzott – a 7. modul terve és átnézése sem vette észre. Ez nem a kód hibája volt, hanem a szerződésé, ezért nem a kódot igazítottuk csendben, hanem a szerződést módosítottuk (0.2.0 változat), és a módosítás a PR-ban külön jóváhagyást kapott.
+:::
+
+A **lefedettségi szkript** (`scripts/lefedettseg.py`) a SPEC-ből kigyűjti a követelményeket, a tesztekből a hivatkozásokat (az elfogadási kritériumokat a SPEC alapján követelményekre képezi le), és táblázatot készít. A `test_lefedettseg.py` elbukik, ha egy kötelező [M] követelménynek nincs tesztje és indokolt kivétele sem. A mintaprojektben a REQ-026 (emlékeztető) kivétel, mert háttérfeladatot igényel; a REQ-021, -043 és -050 részleges, mert a valódi e-mail-küldés, a havi nézet és az OIDC-folyamat későbbi modulokban készül. A táblázat a PR leírásába kerül (`make lefedettseg`), így az átnéző egy pillantással látja, mi kész és mi nem.
+
+::: {.hiba title="Zöld tesztek, rossz rendszer"}
+A tesztlefedettség (hány sor fut le a tesztek alatt) nem azonos a követelmény-lefedettséggel. Az ágens könnyen ír sok tesztet, amely a megvalósítást ismétli meg („a függvény azt adja vissza, amit visszaad”), és egyetlen elfogadási kritériumot sem ellenőriz. Minden teszt egy követelményből induljon, a negatív esetek (jogosultság, tiltott átmenet, hiányzó adat) ugyanolyan súllyal, mint a boldog út.
+:::
+
+::: {.eset eset="A" title="Rendezvénynaptár: a backend számokban"}
+A SPEC 001 backendje a mintaprojekt `modul-08` ágán, a TASKS.md 18 lépése szerint készült; a mintamegoldás a könnyebb követhetőség kedvéért három commitba vonja össze a lépéseket (alapok, munkafolyamat, igények és ellenőrzés). Az alkalmazás körülbelül 1500, a tesztek körülbelül 1200 sor; 130 teszt fut valódi PostgreSQL-en, köztük a 25 esetes állapotgépteszt, a szerződésteszt és a migrációk le- és felléptetése. A kódelemző (ruff) a biztonsági szabályokkal együtt fut. A PR-leírás tartalmazza a követelmény–teszt táblázatot és a megvalósítás közben hozott döntéseket.
+:::
+
+::: {.osszefoglalo}
+**A módszer lépésekben.**
+
+1. **Rétegezz.** Útvonal (séma, függőségek) → szolgáltatás (láthatóság, jogosultság, állapotgép) → adatelérés (tranzakció); útvonalban nincs üzleti logika.
+2. **A szerződés a mérce.** `operation_id`, állapotkódok és sémák a `openapi.yaml` szerint; eltérésnél a szerződést módosítjuk, jóváhagyással – nem a kódot igazítjuk csendben.
+3. **A séma migrációval változik.** Az automatikus tervezetet átnézed; a visszafordíthatóságot és a modell–migráció egyezést teszt őrzi; a tesztek valódi PostgreSQL-en futnak.
+4. **Válaszd szét a hitelesítést és a jogosultságot.** OIDC + PKCE, `HttpOnly` munkamenet; a fejlesztői mód élesben el sem indul; jogosultság szerepkör × egység szerint, a szolgáltatásban, negatív tesztekkel.
+5. **Tervezz a nem boldog útra.** Magyar, mezőnkénti validációs hibák; RFC 9457; idempotens műveletek; sorzár a versengő döntésekre; adatvédelem a szerkezetben; napló személyes adat nélkül.
+6. **Tesztvezérelten, megállással.** Piros → ember jóváhagyja a tesztet → zöld → átszervezés → commit; a jóváhagyott tesztet a zöldért átírni tilos.
+7. **Mérd a specifikációhoz.** Szerződésteszt minden válaszra, követelmény–teszt táblázat a PR-ban, indokolt kivételekkel.
+:::
+
+::: {.onell}
+1. Miért nem az útvonalban ellenőrizzük a jogosultságot?
+2. Miért nem elég memóriabeli SQLite-on futtatni a rendezvénynaptár tesztjeit?
+3. Mikor ad a rendszer `404`-et, és mikor `403`-at egy jogosultság nélküli műveletre?
+4. Mit véd ki a `test_migracio.py` két „szokatlan” tesztje (le- és felléptetés, `alembic check`)?
+5. Mit tegyen az ágens, ha a jóváhagyott teszt a megvalósítás közben hibásnak bizonyul?
+6. Milyen eltérést talált a mintaprojektben a szerződésteszt, és miért a szerződést módosítottuk?
+
+::: {.megoldas}
+1. Mert akkor minden új útvonalnál külön kellene rá gondolni, és egy kifelejtett ellenőrzés csendes hiba lenne; a szolgáltatás elején minden útvonal ugyanazon a kapun megy át, és egy helyen tesztelhető.
+2. Mert a rendszer PostgreSQL-specifikus viselkedésre épít (időzónás időpontok, felsorolástípusok, sorzárolás, ellenőrző kényszerek); SQLite-on a teszt zöld lehet ott, ahol az éles rendszer hibázik.
+3. `404`, ha a felhasználó a rendezvényt nem láthatja (így a létezése sem derül ki); `403`, ha látja, de a műveletre nincs szerepköre a szervező egységben.
+4. A visszafordíthatatlan migrációt (például a nem törölt PostgreSQL-felsorolástípust) és a migráció nélkül módosított modellt.
+5. Álljon meg, mondja el, miért hibás a teszt, és kérjen jóváhagyást a módosításra; a kódhoz igazítani csendben tilos.
+6. Az üres opcionális mező `null` volt `string` helyett, és hiányzott a szerepkör visszavonásának végpontja (REQ-051). Az utóbbi a szerződés hiányossága volt, ezért a szerződés új változata, jóváhagyással, pótolta.
+:::
+:::
+
+::: {.forras}
+A FastAPI, az SQLAlchemy 2 és az Alembic hivatalos dokumentációja [@fastapi2026; @sqlalchemy2026; @alembic2026], a PostgreSQL időkezeléséről és zárolásáról a PostgreSQL dokumentációja [@postgres2026locking]. A hitelesítéshez az OpenID Connect Core [@oidc2014core], a PKCE [@rfc7636] és az OAuth 2.0 biztonsági gyakorlata [@rfc9700]; az API-k jellemző jogosultsági hibáihoz az OWASP API Security Top 10 [@owasp2023api]. A hibaformátumhoz az RFC 9457 [@rfc9457], a HTTP szemantikájához az RFC 9110 [@rfc9110]. A tesztvezérelt fejlesztés klasszikus leírása Beck könyve [@beck2002tdd]; a kódasszisztensek biztonsági kockázatairól Pearce és munkatársai, valamint Perry és munkatársai vizsgálata szól [@pearce2022asleep; @perry2023insecure]. A konfiguráció elveit a Twelve-Factor App foglalja össze [@wiggins2011twelve].
 :::
 
 ::: {.labor}
-[8. gyakorlat](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/08-backend.html): A rendezvény-erőforrás és a jóváhagyási folyamat megvalósítása TDD-ben; migráció; szerepkörök és jogosultságok; a SPEC 001 követelményeinek lefedése tesztekkel.
+A [8. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/08-backend.html) a `/tdd-step` skill-lel megvalósítjuk a TASKS.md lépéseit az alapoktól a jóváhagyási folyamatig, migrációval, jogosultsági tesztekkel; elkészítjük a szerződéstesztet és a követelmény–teszt táblázatot, és pull requestet nyitunk.
 :::

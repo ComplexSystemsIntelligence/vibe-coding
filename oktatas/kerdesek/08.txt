@@ -1,0 +1,172 @@
+# 8. Backend: API, adatbázis, hitelesítés
+
+@ sec-backend-szerkezet
+E: Miért nem az útvonalban ellenőrzi a rendezvénynaptár a jogosultságot?
++ mert a szolgáltatásréteg elején minden útvonal ugyanazon az ellenőrzésen megy át, és egy helyen tesztelhető
+- mert a FastAPI útvonalában nem lehet feltételt írni
+- mert a jogosultságot a kliens ellenőrzi
+- mert az útvonal lassabb, mint a szolgáltatás
+= Ha az ellenőrzés az útvonalban lenne, minden új végpontnál külön kellene rá gondolni; egy kifelejtett ellenőrzés csendes hiba.
+
+P: Párosítsd a kérés útjának lépését a hibaválasszal, amelyet ott adhat!
+~ séma (Pydantic-validáció) :: 422 érvénytelen adat
+~ azonosítás (munkamenet-süti) :: 401 bejelentkezés szükséges
+~ láthatóság :: 404 nem található
+~ jogosultság (szerepkör × egység) :: 403 nincs jogosultság
+~ állapotgép :: 409 tiltott átmenet
+= A sorrend: formai ellenőrzés, azonosítás, láthatóság, jogosultság, állapot, végül a tranzakció.
+
+I+: A FastAPI a kódból is előállít OpenAPI-leírást, ezért az operation_id-nek a szerződésben rögzített néven kell szerepelnie.
+= A szerződésteszt ellenőrzi az egyezést; a frontend kliense ebből generálódik.
+
+E: Mi a függőséginjektálás (Depends) szerepe a FastAPI-ban?
++ az útvonal megkapja, amire szüksége van (adatbázis-munkamenet, bejelentkezett felhasználó, értesítő), anélkül hogy maga állítaná elő
+- adatbázistáblákat hoz létre
+- a teszteket futtatja
+- a válasz formázását tiltja le
+= A tesztekben a függőség felülírható, például memóriabeli értesítőre.
+
+@ sec-backend-adat
+E: Miért valódi PostgreSQL-en futnak a rendezvénynaptár tesztjei, és nem memóriabeli SQLite-on?
++ mert a rendszer PostgreSQL-specifikus viselkedésre épít (időzónás időpontok, felsorolástípusok, sorzárolás, ellenőrző kényszerek)
+- mert SQLite-tal nem lehet tesztelni Pythonban
+- mert a PostgreSQL gyorsabb a memóriabeli adatbázisnál
+- mert a FastAPI csak PostgreSQL-lel működik
+= SQLite-on a teszt zöld lehet ott, ahol az éles rendszer hibázik.
+
+E: Mit talált a mintaprojekt test_migracio.py tesztje az első migrációban?
++ a generált downgrade nem törölte a PostgreSQL-felsorolástípust, ezért az ismételt upgrade elbukott
+- a migráció rossz táblanevet használt
+- az upgrade nem futott le
+- hiányzott az elsődleges kulcs
+= Az automatikus tervezetet át kell nézni; a visszafordíthatóságot teszt őrzi.
+
+T: Mit ellenőriz a test_migracio.py?
++ hogy a táblák létrejönnek
++ hogy a séma visszaléptethető és újra felépíthető
++ hogy a modellek és a migrációk egyeznek (alembic check)
+- hogy a migrációk ábécésorrendben vannak
+= A harmadik teszt a migráció nélkül módosított modellt fogja meg.
+
+I-: Az Alembic automatikus migrációs tervezete minden sémaváltozást hibátlanul felismer, ezért nem kell átnézni.
+= Az Alembic dokumentációja kifejezetten az átnézést kéri.
+
+E: Hogyan tárolja a rendezvénynaptár az időpontokat (REQ-004)?
++ timestamptz típusban; csak időzónás bemenetet fogad el, és Europe/Budapest eltolással adja vissza
+- szövegként, ahogy a felhasználó beírta
+- helyi időben, időzóna nélkül
+- Unix-időbélyegként egész számban
+= Az időszámítás-váltás napjára (2027. március 28.) külön teszt van.
+
+E: Mit véd ki a jóváhagyásnál a sorszintű zár (SELECT … FOR UPDATE)?
++ hogy két egyidejű döntés (például jóváhagyás és visszaküldés) felülírja egymást
+- hogy a felhasználó elfelejtse a jelszavát
+- hogy a nyilvános API lassú legyen
+- hogy a migrációk párhuzamosan fussanak
+= A második kérés megvárja az elsőt, majd a megváltozott állapotot látja, és 409-et kap.
+
+@ sec-backend-jog
+E: Mi a különbség a hitelesítés és a jogosultság között?
++ a hitelesítés azt dönti el, ki a felhasználó; a jogosultság azt, mit tehet
+- a kettő ugyanaz
+- a hitelesítés a kliensben, a jogosultság az adatbázisban történik
+- a jogosultság csak a nyilvános API-ra vonatkozik
+= Az ADR-0003 szerint az azonosítás OIDC-vel, a szerepkörök a saját adatbázisban.
+
+E: Melyik OAuth/OIDC-folyamatot ajánlja ma az RFC 9700 böngészős és mobilalkalmazásokhoz?
++ a kódcserés folyamatot (authorization code) PKCE-vel
+- az implicit folyamatot
+- a jelszavas (resource owner password) folyamatot
+- a tokent URL-paraméterben átadó folyamatot
+= A backend ezután saját, rövid élettartamú munkamenetet ad HttpOnly sütiben.
+
+E: Mit tesz a rendezvénynaptár, ha ENV=eles és AUTH_MODE=fejlesztoi együtt van beállítva?
++ a beállítások betöltésekor kivételt dob, és az alkalmazás el sem indul
+- figyelmeztetést ír a naplóba, és elindul
+- automatikusan oidc módra vált
+- semmit, mert ez megengedett
+= Az ADR-0003 ellenőrzést ír elő, nem csak megjegyzést; teszt őrzi.
+
+E: Egy munkatárs egy másik egység piszkozatát kéri le. Milyen állapotkódot kap, és miért?
++ 404-et, mert a rendezvényt nem láthatja, és a 403 elárulná, hogy létezik
+- 403-at, mert nincs jogosultsága
+- 200-at, üres törzzsel
+- 409-et, mert piszkozat
+= Ha látja (például jóváhagyott, nyilvános), de a műveletre nincs joga, akkor 403.
+
+P: Párosítsd az OWASP API Security Top 10 (2023) kockázatát a rendezvénynaptár ellenintézkedésével!
+~ Broken Object Level Authorization :: láthatósági szabály minden azonosítóval kért rendezvénynél
+~ Broken Function Level Authorization :: a műveletek jogosult szerepköreinek táblázata
+~ Broken Object Property Level Authorization :: ismeretlen mező elutasítása (a kliens nem állíthat állapotot)
+= Mindhárom a szolgáltatásrétegben vagy a sémában van, negatív tesztekkel.
+
+I+: Egy gomb elrejtése a felületen nem jogosultsági védelem, mert az API közvetlenül is hívható.
+= Minden módosító végpontra 401-es és 403-as teszt kell.
+
+@ sec-backend-robusztus
+E: Hogyan teljesíti a backend a REQ-002-t (a rendszer megnevezi a hiányzó mezőket)?
++ a validációs hibákat mezőnként, magyar üzenettel adja vissza az RFC 9457 hibaválasz hibak tömbjében
+- 500-as hibát ad
+- csak a 422-es kódot adja vissza törzs nélkül
+- a hiányzó mezőket alapértékkel tölti ki
+= A teszt a megnevezett mezők halmazát ellenőrzi, nem csak az állapotkódot.
+
+E: Miért idempotens a szerepkör-kiosztás a mintaprojektben?
++ hogy egy hálózati hiba utáni újrapróbálkozás ne hozzon létre második, azonos szerepkört
+- mert a POST mindig idempotens
+- mert a HTTP így írja elő minden végpontra
+- hogy gyorsabb legyen
+= A már meglévő szerepkört adja vissza ugyanazzal az azonosítóval.
+
+E: Hogyan biztosítja a nyilvános végpont szerkezetileg, hogy ne kerüljön ki személyes adat (NFR-03)?
++ a kapcsolódó adatok betöltését megtiltja (raiseload), így a felelősök és igények be sem kerülnek a memóriába
+- a választ utólag átnézi egy reguláris kifejezéssel
+- a felelősök nevét csillagokkal helyettesíti
+- a kliensre bízza az elrejtést
+= Ha egy későbbi módosítás mégis hozzányúlna, kivételt kap, nem csendes szivárgást.
+
+T: Mi kerülhet a naplóba egy értesítés küldésekor a mintaprojektben?
++ az értesítés tárgya
++ a címzettek száma
+- a címzettek e-mail-címe
+- a felelős neve
+= NFR-03: naplóba személyes adat nem kerül.
+
+@ sec-backend-tdd
+E: Mit tesz a /tdd-step skill a bukó teszt megírása után?
++ megáll, és a teszt emberi jóváhagyását kéri
+- azonnal megírja a megvalósítást
+- törli a tesztet, ha bukik
+- commitol
+= A jóváhagyott tesztet a zöld állapotért átírni tilos.
+
+E: A jóváhagyott teszt a megvalósítás közben hibásnak bizonyul. Mit kell tennie az ágensnek?
++ megállni, elmondani, miért hibás, és jóváhagyást kérni a módosításra
+- csendben a kódhoz igazítani
+- kikapcsolni a tesztet
+- a teszt elvárt értékét a kód kimenetére cserélni
+= Ez a fejezet nyitó esetének hibája: zöld tesztkészlet, rossz rendszer.
+
+T: Mit ellenőriz a mintaprojekt szerződéstesztje?
++ az útvonalak és metódusok egyezését a szerződéssel
++ az operationId-k és a sikeres állapotkódok egyezését
++ egy teljes munkafolyamat minden válaszát (a hibákat is) a szerződés sémáihoz mérve
+- a kód stílusát
+= JSON Schema-ellenőrzővel, a docs/api/openapi.yaml sémáival.
+
+E: A szerződésteszt kimutatta, hogy a szerződésből hiányzik a szerepkör visszavonása (REQ-051). Mi a helyes lépés?
++ a szerződés új változata pótolja a végpontot, és a módosítás a PR-ban külön jóváhagyást kap
+- a REQ-051-et törölni kell a SPEC-ből
+- a végpontot meg kell valósítani, de a szerződésből ki kell hagyni
+- a szerződéstesztet ki kell kapcsolni
+= Ha a szerződés a jóváhagyott követelményt hiányosan írja le, a szerződést javítjuk, jóváhagyással.
+
+I-: A magas sorlefedettség azt jelenti, hogy minden követelmény tesztelve van.
+= A sorlefedettség nem követelmény-lefedettség; a lefedettségi szkript a REQ-azonosítókat veti össze a SPEC-kel.
+
+E: Miért kivétel a REQ-026 a mintaprojekt követelmény–teszt táblázatában?
++ mert az emlékeztető háttérfeladatot igényel, amely a 10. modulban készül
+- mert nem fontos
+- mert nem tesztelhető
+- mert a SPEC-ből törölték
+= A kivétel indokolt és dokumentált; a táblázat a PR leírásába kerül.

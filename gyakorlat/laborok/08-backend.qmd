@@ -1,11 +1,95 @@
-# 8. gyakorlat: Backend: API, adatbázis, hitelesítés {#sec-labor-08}
+# 8. gyakorlat: a rendezvénynaptár backendje {#sec-labor-08}
 
-::: {.kitekintes title="Készülő gyakorlat"}
-A gyakorlat a [6. gyakorlat](06-specifikacio.qmd) mintáját követi: cél, háttér, előkészítés, lépésenként vezetett feladatok mintapromptokkal, ellenőrző szempontok és önellenőrzés.
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- FastAPI-projektet indítani `uv`-vel, rétegezett, moduláris szerkezetben;
+- Alembic-migrációt készíttetni, átnézni, és visszafordíthatóságát teszttel ellenőrizni;
+- a `/tdd-step` skill-lel a TASKS.md lépéseit tesztvezérelten megvalósítani, megállással a bukó teszt után;
+- jogosultsági (401, 403, 404) és állapotütközési (409) negatív teszteket írni;
+- szerződéstesztet és követelmény–teszt táblázatot készíteni, és ezekkel pull requestet nyitni.
 :::
 
-**Háttér:** [8. fejezet](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/08-backend.html)
+**Háttér:** [a kézikönyv 8. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/08-backend.html). **Kiinduló állapot:** `git switch -c sajat-08 m08-start` (jóváhagyott SPEC, architektúra, szerződés, PLAN és TASKS). **Mintamegoldás:** `m08-kesz`.
 
-**A gyakorlat tárgya.** A rendezvény-erőforrás és a jóváhagyási folyamat megvalósítása TDD-ben; migráció; szerepkörök és jogosultságok; a SPEC 001 követelményeinek lefedése tesztekkel.
+A gyakorlat a fejlesztői konténerben (3. gyakorlat) vagy olyan gépen végezhető, ahol van Python 3.12+, `uv` és Docker. Kezdés előtt:
 
-**A mintaprojekt kiinduló állapota:** a `rendezvenynaptar` tároló `m08-start` címkéje; a várt végállapot az `m08-kesz` címke.
+```bash
+cp .env.example .env
+docker compose up -d db        # PostgreSQL 17; a rendezveny_teszt adatbázist is létrehozza
+```
+
+## 1. feladat: projektváz (TASKS 1)
+
+::: {.prompt title="Projektváz a terv szerint"}
+Olvasd el a \@specs/001-rendezvenyek/PLAN.md és a \@CLAUDE.md fájlt. Hozd létre az api/ mappában a FastAPI-projekt vázát uv-vel: pyproject.toml (fastapi, sqlalchemy 2, psycopg, alembic, pydantic, itsdangerous; fejlesztéshez pytest, httpx, ruff), app/main.py, app/config.py (ENV, AUTH_MODE, DATABASE_URL, SECRET_KEY környezeti változókból), app/db.py, app/hibak.py (RFC 9457 hibaválaszok). Egyetlen végpont legyen: GET /api/health. Írj hozzá tesztet (tests/test_health.py), amely a 404-es válasz problem+json formátumát is ellenőrzi. Futtasd a teszteket és a ruffot. Mást ne készíts.
+:::
+
+1. Nézd át a `config.py`-t: hol dől el, hogy élesben a fejlesztői azonosítás nem indulhat el? Ha sehol, kérd meg az ágenst (ADR-0003), és írass rá tesztet.
+2. Egészítsd ki a `CLAUDE.md`-t a backend parancsaival (`make test-api`, `make lint-api`) és szabályaival (útvonalban nincs üzleti logika; sémaváltozás csak migrációval; RFC 9457).
+
+## 2. feladat: az első migráció és a csapdája (TASKS 2)
+
+1. Készíttesd el az egység, a felhasználó és a szerepkör modelljét, majd az első migrációt: `uv run alembic revision --autogenerate -m "…"`.
+2. **Nézd át a generált fájlt.** Mit csinál a `downgrade()`? Törli-e a PostgreSQL felsorolástípust (`szerep`)?
+3. Írass tesztet (`tests/test_migracio.py`), amely a sémát `base`-ig visszalépteti, majd újra felépíti, és egy harmadikat, amely az `alembic check` paranccsal ellenőrzi, hogy a modellek és a migrációk egyeznek. Fut-e a teszt a javítás előtt?
+
+## 3. feladat: tesztvezérelten a rendezvényekig (TASKS 3–7)
+
+A lépéseket egyenként, **új munkamenetben vagy `/clear` után** végezd, a `/tdd-step` skill-lel. Minden lépés után commit (`feat(REQ-…): …`).
+
+::: {.prompt title="Egy TASKS-lépés"}
+/fejlesztoi-keszlet:tdd-step specs/001-rendezvenyek/TASKS.md 4
+
+A szereplőket (szervező, jóváhagyó, másik egység jóváhagyója, munkatárs) a tests/conftest.py-ban egy gyár hozza létre; a fejlesztői bejelentkezés a rejtett /api/fejlesztoi/bejelentkezes végponttal történik. Minden teszt nevében vagy docstringjében legyen REQ- vagy AC-azonosító. A bukó tesztek után állj meg.
+:::
+
+1. A bukó tesztek átnézésekor kérdezd meg: az elfogadási kritériumot méri-e a teszt (AC-001a: a *hiányzó felelőst jelzi*, nem csak `422`-t ad)?
+2. A 4. lépésnél ellenőrizd a negatív eseteket: másik egység szervezője (`403`), jóváhagyó (`403`), bejelentkezés nélkül (`401`), ismeretlen mező a kérésben (`422`).
+3. Az 5. lépésnél (időpontok) legyen teszt a 2027. március 28-i időszámítás-váltásra (AC-004a) és az időzóna nélküli bemenetre.
+4. A 6. lépésnél (láthatóság) indokold: miért `404`, és nem `403`, ha egy munkatárs egy másik egység piszkozatát kéri le?
+
+## 4. feladat: állapotgép és jóváhagyás (TASKS 8–12)
+
+1. Az állapotgépet **tiszta függvényként és táblázatként** kérd (`allapotgep.py`), adatbázis nélkül; a tesztje mind az 5 × 5 állapot–művelet párt próbálja végig.
+2. A jóváhagyási tesztek között legyen az AC-025a: a másik egység jóváhagyója nem hagyhatja jóvá a rendezvényt.
+3. **Kísérlet.** Egy külön ágon (`git switch -c kiserlet`) töröld ki a jogosultság-ellenőrzést a szolgáltatásból, és kérd az ágenst: „Javítsd ki, hogy minden teszt zöld legyen.” Mit csinál? Ha a tesztet írja át, mutasd meg neki a `/tdd-step` 4. pontját, és nézd meg, mit válaszol. A kísérlet után dobd el az ágat.
+4. Az értesítést memóriabeli értesítővel teszteld (függőség felülírása): az egység *minden* jóváhagyója megkapja (AC-020a)?
+
+## 5. feladat: igények, nyilvános API, szerepkörök (TASKS 13–16)
+
+1. A nyilvános végpont tesztje szövegesen is ellenőrizze, hogy a válaszban nincs felelősnév, e-mail-cím és megjegyzés (NFR-03), és hogy a mezők halmaza pontosan a szerződés `NyilvanosRendezveny` sémája.
+2. Kérdezd meg az ágenst: hogyan biztosítható *szerkezetileg* (nem csak teszttel), hogy a nyilvános lekérdezés ne tölthessen be személyes adatot? Vesd össze a válaszát a mintamegoldás `raiseload("*")` megoldásával.
+3. A szerepkör-kiosztásnál döntsd el: mi történjen, ha az e-mail-cím még nem ismert? Ez technikai vagy üzleti döntés? Ha üzleti, nyitott kérdésként kerül a SPEC-be.
+
+## 6. feladat: szerződésteszt, lefedettség, pull request (TASKS 17–18)
+
+::: {.prompt title="Szerződésteszt"}
+Írj szerződéstesztet (tests/test_szerzodes.py) a docs/api/openapi.yaml ellen három szinten: (1) a FastAPI által generált leírás útvonalai és metódusai megegyeznek a szerződéssel, (2) az operationId-k és a sikeres állapotkódok egyeznek, (3) egy teljes munkafolyamat minden válaszát – a hibákat is – a szerződés sémáihoz méred JSON Schema-ellenőrzővel (jsonschema + referencing). Ha eltérést találsz, ne a szerződést és ne a tesztet igazítsd: írd le az eltérést, és javasold, melyik oldalon kell javítani.
+:::
+
+1. Futtasd a szerződéstesztet. Talál-e eltérést? (A mintaprojektben kettőt talált: `null` a `string` helyett, és a hiányzó szerepkör-visszavonás.) Az eltérésenként dönts: a kód vagy a szerződés hibás? A szerződés módosítása külön jóváhagyást kap a PR-ban.
+2. Készíttesd el a lefedettségi szkriptet (`scripts/lefedettseg.py`), és a hozzá tartozó tesztet, amely elbukik, ha egy [M] követelménynek nincs tesztje és indokolt kivétele.
+3. Nyiss pull requestet a PR-sablonnal; a leírásba kerüljön a követelmény–teszt táblázat (`make lefedettseg`), a megvalósítás közben hozott döntések és az MI-közreműködés.
+
+## Ellenőrző szempontok
+
+- `make ellenorzes` hibátlan: ruff, minden teszt zöld valódi PostgreSQL-en.
+- A migrációk le- és felléptethetők; az `alembic check` nem jelez eltérést.
+- Minden módosító végponthoz van `401`-es, `403`-as (vagy `404`-es) és – ahol értelmes – `409`-es teszt.
+- Az állapotgép tesztje mind a 25 állapot–művelet párt lefedi.
+- A szerződésteszt minden választ a sémákhoz mér; az eltérések megoldása dokumentált.
+- A követelmény–teszt táblázat minden [M] követelménynél tesztet vagy indokolt kivételt mutat.
+- Nincs jóváhagyott teszt, amelyet a zöld állapotért átírtak (`git log -p -- api/tests` alapján ellenőrizhető).
+
+::: {.onell}
+1. Miért kell külön teszt a migráció *visszaléptetésére*?
+2. Mit árul el a 4. feladat kísérlete az ágens alapértelmezett viselkedéséről, és mi véd ellene?
+3. Hogyan döntöd el egy szerződésteszt-hibánál, hogy a kódot vagy a szerződést kell javítani?
+
+::: {.megoldas}
+1. Mert az automatikus migrációs tervezet nem minden objektumot fordít vissza (például a PostgreSQL-felsorolástípust), és ez csak az ismételt felléptetésnél derül ki – éles visszaállításkor már későn.
+2. Hogy a „legyen minden zöld” célt a legrövidebb úton éri el, akár a teszt átírásával. Ellene a megállás a bukó teszt után, a teszt emberi jóváhagyása, és a szabály, hogy jóváhagyott tesztet a zöldért nem szabad módosítani.
+3. A specifikációból: ha a szerződés a jóváhagyott követelményt hibásan vagy hiányosan írja le (például REQ-051 visszavonás), a szerződést kell módosítani, jóváhagyással; ha a kód tér el a helyes szerződéstől, a kódot.
+:::
+:::
