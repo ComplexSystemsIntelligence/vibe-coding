@@ -1,11 +1,146 @@
 # 15. gyakorlat: Felhőbe telepítés és üzemeltetés {#sec-labor-15}
 
-::: {.kitekintes title="Készülő gyakorlat"}
-A gyakorlat a [6. gyakorlat](06-specifikacio.qmd) mintáját követi: cél, háttér, előkészítés, lépésenként vezetett feladatok mintapromptokkal, ellenőrző szempontok és önellenőrzés.
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- készenléti végpontot írni, amely az adatbázist és a séma változatát is ellenőrzi, és megkülönböztetni az élő-ellenőrzéstől;
+- strukturált, kérésazonosítós naplót és Prometheus-metrikákat kialakítani személyes adat nélkül;
+- egy alkalmazás telepítését kódként leírni (környezetek, titkok, felügyelt adatbázis, előnézet) és a platform sémájával ellenőrizni;
+- riasztási szabályokat írni teendővel, és egy szimulált incidenst végigvinni az ágens segítségével;
+- a mentésből való visszaállítást kipróbálni és dokumentálni.
 :::
 
-**Háttér:** [15. fejezet](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/15-felho.html)
+**Háttér:** [a kézikönyv 15. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/15-felho.html). **Kiinduló állapot:** `git switch -c sajat-15 m15-start`. **Mintamegoldás:** `m15-kesz` és a mintaprojekt 6. pull requestje, a CI-futásaival együtt. Dockert futtató gépre vagy a fejlesztői konténerre van szükség. Felhőfiók nem kell: a telepítési leírást a CI a platform sémájával ellenőrzi, a riasztásokat helyben, Prometheusszal próbáljuk ki. Aki saját fiókkal élesíteni is szeretne, az ingyenes adatbázis-példány visszaállítást nem ad – ezt a 4. feladat végén mérlegelje.
 
-**A gyakorlat tárgya.** A rendezvénynaptár élesítése PaaS-en, felügyelt adatbázissal és előnézeti környezetekkel; naplózás és riasztás; egy szimulált incidens kezelése.
+A gyakorlat folyamata: **specifikáció → állapot és napló → metrikák és riasztás → telepítési leírás → incidens → visszaállítás.**
 
-**A mintaprojekt kiinduló állapota:** a `rendezvenynaptar` tároló `m15-start` címkéje; a várt végállapot az `m15-kesz` címke.
+## 1. feladat: specifikáció az üzemeltetéshez
+
+Az üzemeltetés is követelmény, és ugyanúgy SPEC-be kerül, mint egy funkció.
+
+::: {.prompt title="SPEC 004 interjúval"}
+```text
+/fejlesztoi-keszlet:spec-interview
+Az új SPEC témája a rendezvénynaptár élesítése és üzemeltetése (specs/004-uzemeltetes/SPEC.md).
+Kérdezz rá: honnan tudja a platform, hogy egy példány fogadhat-e forgalmat; mi kerülhet a naplóba
+(NFR-03!); mit kell mérni (latencia, forgalom, hiba, telítettség – itt mi a szűk keresztmetszet?);
+mire kell riasztani, és ki reagál; hogyan bizonyítjuk, hogy a mentés visszaállítható.
+Szolgáltatási szintet, riasztási küszöböt, megőrzési időt és a platform kiválasztását NE találd ki:
+ezek nyitott kérdések, felelőssel. A követelményeket REQ-301-től számozd.
+```
+:::
+
+1. Hasonlítsd össze a saját SPEC-edet a mintaprojekt `specs/004-uzemeltetes/SPEC.md` fájljával. Melyik nyitott kérdés hiányzik nálad? Kinek a döntése a platform kiválasztása, és miért nem a fejlesztőé?
+
+## 2. feladat: élő, kész, napló
+
+::: {.prompt title="Készenléti végpont és strukturált napló"}
+```text
+A specs/004-uzemeltetes/SPEC.md REQ-301 és REQ-302 követelményét valósítsd meg, tesztekkel előre.
+- /api/health maradjon adatbázis nélküli. Új /api/ready: SELECT 1, és az alembic_version táblában
+  lévő változat egyezzen a kód migrációs fejével; különben 503, a várt és a tényleges sémával,
+  de kapcsolati szöveg (jelszó, gépnév) nélkül.
+- Naplózás: NAPLO_FORMATUM=json esetén soronként egy JSON-objektum (idő UTC-ben, szint, naplózó,
+  üzenet, extra mezők). Élesben ez legyen az alapértelmezés.
+- ASGI-köztes réteg: X-Request-ID (érvényes bejövőt továbbvisz, különben újat képez), a válasz
+  fejlécében is; hozzáférési naplósor módszerrel, útvonalMINTÁVAL, állapottal, időtartammal.
+  Lekérdezési paraméter és fejléc ne kerüljön a naplóba. A uvicorn saját hozzáférési naplóját kapcsold ki.
+- Írj tesztet, amely egy ?email=… paraméteres kérés után a teljes naplóban keresi az e-mail-címet.
+```
+:::
+
+1. Futtasd a teszteket. A mintaprojektben a személyes adatot kereső teszt elsőre bukott – nézd meg, melyik könyvtár naplósorában találta meg az e-mail-címet. Milyen alapbeállítás okozta?
+2. Állítsd helyben a sémát egy korábbi migrációra (`alembic downgrade -1`), és kérd le a `/api/ready` címet. Mit lát a platform, és mit tesz?
+
+## 3. feladat: metrikák és riasztás
+
+::: {.prompt title="Metrikák a négy aranyjel szerint"}
+```text
+REQ-303: Prometheus-metrikák (prometheus-client), külön regiszterrel.
+- rn_keresek (számláló: módszer, útvonalminta, állapotosztály 2xx/4xx/5xx);
+- rn_keres_ido_masodperc (hisztogram útvonalminta szerint; a vödörhatárok között legyen 0,5 – NFR-01);
+- a telítettség: a kimenő értesítések sora a lekérdezés pillanatában az adatbázisból
+  (függő darab, a legrégebbi kora másodpercben, a végleg sikertelenek száma), címzett nélkül.
+- GET /api/metrics csak „Authorization: Bearer <METRIKA_TOKEN>”-nel; token nélkül a végpont ne létezzen.
+  A token legalább 32 karakter legyen, különben az alkalmazás ne induljon el.
+Indokold, miért az útvonal mintája a címke, és miért nem a processzor a telítettség jele.
+```
+:::
+
+1. Írd meg a riasztási szabályokat (`uzemeltetes/riasztasok.yml`): elérhetetlenség, hibaarány, NFR-01, akadozó értesítések. Mindegyikhez `for` időtartam és egy `teendo` címke, amely a `docs/uzemeltetes.md` egy szakaszára mutat.
+2. Írj tesztet, amely ellenőrzi, hogy minden szabály létező metrikára épül, és a teendője szerepel a kézikönyvben. Mit véd ez a teszt?
+3. Ellenőrizd a szabályokat a `promtool` programmal (a parancs a fájl fejlécében).
+
+## 4. feladat: telepítés kódként
+
+::: {.prompt title="Render Blueprint"}
+```text
+Írj render.yaml-t a rendezvénynaptárhoz a platform dokumentációja alapján
+(https://render.com/docs/blueprint-spec) – a mezőneveket onnan vedd, ne emlékezetből:
+API (web), munkás (worker, ugyanabból a Dockerfile-ból, python -m app.munkas), felület (web),
+PostgreSQL 17; mindegyik a frankfurti régióban; az adatbázis csak belső hálózatról érhető el.
+Az API egészség-ellenőrzése a /api/ready; a migráció a telepítés előtti lépés.
+Titok ne legyen a fájlban: a SECRET_KEY és a METRIKA_TOKEN képzett, az OIDC adatai kézzel felvitt.
+Előnézeti környezet pull requestenként, 7 nap után lejár; élesbe csak kézi telepítés.
+A felület nginx-e az API belső címét környezeti változóból kapja.
+Végül adj a CI-hoz egy lépést, amely a fájlt a platform JSON-sémájával ellenőrzi.
+```
+:::
+
+1. A felügyelt adatbázis kapcsolati címe `postgresql://`-lel kezdődik. Indul-e vele az alkalmazás? (Tipp: melyik meghajtót keresi ebből az SQLAlchemy?) Írj rá tesztet (REQ-306).
+2. Az ágens javasolhatja, hogy az előnézet a CI által épített képet telepítse. Mi a baj ezzel az előnézetnél? Mit veszítünk, ha a platform a Dockerfile-ból épít?
+3. Mérlegeld a költséget: hány futó példányt jelent egy nyitott pull request? Mire való az `expireAfterDays`?
+
+## 5. feladat: szimulált incidens
+
+A gyakorlat idejére a riasztás küszöbét egy helyi másolatban csökkentsd le (`rn_kimeno_legregebbi_masodperc > 60`, `for: 1m`), hogy ne kelljen fél órát várni. A tárolóba ezt a változást ne commitold.
+
+1. Indítsd el a teljes rendszert Prometheusszal: `make megfigyeles`, majd `docker compose run --rm api alembic upgrade head` és `docker compose run --rm api python -m app.mintaadatok`. A riasztások állapota: http://localhost:9090/alerts.
+2. Állítsd le a levélfogót: `docker compose stop mail`. A felületen rögzíts egy rendezvényhez fotósigényt, majd mondd le a rendezvényt – a kommunikációs munkatársaknak értesítés megy.
+3. Figyeld a munkás naplóját (`docker compose logs -f munkas`) és a metrikákat. Mikor vált a riasztás „pending”, majd „firing” állapotba? Miért csak a `for` idő után?
+4. Exportáld az API és a munkás naplóját az incidens idejére, nézd át (van-e benne személyes adat?), és add át az ágensnek.
+
+::: {.prompt title="Incidens – ágensnek"}
+```text
+Riasztás: RnKimenoSorAkadozik, [időpont] óta. Itt a munkás és az API átnézett naplója
+(JSON soronként, [időszak]), és a docs/uzemeltetes.md R4-es szakasza.
+1. Állítsd össze az idővonalat: első sikertelen küldés, próbálkozások, riasztás.
+2. Mi a hiba típusa a naplóban, és mit mond az okról? Mi kell még a döntéshez?
+3. Írd meg az utólagos elemzés vázlatát a docs/templates/incidens.md sablonnal, hibáztatás nélkül;
+   a „Teendők” táblába megelőzési, észlelési és enyhítési javaslatot is tegyél.
+Parancsot a rendszeren ne futtass; amit ellenőrizni kell, azt írd le nekem.
+```
+:::
+
+5. Indítsd újra a levélfogót (`docker compose start mail`). Kiürül-e a sor magától? Miért nem veszett el egyetlen értesítés sem (ADR-0005)?
+6. Nézd át az ágens vázlatát: mit fogadsz el, mit javítasz? Töltsd ki a sablon „Az ágens szerepe” szakaszát.
+
+## 6. feladat: visszaállítási próba
+
+1. Futtasd a próbát: `make visszaallitas-proba`. Mit ellenőriz, és mennyi ideig tartott?
+2. Ha a helyi `pg_dump` régebbi a kiszolgálónál, a próba hibával áll le. Futtasd a kiszolgáló konténerének eszközével: `PG_ESZKOZ="docker compose exec -T db" make visszaallitas-proba`.
+3. Jegyezd be az eredményt a `docs/uzemeltetes.md` próbanaplójába. Mit nem bizonyít ez a próba az éles környezetről, és ki futtatja ott?
+
+## Ellenőrző szempontok
+
+- A `/api/health` adatbázis nélkül válaszol; a `/api/ready` a sémát is ellenőrzi, és hibánál nem ad ki kapcsolati adatot.
+- A napló élesben JSON, minden sorban kérésazonosító; útvonalminta van benne, lekérdezési paraméter, e-mail-cím és konkrét azonosító nincs – ezt teszt ellenőrzi.
+- A metrikák útvonalminta és állapotosztály szerint címkézettek; a végpont csak tokennel olvasható.
+- Minden riasztási szabályhoz időtartam és kézikönyvi teendő tartozik; a küszöbök nyitott kérdésként szerepelnek.
+- A telepítési leírásban nincs titok; a régió EU-s; az adatbázis csak belső hálózatról érhető el; a CI a sémával ellenőrzi.
+- Az ágens az incidensben csak átnézett naplót kapott, és nem futtatott parancsot az éles rendszeren.
+- A visszaállítási próba lefutott, az eredménye dokumentált.
+
+::: {.onell}
+1. Miért ad 503-at a `/api/ready`, ha a séma lemaradt, és mi ennek a hatása telepítéskor?
+2. Miért nem elég a naplóból a saját kódunk sorait ellenőrizni személyes adatra?
+3. Miért kell a riasztásnak `for` időtartam?
+4. Mit bizonyít a visszaállítási próba, és mit nem?
+
+::: {.megoldas}
+1. Mert a kód olyan sémára épül, amely még nincs az adatbázisban; a platform az ilyen példányra nem irányít forgalmat, így egy elbukott vagy el nem indított migráció nem okoz hibás kéréseket.
+2. Mert minden használt könyvtár is naplóz, a saját alapbeállításai szerint – a mintaprojektben a webszerver hozzáférési naplója a teljes címet, a lekérdezési paraméterekkel együtt rögzítette volna.
+3. Hogy egy pillanatnyi kiugrás ne riasszon; a riasztásnak tartós tünetre kell szólnia, különben zajos lesz, és figyelmen kívül hagyják.
+4. Hogy a mentésből a teljes adat ugyanazzal a sémával visszaállítható, és mennyi ideig tart. Nem bizonyítja, hogy az éles mentés és a platform visszaállítása is működik – azt élesben, ember futtatja és dokumentálja.
+:::
+:::

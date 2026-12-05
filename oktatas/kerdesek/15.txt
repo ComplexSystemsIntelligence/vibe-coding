@@ -1,0 +1,142 @@
+# 15. Felhőbe telepítés és üzemeltetés
+
+@ sec-felho-1
+E: Melyik felhőmodellnél a csapat dolga az operációs rendszer, a frissítések, a TLS-tanúsítvány és a mentés?
++ infrastruktúra-szolgáltatás (IaaS)
+- platformszolgáltatás (PaaS)
+- szerver nélküli futtatás
+- felügyelt adatbázis-szolgáltatás
+= Az IaaS virtuális gépet ad; minden, ami rajta fut, a csapaté.
+
+E: Miért nem illik a rendezvénynaptárhoz a szerver nélküli futtatás?
++ mert a munkás folyamatosan fut, és a kimenő sort folyamatosan figyeli
+- mert a FastAPI nem futtatható konténerben
+- mert a szerver nélküli futtatás nem támogatja a PostgreSQL-t
+- mert a szerver nélküli futtatás mindig drágább
+= A szerver nélküli modell rövid, kérésenkénti futásra való.
+
+I+: A kötöttség mérsékelhető, ha az alkalmazás szabványos elemekre épül, és csak a telepítés leírása függ a platformtól.
+= A rendezvénynaptárban ez egyetlen fájl (render.yaml); a képek egy egyetemi virtuális gépen is futnak.
+
+@ sec-felho-2
+E: Mi a különbség a /api/health és a /api/ready között?
++ a health azt mutatja, hogy a folyamat él, a ready azt, hogy kiszolgálhat: elérhető az adatbázis, és a séma a kód migrációs fején áll
+- a health a felületé, a ready az API-é
+- a ready csak fejlesztői környezetben létezik
+- nincs különbség, két név ugyanarra
+= A health adatbázis nélküli, hogy egy adatbázis-hiba ne indítsa újra fölöslegesen a példányt.
+
+E: Mi történik, ha a telepítés előtti lépésben futó migráció elbukik?
++ a telepítés leáll, és a régi változat fut tovább
+- az új példány migráció nélkül elindul
+- a platform automatikusan visszaállítja az adatbázist
+- a munkás újrapróbálja a migrációt
+= Ezért a migráció a telepítés előtti lépés (preDeployCommand).
+
+T: Milyen módon kap értéket egy titok a rendezvénynaptár telepítési leírásában?
++ a platform képzi (generateValue)
++ a platform adja, például az adatbázis kapcsolati címe (fromDatabase)
++ ember viszi fel a platform felületén (sync: false)
+- a render.yaml-ban, a változó értékeként
+- a konténerképben, környezeti változóként
+= A leírásban csak a titkok neve szerepel.
+
+E: Miért nem indult volna el az alkalmazás a felügyelt adatbázis kapcsolati címével?
++ a postgresql:// előtagból az SQLAlchemy a psycopg2 meghajtót keresi, a projekt viszont a psycopg 3-as változatát használja
+- a felügyelt adatbázis csak IPv6-on érhető el
+- a kapcsolati címben nincs jelszó
+- a PostgreSQL 17 nem kompatibilis az Alembickel
+= A javítás egy függvény a beállítások betöltésében, és hozzá egy teszt (REQ-306).
+
+E: Miért nem a CI által épített, kiadott képet telepíti a minta?
++ mert az előnézeti környezet is ugyanazt a képet kapta volna, nem a pull request kódját
+- mert a ghcr.io-ról a platform nem tud képet letölteni
+- mert a kiadott kép nem tartalmaz egészség-ellenőrzést
+- mert a CI nem épít konténerképet
+= Az éles telepítés így is kézi; a két Dockerfile és a zárolt függőségek miatt a különbség kicsi.
+
+I-: Az előnézeti környezet a valódi levelezőszerveren keresztül küldi az értesítéseket, hogy a teszt élethű legyen.
+= Az előnézet mintaadattal, levélküldés nélkül fut; a munkás csak naplóz.
+
+@ sec-felho-3
+E: Mi a négy „aranyjel” a Google SRE-könyve szerint?
++ latencia, forgalom, hibák, telítettség
+- processzor, memória, lemez, hálózat
+- napló, metrika, nyomkövetés, riasztás
+- rendelkezésre állás, költség, biztonság, teljesítmény
+= Egy felhasználókat kiszolgáló rendszer figyeléséhez ez a minimum.
+
+E: Mi jelzi a rendezvénynaptárban a telítettséget?
++ a kimenő értesítések sora: a függő értesítések száma és a legrégebbi kora
+- a processzor kihasználtsága
+- a nyilvános API kéréseinek száma
+- az adatbázis mérete
+= Ha a küldés akad, a sor nő, a processzor közben szinte tétlen.
+
+E: Miért az útvonal mintája kerül a metrika címkéjébe, nem a konkrét cím?
++ mert a konkrét címekkel minden rendezvény új idősort nyitna, és a címben azonosító vagy személyes adat lehet
+- mert a Prometheus nem fogad el számot a címkében
+- mert a minta rövidebb, így gyorsabb a lekérdezés
+- mert a konkrét címet a böngésző nem küldi el
+= Az állapotkód is osztályként (2xx, 4xx, 5xx) kerül a címkébe.
+
+E: Miért 0,5 másodperc az egyik vödörhatár a latencia hisztogramjában?
++ mert így a 95. percentilis pontosan becsülhető az NFR-01 küszöbén
+- mert a Prometheus csak ezt a határt ismeri
+- mert a felhasználók ennél gyorsabban nem érzékelnek különbséget
+- mert az átlagos válaszidő ennyi
+= Az átlag erre nem használható: a lassú kérések eltűnnek benne.
+
+I+: A rendezvénynaptárban személyes adat azért is került volna a naplóba, mert a webszerver alapértelmezett hozzáférési naplója a lekérdezési paramétereket is rögzíti.
+= A javítás: saját hozzáférési sor útvonalmintával, paraméter és fejléc nélkül; teszt keres e-mail-címet a teljes naplóban.
+
+T: Mitől jó egy riasztás?
++ tünetre szól, nem feltételezett okra
++ időtartam szűri a pillanatnyi kiugrást
++ emberi teendő tartozik hozzá
+- minden metrikához tartozik egy
+- a küszöbét a fejlesztő a saját tapasztalata alapján véglegesíti
+= A küszöb szolgáltatási döntés (K-16); a szabályok és a kézikönyv teendőit teszt köti össze.
+
+@ sec-felho-4
+E: Mit kaphat az ágens a rendezvénynaptár üzemeltetésében?
++ kiexportált, átnézett naplórészletet, amelyből idővonalat és hipotézist készít
+- olvasási jogot az éles adatbázishoz
+- a platform telepítési jogát, hogy a visszaállítást gyorsan elvégezze
+- a titkokat, hogy a hibás beállítást ellenőrizze
+= Az alapelvek 7. pontja szerint az ágens nem fér hozzá éles adathoz és telepítési joghoz.
+
+I+: Az ütemezett éles ellenőrzés titok és jogosultság nélkül fut, és csak nyilvános végpontokat olvas.
+= permissions: {}; hibás futásnál a GitHub értesít.
+
+E: Mi a helyes sorrend egy incidensben?
++ egy ember átveszi az irányítást, előbb csökkenti a hatást, utána keresi az okot, végül hibáztatás nélküli elemzés készül
+- előbb az okot kell megtalálni, csak utána szabad visszaállítani
+- az ágens dönt a visszaállításról, ember utólag jóváhagyja
+- a hibát okozó fejlesztő megnevezésével kezdődik az elemzés
+= Az elemzés arra keres választ, mi tette lehetővé a hibát.
+
+E: Mit tesz az incidensfelelős, ha személyes adat sérülhetett?
++ azonnal értesíti az adatvédelmi tisztviselőt; a hatósági bejelentés a GDPR 33. cikke szerint lehetőleg 72 órán belül esedékes
+- megvárja az utólagos elemzést, és csak utána dönt
+- maga jelenti be az incidenst az érintetteknek e-mailben
+- semmit, ha a hiba már elhárult
+= A bejelentésről az adatvédelmi tisztviselő dönt.
+
+@ sec-felho-5
+E: Mit becsül a visszaállítási próba által mért idő?
++ a helyreállítási időt (RTO)
+- a helyreállítási pontot (RPO)
+- a telepítés idejét
+- a mentés megőrzési idejét
+= Az RPO azt méri, mennyi adat veszhet el legfeljebb.
+
+I-: Ha a felügyelt adatbázis folyamatos mentést ad, a visszaállítást nem kell kipróbálni.
+= A mentés értékét a visszaállítás bizonyítja; a GDPR 32. cikke a rendszeres tesztelést is kéri.
+
+E: Kinek a döntése, hogy egyetemi infrastruktúrán vagy külső felhőszolgáltatónál fusson a rendszer?
++ a termékgazdáé, az adatvédelmi tisztviselőé és az informatikáé (K-15)
+- a fejlesztőé, az ADR elfogadásával
+- az ágensé, a költségek összevetése alapján
+- a platformszolgáltatóé
+= A régió az adat helyét dönti el; a joghatóság és az adatfeldolgozói szerződés jogi kérdés.
