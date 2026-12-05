@@ -1,12 +1,12 @@
 # 10. Middleware és integráció
 
 @ sec-middleware-mi
-E: Hogyan kezeli a mintaprojekt a SPEC 002 nyitott kérdéseit (például K-03: hány munkanap után menjen emlékeztető)?
-+ beállításként, alapértelmezett üzleti érték nélkül; amíg nincs megadva, a funkció kikapcsolt
+E: Hogyan kezelte a mintaprojekt a SPEC 002 nyitott kérdéseit (például K-03: hány munkanap után menjen emlékeztető) a döntés előtt?
++ beállításként, alapértelmezett üzleti érték nélkül; amíg nem volt megadva, a funkció kikapcsolt
 - az ágens által javasolt ésszerű értékkel
 - a funkció kihagyásával a kódból
 - véletlenszerű értékkel, amelyet később módosítanak
-= Üzleti szabályt nem találunk ki: ami nem a termékgazdától jön, az nyitott kérdés.
+= A döntés (3 munkanap) után a SPEC, a szerződés és a kód sorrendjében módosult; az alapérték most 3.
 
 I+: A middleware a szűkebb értelemben a kérés útjába illesztett réteg, tágabb értelemben mindaz, ami az alkalmazást a környezetével összeköti.
 = A közös bennük, hogy a rendszer határán vannak, ahol a hibák a környezetből érkeznek.
@@ -79,12 +79,12 @@ E: Miért rajzol a beágyazható naptár saját árnyék-DOM-ban?
 - mert a React így működik
 = Az elem 2,7 kilobájt, React nélkül.
 
-E: Mit véd ki a CORS-beállítás a beágyazott naptárnál?
-+ hogy idegen oldalak a felhasználó böngészőjén keresztül olvassák az API-t
-- minden jogosulatlan hozzáférést, a szerverről érkezőt is
-- az SQL-befecskendezést
-- a túlterhelést
-= A CORS nem jogosultsági eszköz: szerverről érkező kérést nem korlátoz.
+E: Miért biztonságos a K-08 döntése szerinti Access-Control-Allow-Origin: * a nyilvános API-n?
++ mert csak olvasásra (GET) és süti nélkül szól, a nyilvános végpontok pedig bejelentkezés nélkül is ugyanezt adják
+- mert a csillag minden jogosulatlan hozzáférést kizár
+- mert a böngésző a csillagot figyelmen kívül hagyja
+- nem biztonságos, ezért a mintaprojekt nem használja
+= A CORS nem jogosultsági eszköz; a terhelés ellen a sebességkorlát véd.
 
 E: Miért szövegként illeszti be a widget a rendezvény címét?
 + hogy egy rosszindulatú cím ne futtathasson kódot a kari honlapon
@@ -135,7 +135,14 @@ E: Mit talált meg a stdio-n indított MCP-szerver integrációs tesztje?
 
 T: Melyik két kérdést érdemes feltenni MCP-szerver írásakor?
 + mit láthat az ágens?
-+ hol fut a szerver (helyben, stdio-n vagy távolról, hitelesítéssel)?
++ hol fut a szerver (helyben, stdio-n vagy távolról, HTTP-n)?
 - milyen színű legyen az ikonja?
 - hány sor kódból áll?
-= A K-09 a távoli elérésről nyitva hagyja a döntést.
+= K-09 döntése: távolról is elérhető (POST /mcp), hitelesítés nélkül, mert csak nyilvános adatot ad – de sebességkorláttal.
+
+E: Mit ad a távoli MCP-végpont (POST /mcp) a K-09 döntése után?
++ ugyanazokat a csak olvasó eszközöket, mint a helyi szerver, állapotmentes Streamable HTTP-n, a nyilvános API sebességkorlátjával
+- írási eszközöket is, hitelesítés nélkül
+- a felelősök e-mail-címeit
+- csak a típuslistát
+= Írási eszköz bevezetése előtt a távoli végpontot hitelesítéssel kellene védeni.

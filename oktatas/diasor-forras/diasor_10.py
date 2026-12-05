@@ -31,10 +31,10 @@ d.kulcs(s, "Megoldás: kimenő sor – az értesítés a tranzakcióban jön lé
 d.szakasz("01", "Middleware és SPEC 002", "Mi tartozik a rendszer határára, és hogyan lesz belőle specifikáció?",
           ["Megkülönbözteti a kétféle middleware-t", "Az integrációkra önálló SPEC-et ír", "A nyitott kérdéseket beállításként kezeli"], "Szakasznyitó.")
 
-s = d.tartalom("01 · Áttekintés", "A rendezvénynaptár kapcsolatai", """Middleware szűkebben: a kérés útjába illesztett réteg (korlát, CORS); tágabban: ami a környezettel köt össze (sor, munkás, SSO, levelezés). SPEC 002: REQ-090…121, AC-ekkel; nyitott: K-03 (munkanapok), K-08 (eredetek), K-09 (távoli MCP) – beállításként, üzleti alapérték nélkül.""",
+s = d.tartalom("01 · Áttekintés", "A rendezvénynaptár kapcsolatai", """Middleware szűkebben: a kérés útjába illesztett réteg (korlát, CORS); tágabban: ami a környezettel köt össze (sor, munkás, SSO, levelezés). SPEC 002: REQ-090…122, AC-ekkel. Nyitott kérdések előbb beállításként, üzleti alapérték nélkül; a döntés után: K-03 = 3 munkanap, K-08 = bárhonnan beágyazható (egység- és típusszűrés), K-09 = távoli MCP is.""",
                lead="Minden kifelé mutató csatorna csak a nyilvános adatot látja (NFR-03).")
 d.kep(s, str(KEP / "integraciok.png"), y=1.9, h=3.75)
-d.kulcs(s, "Az ágens hajlamos „ésszerű” értéket beírni a nyitott kérdések helyére – az átnézésnél ezt keressük.", y=5.75)
+d.kulcs(s, "Döntés után a sorrend: SPEC → szerződés (0.4.0) → kód és tesztek – egyetlen, körülhatárolt PR.", y=5.75)
 
 d.szakasz("02", "Háttérfolyamat és kimenő sor", "Mi kerüljön a kérés útjába, és hogyan lesz megbízható az értesítés?",
           ["Kimenő sort épít a tranzakcióban", "Zárolással és újrapróbálkozással küld", "Időfüggő viselkedést várakozás nélkül tesztel"], "Szakasznyitó.")
@@ -63,9 +63,9 @@ d.tablazat(s, ["Szabály", "Miért"], [["≤ 75 oktettes sor, szóközös folyta
     ["STATUS:CANCELLED", "lemondott rendezvény (REQ-103)"], ["\\, \\; \\\\ \\n jelölés", "egyértelmű mezőhatárok"], ["UTC-időpontok (Z)", "időzóna-független"]], y=2.6, oszlop=[4.6, 6.85], meret=12.5, sormag=0.5)
 d.kulcs(s, "A figyelmeztetést ugyanúgy olvasni kell, mint a hibát – és ami lehet, legyen hiba.", y=5.75)
 
-s = d.tartalom("03 · Widget", "Beágyazható naptár a kari honlapokra", """Egyedi HTML-elem: egy szkript és egy elem a kari honlapon. Saját árnyék-DOM: a befogadó stílusa nem rontja el, és fordítva. A cím szövegként kerül be – rosszindulatú cím sem futtat kódot. 2,7 kB, React nélkül. CORS: csak a megnevezett eredeteknek (K-08), csak GET, süti nélkül.""")
-d.kod(s, "A kari honlap HTML-je", ['<script type="module"', '  src="https://rendezvenynaptar.uni-pannon.hu', '       /widget/rn-naptar.js"></script>', "", '<rn-naptar', '  api="https://rendezvenynaptar.uni-pannon.hu"', '  egyseg="2" darab="5">', "</rn-naptar>"], h=3.4, meret=12.5)
-d.oldalkartya(s, "A CORS nem jogosultság", ["megakadályozza, hogy idegen oldal a látogató böngészőjén át olvasson", "szerverről jövő kérést nem korlátoz", "AC-111a: tiltott eredet → nincs engedély"], h=3.4)
+s = d.tartalom("03 · Widget", "Beágyazható naptár bármely honlapra", """Egyedi HTML-elem: egy szkript és egy elem bármely honlapon (K-08). Saját árnyék-DOM: a befogadó stílusa nem rontja el, és fordítva. A cím szövegként kerül be – rosszindulatú cím sem futtat kódot. Szűrés egységre és típusra. CORS: *, de csak GET, süti nélkül.""")
+d.kod(s, "A kari honlap HTML-je", ['<script type="module"', '  src="https://rendezvenynaptar.uni-pannon.hu', '       /widget/rn-naptar.js"></script>', "", '<rn-naptar', '  api="https://rendezvenynaptar.uni-pannon.hu"', '  egyseg="2" tipus="3" darab="5">', "</rn-naptar>"], h=3.4, meret=12.5)
+d.oldalkartya(s, "Miért biztonságos a *?", ["csak GET, süti nélkül", "a nyilvános API ezt bejelentkezés nélkül is adja", "a terhelés ellen a sebességkorlát véd", "szűkíthető felsorolt eredetekre"], h=3.4)
 
 d.szakasz("04", "A nyilvános felület védelme", "Hogyan védjük a bejelentkezés nélkül elérhető API-t a túlterheléstől?",
           ["Tokenvödröt ír tiszta függvényként", "429-et ad Retry-Afterrel", "Dokumentálja a megoldás határait"], "Szakasznyitó.")
@@ -78,9 +78,9 @@ d.kulcs(s, "Próba: 130 kérés egymás után – hányadiknál jön a 429?", y=
 d.szakasz("05", "Az ágens és a rendszer: MCP", "Hogyan adhat a saját rendszerünk eszközt egy MI-ágensnek – biztonságosan?",
           ["Csak olvasó MCP-szervert ír", "Projekt hatókörben regisztrálja", "Integrációs teszttel a valódi indítási módot ellenőrzi"], "Szakasznyitó.")
 
-s = d.tartalom("05 · MCP", "Csak olvasó MCP-szerver", """Model Context Protocol (stabil változat: 2025-11-25): gazda (Claude Code) ↔ szerverek eszközökkel, erőforrásokkal, promptokkal, JSON-RPC-vel. A rendezvénynaptár két eszköze: rendezvenyek_keresese, rendezveny_reszletei – csak olvasó annotációval, a nyilvános API szolgáltatásfüggvényével.""")
+s = d.tartalom("05 · MCP", "Csak olvasó MCP-szerver", """Model Context Protocol (stabil változat: 2025-11-25): gazda (Claude Code) ↔ szerverek eszközökkel, erőforrásokkal, promptokkal, JSON-RPC-vel. Három eszköz: rendezvenyek_keresese (egység, típus), rendezvenytipusok, rendezveny_reszletei – csak olvasó annotációval, a nyilvános API szolgáltatásfüggvényével. K-09: helyben stdio, távolról POST /mcp.""")
 d.kod(s, ".mcp.json (a tároló gyökerében)", ["{", '  "mcpServers": {', '    "rendezvenynaptar": {', '      "command": "uv",', '      "args": ["run", "--directory", "api",', '               "python", "-m", "app.mcp_szerver"]', "    }", "  }", "}"], h=3.6, meret=12.5)
-d.oldalkartya(s, "Két kérdés", ["Mit láthat az ágens? Csak a nyilvános adatot; írási eszköz nincs", "Hol fut? Helyben, stdio-n; távoli elérés: K-09", "projekt hatókör: a klónozók az első indításkor jóváhagyják"], h=3.6, meret=13)
+d.oldalkartya(s, "Két kérdés", ["Mit láthat az ágens? Csak a nyilvános adatot; írási eszköz nincs", "Hol fut? Helyben stdio; távolról POST /mcp, sebességkorláttal", "projekt hatókör: a klónozók az első indításkor jóváhagyják"], h=3.6, meret=13)
 
 s = d.tartalom("05 · Futó eset", "Amit csak az integrációs teszt talált meg", """Az eszközök egységtesztjei zöldek voltak – a tesztkörnyezetben minden modell be volt töltve. Külön folyamatként, stdio-n indítva (ahogy a Claude Code indítja) az első kérdésnél hiba: önálló indításkor nem töltődött be minden modell. Javítás: egy import. Tanulság: egy teszt, amely valódi alfolyamatként indítja és MCP-kliensként kérdez.""",
                lead="A valódi indítási mód olyan hibát is felszínre hoz, amely csak ott jelentkezik.")
@@ -90,7 +90,7 @@ d.oldalkartya(s, "Ugyanez érintette volna", ["a háttérfolyamatot (python -m a
 
 s = d.tartalom("Zárás", "A módszer hét lépésben", "A kézikönyv összefoglaló dobozából.")
 lep = [("1 SPEC az integrációra", "nyitott kérdés = beállítás"), ("2 Kérés vagy háttér", "bizonytalan lépés a háttérbe"), ("3 Kimenő sor", "tranzakció, zár, újrapróbálás"), ("4 Szabvány + könyvtár", "OIDC, RFC 5545, custom element, CORS"),
-       ("5 Védett nyilvános API", "429 + Retry-After, határok leírva"), ("6 Szűk MCP", "csak olvas, projekt hatókör"), ("7 Valódi indítás is", "helyettesítés + integrációs teszt")]
+       ("5 Védett nyilvános API", "429 + Retry-After, határok leírva"), ("6 Szűk MCP", "csak olvas; helyben és távolról"), ("7 Valódi indítás is", "helyettesítés + integrációs teszt")]
 d.folyam(s, lep[:4], y=1.45, h_fej=0.62, h_test=1.2, meret=12.5)
 d.folyam(s, lep[4:], y=3.5, h_fej=0.62, h_test=1.2, meret=12.5, szinek=[TURKIZ, ZOLD, KEK])
 d.kulcs(s, "A rendszer határán a környezet hibázik – a mi dolgunk, hogy ez ne legyen a felhasználó baja.", y=5.6)

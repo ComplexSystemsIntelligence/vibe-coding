@@ -12,7 +12,7 @@ A fejezet végére képes leszel
 - eldönteni, mi tartozik a kérés útjába, és mi a háttérfolyamatba, és megbízható értesítést építeni kimenő sorral (transactional outbox);
 - külső szolgáltatásokhoz kapcsolódni: OpenID Connect-bejelentkezés, iCalendar-közzététel, beágyazható webes elem CORS-szabályokkal;
 - a nyilvános felületet sebességkorláttal és szabványos hibaválasszal védeni;
-- csak olvasó MCP-szervert írni a saját rendszerhez, és azt a Claude Code-ban projektszinten regisztrálni;
+- csak olvasó MCP-szervert írni a saját rendszerhez, helyben és távolról közzétenni, és a Claude Code-ban regisztrálni;
 - a külső függőségeket a tesztekben helyettesíteni, és a valódi integrációt külön, integrációs teszttel ellenőrizni.
 :::
 
@@ -28,8 +28,12 @@ A SPEC 001 több ilyen igényt jelzett, de nem részletezett: az értesítéseke
 
 ![A rendezvénynaptár kapcsolatai a külvilággal. Az azonosítás kétirányú; minden kifelé mutató csatorna – iCal, beágyazott naptár, MCP – csak a nyilvános adatot éri el.](../abrak/gen/integraciok.svg){#fig-integraciok width=88%}
 
-::: {.eset eset="A" title="Rendezvénynaptár: a SPEC 002 nyitott kérdései"}
-A specifikációs interjú három kérdést nyitva hagyott: hány munkanap után menjen emlékeztető (K-03, már a SPEC 001 óta), mely kari honlapok ágyazhatják be a naptárat (K-08), és kell-e az MCP-szervert távolról is elérhetővé tenni (K-09). A kód mindhárom kérdést *beállításként* kezeli, alapértelmezett üzleti érték nélkül: az emlékeztető addig ki van kapcsolva, amíg valaki meg nem adja a munkanapok számát; a beágyazást csak a felsorolt eredetek kapják meg; az MCP-szerver csak helyben fut. Az ágens ilyenkor hajlamos ésszerűnek látszó értéket beírni (például 3 munkanapot, bármely eredetet, HTTP-szervert); ezt a CLAUDE.md szabálya tiltja – üzleti szabályt nem találunk ki –, és az átnézésnél külön érdemes rákeresni.
+::: {.eset eset="A" title="Rendezvénynaptár: nyitott kérdésektől a döntésekig"}
+A specifikációs interjú három kérdést nyitva hagyott: hány munkanap után menjen emlékeztető (K-03, már a SPEC 001 óta), mely honlapok ágyazhatják be a naptárat (K-08), és kell-e az MCP-szervert távolról is elérhetővé tenni (K-09). Az első változat mindhárom kérdést *beállításként* kezelte, alapértelmezett üzleti érték nélkül: az emlékeztető ki volt kapcsolva, a beágyazást csak felsorolt eredetek kapták meg, az MCP-szerver csak helyben futott. Az ágens ilyenkor hajlamos ésszerűnek látszó értéket beírni; ezt a CLAUDE.md szabálya tiltja – üzleti szabályt nem találunk ki. A termékgazda ezután döntött: 3 munkanap; a naptár *bárhonnan* beágyazható, szervezeti egység és rendezvénytípus szerinti szűréssel; az MCP-szerver távolról is elérhető. A döntések nyomán a SPEC két új követelményt kapott (REQ-006: rendezvénytípus; REQ-122: távoli MCP-végpont), a szerződés új változatot (0.4.0), a kód a beállítások új alapértékeit. A változtatás egyetlen, jól körülhatárolt pull request lett, mert a kérdések helye előre ki volt jelölve. Két új kérdés maradt nyitva: számítanak-e az ünnepnapok (K-03b), és mi legyen a típuslista (K-10).
+:::
+
+::: {.kitekintes title="Hogyan lesz a döntésből kód?"}
+Amikor a termékgazda döntött, a módosítás sorrendje ugyanaz, mint egy új funkciónál: előbb a SPEC (a nyitott kérdés lezárása dátummal és döntéshozóval, az érintett követelmények új szövege, új elfogadási kritériumok), aztán a szerződés, végül a kód és a tesztek. A mintaprojektben a lefedettségi szkript rögtön jelezte, hogy az új REQ-122-höz még nincs teszt – így a hiányzó teszt a pull request előtt elkészült.
 :::
 
 ## Háttérfolyamat és kimenő sor {#sec-middleware-hatter}
@@ -48,7 +52,7 @@ A munkás három részlete teszi a mintát megbízhatóvá:
 - **Újrapróbálkozás növekvő várakozással.** Hibánál 1, 2, 4, 8, 16 perc múlva próbál újra, legfeljebb hat alkalommal. A hiba oka a sorban marad, de címzett és tartalom nélkül, és a naplóba sem kerül személyes adat (REQ-091).
 - **Legalább egyszeri kézbesítés.** Ha a munkás a küldés után, de a véglegesítés előtt áll le, a levél másodszor is elmehet. E-mailnél ez elfogadható; az ADR-0005 következmények szakasza ezt ki is mondja.
 
-Az emlékeztető (REQ-026) ugyanebben a folyamatban készül: ha egy rendezvény utolsó beküldése óta N munkanapnál több telt el döntés nélkül, egyetlen emlékeztető kerül a sorba a jóváhagyóknak és az egységgazdának. Hogy egy beküldéshez csak egy menjen, azt egy egyedi kulcsú tábla (`emlekezteto`) biztosítja, nem a kód emlékezete. Az AC-026a tesztje egy hétfői beküldéssel ellenőrzi, hogy csütörtökön még nem, pénteken igen, szombaton pedig már nem megy újra.
+Az emlékeztető (REQ-026) ugyanebben a folyamatban készül: ha egy rendezvény utolsó beküldése óta 3 munkanapnál (K-03) több telt el döntés nélkül, egyetlen emlékeztető kerül a sorba a jóváhagyóknak és az egységgazdának. Hogy egy beküldéshez csak egy menjen, azt egy egyedi kulcsú tábla (`emlekezteto`) biztosítja, nem a kód emlékezete. Az AC-026a tesztje egy hétfői beküldéssel ellenőrzi, hogy csütörtökön még nem, pénteken igen, szombaton pedig már nem megy újra.
 
 ::: {.hiba title="Időzítés tesztekben"}
 Az ágens a háttérfolyamat tesztjébe szívesen ír várakozást (`sleep`), vagy a valódi órára bízza, mikor „telik le” a határidő. Az ilyen teszt lassú és véletlenszerűen bukik. A mintaprojekt minden időfüggő függvénye paraméterként kapja a „mostot”, így a teszt bármelyik pillanatot beállíthatja: a hétfői beküldést, a pénteki futást, a két perccel későbbi újrapróbálkozást.
@@ -74,11 +78,11 @@ Az iCalendar (RFC 5545) a naptárprogramok közös nyelve: egy szöveges fájl, 
 Az iCal-generátor egyik sora `"\;"` alakban írta a pontosvessző jelölését. A Python ezt eltűri – az ismeretlen escape-szekvenciát betű szerint hagyja –, a tesztek zöldek voltak, csak egy figyelmeztetés jelent meg a tesztfuttatás végén. A javítás után a tesztkészlet `-W error::SyntaxWarning` kapcsolóval is lefut, így a következő ilyen hiba már bukó teszt. A tanulság: a figyelmeztetéseket ugyanúgy olvasni kell, mint a hibákat, és amit csak lehet, hibává kell emelni.
 :::
 
-### Beágyazható naptár a kari honlapokra
+### Beágyazható naptár bármely honlapra
 
-A kari honlapok a saját oldalukon szeretnék mutatni a rendezvényeiket (REQ-110). A beágyazás eszköze egy **egyedi HTML-elem** (custom element): a honlap szerkesztője egy szkriptet és egy `<rn-naptar egyseg="2" darab="5">` elemet helyez el, a többit az elem intézi [@whatwghtmlce]. Az elem saját árnyék-DOM-ban rajzol, így a befogadó oldal stílusai nem rontják el, és ő sem rontja el a befogadót; a rendezvények címét szövegként illeszti be, így egy rosszindulatú cím sem futtathat kódot a kari honlapon. A teljes elem 2,7 kilobájt, React nélkül.
+A kari és egyéb honlapok a saját oldalukon szeretnék mutatni a rendezvényeket (REQ-110). A beágyazás eszköze egy **egyedi HTML-elem** (custom element): a honlap szerkesztője egy szkriptet és egy `<rn-naptar egyseg="2" tipus="3" darab="5">` elemet helyez el, a többit az elem intézi [@whatwghtmlce]. A szűrés szervezeti egységre és rendezvénytípusra történik; a típuslistát a `/api/public/tipusok` végpont adja. Az elem saját árnyék-DOM-ban rajzol, így a befogadó oldal stílusai nem rontják el, és ő sem rontja el a befogadót; a rendezvények címét szövegként illeszti be, így egy rosszindulatú cím sem futtathat kódot a kari honlapon. A teljes elem 2,7 kilobájt, React nélkül.
 
-A böngésző egy másik eredetről (például `mik.uni-pannon.hu`) érkező kérésre csak akkor ad választ az oldal szkriptjének, ha a szerver ezt a CORS-fejlécekkel kifejezetten engedi [@whatwgfetch]. A rendezvénynaptár csak a beállított eredeteknek (K-08), csak olvasásra (`GET`) és süti nélkül ad ilyen engedélyt (REQ-111, AC-111a). A CORS nem jogosultsági eszköz – egy szerver felől érkező kérést nem korlátoz –, de megakadályozza, hogy idegen oldalak a felhasználó böngészőjén keresztül használják az API-t.
+A böngésző egy másik eredetről (például `mik.uni-pannon.hu`) érkező kérésre csak akkor ad választ az oldal szkriptjének, ha a szerver ezt a CORS-fejlécekkel kifejezetten engedi [@whatwgfetch]. A K-08 döntése szerint a naptár *bárhonnan* beágyazható, ezért a nyilvános API minden eredetnek engedélyt ad (`Access-Control-Allow-Origin: *`) – de csak olvasásra (`GET`) és süti nélkül (REQ-111, AC-111a). Ez biztonságos, mert a nyilvános végpontok bejelentkezés nélkül is ugyanezt adják, és a csillag mellett a böngésző sütit sem küld. A CORS nem jogosultsági eszköz – egy szerver felől érkező kérést nem korlátoz –, ezért a terhelés ellen itt a sebességkorlát véd. A beállítás felsorolt eredetekre szűkíthető, ha a döntés változik.
 
 ## A nyilvános felület védelme {#sec-middleware-vedelem}
 
@@ -92,7 +96,7 @@ A korlát a kérés útjába illesztett middleware, amely csak a `/api/public/` 
 
 Ebben a szakaszban megfordítjuk a nézőpontot: eddig az ágens segített megírni a rendszert, most a rendszer ad eszközt az ágensnek.
 
-A **Model Context Protocol** (MCP) nyílt protokoll, amellyel egy MI-alkalmazás (a *gazda*, például a Claude Code vagy a Claude asztali alkalmazás) külső *szerverekhez* kapcsolódik; a szerverek eszközöket, erőforrásokat és promptokat kínálnak, JSON-RPC üzenetekkel [@mcp2025spec]. A rendezvénynaptár MCP-szervere két eszközt ad: `rendezvenyek_keresese` (időablak, szöveges keresés, egység) és `rendezveny_reszletei`. Mindkettő *csak olvasó*, ezt az eszköz annotációja is jelzi, és ugyanazt a szolgáltatásfüggvényt hívja, mint a nyilvános API – így személyes adatot sem adhat ki (REQ-121).
+A **Model Context Protocol** (MCP) nyílt protokoll, amellyel egy MI-alkalmazás (a *gazda*, például a Claude Code vagy a Claude asztali alkalmazás) külső *szerverekhez* kapcsolódik; a szerverek eszközöket, erőforrásokat és promptokat kínálnak, JSON-RPC üzenetekkel [@mcp2025spec]. A rendezvénynaptár MCP-szervere három eszközt ad: `rendezvenyek_keresese` (időablak, szöveges keresés, egység, rendezvénytípus), `rendezvenytipusok` és `rendezveny_reszletei`. Mindegyik *csak olvasó*, ezt az eszköz annotációja is jelzi, és ugyanazt a szolgáltatásfüggvényt hívja, mint a nyilvános API – így személyes adatot sem adhat ki (REQ-121).
 
 ::: {.pelda title="Az MCP-szerver regisztrálása a projektben (.mcp.json)"}
 ```json
@@ -112,21 +116,21 @@ A tároló gyökerében lévő `.mcp.json` a projekt hatókörű szervereket sor
 A rendezvénynaptár MCP-szerverével nézd meg, milyen nyilvános rendezvények lesznek a következő 30 napban a Gazdaságtudományi Karon. Csoportosítsd hetek szerint, a lemondottakat külön jelöld. Ha egy rendezvénynél hiányzik a leírás, ne találj ki helyette semmit.
 :::
 
-Az MCP-szerver írásakor két kérdést érdemes feltenni. Az első: *mit láthat az ágens?* Ha egy szerver mindent elér, amit a fejlesztő, akkor az ágens is mindent elér – a kéréseit pedig olyan szövegek is befolyásolhatják, amelyeket nem mi írtunk. A rendezvénynaptár szervere ezért csak a nyilvános adatot éri el, és írási eszközt nem kap; ha később kapna (például „rendezvény létrehozása”), ugyanazokon a jogosultsági és jóváhagyási lépéseken kellene átmennie, mint az API-nak. A második: *hol fut?* A helyi, stdio-alapú szerver a fejlesztő gépén, a fejlesztő jogosultságaival fut; a távoli, HTTP-alapú szerverhez hitelesítés kell. A K-09 ezt a döntést nyitva hagyja.
+Az MCP-szerver írásakor két kérdést érdemes feltenni. Az első: *mit láthat az ágens?* Ha egy szerver mindent elér, amit a fejlesztő, akkor az ágens is mindent elér – a kéréseit pedig olyan szövegek is befolyásolhatják, amelyeket nem mi írtunk. A rendezvénynaptár szervere ezért csak a nyilvános adatot éri el, és írási eszközt nem kap; ha később kapna (például „rendezvény létrehozása”), ugyanazokon a jogosultsági és jóváhagyási lépéseken kellene átmennie, mint az API-nak. A második: *hol fut?* A helyi, stdio-alapú szerver a fejlesztő gépén, a fejlesztő jogosultságaival fut. A K-09 döntése szerint a rendezvénynaptár szervere távolról is elérhető: az API `POST /mcp` végpontja állapotmentes Streamable HTTP-kapcsolatot ad (REQ-120, REQ-122). Hitelesítés itt nem kell, mert a szerver csak azt adja, amit a nyilvános API is – de a sebességkorlát rá is vonatkozik, és egy írási eszköz bevezetése előtt a távoli végpontot hitelesítéssel kellene védeni. Távoli szervert a Claude Code-ban egy paranccsal lehet felvenni: `claude mcp add --transport http rendezvenynaptar https://…/mcp` [@anthropic2026mcp].
 
 ::: {.eset eset="A" title="Rendezvénynaptár: amit csak az integrációs teszt talált meg"}
-Az MCP-szerver eszközeinek egységtesztjei zöldek voltak: a tesztek ugyanabban a folyamatban hívták az eszközöket, ahol a tesztkörnyezet már minden adatbázis-modellt betöltött. Amikor a szervert külön folyamatként, stdio-n indítottuk – ahogy a Claude Code is indítja –, az első kérdésnél elhasalt: önálló indításkor nem töltődött be minden modell, és az ORM nem tudta feloldani a rendezvény és az igények kapcsolatát. A javítás egy import volt; a tanulság egy új teszt, amely a szervert valódi alfolyamatként indítja, és MCP-kliensként kérdez tőle. Ugyanez a hiba a háttérfolyamatot is érintette volna.
+Az MCP-szerver eszközeinek egységtesztjei zöldek voltak: a tesztek ugyanabban a folyamatban hívták az eszközöket, ahol a tesztkörnyezet már minden adatbázis-modellt betöltött. Amikor a szervert külön folyamatként, stdio-n indítottuk – ahogy a Claude Code is indítja –, az első kérdésnél elhasalt: önálló indításkor nem töltődött be minden modell, és az ORM nem tudta feloldani a rendezvény és az igények kapcsolatát. A javítás egy import volt; a tanulság egy új teszt, amely a szervert valódi alfolyamatként indítja, és MCP-kliensként kérdez tőle. Ugyanez a hiba a háttérfolyamatot is érintette volna. A távoli végpontnak (`/mcp`) külön tesztje van: MCP-üzenetekkel kérdez, és ugyanazt az eredményt várja, mint a helyi szervertől (AC-122a).
 :::
 
 ::: {.osszefoglalo}
 **A módszer lépésekben.**
 
-1. **Specifikáld az integrációt is.** Saját SPEC a külső kapcsolatokhoz; a nyitott kérdések beállításként, üzleti alapérték nélkül.
+1. **Specifikáld az integrációt is.** Saját SPEC a külső kapcsolatokhoz; a nyitott kérdések beállításként, üzleti alapérték nélkül – a döntés után a SPEC, a szerződés és a kód sorrendjében módosítva.
 2. **Válaszd szét a kérést és a hátteret.** A kérés útjában csak a gyors és megbízható lépés; a lassú vagy bizonytalan külső hívás háttérfolyamatba kerül.
 3. **Kimenő sor a megbízhatósághoz.** Az értesítés a kérés tranzakciójában jön létre; a munkás zárolással, újrapróbálkozással és személyes adat nélküli naplóval küldi.
 4. **Kapcsolódj szabvánnyal és bevált könyvtárral.** OIDC + PKCE könyvtárral; RFC 5545 az iCalhoz; egyedi HTML-elem árnyék-DOM-mal; CORS csak a megnevezett eredeteknek.
 5. **Védd a nyilvános felületet.** Sebességkorlát, 429 + Retry-After, a határai (egy példány) dokumentálva.
-6. **Adj eszközt az ágensnek – szűken.** Csak olvasó MCP-szerver ugyanazzal a szolgáltatásfüggvénnyel, projekt hatókörben regisztrálva.
+6. **Adj eszközt az ágensnek – szűken.** Csak olvasó MCP-szerver ugyanazzal a szolgáltatásfüggvénnyel; helyben projekt hatókörben, távolról sebességkorláttal.
 7. **Helyettesítsd a külvilágot, de próbáld ki a valódit is.** A tesztekben helyettesített szolgáltató, levelező és óra; mellettük integrációs teszt a valódi indítási módra.
 :::
 
@@ -134,7 +138,7 @@ Az MCP-szerver eszközeinek egységtesztjei zöldek voltak: a tesztek ugyanabban
 1. Milyen két hibát okozhat, ha az értesítést a kérés közben, közvetlenül küldjük?
 2. Mit biztosít a `FOR UPDATE SKIP LOCKED` a háttérfolyamatban?
 3. Miért kell az iCal-esemény `UID`-jának rendezvényenként állandónak lennie?
-4. Mit véd ki és mit nem a CORS-beállítás a beágyazott naptárnál?
+4. Miért biztonságos a K-08 döntése szerinti `Access-Control-Allow-Origin: *` a nyilvános API-n?
 5. Miért kapott csak olvasó eszközöket a rendezvénynaptár MCP-szervere?
 6. Mit talált meg a stdio-n indított MCP-szerver integrációs tesztje, amit az egységtesztek nem?
 
@@ -142,7 +146,7 @@ Az MCP-szerver eszközeinek egységtesztjei zöldek voltak: a tesztek ugyanabban
 1. Lassú levelezőszervernél a felhasználó vár; ha a tranzakció a küldés után visszagörgetődik, a levél egy meg nem történt állapotváltásról szól.
 2. Hogy több munkás egyszerre fusson anélkül, hogy ugyanazt a sort kétszer küldenék: a zárolt sorokat a többiek átugorják.
 3. Mert a naptárprogram ezzel azonosítja az eseményt; változó azonosítónál a módosításból új, kettőzött esemény lesz (REQ-102).
-4. Megakadályozza, hogy idegen oldalak a felhasználó böngészőjén keresztül olvassák az API-t; szerverről érkező kérést nem korlátoz, ezért nem jogosultsági eszköz.
+4. Mert csak olvasásra (GET) és süti nélkül szól, a nyilvános végpontok pedig bejelentkezés nélkül is ugyanezt adják; a CORS szerverről érkező kérést amúgy sem korlátoz, a terhelés ellen a sebességkorlát véd.
 5. Mert az ágens mindent elér, amit a szerver, és a kéréseit külső szöveg is befolyásolhatja; az írási művelet ugyanazokat a jogosultsági és jóváhagyási lépéseket igényelné, mint az API.
 6. Hogy önálló indításkor nem töltődött be minden adatbázis-modell; a tesztkörnyezetben ez rejtve maradt, mert ott minden modell be volt töltve.
 :::

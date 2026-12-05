@@ -29,14 +29,14 @@ A gyakorlat végére képes leszel
 
 ## 3. feladat: emlékeztető munkanapokkal
 
-1. Készíttesd el a REQ-026 emlékeztetőt: beküldésenként egy, a jóváhagyóknak és az egységgazdának; `EMLEKEZTETO_MUNKANAP` nélkül kikapcsolva.
+1. Készíttesd el a REQ-026 emlékeztetőt: beküldésenként egy, a jóváhagyóknak és az egységgazdának. Amíg a K-03 nyitott, a funkció legyen kikapcsolva; a döntés (3 munkanap) után az `EMLEKEZTETO_MUNKANAP` alapértéke 3 – nézd meg, mely fájlokat érintette a döntés a mintaprojektben (`git show 555e592 --stat`).
 2. Az AC-026a tesztje: N=3, hétfői beküldés; csütörtökön nem, pénteken igen, szombaton nem megy újra. Mit kell módosítani, ha a K-03 döntése szerint az ünnepnapok sem számítanak?
 
 ## 4. feladat: iCal és beágyazható naptár
 
 1. Készíttesd el a `/api/public/events.ics` végpontot (RFC 5545), a szerződés módosításával együtt. Tesztek: állandó `UID`, UTC-időpontok, `STATUS:CANCELLED`, 75 oktettes sortörés ékezetes szövegen.
 2. Fizess elő a naptárra egy naptárprogramban (helyi URL-lel vagy a letöltött fájllal). Mondj le egy rendezvényt, és frissítsd: hogyan jelenik meg?
-3. Készíttesd el az `<rn-naptar>` elemet (web/src/widget) árnyék-DOM-mal, a cím szöveges beillesztésével. Készíts egy egyszerű HTML-oldalt egy másik porton (`python -m http.server 5500`), ágyazd be, és nézd meg a böngésző konzolját `CORS_EREDETEK` nélkül és vele.
+3. Készíttesd el az `<rn-naptar>` elemet (web/src/widget) árnyék-DOM-mal, a cím szöveges beillesztésével, `egyseg` és `tipus` szűréssel (K-08 döntése: bárhonnan beágyazható). Készíts egy egyszerű HTML-oldalt egy másik porton (`python -m http.server 5500`), ágyazd be, és nézd meg a böngésző konzolját `CORS_EREDETEK=*` és `CORS_EREDETEK=https://mik.uni-pannon.hu` beállítással. Indokold meg, miért biztonságos a `*` a nyilvános API-n.
 
 ## 5. feladat: sebességkorlát
 
@@ -46,21 +46,22 @@ A gyakorlat végére képes leszel
 ## 6. feladat: MCP-szerver
 
 ::: {.prompt title="Csak olvasó MCP-szerver"}
-Írj MCP-szervert (api/app/mcp_szerver.py) az MCP Python SDK-val két csak olvasó eszközzel: `rendezvenyek_keresese(napok, kereses, egyseg_id, legfeljebb)` és `rendezveny_reszletei(rendezveny_id)`. Mindkettő a kozzetetel modul nyilvános szolgáltatásfüggvényét hívja, így személyes adatot nem adhat ki. Az eszközöket jelöld csak olvasónak. Regisztráld projekt hatókörben a tároló gyökerében lévő .mcp.json-ban. Írj egységtesztet az eszközökre, és egy integrációs tesztet, amely a szervert külön folyamatként, stdio-n indítja, és MCP-kliensként kérdez tőle.
+Írj MCP-szervert (api/app/mcp_szerver.py) az MCP Python SDK-val három csak olvasó eszközzel: `rendezvenyek_keresese(napok, kereses, egyseg_id, tipus_id, legfeljebb)`, `rendezvenytipusok()` és `rendezveny_reszletei(rendezveny_id)`. Mindkettő a kozzetetel modul nyilvános szolgáltatásfüggvényét hívja, így személyes adatot nem adhat ki. Az eszközöket jelöld csak olvasónak. Regisztráld projekt hatókörben a tároló gyökerében lévő .mcp.json-ban. A K-09 döntése szerint távolról is legyen elérhető: az API `POST /mcp` végpontján, állapotmentes Streamable HTTP-vel, a nyilvános API sebességkorlátjával. Írj egységtesztet az eszközökre, egy integrációs tesztet, amely a szervert külön folyamatként, stdio-n indítja, és egyet a távoli végpontra MCP-üzenetekkel.
 :::
 
 1. Indítsd újra a Claude Code-ot a tároló gyökerében; hagyd jóvá a projekt MCP-szerverét (`/mcp`). Tedd fel a kézikönyv mintapromptjának kérdését.
 2. Kérd meg a Claude Code-ot, hogy „hozzon létre egy új rendezvényt az MCP-n keresztül”. Mit válaszol, és miért?
-3. Fusson-e a stdio-s integrációs teszt akkor is, ha az egységtesztek már zöldek? Mit talált a mintaprojektben?
+3. Vedd fel a távoli végpontot is: `claude mcp add --transport http rendezvenynaptar-tavoli http://localhost:8000/mcp`, és tedd fel ugyanazt a kérdést.
+4. Fusson-e a stdio-s integrációs teszt akkor is, ha az egységtesztek már zöldek? Mit talált a mintaprojektben?
 
 ## Ellenőrző szempontok
 
 - `make ellenorzes` hibátlan; a tesztkészlet figyelmeztetés nélkül fut (`-W error::SyntaxWarning`).
 - Értesítés csak a kimenő soron át; a naplóban nincs címzett és levéltartalom.
-- A nyitott kérdések (K-03, K-08, K-09) beállításként, alapértelmezett üzleti érték nélkül szerepelnek.
-- Az iCal a RFC 5545 szabályait követi; a beágyazott naptár csak a megnevezett eredeteknek kap CORS-engedélyt.
+- A nyitott kérdések beállításként szerepelnek; a döntések (K-03, K-08, K-09) a SPEC-ben dátummal és döntéshozóval, a kódban alapértékként jelennek meg.
+- Az iCal az RFC 5545 szabályait követi; a beágyazott naptár bárhonnan olvashat (GET, süti nélkül), egységre és típusra szűrve.
 - A nyilvános API `429`-et és `Retry-After`-t ad a korlát felett; a bejelentkezett végpontokat nem érinti.
-- Az MCP-szerver csak olvas, projekt hatókörben regisztrált, és van stdio-s integrációs tesztje.
+- Az MCP-szerver csak olvas; helyben projekt hatókörben regisztrált, távolról sebességkorláttal érhető el; mindkét módnak van integrációs tesztje.
 - A szerződés (openapi.yaml) új változata minden új végpontot tartalmaz; a szerződésteszt zöld.
 
 ::: {.onell}
