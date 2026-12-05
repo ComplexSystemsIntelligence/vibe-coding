@@ -1,0 +1,74 @@
+# Előszó {.unnumbered}
+
+Néhány év alatt megváltozott, mit jelent szoftvert fejleszteni. Egy MI-ágens ma percek alatt ír működő webalkalmazást, teszteket futtat, hibát javít, és a változtatásait pull requestként adja át. Aki eddig nem programozott, az is készíthet saját eszközt; aki eddig programozott, annak a munkája egyre inkább a szándék megfogalmazásáról, a terv átnézéséről és az eredmény ellenőrzéséről szól. A kód előállítása olcsó lett. A jó döntés, a pontos követelmény és a megbízható ellenőrzés nem.
+
+Ez a könyv arról szól, hogyan lehet ezzel az új eszköztárral **magabiztosan és kontrolláltan** szoftvert fejleszteni: a vibe coding felfedező szabadságától a fegyelmezett, specifikáció-vezérelt, tesztekkel és jóváhagyásokkal biztosított munkáig. A Claude Code-ot használjuk példaként, de az elvek eszközfüggetlenek: a követelménymérnökség, a verziókezelés, a tesztelés, a folyamatos integráció és az üzemeltetés évtizedes tapasztalata ma is érvényes, csak más súlypontokkal.
+
+## Kinek szól a könyv?
+
+Négy olvasói csoportnak, eltérő úton ugyanazokon a modulokon át:
+
+- **nem programozó szakembereknek** (oktatóknak, kutatóknak, munkatársaknak), akik saját eszközt szeretnének készíteni, és meg akarják érteni, mikor elég a vibe coding, és mikor kell több;
+- **kutatóknak, akik írnak már Python-szkriptet**, de még nem fejlesztettek teljes webes alkalmazást;
+- **gyakorló fejlesztőknek**, akik a Claude Code-os munkamódot és annak fegyelmét szeretnék elsajátítani;
+- **informatikus hallgatóknak**, akik kurzus keretében, projektmunkával és értékeléssel dolgozzák fel az anyagot.
+
+A tanulási utakat és a mikrotanúsítványhoz igazolható tanulási eredményeket a [-@sec-tanulasi-utak]. függelék írja le.
+
+## Mit ad a könyv?
+
+A könyv végigvezet egy teljes webes alkalmazás fejlesztésén, a tervezéstől a tesztelésen és a telepítésen át az üzemeltetésig, miközben megtanítja
+
+1. **a klasszikus szoftverfejlesztési tudást:** módszertanok, követelmények és specifikáció, architektúra, git, tesztelés, CI/CD és DevOps;
+2. **az alkalmazás rétegeit:** frontend, backend, middleware, adatbázis, felhő és mobil;
+3. **a Claude Code használatát** a terminálban, a Visual Studio Code-ban, az asztali alkalmazásban és a weben, a CLAUDE.md-től a skilleken, alágenseken és hookokon át a pluginokig;
+4. **a felelős működtetést:** jóváhagyások, biztonság, adatvédelem, szervezeti szabályzat és mérés.
+
+## A könyv felépítése
+
+A könyv öt részből áll. Az **I. rész** az alapokat teszi le: a vibe coding helyét, a nyelvi modell működését és a Claude Code felületeit. A **II. rész** a munka rendjéről szól: módszertanok, git, követelmények és specifikáció, architektúra. A **III. rész** az alkalmazás rétegeit építi fel: backend, frontend, middleware és mobil. A **IV. rész** a minőségről és a szállításról szól: tesztelés, kódátnézés és biztonság, CI/CD, felhő és üzemeltetés. Az **V. rész** a csapat és a szervezet szintjére emel: haladó Claude Code-építőelemek és felelős működtetés.
+
+Minden fejezet egy életciklus-térképpel kezdődik, amely megmutatja, a fejlesztés mely fázisánál (F0–F7) tartunk. A fejezetek elején tanulási eredmények és rövid áttekintés áll, a végén módszer-összefoglaló, önellenőrző kérdések megoldással, továbbolvasnivaló és a kapcsolódó gyakorlat.
+
+## A mintaprojekt: rendezvénynaptár
+
+A könyvön egyetlen mintaprojekt fut végig: egy **egyetemi rendezvénynaptár**, amelyet több szervezeti egység több szerepkörű munkatársa szerkeszt; rendezvényenként rögzíthető, mi kell hozzá, ki a felelős és milyen médiamegjelenést igényel; nyilvános része pedig a honlapon és mobilon is megjelenik. A projekt minden réteget érint (jogosultság, munkafolyamat, integráció, mobil, felhő), mégis mindenki számára érthető. Részletes leírása a [-@sec-mintaprojekt]. függelékben található. A specifikációja a [-@sec-specifikacio]. fejezetben születik meg, és onnan modulról modulra épül tovább.
+
+::: {.eset eset="A" title="Rendezvénynaptár"}
+A szöveg kék dobozai a mintaprojekt aktuális lépését mutatják. A mintaprojekt forráskódja külön tárolóban él, és minden modul kiinduló és befejező állapota git-címkével elérhető (`m06-start`, `m06-kesz` …), így bármelyik modulnál be lehet kapcsolódni.
+:::
+
+## A gyakorlati útmutató és a fejlesztői készlet
+
+A kézikönyvhöz külön kötet tartozik: a [*Gyakorlati útmutató*](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/). Ebben minden modulhoz lépésenként vezetett gyakorlat, mintapromptok, ellenőrző szempontok és önellenőrző kérdések tartoznak, a végén pedig vizsgaprojekt.
+
+A könyv skilljeit, alágenseit és sablonjait egy **Claude Code-plugin** (*fejlesztői készlet*) tartalmazza, amely egyetlen paranccsal telepíthető:
+
+```bash
+claude plugin marketplace add ComplexSystemsIntelligence/vibe-coding
+claude plugin install fejlesztoi-keszlet@vibe-coding
+```
+
+A modulokhoz diasorok és önellenőrző tesztek is tartoznak; ezek a könyv webhelyének *Oktatás* oldaláról érhetők el.
+
+## Jelölések
+
+A könyv a magyar szakszavakat használja, és első előfordulásukkor megadja az angol megfelelőjüket; ahol az angol szó a magyar szakmai nyelvben meghonosodott (prompt, commit, pull request, skill, hook), azt használjuk. A szószedet az [-@sec-szoszedet]. függelékben található. A kiemelődobozok jelentése:
+
+- **Tanulási eredmények:** mit tudsz a fejezet végére.
+- **Fogalom:** pontos definíció.
+- **Futó eset:** a rendezvénynaptár aktuális lépése.
+- **Kidolgozott példa:** lépésenként végigvitt példa.
+- **Mintaprompt:** kipróbált, átvehető prompt.
+- **Gyakori buktató:** tipikus tévedés és ellenszere.
+- **Kitekintés:** haladó vagy szomszédos téma.
+- **Gyakorlat:** a kapcsolódó feladat a gyakorlati útmutatóban.
+- **Önellenőrzés:** kérdések lenyitható megoldással.
+
+## A könyv készítéséről
+
+A könyv ifj. Abonyi János és dr. Abonyi János közös munkája. A könyv a szerzők korábbi, *Claude Code-dal támogatott szoftverfejlesztés* című módszertani útmutatójára és a hozzá tartozó képzési anyagokra épül, azokat bővíti és rendszerezi.
+
+A könyv elkészítésében MI-eszközök is részt vettek: a vázlatok, ábrák és példák egy részét Claude Code segítségével készítettük, minden állítást forrással vetettünk össze, és minden szöveget a szerzők néztek át és hagytak jóvá. A könyv tehát maga is annak a munkamódnak a terméke, amelyet tanít.
+
+A könyv munkaváltozat: a fejezetek fokozatosan készülnek el, a [-@sec-specifikacio]. fejezet mutatja a kidolgozott forma mintáját. A hibákat és javaslatokat a GitHub-tároló „Issues” felületén lehet jelezni.

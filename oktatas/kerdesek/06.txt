@@ -1,0 +1,158 @@
+# 6. Követelmény és specifikáció: amit az ágensnek tudnia kell
+
+@ sec-spec-miert
+E: Mi történik jellemzően, ha a kérésből hiányzik egy döntés (például ki hagyja jóvá a rendezvényt)?
++ az ágens a tanult minták alapján magabiztosan dönt helyettünk
+- az ágens mindig megáll, és rákérdez
+- az ágens kihagyja a funkciót a kódból
+- az ágens hibaüzenettel leáll
+= A modell a kontextusból és a tanult mintákból dolgozik; ami nincs a kontextusban, azt a legvalószínűbb folytatással pótolja.
+
+P: Párosítsd a specifikáció-vezérelt fejlesztés szintjeit a jellemzőjükkel (Böckeler, 2025)!
+~ spec-first :: a feladat előtt irányít, utána elavulhat
+~ spec-anchored :: megmarad, és a funkcióval együtt változik
+~ spec-as-source :: az ember csak a specifikációt szerkeszti, a kód generált
+= A könyv a spec-anchored szintet ajánlja: a specifikációt és a kódot tesztek kötik össze.
+
+E: Hová kerül a „make test-api” parancs és a „személyes adat nem kerül naplóba” szabály?
++ a CLAUDE.md-be, illetve az alapelvek közé – mert minden munkamenetre és funkcióra érvényesek
+- a SPEC.md-be, mert a specifikáció része
+- a PLAN.md-be
+- sehová, az ágens úgyis kitalálja
+= A SPEC.md egyetlen funkció viselkedéséről szól; a mindig érvényes tudás az állandó projektkontextusba tartozik.
+
+I+: A Claude Code dokumentációja azt javasolja, hogy a SPEC.md elkészülte után a megvalósítás új munkamenetben induljon.
+= Így a munka tiszta kontextussal és írásban rögzített „kész” fogalommal indul.
+
+T: Mely tapasztalatokat írta le Böckeler a korai specifikáció-vezérelt eszközökről?
++ egy kis hibajavításból túl sok történet és kritérium született
++ a generált, hosszú Markdown-fájlok átnézése fárasztó
++ az ágens időnként figyelmen kívül hagyta a specifikáció egyes részeit
+- a specifikáció használata minden esetben fölösleges
+= Következtetés: a mélység a kockázattal arányos, és a betartást tesztekkel, átnézéssel ellenőrizni kell.
+
+@ sec-spec-alapok
+E: Melyik a helyes sorrend a követelmények láncában?
++ üzleti cél → user story → elfogadási kritérium → EARS-követelmény → automatikus teszt
+- user story → teszt → üzleti cél → követelmény → elfogadási kritérium
+- követelmény → kód → teszt → üzleti cél → user story
+- elfogadási kritérium → üzleti cél → teszt → user story → követelmény
+= Az azonosítók miatt a lánc mindkét irányban követhető (nyomon követhetőség).
+
+P: Párosítsd az EARS-mintát a kezdő szerkezetével!
+~ eseményvezérelt :: Amikor …, a rendszer …
+~ állapotvezérelt :: Amíg …, a rendszer …
+~ nem kívánt viselkedés :: Ha …, akkor a rendszer …
+~ opcionális funkció :: Ahol …, a rendszer …
+~ általános :: A rendszer …
+= Az EARS-t a Rolls-Royce-nál dolgozták ki (Mavin és mtsai, RE'09).
+
+E: Melyik követelmény ellenőrizhető?
++ A nyilvános havi nézet 2000 rendezvény mellett a 95. percentilisben 500 ms alatt töltődik be.
+- A naptár legyen gyors és felhasználóbarát.
+- A rendszer lehetőleg értesítse az érintetteket.
+- Szükség esetén a rendszer jelezze az ütközéseket.
+= Az ellenőrizhető követelményhez le lehet írni azt a tesztet, amely eldönti, teljesül-e.
+
+I-: „A rendszer Redis-gyorsítótárat használ” jó funkcionális követelmény.
+= Ez tervezési döntés: a helye a PLAN.md vagy egy architekturális döntésnapló.
+
+T: Mely kifejezések jelzik a homályos vagy nem kötelező erejű követelményt?
++ felhasználóbarát
++ szükség esetén
++ kellene
++ megfelelő
+- 500 ms alatt
+= A homályos kifejezéseket mérhető állítássá kell alakítani; a „kellene” óhajt csinál a követelményből.
+
+E: Mit jelent az INVEST betűszó „T” betűje?
++ tesztelhető: a történetnek van elfogadási kritériuma
+- technikai: a történet egy technikai feladatot ír le
+- teljes: minden részletet tartalmaz
+- tervezett: benne van a sprinttervben
+= Bill Wake (2003): független, megtárgyalható, értéket adó, becsülhető, kicsi, tesztelhető.
+
+E: Mi a MoSCoW-módszer „won't (this time)” kategóriájának megfelelője a SPEC.md-ben?
++ a Nem cél szakasz
+- a Nyitott kérdések
+- a nem funkcionális követelmények
+- az elfogadási kritériumok
+= A kimondott nem-cél véd a hatókör-kúszás ellen, amelyre az ágensek hajlamosak.
+
+E: Melyik a helyes Given–When–Then elfogadási kritérium?
++ Adott egy beküldött rendezvény; amikor a szervező módosítja az időpontot; akkor a rendszer ezt nem engedi.
+- A rendszer legyen stabil beküldéskor.
+- Amikor a szervező dolgozik, a rendszer működjön jól.
+- Teszteljük a beküldést alaposan.
+= Adott kiinduló állapot, egy esemény és a várt, ellenőrizhető eredmény.
+
+@ sec-spec-agenssel
+E: Mi Zadenoori és szerzőtársai (2025) szisztematikus áttekintésének egyik fő megállapítása?
++ a kutatások többsége a követelmények feltárására és validálására használja a nyelvi modelleket
+- a nyelvi modellek a követelménymérnökségben használhatatlanok
+- a kutatások többsége a hibák osztályozásával foglalkozik
+- a modellek teljesen kiváltják a termékgazdát
+= 74, 2023–2024 között publikált tanulmány alapján; a korábbi korszakban a hibakeresés és az osztályozás dominált.
+
+E: Mi a legsúlyosabb hiba egy ágenssel készült specifikációban?
++ a forrás nélküli, kitalált üzleti szabály
+- a túl rövid cél leírás
+- a táblázatok hiánya
+- az angol szakszavak használata
+= Minden szám, határidő, jogosultsági szabály és kivétel, amely nem az érintettektől jön, nyitott kérdés vagy forrást kap.
+
+E: Miért kell a specifikációt friss kontextusú alágenssel átnézetni?
++ mert a vázlatot író munkamenet kontextusában ott vannak a saját korábbi feltevései
+- mert az alágens mindig okosabb modellt használ
+- mert az alágens tud kódot írni
+- mert így olcsóbb
+= Aki írta, nehezen látja a saját hiányait; ez az ágensre is igaz.
+
+I+: Az átnézés promptjában a „stílust hagyd ki” kitétel azért fontos, mert a hibakeresésre kért bíráló mindig talál valamit.
+= Ha minden stílusmegjegyzést elfogadunk, a specifikáció és a kód fölöslegesen bonyolult lesz.
+
+P: Párosítsd a munkamódot a tipikus helyzettel!
+~ interjú után az ágens ír :: nagy vagy kevéssé ismert funkció
+~ az ember ír, az ágens hiányt keres :: jól ismert terület
+~ jegyből tervezet :: kis, R1-es feladat
+~ prototípusból visszafejtett specifikáció :: felfedező prototípusból termék lesz
+= Bármelyik úton a specifikációt ember hagyja jóvá (J1).
+
+E: Melyik egy jó interjúkérdés?
++ Elutasításkor a rendezvény (a) törlődik, (b) indoklással piszkozatba kerül, (c) archiválódik?
+- Fontos a biztonság?
+- Legyen jó a felhasználói élmény?
+- Kövessük a bevált gyakorlatokat?
+= A jó kérdés választás elé állít, és a válasznak következménye van a tervre.
+
+@ sec-spec-dokumentum
+E: Mi a SPEC.md utolsó, 10. szakaszának szerepe?
++ végrehajtható lépésekkel megadja, miből derül ki, hogy a funkció kész
+- a szerzők felsorolása
+- a kód teljes listája
+- a projekt költségvetése
+= Ha az ágens tudja, mit kell lefuttatnia, a saját munkáját is ellenőrizni tudja.
+
+P: Párosítsd a kockázati osztályt a specifikáció mélységével!
+~ R0 – felfedező :: rövid célleírás a jegyben, külön ágon
+~ R1 – standard :: rövid SPEC.md néhány követelménnyel
+~ R2 – kritikus :: teljes SPEC.md, ADR, biztonsági átnézés
+= Annyi specifikáció, amennyi a kockázathoz kell.
+
+E: Mi a teendő, ha megvalósítás közben kiderül, hogy egy jóváhagyott követelmény nem tartható?
++ a SPEC.md-t pull requestben módosítjuk, és a jóváhagyó újra ránéz
+- az ágens csendben eltér, és a kódba írja a megoldást
+- töröljük a követelményt a tesztekkel együtt
+- új projektet indítunk
+= Ez a spec-anchored munkamód lényege: a specifikáció és a kód együtt változik.
+
+@ sec-spec-rendezveny
+E: Miért R2-es (kritikus) a rendezvények jóváhagyási funkciója?
++ szerepköröket, jogosultságokat és személyes adatot érint
+- mert sok képernyőből áll
+- mert mobilon is megjelenik
+- mert a kommunikációs iroda kérte
+= Az R2-es osztályhoz teljes SPEC.md, adatvédelmi és biztonsági követelmények, ADR és biztonsági átnézés tartozik.
+
+I-: A mintaprojekt első specifikációjában a teremfoglalás a hatókör része.
+= A teremfoglalás ebben a körben nem cél; a rendszer csak szövegesen rögzíti a helyszínt.

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Követelményműhely</title>
+<style>/*KOZOS_CSS*/
+.osszes{display:flex;gap:22px;flex-wrap:wrap}
+.osszes div{min-width:110px}
+td.uzenet{font-size:.82rem}
+td.uzenet ul{margin:0;padding-left:1.1em}
+.minta{font-family:'IBM Plex Mono',monospace;font-size:.78rem;color:var(--sotet)}
+tr.rossz td:first-child{border-left:3px solid var(--piros)}
+tr.figy td:first-child{border-left:3px solid var(--sarga)}
+tr.jo td:first-child{border-left:3px solid var(--zold)}
+</style></head><body>
+<header class="app"><h1>Követelményműhely</h1><p>Vibe coding és hatékony szoftverfejlesztés MI-ágensekkel – 6. gyakorlat. Követelmények ellenőrzése: azonosító, prioritás, EARS-minta, homályos kifejezések, összevont állítások és az elfogadási kritériumok lefedettsége.</p></header>
+<main>
+<div class="racs szeles">
+ <div class="kartya"><h2>1. Követelmények</h2>
+  <p class="megj">Soronként egy követelmény: <span class="minta">REQ-010 [M] Amikor …, a rendszer …</span>. A szögletes zárójelben a MoSCoW-prioritás (M, S, C). Nem funkcionális követelmény: <span class="minta">NFR-01 …</span></p>
+  <textarea id="req" rows="12" spellcheck="false"></textarea></div>
+ <div class="kartya"><h2>2. Elfogadási kritériumok</h2>
+  <p class="megj">Soronként egy kritérium, hivatkozással: <span class="minta">AC-010a (REQ-010) Adott …; amikor …; akkor …</span></p>
+  <textarea id="ac" rows="12" spellcheck="false"></textarea></div>
+</div>
+<div class="kartya">
+ <button onclick="elemez()">ellenőrzés</button>
+ <button class="masodlagos" onclick="pelda()">példa: rendezvénynaptár (szándékos hibákkal)</button>
+ <button class="masodlagos" onclick="exportMD()">jelentés letöltése (Markdown)</button>
+ <button class="masodlagos" onclick="$('req').value='';$('ac').value='';elemez()">törlés</button>
+</div>
+<div class="kartya eredmeny"><h2>Összesítés</h2><div id="ossz" class="osszes"></div></div>
+<div class="kartya"><h2>Követelményenként</h2><div id="tabla"></div></div>
+<div class="kartya figyelem"><h2>Lefedettség és következetesség</h2><div id="lefed"></div></div>
+<div class="kartya"><h2>Hogyan dolgozik az ellenőrző?</h2>
+ <p class="megj">Az alkalmazás egyszerű nyelvi szabályokkal dolgozik, nem érti a szöveget. Azt jelzi, amit mintázattal fel lehet ismerni: hiányzó azonosító vagy prioritás, az EARS-minták kezdőszavai (<i>A rendszer</i>, <i>Amikor</i>, <i>Amíg</i>, <i>Ha … akkor</i>, <i>Ahol</i>), a homályos és óhajtó kifejezések listája, több ige kötőszóval összekapcsolva, számok hiánya a nem funkcionális követelményekben, valamint a követelmények és az elfogadási kritériumok kölcsönös hivatkozásai. A jelzés kérdés, nem ítélet: a döntés a tiéd. A tartalmi helyességet (kitalált üzleti szabály, ellentmondás) emberi és ágensátnézés deríti ki.</p></div>
+</main>
+<footer class="app">© 2026 ifj. Abonyi János, dr. Abonyi János · Pannon Egyetem · MIT licenc · A munkád a böngésző helyi tárolójában marad, ha a böngésző ezt engedi.</footer>
+<script>/*KOZOS_JS*/
+const HOMALYOS = ['gyors', 'gyorsan', 'egyszerű', 'egyszerűen', 'könnyen', 'könnyű', 'felhasználóbarát', 'intuitív', 'rugalmas', 'hatékony', 'hatékonyan', 'megfelelő', 'megfelelően', 'optimális', 'robusztus', 'biztonságos', 'modern', 'átlátható', 'stb', 'stb.', 'általában', 'többnyire', 'esetleg', 'adott esetben', 'szükség szerint', 'szükség esetén', 'ha lehetséges', 'lehetőleg', 'minimális', 'maximális', 'sok', 'kevés', 'valamilyen', 'bizonyos', 'releváns', 'érintettek', 'és/vagy', 'azonnal'];
+const OHAJ = ['kellene', 'lehetne', 'illene', 'jó lenne', 'érdemes', 'próbálja', 'igyekszik', 'törekszik'];
+const MINTAK = [
+  {nev: 'általános', re: /^a rendszer\b/i},
+  {nev: 'eseményvezérelt', re: /^amikor\b.+,\s*a rendszer\b/i},
+  {nev: 'állapotvezérelt', re: /^amíg\b.+,\s*a rendszer\b/i},
+  {nev: 'nem kívánt viselkedés', re: /^ha\b.+,\s*akkor a rendszer\b/i},
+  {nev: 'opcionális funkció', re: /^ahol\b.+,\s*a rendszer\b/i},
+  {nev: 'összetett', re: /^(amíg|ahol)\b.+,\s*(amikor|ha)\b.+,\s*(akkor )?a rendszer\b/i}];
+
+function sorok(t) { return t.split('\n').map(s => s.trim()).filter(s => s && !s.startsWith('#')); }
+function bont(s) {
+  const m = s.match(/^((?:REQ|NFR)-[\w.]+)\s*(?:\[([MSCW])\])?\s*(.*)$/i);
+  if (!m) return {id: null, prio: null, szoveg: s};
+  return {id: m[1].toUpperCase(), prio: m[2] ? m[2].toUpperCase() : null, szoveg: m[3]};
+}
+function szavak(s) { return s.toLowerCase().replace(/[„”"“()]/g, ' '); }
+
+function vizsgal(r) {
+  const hiba = [], figy = [];
+  if (!r.id) hiba.push('nincs azonosító (REQ-nnn vagy NFR-nn)');
+  const nfr = r.id && r.id.startsWith('NFR');
+  if (r.id && !nfr && !r.prio) figy.push('nincs MoSCoW-prioritás ([M], [S] vagy [C])');
+  const sz = szavak(r.szoveg);
+  const tok0 = sz.split(/[^a-záéíóöőúüű0-9.-]+/).filter(Boolean);
+  const talalt = HOMALYOS.filter(h => h.includes(' ') || h.includes('/') ? sz.includes(h) : (h.length >= 5 ? tok0.some(x => x.startsWith(h)) : tok0.includes(h)));
+  if (talalt.length) hiba.push('homályos kifejezés: ' + talalt.map(x => '„' + x + '”').join(', '));
+  const oh = OHAJ.filter(h => sz.includes(h));
+  if (oh.length) hiba.push('óhajtó mód (nem kötelező erejű): ' + oh.map(x => '„' + x + '”').join(', '));
+  let minta = null;
+  if (!nfr) {
+    const t = r.szoveg.replace(/^[„"]/, '');
+    for (const m of MINTAK) if (m.re.test(t)) minta = m.nev;
+    if (!minta) figy.push('nem illeszkedik EARS-mintára (A rendszer … / Amikor …, a rendszer … / Amíg … / Ha …, akkor … / Ahol …)');
+  } else {
+    if (!/\d/.test(r.szoveg)) hiba.push('a nem funkcionális követelményben nincs szám vagy mérhető küszöb');
+    minta = 'nem funkcionális';
+  }
+  const tok = sz.split(/[^a-záéíóöőúüű0-9-]+/).filter(Boolean);
+  const kot = tok.filter(x => ['és', 'valamint', 'illetve', 'továbbá', 'majd'].includes(x)).length;
+  const igek = tok.filter(x => /^(rögzít|küld|értesít|megjelenít|enged|tilt|ment[ie]|töröl|törli|létrehoz|beállít|állít|teszi|frissít|ellenőriz|elküld|jelez|jelzi|veszi|felvesz|naplóz|archivál|visszaküld|megakadályoz|figyelmeztet)/.test(x)).length;
+  if (kot >= 1 && igek >= 2) figy.push('lehet, hogy több állítást tartalmaz (' + igek + ' cselekvés kötőszóval): érdemes kettébontani');
+  if (r.szoveg.length > 260) figy.push('hosszú (' + r.szoveg.length + ' karakter): ellenőrizd, hogy egyetlen állítás-e');
+  return {hiba, figy, minta};
+}
+
+function elemez() {
+  const R = sorok($('req').value).map(bont), A = sorok($('ac').value);
+  ment('kovetelmenymuhely', {req: $('req').value, ac: $('ac').value});
+  const acRef = {}; const acIsmeretlen = [], acHivNelkul = [];
+  const ids = new Set(R.filter(r => r.id).map(r => r.id));
+  A.forEach(a => { const azon = (a.match(/^(AC-[\w.]+)/i) || [, a.slice(0, 20) + '…'])[1];
+    const refs = [...a.matchAll(/\b((?:REQ|NFR)-[\w.]+)/gi)].map(m => m[1].toUpperCase());
+    if (!refs.length) acHivNelkul.push(azon);
+    refs.forEach(x => { (acRef[x] = acRef[x] || []).push(azon); if (!ids.has(x)) acIsmeretlen.push(azon + ' → ' + x); });
+    if (!/\b(adott|amikor|akkor)\b/i.test(a)) acHivNelkul.push(azon + ' (nem Given–When–Then szerkezetű)'); });
+  const dupl = R.filter(r => r.id).map(r => r.id).filter((x, i, t) => t.indexOf(x) !== i);
+  let jo = 0, rossz = 0, fig = 0; const sorK = [];
+  const tab = ['<table><thead><tr><th>azonosító</th><th>prioritás</th><th>minta</th><th>követelmény</th><th>elfogadási kritérium</th><th>megjegyzés</th></tr></thead><tbody>'];
+  R.forEach(r => { const v = vizsgal(r);
+    if (r.id && !r.id.startsWith('NFR') && !acRef[r.id]) v.figy.push('nincs hozzá elfogadási kritérium');
+    const all = v.hiba.length ? 'rossz' : v.figy.length ? 'figy' : 'jo';
+    if (all === 'rossz') rossz++; else if (all === 'figy') fig++; else jo++;
+    sorK.push({r, v, all});
+    const uz = [...v.hiba.map(x => '<li class="hiba">' + x + '</li>'), ...v.figy.map(x => '<li>' + x + '</li>')].join('');
+    tab.push(`<tr class="${all}"><td>${r.id || '–'}</td><td>${r.prio || '–'}</td><td>${v.minta || '–'}</td><td>${r.szoveg.replace(/</g, '&lt;')}</td><td>${(acRef[r.id] || []).join(', ') || '–'}</td><td class="uzenet">${uz ? '<ul>' + uz + '</ul>' : '<span class="ok">megfelel</span>'}</td></tr>`); });
+  tab.push('</tbody></table>');
+  $('tabla').innerHTML = R.length ? tab.join('') : '<p class="megj">Írj be követelményeket, vagy töltsd be a példát.</p>';
+  const lefedett = R.filter(r => r.id && !r.id.startsWith('NFR') && acRef[r.id]).length, funk = R.filter(r => r.id && !r.id.startsWith('NFR')).length;
+  $('ossz').innerHTML = `<div><div class="nagyszam">${R.length}</div>követelmény</div><div><div class="nagyszam">${jo}</div>megfelel</div><div><div class="nagyszam">${fig}</div>figyelmeztetés</div><div><div class="nagyszam">${rossz}</div>javítandó</div><div><div class="nagyszam">${funk ? Math.round(100 * lefedett / funk) : 0}%</div>funkcionális követelmény elfogadási kritériummal</div>`;
+  const l = [];
+  if (dupl.length) l.push('<li class="hiba">ismétlődő azonosító: ' + [...new Set(dupl)].join(', ') + '</li>');
+  if (acIsmeretlen.length) l.push('<li class="hiba">nem létező követelményre hivatkozó kritérium: ' + acIsmeretlen.join('; ') + '</li>');
+  if (acHivNelkul.length) l.push('<li>hivatkozás vagy Given–When–Then szerkezet nélküli kritérium: ' + acHivNelkul.join('; ') + '</li>');
+  if (!R.some(r => r.id && r.id.startsWith('NFR'))) l.push('<li>nincs nem funkcionális követelmény: teljesítmény, hozzáférhetőség, adatvédelem?</li>');
+  if (!R.some(r => /^ha\b/i.test(r.szoveg))) l.push('<li>nincs „Ha …, akkor …” követelmény: a hibakezelés és a nem kívánt helyzetek gyakran hiányoznak</li>');
+  $('lefed').innerHTML = l.length ? '<ul>' + l.join('') + '</ul>' : '<p class="ok">A követelmények és a kritériumok hivatkozásai következetesek.</p>';
+  window._eredmeny = {sorK, acRef, l};
+}
+
+function exportMD() {
+  if (!window._eredmeny) elemez();
+  const {sorK, acRef, l} = window._eredmeny;
+  let md = '# Követelményműhely – ellenőrzési jelentés\n\n| Azonosító | Prioritás | Minta | Elfogadási kritérium | Megjegyzés |\n|---|---|---|---|---|\n';
+  sorK.forEach(({r, v}) => md += `| ${r.id || '–'} | ${r.prio || '–'} | ${v.minta || '–'} | ${(acRef[r.id] || []).join(', ') || '–'} | ${[...v.hiba, ...v.figy].join('; ') || 'megfelel'} |\n`);
+  md += '\n## Lefedettség és következetesség\n\n' + (l.length ? l.map(x => '- ' + x.replace(/<[^>]+>/g, '')).join('\n') : '- következetes') + '\n';
+  letolt('kovetelmeny-ellenorzes.md', md, 'text/markdown;charset=utf-8');
+}
+
+function pelda() {
+  $('req').value = `# SPEC 001 – rendezvények (részlet, szándékos hibákkal)
+REQ-001 [M] A rendszer minden rendezvényhez rögzíti a szervező szervezeti egységet és legalább egy felelőst.
+REQ-010 [M] Amikor a szervező beküldi a rendezvényt, a rendszer „beküldött” állapotba teszi, és értesíti az egység jóváhagyóit.
+REQ-011 [M] Amíg a rendezvény „beküldött” állapotú, a rendszer a szervezőnek csak a megjegyzés módosítását engedi.
+REQ-012 A jóváhagyásnak gyorsnak és felhasználóbarátnak kellene lennie.
+REQ-020 [S] Ha a jóváhagyó 3 munkanapon belül nem dönt, akkor a rendszer emlékeztetőt küld neki és az egységgazdának.
+REQ-030 [M] Ahol a rendezvényhez médiamegjelenést igényeltek, a rendszer felveszi az igényt a kommunikációs munkatársak feladatai közé.
+REQ-040 [M] Amikor egy nyilvános rendezvény jóváhagyott állapotba kerül, a rendszer megjeleníti a nyilvános naptárban, elküldi a hírlevélbe és frissíti a mobilalkalmazást.
+Az ütközéseket szükség esetén jelezni kell.
+NFR-01 A nyilvános havi nézet 2000 rendezvény mellett a 95. percentilisben 500 ms alatt töltődik be.
+NFR-02 A felület legyen akadálymentes.`;
+  $('ac').value = `AC-001a (REQ-001) Adott egy új rendezvény felelős nélkül; amikor a szervező menti; akkor a rendszer nem fogadja el, és jelzi a hiányzó felelőst.
+AC-010a (REQ-010) Adott egy teljes piszkozat; amikor a szervező beküldi; akkor az állapot „beküldött”, és a jóváhagyók értesítést kapnak.
+AC-011a (REQ-011) Adott egy beküldött rendezvény; amikor a szervező módosítja az időpontot; akkor a rendszer ezt nem engedi.
+AC-030a (REQ-030) Adott egy rendezvény fotósigénnyel; amikor jóváhagyják; akkor az igény megjelenik a kommunikációs feladatlistán.
+AC-050a (REQ-050) Adott egy lemondott rendezvény; amikor …; akkor eltűnik a nyilvános naptárból.`;
+  elemez();
+}
+
+(function () { const m = betolt('kovetelmenymuhely'); if (m && (m.req || m.ac)) { $('req').value = m.req; $('ac').value = m.ac; elemez(); } else pelda(); })();
+</script>
+</body></html>

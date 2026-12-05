@@ -1,0 +1,23 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm, node distance=4mm,
+  l/.style={doboz=27mm, font=\scriptsize, minimum height=24mm, inner sep=3pt},
+  h/.style={font=\scriptsize\bfseries, text=white, fill=#1, rounded corners=1.5pt, minimum width=27mm, minimum height=6mm, inner sep=1pt}]
+  \def\xs{3.05}
+  \foreach \i/\c/\h/\t in {
+    1/peSotet/{Üzleti cél}/{Miért kell?\\[2pt]\itshape „A rendezvények\\egy helyen, időben\\jóváhagyva jelenjenek\\meg.”},
+    2/peKek/{User story}/{Ki, mit, miért?\\[2pt]\itshape „Szervezőként be\\akarom küldeni a\\rendezvényt, hogy\\jóváhagyják.”},
+    3/peKozep/{Elfogadási krit.}/{Miből látszik, hogy kész?\\[2pt]\itshape Given–When–Then\\forgatókönyvek},
+    4/peKiemel/{EARS-követelmény}/{Mit tegyen pontosan?\\[2pt]\itshape REQ-012: Amikor\\a szervező beküldi …,\\a rendszer …},
+    5/peZold/{Automatikus teszt}/{Hogyan ellenőrizzük?\\[2pt]\itshape tests/test\_bekuldes.py\\::test\_req\_012}} {
+    \node[l] (b\i) at ({(\i-1)*\xs},0) {\t};
+    \node[h=\c, anchor=south] (f\i) at (b\i.north) {\h};
+  }
+  \foreach \a/\b in {1/2,2/3,3/4,4/5} \draw[nyil] (b\a) -- (b\b);
+  \draw[nyilv, szaggatott, {Stealth[length=2mm]}-{Stealth[length=2mm]}] ($(b2.south)+(0,-0.15)$) -- ++(0,-0.55) -| node[pos=0.25, below, font=\scriptsize, text=peSzurke] {nyomon követhetőség: minden követelménynek van azonosítója, és mindkét irányban követhető} ($(b5.south)+(0,-0.15)$);
+  \draw[nyilv] ($(f1.north west)+(0,0.35)$) -- ($(f5.north east)+(0,0.35)$);
+  \node[font=\scriptsize\bfseries, text=peKek, anchor=south west] at ($(f1.north west)+(0,0.42)$) {absztrakt emberi szándék};
+  \node[font=\scriptsize\bfseries, text=peZold, anchor=south east] at ($(f5.north east)+(0,0.42)$) {konkrét, gépileg ellenőrizhető};
+\end{tikzpicture}
+\end{document}

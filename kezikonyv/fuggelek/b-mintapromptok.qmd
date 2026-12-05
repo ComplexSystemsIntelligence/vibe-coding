@@ -1,0 +1,53 @@
+# Mintapromptok {#sec-mintapromptok}
+
+A gyűjtemény a fejezetekben szereplő promptokat egészíti ki. A szögletes zárójeles részeket a konkrét feladattal kell kitölteni. Minden prompt négy elemet tartalmaz: a hatókört, a forrást, a mintát és az ellenőrzést. A csapat bevált változatait érdemes skillként rögzíteni ([-@sec-halado]. fejezet).
+
+## Követelmény és specifikáció
+
+::: {.prompt title="Interjúból specifikáció"}
+Szeretném elkészíteni: [leírás]. Interjúztass végig az AskUserQuestion eszközzel, egyszerre legfeljebb négy kérdéssel, amíg meg tudod írni a specifikációt. Utána írd meg a `specs/[azonosító]/SPEC.md` fájlt a \@docs/templates/SPEC.md sablon szerint. Amire nem kaptál választ, az a Nyitott kérdések közé kerüljön. Ne írj kódot.
+:::
+
+::: {.prompt title="User storyból elfogadási kritériumok"}
+Olvasd be a [#123] jegyet (`gh issue view 123`). Fogalmazz belőle 3–7 elfogadási kritériumot Given–When–Then formában, és jelöld, melyik milyen automatikus teszttel ellenőrizhető. A hiányzó információt kérdésként gyűjtsd ki; ne találj ki üzleti szabályt.
+:::
+
+::: {.prompt title="Követelmények EARS-mintára hozása"}
+Írd át a \@specs/[azonosító]/SPEC.md funkcionális követelményeit EARS-mintákra (általános, amikor, amíg, ha–akkor, ahol). Minden követelmény egyetlen, ellenőrizhető állítás legyen. A végén készíts táblázatot: követelmény → elfogadási kritérium → (később) tesztfájl.
+:::
+
+::: {.prompt title="Hiányzó szélső esetek"}
+Olvasd el a \@specs/[azonosító]/SPEC.md fájlt. Sorold fel azokat a szélső eseteket és hibahelyzeteket, amelyeket nem kezel (üres bemenet, egyidejű módosítás, jogosultság hiánya, időtúllépés, részleges hiba). Mindegyikhez javasolj EARS-mintás követelményt, de csak javaslatként: a döntés az enyém.
+:::
+
+::: {.prompt title="Nem funkcionális követelmények számszerűsítése"}
+A specifikációban ez áll: „[homályos minőségi elvárás]”. Alakítsd mérhető követelménnyé (percentilis válaszidő adott terhelés mellett, hozzáférhetőségi szint, hitelesítési elvárás), és jelöld, melyik értéket kell a termékgazdával egyeztetni.
+:::
+
+::: {.prompt title="Prototípusból specifikáció"}
+A `prototipus/` mappában egy felfedező prototípus van. Csak olvasva derítsd fel, milyen viselkedést valósít meg, és írj belőle SPEC.md-vázlatot a sablon szerint. Külön szakaszban sorold fel azokat a döntéseket, amelyeket a prototípus kimondatlanul hozott meg (jogosultság, adatkezelés, hibakezelés), kérdésként a termékgazdának.
+:::
+
+## Tervezés
+
+::: {.prompt title="Terv a specifikációból"}
+[plan mód] Olvasd el a \@specs/[azonosító]/SPEC.md fájlt, és derítsd fel a kapcsolódó kódot. Készíts PLAN.md-t és TASKS.md-t a sablon szerint: minden lépés legfeljebb egyórás, önállóan tesztelhető, és hivatkozik a REQ-azonosítókra. Vázolj két alternatívát, és ne válassz helyettem; mondd meg, milyen információ döntené el a kérdést.
+:::
+
+::: {.prompt title="ADR-tervezet"}
+Írj ADR-tervezetet a \@docs/templates/ADR.md szerint arról, hogy [megoldás]-t választjuk [alternatíva] helyett. A kontextusba a kódbázis valós korlátai kerüljenek, hivatkozással. Töltsd ki az MI-közreműködés mezőt.
+:::
+
+## Megvalósítás és ellenőrzés
+
+::: {.prompt title="Egy lépés tesztvezérelten"}
+Vedd a \@specs/[azonosító]/TASKS.md következő nyitott lépését. Először írd meg a bukó tesztet, futtasd, mutasd a kimenetét, és állj meg: a tesztet nekem kell jóváhagynom. Jóváhagyás után írd meg a legkisebb kódot, amely zöldre váltja, majd szervezd át. A tesztet a kódhoz igazítani tilos.
+:::
+
+::: {.prompt title="Átnézés a specifikáció ellen"}
+Egy alágenssel nézesd át a jelenlegi ág változtatásait a \@specs/[azonosító]/SPEC.md ellen: minden követelmény megvalósult-e, a felsorolt szélső eseteknek van-e tesztje, van-e hatókörön kívüli változtatás. Csak a helyességet érintő hiányokat jelezze, a stílust ne.
+:::
+
+::: {.prompt title="Bizonyíték állítás helyett"}
+Mielőtt késznek nyilvánítod, futtasd a `make lint test-api test-web` parancsot, és mutasd a kimenet utolsó sorait. Ha valami bukik, javítsd, és futtasd újra.
+:::

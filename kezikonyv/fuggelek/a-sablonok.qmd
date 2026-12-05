@@ -1,0 +1,131 @@
+# Sablonok {#sec-sablonok}
+
+A függelék a könyvben használt munkadokumentumok sablonjait tartalmazza. Ugyanezek a fájlok a fejlesztői készlet pluginban (`templates/`) és a mintaprojekt tárolójában (`docs/templates/`) is megtalálhatók, így az ágens hivatkozással (`@docs/templates/SPEC.md`) be tudja tölteni őket.
+
+## CLAUDE.md {#sec-sablon-claudemd}
+
+A CLAUDE.md minden munkamenetbe betöltődik, ezért csak azt tartalmazza, amit az ágens a kódból nem tud kiolvasni: parancsokat, a megszokottól eltérő konvenciókat és a buktatókat. Cél: 200 sor alatt.
+
+```markdown
+# Rendezvénynaptár
+Egyetemi rendezvénynaptár: FastAPI + PostgreSQL backend, React + TypeScript frontend.
+Részletek: @README.md · Architektúra: @docs/architektura.md · Alapelvek: @docs/alapelvek.md
+
+## Parancsok
+- Fejlesztői környezet: `make dev-up` (PostgreSQL konténerben)
+- Backend tesztek: `make test-api` · egy fájl: `uv run pytest tests/api/test_x.py`
+- Frontend tesztek: `make test-web` · végponttól végpontig: `make e2e`
+- Kódelemzés és típus: `make lint` — minden változtatássorozat után futtasd
+
+## Munkarend
+- Új funkció előtt: specs/<id>/SPEC.md és PLAN.md (/fejlesztoi-keszlet:spec-interview)
+- Kis lépések; lépésenként zöld teszt és commit; Conventional Commits REQ-hivatkozással
+- Ág: feature/<id>-<rovid-nev>; a main ágra közvetlenül soha
+- Pull request előtt: /fejlesztoi-keszlet:pr-ready
+
+## Konvenciók (csak az eltérések)
+- Backend: szolgáltatásréteg az app/services/ alatt; útvonalban nincs üzleti logika
+- Személyes adat (név, e-mail) soha nem kerül naplóba
+
+## Buktatók
+- A web/src/api/gen/ generált kód, ne szerkeszd (`make api-client`)
+- Időpontok: tárolás UTC-ben, megjelenítés Europe/Budapest zónában
+
+## SPEC.md {#sec-sablon-spec}
+
+A specifikáció a *mit és miért* kérdésére felel ([-@sec-spec-dokumentum]. szakasz). A szögletes zárójeles betű a MoSCoW-prioritás: M (must), S (should), C (could); a *won't* tételek a Nem cél szakaszba kerülnek.
+
+````markdown
+# SPEC <azonosító>: <cím>
+Állapot: tervezet | jóváhagyva (J1) · Jóváhagyta: <név, dátum>
+Kockázati osztály: R0 | R1 | R2 · Kapcsolódó jegy: <#szám>
+
+## 1. Cél és üzleti indoklás
+<Egy bekezdés: mi a probléma, kinek, mi javul. Mérhető cél, ha van.>
+
+## 2. Hatókör
+## 3. Nem cél (ebben a körben)
+
+## 4. Szereplők és forgatókönyvek
+<Szerepkörök; a fő felhasználói utak röviden.>
+
+## 5. Funkcionális követelmények (EARS, MoSCoW)
+- REQ-001 [M] A rendszer <mindig érvényes viselkedés>.
+- REQ-002 [M] Amikor <esemény>, a rendszer <válasz>.
+- REQ-003 [S] Amíg <állapot>, a rendszer <viselkedés>.
+- REQ-004 [M] Ha <nem kívánt helyzet>, akkor a rendszer <válasz>.
+- REQ-005 [C] Ahol <opcionális funkció>, a rendszer <viselkedés>.
+
+## 6. Elfogadási kritériumok (Given–When–Then, REQ-hivatkozással)
+- AC-001a (REQ-001) Adott …; amikor …; akkor …
+
+## 7. Nem funkcionális követelmények (számszerűen)
+- NFR-01 Teljesítmény: …
+- NFR-02 Hozzáférhetőség: …
+- NFR-03 Biztonság és adatvédelem: …
+
+## 8. Érintett komponensek és interfészek
+## 9. Nyitott kérdések (felelőssel)
+- K-01 <kérdés> — felelős: <név/szerep> — mi függ tőle: <REQ>
+
+## 10. Végponttól végpontig ellenőrzés
+1. <pontos parancs vagy lépés, és a várt eredmény>
+````
+
+## PLAN.md és TASKS.md {#sec-sablon-plan}
+
+A terv a *hogyan* kérdésére felel; az ágens plan módban, a kód felderítése után javasolja, a vezető fejlesztő hagyja jóvá (J2). A feladatlista a terv lépésbontása.
+
+```markdown
+# PLAN <azonosító>
+Állapot: tervezet | jóváhagyva (J2)
+
+## Megközelítés
+<A választott megoldás; az elvetett alternatívák egy-egy mondatban; ADR: docs/adr/NNNN-*.md>
+
+## Érintett fájlok és interfészek
+## Lépések
+<Mindegyik: cél, érintett fájlok, teszt, REQ-hivatkozás; legfeljebb kb. egyórás, önállóan tesztelhető.>
+## Tesztstratégia (egység / integráció / végponttól végpontig)
+## Kockázatok és visszaállítás
+```
+
+```markdown
+# TASKS <azonosító>
+- [ ] 1. <lépés> (REQ-001) — teszt: tests/...
+- [ ] 2. <lépés> (REQ-002, REQ-003) — teszt: tests/...
+```
+
+## Architekturális döntésnapló (ADR) {#sec-sablon-adr}
+
+```markdown
+# ADR-NNNN: <a döntés címe>
+Dátum: … · Állapot: javasolt | elfogadott | felváltva (ADR-XXXX)
+
+## Kontextus
+## Döntés
+## Megfontolt alternatívák
+## Következmények
+## MI-közreműködés
+<A tervezetet Claude Code készítette / ember írta; ki nézte át és hagyta jóvá.>
+```
+
+## Pull request leírása {#sec-sablon-pr}
+
+```markdown
+## Mit és miért
+<Egy-két mondat; hivatkozás: specs/<azonosító>/SPEC.md>
+
+## Követelmény–teszt lefedettség
+| Követelmény | Teszt | Állapot |
+|---|---|---|
+| REQ-010 | tests/api/test_bekuldes.py::test_req_010 | zöld |
+
+## Ellenőrzés
+- [ ] make lint, make test-api, make test-web zöld (kimenet a CI-ben)
+- [ ] független átnézés a SPEC ellen (alágens), a jelzett hiányok kezelve
+- [ ] nincs hatókörön kívüli változtatás
+
+## MI-közreműködés
+<Mely részeket készítette ágens; ki nézte át.>
+```

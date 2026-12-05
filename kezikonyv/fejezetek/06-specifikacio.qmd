@@ -1,0 +1,348 @@
+# Követelmény és specifikáció: amit az ágensnek tudnia kell {#sec-specifikacio}
+
+![](../abrak/gen/terkep-06.svg){width=100%}
+
+Kedd délután egy intézeti titkárság munkatársa ennyit ír be egy kódolóágensnek: „Készíts egy rendezvénynaptárt az egyetemnek.” Húsz perc múlva működő webalkalmazás fut a gépén, színes havi nézettel, rendezvényfelvétellel, sőt egy szűrővel is a karokra. Másnap reggel megmutatja a kommunikációs irodának. Az első kérdés: „És ki hagyja jóvá, mielőtt kikerül a honlapra?” A második: „Hol jelzi a szervező, hogy fotóst és sajtóközleményt kér?” A harmadik: „Ki láthatja a belső, csak munkatársaknak szóló eseményeket?” Az alkalmazásban egyikre sincs válasz. Pontosabban van: az ágens mindhárom kérdést eldöntötte. Bárki közzétehet, médiaigény nincs, minden esemény nyilvános. Senki nem kérdezte meg, ezért a modell azt választotta, ami a leggyakoribb mintának tűnt.
+
+Ez a fejezet arról szól, hogyan lehet elkerülni, hogy az ágens találja ki helyettünk, mit kell építeni. A kód előállítása az MI-ágensekkel olcsóvá vált, a szándék pontos megfogalmazása viszont nem. A követelmény és a specifikáció ezért ma nem a bürokrácia terméke, hanem a fejlesztő legerősebb irányítóeszköze. Ebből érti meg az ágens, mi a feladat, ebből derül ki, mikor van kész, és ehhez viszonyítva lehet a végén ellenőrizni az eredményt.
+
+::: {.cel}
+A fejezet végére képes leszel
+
+- megmagyarázni, miért a specifikáció az ágenses fejlesztés elsődleges irányítóeszköze, és elhelyezni a saját munkádat a vibe coding és a specifikáció-vezérelt fejlesztés közötti skálán;
+- az üzleti célból felhasználói történetet, elfogadási kritériumot és azonosítóval ellátott, ellenőrizhető követelményt levezetni, és a láncot a tesztekig nyomon követni;
+- követelményt írni az EARS-minták és a Given–When–Then forma szerint, és felismerni a homályos, nem tesztelhető megfogalmazást;
+- MI-ágenssel specifikációt készíteni interjúmódszerrel, és megszervezni a független ellenőrzését;
+- a kockázattal arányos mélységű SPEC.md-t összeállítani, és élő dokumentumként kezelni a fejlesztés során;
+- elkészíteni a rendezvénynaptár mintaprojekt első specifikációját.
+:::
+
+A fejezet öt lépésben halad. Először azt nézzük meg, miért lett a specifikáció a figyelem középpontjában az MI-ágensek korában, és milyen változatai vannak a specifikáció-vezérelt fejlesztésnek ([-@sec-spec-miert]. szakasz). Ezután összefoglaljuk a követelménymérnökség eszköztárát, amelyet évtizedes tapasztalat csiszolt ki, és amely ma is a jó specifikáció alapja ([-@sec-spec-alapok]. szakasz). A harmadik részben azt vizsgáljuk, mit tud és mit nem tud a nyelvi modell ebben a munkában, és milyen munkamódok váltak be ([-@sec-spec-agenssel]. szakasz). A negyedik rész a SPEC.md felépítését, mélységét és életét írja le ([-@sec-spec-dokumentum]. szakasz). Végül mindezt a mintaprojekten, a rendezvénynaptáron alkalmazzuk ([-@sec-spec-rendezveny]. szakasz).
+
+## Miért a specifikáció a legfontosabb irányítóeszköz? {#sec-spec-miert}
+
+Ebben a szakaszban azt tisztázzuk, mi változott a követelmények szerepében, amikor a kódot egyre nagyobb részben ágens írja, és milyen szinteken lehet a specifikációt a munkába beépíteni.
+
+### Az ágens kitölti a hézagokat
+
+Andrej Karpathy 2025 februárjában nevezte el *vibe codingnak* azt a munkamódot, amelyben a fejlesztő természetes nyelven irányít, a generált kódot már nem olvassa, és ha valami nem működik, egyszerűen újra próbálkozik [@karpathy2025vibe]. Felfedező munkára, gyors prototípusra, egyszeri saját eszközre ez a munkamód ma is hasznos (lásd [-@sec-vibe]. fejezet). A korlátja azonban pontosan az, amit a nyitó történet mutat: ha a kérésből hiányzik egy döntés, a modell nem áll meg, hanem a tanult minták alapján dönt. A döntés magabiztos és következetes, csak éppen nem a miénk.
+
+A nyelvi modell a megadott kontextusból és a tanult mintákból dolgozik ([-@sec-modell]. fejezet). Ami nincs a kontextusban, azt a legvalószínűbb folytatással pótolja. Egy rövid kérés („rendezvénynaptár”) mögött több tucat ki nem mondott döntés áll: kik a felhasználók, milyen szerepkörök vannak, mi a jóváhagyás menete, mi nyilvános, mi történik ütközéskor, hogyan jelenik meg az esemény a honlapon. A specifikáció ezeket a döntéseket teszi láthatóvá, mielőtt a kódban rejtve rögzülnének.
+
+A Claude Code dokumentációja ugyanezt az elvet fogalmazza meg a gyakorlat nyelvén. Ha még nem tudjuk pontosan, mit akarunk, ne próbáljuk meg egyetlen promptba sűríteni, hanem kérjük meg az ágenst, hogy kérdezzen ki minket addig, amíg meg tudja írni a specifikációt, és írja azt egy SPEC.md fájlba. Az építést utána új munkamenetben érdemes indítani, tiszta kontextussal és írásban rögzített „kész” fogalommal; ugyanez a fájl lesz a végén az átnézés mércéje is [@anthropic2026bestpractices].
+
+::: {.fogalom title="Követelmény, specifikáció"}
+A **követelmény** egy érintett igénye vagy a rendszerrel szemben támasztott feltétel, amelynek teljesülése ellenőrizhető [@iso29148]. A **specifikáció** a követelmények rendezett, jóváhagyott leírása, amelyből tervet és teszteket lehet készíteni. Az ágenses munkában a specifikáció az ember és az ágens közös szerződése: ez mondja meg, mit kell elkészíteni, mit nem, és miből látszik, hogy kész.
+:::
+
+### A specifikáció-vezérelt fejlesztés három szintje
+
+2025 második felében több eszköz is a specifikációt tette a fejlesztés középpontjába. Az AWS Kiro követelmény-, terv- és feladatfájlokra bontja a munkát, a GitHub Spec Kit pedig egy projektszintű „alkotmányból” kiindulva parancsok sorozatával vezet végig a specifikáción, a terven, a feladatokon és a megvalósításon [@speckit2026]. Birgitta Böckeler a Thoughtworks részéről három, egymásra épülő szintet különböztetett meg ([-@fig-sdd-spektrum]. ábra) [@bockeler2025sdd]:
+
+- **spec-first:** a feladat előtt gondosan megírt specifikáció irányítja az ágenst, utána azonban elavulhat;
+- **spec-anchored:** a specifikáció a feladat után is megmarad, a funkcióval együtt változik, és ehhez igazodik a karbantartás;
+- **spec-as-source:** az ember csak a specifikációt szerkeszti, a kódot nem, az teljes egészében generált.
+
+![A szándék rögzítésének skálája a vibe codingtól a spec-as-source megközelítésig. A könyv a spec-anchored szintet ajánlja: a specifikáció a kóddal együtt él, és a tesztek kötik a kettőt össze.](../abrak/gen/sdd-spektrum.svg){#fig-sdd-spektrum width=100%}
+
+Böckeler egy fontos különbségtételt is bevezetett. A **specifikáció** egy adott funkció létrehozására vagy módosítására szóló, viselkedést leíró dokumentum. Az **állandó projektkontextus** ezzel szemben minden munkamenetre érvényes: ide tartoznak a szabályfájlok (Claude Code-ban a CLAUDE.md), az architektúra rövid leírása és a termék általános bemutatása [@bockeler2025sdd]. A kettőt nem érdemes összemosni: a CLAUDE.md-be nem kerül funkcióleírás, a SPEC.md-be pedig nem kerülnek a mindig érvényes építési és tesztelési parancsok.
+
+A Thoughtworks Technology Radar 2025 novemberében a specifikáció-vezérelt fejlesztést a „vizsgáld meg” (*assess*) kategóriába sorolta: ígéretesnek tartja, de figyelmeztet, hogy a munkafolyamatok még erősen véleményvezéreltek, és egyes eszközök nehezen átnézhető, hosszú specifikációkat állítanak elő [@thoughtworks2025sdd]. Böckeler is beszámol arról, hogy az egyik eszköz egy kis hibajavításból négy felhasználói történetet és tizenhat elfogadási kritériumot generált, és hogy az ágens időnként figyelmen kívül hagyta a specifikáció egyes részeit [@bockeler2025sdd]. Ebből két következtetést vonunk le. Az egyik, hogy **a specifikáció mélysége a kockázattal arányos legyen** ([-@sec-spec-dokumentum]. szakasz). A másik, hogy a specifikáció önmagában nem biztosíték: **a betartását ellenőrizni kell**, tesztekkel és független átnézéssel.
+
+::: {.kitekintes title="Nem új gondolat, csak új a súlya"}
+A „először a specifikáció” elve nem az MI-korszak találmánya: a tesztvezérelt és a viselkedésvezérelt fejlesztés évek óta ezt képviseli [@north2006bdd; @adzic2011sbe]. Ami megváltozott, az az arány. Amikor a kód előállítása perceket vesz igénybe, a szűk keresztmetszet a szándék pontos megfogalmazása és az eredmény ellenőrzése lesz [@piskala2026sdd].
+:::
+
+## A követelménymérnökség eszköztára {#sec-spec-alapok}
+
+Ebben a szakaszban azokat a bevált fogalmakat és formákat foglaljuk össze, amelyekre az ágenssel készített specifikáció is épül: a követelmények szintjeit és fajtáit, a felhasználói történetet, az elfogadási kritériumot, az EARS-mintákat és a jó követelmény ismérveit.
+
+### A szándéktól a tesztig: a követelmények szintjei
+
+Egy jól felépített specifikációban minden állítás visszavezethető egy üzleti célra, és előre vezethető egy ellenőrzésig ([-@fig-spec-szintek]. ábra). A lánc öt eleme:
+
+1. **Üzleti cél:** miért kell a rendszer? Mi javul, ha elkészül?
+2. **Felhasználói történet** (*user story*): ki, mit, miért szeretne?
+3. **Elfogadási kritérium:** milyen konkrét forgatókönyvekből látszik, hogy a történet teljesül?
+4. **Rendszerkövetelmény:** pontosan mit tegyen a rendszer, egyértelmű, egyetlen állítást tartalmazó mondatban, azonosítóval.
+5. **Ellenőrzés:** az automatikus teszt vagy a kézi ellenőrzési lépés, amely a követelményt igazolja.
+
+![A követelmények lánca az üzleti céltól az automatikus tesztig. Az azonosítók miatt a lánc mindkét irányban követhető: egy tesztről kideríthető, melyik követelményt igazolja, egy követelményről pedig, hogy van-e már tesztje.](../abrak/gen/spec-szintek.svg){#fig-spec-szintek width=100%}
+
+Ezt a kétirányú kapcsolatot **nyomon követhetőségnek** (*traceability*) nevezzük. Az ágenses munkában különösen értékes: a specifikáció szerinti átnézésnél az ágens és az ember is végig tudja járni, hogy minden követelménynek van-e megvalósítása és tesztje, és nincs-e olyan kód, amely egyetlen követelményhez sem tartozik.
+
+### Funkcionális és nem funkcionális követelmények
+
+A **funkcionális követelmény** azt írja le, mit csinál a rendszer: milyen bemenetre milyen viselkedéssel válaszol. A **nem funkcionális** (minőségi) **követelmény** azt, hogy milyen minőségben: milyen gyorsan, milyen megbízhatóan, kinek hozzáférhetően, milyen biztonsággal. A kettő közül az ágensek a nem funkcionálisakat hagyják ki a leggyakrabban, mert a kérésben ritkán szerepelnek, a kód pedig nélkülük is „működik”.
+
+A nem funkcionális követelmény csak akkor ellenőrizhető, ha **számszerű**. „Legyen gyors” helyett: „a havi naptárnézet a 95. percentilisben 500 ms alatt töltődjön be 2000 rendezvény mellett”. „Legyen akadálymentes” helyett: „a nyilvános felület feleljen meg a WCAG 2.2 AA szintjének” [@wcag22]. A számok kezdetben becslések lehetnek; a lényeg, hogy legyen mihez mérni, és a termékgazda tudatosan döntsön róluk.
+
+### Felhasználói történet és elfogadási kritérium
+
+A felhasználói történet egy-két mondatos, a felhasználó szemszögéből írt igény, jellemzően a „*szerepként* szeretném *a képességet*, hogy *az érték*” formában [@cohn2004user]. Nem a teljes követelmény, hanem egy beszélgetés kiindulópontja. Bill Wake INVEST-betűszava hat ismérvet ad a jó történethez: legyen független (*independent*), megtárgyalható (*negotiable*), értéket adó (*valuable*), becsülhető (*estimable*), kicsi (*small*) és tesztelhető (*testable*) [@wake2003invest]. Jeff Patton történettérképe (*story mapping*) abban segít, hogy a sok kis történet ne veszítse el a nagy képet: a felhasználó útja vízszintesen, a prioritás függőlegesen rendezi őket [@patton2014story].
+
+Az elfogadási kritérium a történetet konkrét, ellenőrizhető forgatókönyvekre bontja. A viselkedésvezérelt fejlesztés (BDD) Given–When–Then formája háromrészes: adott kiinduló állapot, egy esemény, és a várt eredmény [@north2006bdd]. Gojko Adzic ezt a gyakorlatot *példákkal való specifikációnak* nevezte: a csapat konkrét példákon keresztül egyezik meg a követelményekben, és ezek a példák válnak automatikus tesztekké [@adzic2011sbe].
+
+::: {.pelda title="Felhasználói történet és elfogadási kritériumok"}
+**Történet.** Szervezőként be szeretném küldeni a rendezvényemet jóváhagyásra, hogy a jóváhagyás után megjelenjen az egyetemi naptárban.
+
+**Elfogadási kritériumok** (Given–When–Then):
+
+- *Adott* egy piszkozat állapotú rendezvény minden kötelező adattal, *amikor* a szervező beküldi, *akkor* az állapota „beküldött” lesz, és az egység jóváhagyói értesítést kapnak.
+- *Adott* egy piszkozat, amelyből hiányzik a helyszín, *amikor* a szervező beküldi, *akkor* a rendszer nem fogadja el, és megnevezi a hiányzó mezőt.
+- *Adott* egy beküldött rendezvény, *amikor* a szervező módosítani próbálja az időpontot, *akkor* a rendszer ezt nem engedi, és jelzi, hogy előbb vissza kell vonnia a beküldést.
+:::
+
+### Követelmények EARS-mintákkal
+
+A természetes nyelvű követelmény legnagyobb ellensége a kétértelműség, a túlzott összetettség és a homályosság. Az EARS (*Easy Approach to Requirements Syntax*) a Rolls-Royce-nál kidolgozott, kis szabálykészlet, amelyet hajtóműszabályozó rendszer követelményeinek megfogalmazásához fejlesztettek ki [@mavin2009ears]. Alapgondolata, hogy minden követelmény néhány egyszerű mondatsablon egyikébe illeszthető, és ez önmagában kiszűri a gyakori hibák nagy részét. A módszer azóta széles körben elterjedt, és a specifikáció-vezérelt eszközök egy része is ezt használja az elfogadási kritériumokhoz. A [-@tbl-ears]. táblázat az öt alapmintát mutatja a rendezvénynaptár példáin; a mintákat össze is lehet kapcsolni, például egy állapot és egy esemény együttes feltételéhez [@mavin2010bigears].
+
+| Minta | Sablon | Példa a rendezvénynaptárból |
+|:--|:--|:--|
+| Általános (*ubiquitous*) | A rendszer … | A rendszer minden rendezvényhez rögzíti a szervező szervezeti egységet és legalább egy felelőst. |
+| Eseményvezérelt (*when*) | Amikor …, a rendszer … | Amikor a szervező beküldi a rendezvényt, a rendszer „beküldött” állapotba teszi, és értesíti az egység jóváhagyóit. |
+| Állapotvezérelt (*while*) | Amíg …, a rendszer … | Amíg a rendezvény „beküldött” állapotú, a rendszer a szervezőnek csak a megjegyzés módosítását engedi. |
+| Nem kívánt viselkedés (*if–then*) | Ha …, akkor a rendszer … | Ha a jóváhagyó három munkanapon belül nem dönt, akkor a rendszer emlékeztetőt küld neki és az egységgazdának. |
+| Opcionális funkció (*where*) | Ahol …, a rendszer … | Ahol a rendezvényhez médiamegjelenést igényeltek, a rendszer felveszi az igényt a kommunikációs koordinátor feladatai közé. |
+
+: Az EARS öt alapmintája magyar megfogalmazásban, a mintaprojekt példáival {#tbl-ears}
+
+A magyar szövegben a sablonok kötőszavai (*amikor*, *amíg*, *ha … akkor*, *ahol*) jól visszaadják az eredeti angol mintákat. A kötelező erőt a jelen idejű kijelentő mód hordozza („a rendszer rögzíti”); a „kellene”, „lehetőleg”, „szükség esetén” típusú fordulatok a követelményből csak óhajt csinálnak. Az angol nyelvű specifikációkban a *shall* és *must* kulcsszavak jelentését az RFC 2119 rögzíti [@rfc2119].
+
+### Mitől jó egy követelmény?
+
+Az ISO/IEC/IEEE 29148:2018 szabvány a jól megfogalmazott egyedi követelmény ismérveit így sorolja fel: szükséges, megfelelő szintű, egyértelmű, teljes, egyetlen állítást tartalmaz, megvalósítható, ellenőrizhető, helyes és a szabályoknak megfelelő. A követelmények *halmazával* szemben ezen felül azt várja el, hogy teljes, ellentmondásmentes, megvalósítható, érthető és validálható legyen [@iso29148]. A gyakorlatban három kérdés szűri ki a hibák többségét:
+
+- **Ellenőrizhető?** Le tudnánk írni azt a tesztet, amely eldönti, teljesül-e? Ha nem, a követelmény homályos.
+- **Egyetlen állítás?** Ha a mondatban „és” vagy „valamint” köt össze két viselkedést, érdemes kettébontani: külön teszt, külön azonosító.
+- **Megoldás-semleges?** A követelmény a viselkedést írja le, nem a megvalósítást. „A rendszer Redis-gyorsítótárat használ” tervezési döntés, a helye a PLAN.md vagy egy architekturális döntésnapló ([-@sec-architektura]. fejezet).
+
+A homályos kifejezéseknek jól ismert listája van: *gyors*, *egyszerű*, *felhasználóbarát*, *rugalmas*, *biztonságos*, *megfelelő*, *szükség szerint*, *stb.*, *lehetőleg*, *általában*. Pohl és Rupp tankönyve részletesen tárgyalja, hogyan lehet ezeket mérhető állítássá alakítani [@pohl2015re]. A gyakorlati útmutató követelményműhely-alkalmazása ezeket automatikusan jelöli.
+
+### Prioritás és hatókör
+
+Minden specifikáció legfontosabb, mégis legtöbbször hiányzó része a **nem-célok** listája: amit ebben a körben szándékosan nem építünk meg. Az ágensek hajlamosak a hatókört kiterjeszteni, és „ha már ott vagyunk” alapon olyan funkciókat is elkészíteni, amelyeket senki nem kért. A kimondott nem-cél ez ellen véd, és az átnézésnél is mérce.
+
+A prioritás rögzítésére a MoSCoW-módszer terjedt el: *must have*, *should have*, *could have*, *won't have this time* [@clegg1994moscow]. Az utolsó kategória éppen a nem-célok listája. Az első kiadásba csak a „must” követelmények kerülnek; a többi a következő iterációk anyaga.
+
+## Specifikáció MI-ágenssel {#sec-spec-agenssel}
+
+Ebben a szakaszban azt vizsgáljuk, mire képes a nyelvi modell a követelmények feltárásában és megfogalmazásában, milyen munkamódok váltak be a gyakorlatban, és hogyan kell kérdezni, illetve kérdeztetni.
+
+### Mit mutatnak a kutatások?
+
+A nyelvi modellek követelménymérnöki alkalmazásáról 2024–2025-ben több szisztematikus irodalmi áttekintés is megjelent. Zadenoori és szerzőtársai 74, 2023 és 2024 között publikált elsődleges tanulmányt elemeztek. Azt találták, hogy a kutatások többsége a követelmények feltárására és validálására használja a modelleket, szemben a korábbi korszakkal, amikor a hibakeresés és az osztályozás dominált [@zadenoori2025llm4re]. Cheng és szerzőtársai 105 cikk alapján ugyancsak a korai fázisok, a feltárás és az elemzés túlsúlyát állapították meg, és kiemelték a megbízhatóság, az ellenőrizhetőség és a szakterületi tudás hiányából fakadó kihívásokat [@cheng2024genai4re]. Hemmat és szerzőtársai áttekintése szintén a követelményspecifikáció és -elemzés növekvő szerepét mutatja [@hemmat2025llmre].
+
+Egy kontrollált összehasonlításban Krishna és szerzőtársai egy egyetemi klubkezelő rendszer követelményspecifikációját készíttették el GPT-4-gyel és CodeLlamával, és nyolc szempont szerint vetették össze emberi viszonyítási alapokkal. Eredményük szerint a modellek kezdő szoftvermérnök szintjén teljes és következetes vázlatot adtak, és érdemi időt takarítottak meg; a modellek a meglévő követelménydokumentumok hibáinak felismerésében és javításában is használhatónak bizonyultak [@krishna2024srs]. Vogelsang és Fischbach módszertani útmutatója arra figyelmeztet, hogy a modellt mindig a konkrét feladathoz kell megválasztani és illeszteni, és az eredményt szisztematikusan értékelni kell [@vogelsang2024guideline].
+
+A kutatások és a gyakorlati tapasztalat ugyanabba az irányba mutat: **a modell jó kérdező, gyors vázlatíró és figyelmes hibakereső, de nem ismeri a szervezet valós szabályait.** Amit nem mondtunk el neki, azt a legvalószínűbb mintával pótolja. Ezért az ágenssel készült specifikációban a kitalált üzleti szabály a legsúlyosabb hiba.
+
+### Négy bevált munkamód
+
+A feladat jellegétől függően négyféleképpen érdemes a specifikációt az ágenssel elkészíteni.
+
+1. **Interjú után az ágens ír.** Nagyobb vagy kevéssé ismert funkciónál az ágens kérdez, mi válaszolunk, majd a válaszokból a csapat sablonja szerint megírja a SPEC.md tervezetét. Ez az alapértelmezett munkamód, a folyamatát a [-@fig-spec-interju]. ábra mutatja.
+2. **Az ember ír, az ágens hiányt keres.** Jól ismert területen gyorsabb, ha a fejlesztő vagy a termékgazda maga írja meg a vázlatot, az ágens pedig szélső eseteket, ellentmondásokat, nem tesztelhető állításokat és hiányzó nem funkcionális követelményeket keres benne.
+3. **Jegyből tervezet.** Kisebb feladatnál az ágens a jegykezelőből (GitHub Issues, Jira) olvassa be a leírást, és elfogadási kritériumokat javasol hozzá. A hiányzó információt kérdésként gyűjti ki, nem találja ki.
+4. **Prototípusból visszafejtett specifikáció.** Ha a felfedező fázisban vibe codinggal készült egy prototípus, és a csapat úgy dönt, hogy termék lesz belőle, az ágens a prototípus viselkedéséből specifikációt vázol, amelyet a termékgazda kiegészít és jóváhagy. A prototípus kódja ezután legfeljebb mintaként szolgál; a termék a jóváhagyott specifikációból épül ([-@sec-vibe]. fejezet).
+
+![Az interjúmódszer folyamata. Az ágens felderít, kérdez és vázlatot ír; a döntés, a szerkesztés és a jóváhagyás az emberé. A megvalósítás új munkamenetben indul, a jóváhagyott specifikációból.](../abrak/gen/spec-interju-folyamat.svg){#fig-spec-interju width=100%}
+
+### Jó kérdések, rossz kérdések
+
+Az interjú értéke a kérdések minőségén múlik. A rossz kérdésre mindig ugyanaz a válasz („Fontos a biztonság?” — „Igen.”), ezért nem visz előre. A jó kérdés választás elé állít, és következménye van a tervre. A Claude Code AskUserQuestion eszköze feleletválasztós kérdéseket tesz fel, amelyekhez mindig saját válasz is írható; érdemes egyszerre legfeljebb három-négy kérdést feltenni, és a nyilvánvalókat kihagyni.
+
+| Terület | Gyenge kérdés | Erős kérdés |
+|:--|:--|:--|
+| Szerepkörök | Kik használják a rendszert? | Ki teheti közzé a rendezvényt: (a) bármely szervező, (b) csak az egység jóváhagyója, (c) a kommunikációs iroda? |
+| Állapotok | Kell-e jóváhagyás? | Ha a jóváhagyó elutasít, a rendezvény (a) törlődik, (b) piszkozatba kerül vissza indoklással, (c) archiválódik? |
+| Szélső eset | Mi van, ha ütközik? | Két rendezvény ugyanarra a teremre és időre: (a) a rendszer megakadályozza, (b) figyelmeztet, de engedi, (c) nem kezeli, mert a teremfoglalás másik rendszer? |
+| Adatvédelem | Kell-e GDPR? | A felelős neve és e-mail-címe megjelenhet-e a nyilvános naptárban, vagy csak a belsőben? |
+| Hatókör | Mi legyen még benne? | A teremfoglalás és a regisztráció a résztvevőknek ebben a körben nem cél. Egyetértesz? |
+
+: Gyenge és erős interjúkérdések a rendezvénynaptár példáján {#tbl-kerdesek}
+
+::: {.prompt title="Specifikációs interjú"}
+Szeretném elkészíteni: [rövid leírás, jegyszám]. Interjúztass végig részletesen az AskUserQuestion eszközzel, egyszerre legfeljebb négy kérdéssel.
+
+Kérdezz a felhasználókról és szerepkörökről, az állapotokról és a jóváhagyási menetről, a szélső esetekről és a hibakezelésről, az adatokról és az adatvédelemről, a teljesítményről és a hozzáférhetőségről, valamint arról, mi nem tartozik a hatókörbe. A nyilvánvaló kérdéseket hagyd ki, a nehéz döntéseket ásd ki.
+
+Ha mindent lefedtünk, írd meg a specifikációt a `specs/[azonosító]/SPEC.md` fájlba a \@docs/templates/SPEC.md sablon szerint. Ne találj ki üzleti szabályt: amire nem kaptál választ, az a Nyitott kérdések közé kerüljön. Ne írj kódot.
+:::
+
+### A specifikáció független ellenőrzése
+
+Aki a specifikációt írta, nehezen veszi észre a saját hiányait; ez az ágensre is igaz, mert a munkamenet kontextusában ott vannak a saját korábbi feltevései. Ezért a vázlatot érdemes **friss kontextusú alágenssel** átnézetni, amely csak a SPEC.md-t és a sablont látja. A Claude Code dokumentációja ugyanezt javasolja a megvalósítás ellenőrzésére is: az alágens a változtatást a SPEC.md-hez mérje, nézze meg, hogy minden követelmény megvalósult-e és a felsorolt szélső eseteknek van-e tesztje, és csak a helyességet érintő hiányokat jelezze, a stílust ne [@anthropic2026bestpractices]. A „stílust hagyd ki” kitétel lényeges: az a bíráló, akitől hibákat kérnek, mindig talál valamit, és ha minden megjegyzését elfogadjuk, a specifikáció és a kód is fölöslegesen bonyolult lesz.
+
+::: {.prompt title="A specifikáció átnézése friss kontextusban"}
+Egy alágenssel nézesd át a \@specs/[azonosító]/SPEC.md fájlt. Az alágens csak ezt a fájlt és a \@docs/templates/SPEC.md sablont lássa. Ellenőrizze, hogy (1) minden követelménynek van-e azonosítója, és egyetlen, ellenőrizhető állítás-e; (2) minden követelményhez tartozik-e elfogadási kritérium; (3) a nem funkcionális követelmények számszerűek-e; (4) szerepelnek-e a nem-célok; (5) van-e egymásnak ellentmondó vagy kitaláltnak tűnő üzleti szabály. Csak a helyességet és a teljességet érintő hiányokat jelezze, a stílust ne. A válasz egy táblázat legyen: hely, probléma, javaslat.
+:::
+
+::: {.hiba title="A kitalált üzleti szabály"}
+Az ágens vázlatában ilyen mondat áll: „A rendezvényt legkésőbb 14 nappal a kezdés előtt be kell küldeni.” Senki nem mondta. Lehet, hogy jó szabály, de nem a modell dönti el. Minden olyan számot, határidőt, jogosultsági szabályt és kivételt, amelyet nem az érintettektől kaptunk, vagy a Nyitott kérdések közé kell tenni, vagy forrást kell hozzá megjelölni. Az átnézésnél ezeket kell elsőként keresni.
+:::
+
+## A SPEC.md: felépítés, mélység, élet {#sec-spec-dokumentum}
+
+Ebben a szakaszban a specifikációs dokumentum felépítését, a kockázattal arányos mélységét, a jóváhagyását és a fejlesztés közbeni változását írjuk le.
+
+### A dokumentum felépítése
+
+A könyv a funkciókat egy-egy `specs/<azonosító>/` mappában kezeli, három Markdown-fájllal: a SPEC.md a *mit és miért*, a PLAN.md a *hogyan*, a TASKS.md a *milyen sorrendben* kérdésére felel. A SPEC.md szakaszai ([-@sec-sablonok]. függelék):
+
+1. **Cél és üzleti indoklás** — egy bekezdés: mi a probléma, kinek, és mi javul.
+2. **Hatókör** és 3. **Nem cél** — mit szállítunk ebben a körben, és mit szándékosan nem.
+4. **Szereplők és forgatókönyvek** — a szerepkörök és a fő felhasználói utak.
+5. **Funkcionális követelmények** — azonosítóval (REQ-001, …), EARS-mintával, MoSCoW-prioritással.
+6. **Elfogadási kritériumok** — Given–When–Then formában, mindegyik egy vagy több REQ-azonosítóra hivatkozik.
+7. **Nem funkcionális követelmények** — számszerűen: teljesítmény, biztonság, adatvédelem, hozzáférhetőség.
+8. **Érintett komponensek és interfészek** — amennyire ismert; a részletes terv a PLAN.md dolga.
+9. **Nyitott kérdések** — kinek kell válaszolnia, és mi függ a választól.
+10. **Végponttól végpontig tartó ellenőrzés** — pontos lépések vagy parancsok, amelyekből kiderül, hogy a funkció kész.
+
+A Claude Code dokumentációja szerint a jól használható specifikáció önmagában megáll: megnevezi az érintett fájlokat és interfészeket, kimondja, mi esik a hatókörön kívül, és egy végponttól végpontig tartó ellenőrzési lépéssel zárul [@anthropic2026bestpractices]. Az utolsó szakasz az, amelyik a „késznek látszik” helyébe a „kész”-t teszi: ha az ágens tudja, mit kell lefuttatnia vagy megnéznie, a saját munkáját is ellenőrizni tudja.
+
+### A mélység a kockázattól függ
+
+Egy elírás javításához nem kell specifikáció, egy hitelesítési funkcióhoz igen. A könyv három kockázati osztályt használ ([-@tbl-kockazati-osztaly]. táblázat); az osztályt a jóváhagyáskor a termékgazda és a vezető fejlesztő közösen rögzíti.
+
+| Osztály | Példa a rendezvénynaptárból | A specifikáció mélysége |
+|:--|:--|:--|
+| R0 – felfedező | prototípus a havi nézet kinézetére, egyszeri importszkript | rövid célleírás a jegyben; külön ágon, termékbe csak specifikációval |
+| R1 – standard | új szűrő a naptárnézetben, iCal-export | rövid SPEC.md: cél, nem-célok, 3–8 követelmény, elfogadási kritériumok |
+| R2 – kritikus | szerepkörök és jogosultságok, személyes adatok, adatbázis-migráció | teljes SPEC.md, adatvédelmi és biztonsági követelmények, architekturális döntésnapló, biztonsági átnézés |
+
+: A specifikáció mélysége kockázati osztályonként {#tbl-kockazati-osztaly}
+
+### Specifikáció, projektszabály, alapelv
+
+Három dokumentumot gyakran összekevernek. A **CLAUDE.md** a projekt állandó, minden munkamenetben betöltődő szabályait tartalmazza: építési és tesztelési parancsok, konvenciók, buktatók. A Claude Code dokumentációja szerint rövidnek kell lennie, mert minden sora minden feladatnál figyelmet köt le [@anthropic2026bestpractices]. Az **alapelvek** (a Spec Kit szóhasználatában: alkotmány) a projekt nem alku tárgyát képező döntései, például „minden új végponthoz integrációs teszt tartozik”, „személyes adat nem kerül naplóba” [@speckit2026]. A **SPEC.md** egyetlen funkcióról szól, és a funkció lezárásával együtt archiválódik vagy a dokumentáció része lesz. A kérdés mindig ugyanaz: mindig érvényes, vagy csak erre a feladatra?
+
+### Jóváhagyás és élő specifikáció
+
+A SPEC.md jóváhagyása a fejlesztés első emberi döntési pontja (J1): a termékgazda ezzel mondja ki, hogy a funkció indítható (*Definition of Ready*). A jóváhagyott specifikáció azonban nem kőbe vésett. Ha megvalósítás közben kiderül, hogy valami nem tartható, **nem az ágens dönt csendben az eltérésről**: a specifikáció módosul, verziókezelve, pull requestben, és a jóváhagyó újra ránéz ([-@fig-spec-eletciklus]. ábra). Ez a spec-anchored munkamód lényege: a specifikáció és a kód együtt változik, a teszteket pedig a követelmény-azonosítók kötik össze.
+
+![A munka dokumentumainak életciklusa és a jóváhagyási pontok (J1–J4). A megvalósítás során felmerülő eltérés visszakerül a specifikációba, nem a kódban dől el.](../abrak/gen/spec-eletciklus.svg){#fig-spec-eletciklus width=100%}
+
+A gyakorlatban ehhez három egyszerű szokás elég: a commitüzenet hivatkozik a követelményre (`feat(REQ-012): beküldés jóváhagyásra`), a tesztek nevében vagy dokumentációjában szerepel a REQ-azonosító, és a pull request leírásában egy követelmény–teszt táblázat mutatja a lefedettséget ([-@sec-git]. és [-@sec-teszteles]. fejezet).
+
+::: {.pelda title="Ellenőrző lista a SPEC.md átnézéséhez"}
+- Minden követelménynek van azonosítója, és egyetlen, ellenőrizhető állítást tartalmaz.
+- Minden követelményhez tartozik legalább egy elfogadási kritérium; minden kritérium hivatkozik követelményre.
+- A nem-célok kifejezetten szerepelnek.
+- A nem funkcionális követelmények számszerűek, és a termékgazda tudatosan döntött róluk.
+- Nincs homályos kifejezés (gyors, egyszerű, felhasználóbarát, szükség szerint, stb.).
+- Nincs forrás nélküli üzleti szabály; ami bizonytalan, az a Nyitott kérdések között van, felelőssel.
+- A végponttól végpontig tartó ellenőrzés lépései végrehajthatók.
+:::
+
+## Futó eset: a rendezvénynaptár első specifikációja {#sec-spec-rendezveny}
+
+Ebben a szakaszban az eddigieket a könyv mintaprojektjén alkalmazzuk. A rendezvénynaptár részletes leírása a [-@sec-mintaprojekt]. függelékben található; itt az első specifikáció születését követjük végig.
+
+::: {.eset eset="A" title="Rendezvénynaptár: a kiinduló helyzet"}
+Egy egyetem több szervezeti egysége (karok, intézetek, központi igazgatóságok) rendszeresen szervez rendezvényt: konferenciát, nyílt napot, előadást, ünnepséget. Az információ ma e-mailekben, táblázatokban és a honlap szerkesztőinek postafiókjában szóródik szét. Gyakori, hogy ugyanarra a napra két nagy rendezvény kerül, hogy a fotós vagy a sajtóközlemény igénye későn érkezik, és hogy a honlapon elavult adat marad. A cél egy közös rendezvénynaptár, amelyet több egység több szerepkörű munkatársa szerkeszt, amelyben rendezvényenként rögzíthető, mi kell hozzá, ki a felelős és milyen médiamegjelenést igényel, és amelynek nyilvános része a honlapon és mobilon is megjelenik.
+:::
+
+### Szereplők és rendszerhatár
+
+Az interjú első köre a szereplőket és a rendszer határát tisztázza ([-@fig-rendezveny-kontextus]. ábra). A szervező rögzíti a rendezvényt és a hozzá tartozó igényeket. Az egységgazda kezeli a saját szervezeti egysége jogosultságait. A jóváhagyó (jellemzően az egység vezetője) dönt a közzétételről. A kommunikációs munkatárs a médiaigényeket kezeli. A látogató a nyilvános naptárat nézi a honlapon vagy a mobilján. A külső rendszerek közül az egyetemi egyszeri bejelentkezés (SSO), a honlap és az értesítési csatornák (e-mail, push, iCal-előfizetés) kapcsolódnak.
+
+![A rendezvénynaptár kontextusa: a szerepkörök (balra és középen) és a külső rendszerek (jobbra). A rendszerhatár rögzítése az első lépés a nem-célok kimondása felé.](../abrak/gen/rendezveny-kontextus.svg){#fig-rendezveny-kontextus width=96%}
+
+### Az interjú menete
+
+Egy ilyen méretű funkciónál az első interjú jellemzően három-négy körben tíz-tizenöt kérdést tesz fel. A mintaprojekt kiinduló specifikációjához a következő döntések születtek; ezek nélkül mind az ágensre maradtak volna:
+
+- **Közzététel:** a rendezvény csak az egység jóváhagyójának döntése után jelenik meg a nyilvános naptárban; a kommunikációs iroda nem hagy jóvá, de a médiaigényt ő fogadja be.
+- **Láthatóság:** háromféle rendezvény van: nyilvános, egyetemi belső (bejelentkezés után látható) és egységen belüli.
+- **Ütközés:** a rendszer figyelmeztet, ha ugyanazon a napon ugyanannak a karnak két nagy rendezvénye lenne, de nem tiltja meg; a teremfoglalás nem része a rendszernek.
+- **Médiaigény:** a szervező a rendezvényhez fotós-, videós-, sajtóközlemény- és közösségimédia-igényt rögzíthet, határidővel.
+
+A válaszok alapján az ágens megírja a vázlatot. A friss kontextusú átnéző alágens tipikusan ilyen hibákat talál benne: forrás nélküli határidőt („14 nappal a kezdés előtt”), nem tesztelhető minőségi elvárást („gyors értesítés”), és két viselkedést egyetlen követelménybe sűrítő mondatot. A termékgazda a javított változatot a nyitott kérdésekkel és azok felelőseivel együtt hagyja jóvá.
+
+### Részlet a specifikációból
+
+```markdown
+# SPEC 001: Rendezvények rögzítése, jóváhagyása és közzététele
+Állapot: tervezet (J1-re vár) · Kockázati osztály: R2 (szerepkörök, személyes adat)
+
+## 1. Cél
+A szervezeti egységek rendezvényei egy helyen, jóváhagyva és időben jelenjenek meg
+a honlapon és mobilon; a média- és szervezési igények a rendezvénnyel együtt érkezzenek.
+
+## 3. Nem cél (ebben a körben)
+- teremfoglalás, résztvevői regisztráció, jegyértékesítés
+- többnyelvű tartalom (a felület magyar és angol, a rendezvényleírás egynyelvű)
+
+## 5. Funkcionális követelmények
+- REQ-001 [M] A rendszer minden rendezvényhez rögzíti a szervező szervezeti egységet
+  és legalább egy felelőst.
+- REQ-010 [M] Amikor a szervező beküldi a rendezvényt, a rendszer „beküldött”
+  állapotba teszi, és értesíti az egység jóváhagyóit.
+- REQ-011 [M] Amíg a rendezvény „beküldött” állapotú, a rendszer a szervezőnek csak
+  a megjegyzés módosítását engedi.
+- REQ-020 [S] Ha a jóváhagyó N munkanapon belül nem dönt, akkor a rendszer
+  emlékeztetőt küld neki és az egységgazdának.  (N: lásd K-03)
+- REQ-030 [M] Ahol a rendezvényhez médiamegjelenést igényeltek, a rendszer felveszi
+  az igényt a kommunikációs munkatársak feladatai közé.
+- REQ-040 [M] Amikor egy nyilvános rendezvény „jóváhagyott” állapotba kerül,
+  a rendszer megjeleníti a nyilvános naptárban és a nyilvános API-ban.
+
+## 6. Elfogadási kritériumok
+- AC-010a (REQ-010) Adott egy teljes piszkozat; amikor a szervező beküldi;
+  akkor az állapot „beküldött”, és az egység minden jóváhagyója értesítést kap.
+
+## 7. Nem funkcionális követelmények
+- NFR-01 A nyilvános havi nézet 2000 rendezvény mellett a 95. percentilisben
+  500 ms alatt töltődik be.
+- NFR-02 A nyilvános felület megfelel a WCAG 2.2 AA szintnek.
+- NFR-03 A felelősök e-mail-címe a nyilvános felületen és API-ban nem jelenik meg.
+
+## 9. Nyitott kérdések
+- K-03 Hány munkanap után menjen emlékeztető? (felelős: jóváhagyók képviselője)
+- K-05 Kell-e a rendezvényt a jóváhagyás után is módosíthatóvá tenni, és ha igen,
+  újra jóvá kell-e hagyni? (felelős: kommunikációs iroda)
+
+## 10. Végponttól végpontig ellenőrzés
+1. `make e2e` — a szervező felvesz és beküld egy rendezvényt, a jóváhagyó jóváhagyja,
+   a látogató nézetében és a `/api/public/events` válaszában megjelenik.
+```
+
+A részlet néhány tudatos döntést mutat. A REQ-020 tartalmaz egy még nyitott paramétert (N), amely a K-03 kérdésre hivatkozik, így a követelmény azonosítója és szerkezete már most stabil. A prioritást a szögletes zárójelben álló MoSCoW-betű jelöli. A nem funkcionális követelmények számszerűek, az NFR-03 pedig egy adatvédelmi döntést tesz ellenőrizhetővé. A teljes specifikációt a gyakorlati útmutató 6. gyakorlatában közösen készítjük el, és ez lesz a mintaprojekt tárolójának első jóváhagyott dokumentuma.
+
+::: {.osszefoglalo}
+**A módszer lépésekben.**
+
+1. **Rögzítsd a célt és a kockázati osztályt.** Egy bekezdés a problémáról és az értékről; az osztály (R0–R2) dönti el a specifikáció mélységét.
+2. **Derítsd fel a meglévőt.** Az ágens csak olvasva térképezze fel a kapcsolódó kódot és dokumentációt.
+3. **Interjúztasd magad.** Az ágens feleletválasztós kérdésekkel járja körbe a szerepköröket, állapotokat, szélső eseteket, adatokat, minőségi elvárásokat és a hatókört.
+4. **Írasd meg a vázlatot a sablon szerint.** Azonosított, EARS-mintás követelmények; Given–When–Then elfogadási kritériumok; nem-célok; számszerű minőségi követelmények; nyitott kérdések; végponttól végpontig ellenőrzés.
+5. **Nézesd át függetlenül.** Friss kontextusú alágens, csak a helyességre és a teljességre figyelve; elsőként a kitalált üzleti szabályokat keresd.
+6. **Döntsd el és hagyd jóvá.** A termékgazda szerkeszti, eldönti a nyitott kérdéseket vagy felelőst rendel hozzájuk, majd jóváhagyja (J1).
+7. **Építs új munkamenetben, és tartsd életben.** A terv és a megvalósítás a jóváhagyott specifikációból indul; az eltérés a specifikációba kerül vissza, nem a kódban dől el.
+:::
+
+::: {.onell}
+1. Mi a különbség a spec-first és a spec-anchored megközelítés között, és miért ajánlja a könyv az utóbbit?
+2. Alakítsd EARS-mintás követelménnyé: „A rendszer legyen gyors, és értesítse az érintetteket, ha valami változik.”
+3. Miért lényeges a nem-célok kimondása ágenses fejlesztésben?
+4. Mi a szerepe a „stílust hagyd ki” kitételnek a független átnézés promptjában?
+5. Hova kerül a „minden új végponthoz integrációs teszt tartozik” szabály: a SPEC.md-be, a CLAUDE.md-be vagy az alapelvek közé? Indokold!
+
+::: {.megoldas}
+1. A spec-first esetén a specifikáció a feladat előtt irányítja az ágenst, de utána elavulhat; a spec-anchored esetén megmarad, a funkcióval együtt változik, és a tesztek kötik a kódhoz. Hosszú életű rendszernél csak az utóbbi őrzi meg, miért olyan a kód, amilyen [@bockeler2025sdd].
+2. Két követelményre kell bontani, és mindkettőt számszerűsíteni, például: „A nyilvános havi nézet 2000 rendezvény mellett a 95. percentilisben 500 ms alatt töltődik be.” és „Amikor egy jóváhagyott rendezvény időpontja megváltozik, a rendszer 5 percen belül értesíti a rendezvényre feliratkozott felhasználókat.” A „valami változik” helyett meg kell nevezni az eseményt, az „érintettek” helyett a címzetteket, a számokról pedig a termékgazda dönt.
+3. Az ágensek hajlamosak a hatókört kiterjeszteni; a kimondott nem-cél ezt megakadályozza, és az átnézésnél mérceként szolgál.
+4. A hibakeresésre kért bíráló mindig talál valamit; ha minden stílusmegjegyzést elfogadunk, a specifikáció és a kód fölöslegesen bonyolult lesz [@anthropic2026bestpractices].
+5. Az alapelvek közé (vagy rövid formában a CLAUDE.md-be), mert minden funkcióra érvényes; a SPEC.md csak egy funkcióról szól.
+:::
+:::
+
+::: {.forras}
+A követelménymérnökség alapjaihoz Pohl és Rupp tankönyve [@pohl2015re] és az ISO/IEC/IEEE 29148 szabvány [@iso29148] a kiindulópont. A felhasználói történetekhez Cohn [@cohn2004user] és Patton [@patton2014story], a példákkal való specifikációhoz Adzic [@adzic2011sbe], az EARS-hez az eredeti cikk [@mavin2009ears] ajánlott. A specifikáció-vezérelt fejlesztés mai állásáról Böckeler elemzése [@bockeler2025sdd] és a Spec Kit dokumentációja [@speckit2026] ad jó képet. A nyelvi modellek követelménymérnöki alkalmazásáról Zadenoori és szerzőtársai áttekintése [@zadenoori2025llm4re] a legfrissebb összefoglaló.
+:::
+
+::: {.labor}
+A [6. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/06-specifikacio.html) a `/spec-interview` skill-lel elkészítjük a rendezvénynaptár első specifikációját, a követelményműhely-alkalmazással ellenőrizzük a követelmények megfogalmazását, alágenssel átnézetjük a vázlatot, végül a jóváhagyott SPEC.md-t a mintaprojekt tárolójába tesszük.
+:::
