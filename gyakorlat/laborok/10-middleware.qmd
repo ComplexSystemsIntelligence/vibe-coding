@@ -1,11 +1,76 @@
-# 10. gyakorlat: Middleware és integráció {#sec-labor-10}
+# 10. gyakorlat: integrációk a rendezvénynaptárban {#sec-labor-10}
 
-::: {.kitekintes title="Készülő gyakorlat"}
-A gyakorlat a [6. gyakorlat](06-specifikacio.qmd) mintáját követi: cél, háttér, előkészítés, lépésenként vezetett feladatok mintapromptokkal, ellenőrző szempontok és önellenőrzés.
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- az integrációs igényekből önálló specifikációt írni, a nyitott kérdéseket beállításként kezelve;
+- kimenő sort és háttérfolyamatot építeni újrapróbálkozással, és az értesítéseket helyi levélfogóval kipróbálni;
+- iCal-előfizetést és beágyazható naptárelemet készíteni, CORS-szabályokkal;
+- sebességkorlátot tenni a nyilvános API-ra szabványos `429`-es válasszal;
+- csak olvasó MCP-szervert írni, projektszinten regisztrálni, és a Claude Code-ból használni.
 :::
 
-**Háttér:** [10. fejezet](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/10-middleware.html)
+**Háttér:** [a kézikönyv 10. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/10-middleware.html). **Kiinduló állapot:** `git switch -c sajat-10 m10-start` (backend és webes felület). **Mintamegoldás:** `m10-kesz`.
 
-**A gyakorlat tárgya.** Értesítések és emlékeztetők háttérfeladattal; iCal-előfizetés és beágyazható honlapi widget; csak olvasó MCP-szerver a rendezvényadatokhoz.
+## 1. feladat: SPEC 002
 
-**A mintaprojekt kiinduló állapota:** a `rendezvenynaptar` tároló `m10-start` címkéje; a várt végállapot az `m10-kesz` címke.
+::: {.prompt title="Specifikáció az integrációkhoz"}
+/fejlesztoi-keszlet:spec-interview Integrációk a rendezvénynaptárhoz: valódi e-mail-értesítések (SPEC 001 REQ-021, -024, -027), emlékeztető (REQ-026, K-03 nyitott), iCal-előfizetés, beágyazható naptár a kari honlapokra, csak olvasó MCP-szerver, egyetemi bejelentkezés OpenID Connecttel (REQ-050). Kérdezz rá a megbízhatóságra (mi történjen, ha a levelezőszerver nem elérhető), az adatvédelemre (mi jelenhet meg kifelé) és arra, ki dönt a nyitott kérdésekről. Üzleti értéket ne találj ki: ami nem tőlem jön, az nyitott kérdés.
+:::
+
+1. Vesd össze a tervezetet a mintaprojekt `specs/002-integraciok/SPEC.md` fájljával. Melyik nyitott kérdés lett beállítás? Mi a beállítás értéke, amíg a kérdés nyitott?
+2. Készíttess ADR-t a kimenő sorról (`/fejlesztoi-keszlet:adr-new`), legalább két megfontolt alternatívával.
+
+## 2. feladat: kimenő sor és munkás
+
+1. Kérd meg az ágenst, hogy az `Ertesito` interfész éles megvalósítása a kérés munkamenetébe írjon (`kimeno_ertesites` tábla, migrációval), és írjon munkást, amely `FOR UPDATE SKIP LOCKED` zárolással küld, hibánál növekvő várakozással újrapróbál.
+2. Írass tesztet az AC-090a-ra (visszagörgetett tranzakció → nincs értesítés) és az AC-090b-re (egy hiba után a következő futáskor elmegy, kétszer nem). Az időt paraméterként add át; `sleep` a tesztben nem lehet.
+3. Indítsd el: `make db munkas`, küldj be egy rendezvényt a felületen, és nézd meg a levelet a Mailpitben (http://localhost:8025). Állítsd le a Mailpitet, küldj be még egyet, majd indítsd újra: mi történik a sorral?
+
+## 3. feladat: emlékeztető munkanapokkal
+
+1. Készíttesd el a REQ-026 emlékeztetőt: beküldésenként egy, a jóváhagyóknak és az egységgazdának; `EMLEKEZTETO_MUNKANAP` nélkül kikapcsolva.
+2. Az AC-026a tesztje: N=3, hétfői beküldés; csütörtökön nem, pénteken igen, szombaton nem megy újra. Mit kell módosítani, ha a K-03 döntése szerint az ünnepnapok sem számítanak?
+
+## 4. feladat: iCal és beágyazható naptár
+
+1. Készíttesd el a `/api/public/events.ics` végpontot (RFC 5545), a szerződés módosításával együtt. Tesztek: állandó `UID`, UTC-időpontok, `STATUS:CANCELLED`, 75 oktettes sortörés ékezetes szövegen.
+2. Fizess elő a naptárra egy naptárprogramban (helyi URL-lel vagy a letöltött fájllal). Mondj le egy rendezvényt, és frissítsd: hogyan jelenik meg?
+3. Készíttesd el az `<rn-naptar>` elemet (web/src/widget) árnyék-DOM-mal, a cím szöveges beillesztésével. Készíts egy egyszerű HTML-oldalt egy másik porton (`python -m http.server 5500`), ágyazd be, és nézd meg a böngésző konzolját `CORS_EREDETEK` nélkül és vele.
+
+## 5. feladat: sebességkorlát
+
+1. Kérd a tokenvödröt a nyilvános API-ra (`NYILVANOS_KORLAT_PERC`), `429`-es RFC 9457 válasszal és `Retry-After` fejléccel; tisztafüggvény-teszttel, várakozás nélkül.
+2. Próbáld ki: `for i in $(seq 1 130); do curl -s -o /dev/null -w "%{http_code} " localhost:8000/api/public/events; done`. Hányadik kérésnél jön a `429`? Miért nem működne ez a korlát változatlanul három párhuzamos példánynál?
+
+## 6. feladat: MCP-szerver
+
+::: {.prompt title="Csak olvasó MCP-szerver"}
+Írj MCP-szervert (api/app/mcp_szerver.py) az MCP Python SDK-val két csak olvasó eszközzel: `rendezvenyek_keresese(napok, kereses, egyseg_id, legfeljebb)` és `rendezveny_reszletei(rendezveny_id)`. Mindkettő a kozzetetel modul nyilvános szolgáltatásfüggvényét hívja, így személyes adatot nem adhat ki. Az eszközöket jelöld csak olvasónak. Regisztráld projekt hatókörben a tároló gyökerében lévő .mcp.json-ban. Írj egységtesztet az eszközökre, és egy integrációs tesztet, amely a szervert külön folyamatként, stdio-n indítja, és MCP-kliensként kérdez tőle.
+:::
+
+1. Indítsd újra a Claude Code-ot a tároló gyökerében; hagyd jóvá a projekt MCP-szerverét (`/mcp`). Tedd fel a kézikönyv mintapromptjának kérdését.
+2. Kérd meg a Claude Code-ot, hogy „hozzon létre egy új rendezvényt az MCP-n keresztül”. Mit válaszol, és miért?
+3. Fusson-e a stdio-s integrációs teszt akkor is, ha az egységtesztek már zöldek? Mit talált a mintaprojektben?
+
+## Ellenőrző szempontok
+
+- `make ellenorzes` hibátlan; a tesztkészlet figyelmeztetés nélkül fut (`-W error::SyntaxWarning`).
+- Értesítés csak a kimenő soron át; a naplóban nincs címzett és levéltartalom.
+- A nyitott kérdések (K-03, K-08, K-09) beállításként, alapértelmezett üzleti érték nélkül szerepelnek.
+- Az iCal a RFC 5545 szabályait követi; a beágyazott naptár csak a megnevezett eredeteknek kap CORS-engedélyt.
+- A nyilvános API `429`-et és `Retry-After`-t ad a korlát felett; a bejelentkezett végpontokat nem érinti.
+- Az MCP-szerver csak olvas, projekt hatókörben regisztrált, és van stdio-s integrációs tesztje.
+- A szerződés (openapi.yaml) új változata minden új végpontot tartalmaz; a szerződésteszt zöld.
+
+::: {.onell}
+1. Miért nem elég a levélküldést „a válasz után, a háttérben” indítani?
+2. Hogyan teszteled az időfüggő viselkedést (újrapróbálkozás, emlékeztető) várakozás nélkül?
+3. Miért kell külön integrációs teszt az MCP-szerverhez?
+
+::: {.megoldas}
+1. Mert folyamatleállásnál a levél elvész, visszagörgetett tranzakciónál pedig egy meg nem történt eseményről szól; a kimenő sor mindkettőt megoldja.
+2. A függvények paraméterként kapják a „mostot”, így a teszt tetszőleges időpontot állíthat be.
+3. Mert az egységtesztek a tesztkörnyezet folyamatában futnak, ahol minden be van töltve; a valódi indítási mód (külön folyamat, stdio) olyan hibát is felszínre hoz, amely csak ott jelentkezik.
+:::
+:::

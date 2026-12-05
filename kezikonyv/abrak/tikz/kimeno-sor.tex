@@ -1,0 +1,21 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  l/.style={font=\scriptsize, text=peSzurke, fill=white, inner sep=1pt, align=center}]
+  \draw[peKek, line width=0.9pt, rounded corners=4pt, szaggatott] (-0.4,-1.3) rectangle (7.4,1.9);
+  \node[font=\scriptsize\bfseries, text=peKek, anchor=north west] at (-0.3,1.85) {egy adatbázis-tranzakció (a kérés)};
+  \node[doboz=27mm, font=\scriptsize, minimum height=12mm] (a) at (1.2,0.2) {\textbf{Állapotváltás}\\beküldött};
+  \node[doboz=27mm, font=\scriptsize, minimum height=12mm] (n) at (5.6,0.9) {\textbf{Naplóbejegyzés}\\NFR-05};
+  \node[kiemeltdoboz=27mm, font=\scriptsize, minimum height=12mm] (k) at (5.6,-0.55) {\textbf{kimeno\_ertesites}\\új sor};
+  \draw[nyil] (a) -- (n); \draw[nyil] (a) -- (k);
+  \node[sotetdoboz=30mm, font=\scriptsize\bfseries, minimum height=12mm] (m) at (10.3,-0.55) {Munkás\\\normalfont FOR UPDATE SKIP LOCKED};
+  \node[zolddoboz=27mm, font=\scriptsize, minimum height=12mm] (s) at (14.4,-0.55) {\textbf{SMTP}\\levél a jóváhagyóknak};
+  \draw[nyil] (k) -- node[l, above] {véglegesítés után} (m);
+  \draw[nyil] (m) -- node[l, above] {küldés} (s);
+  \node[pirosdoboz=30mm, font=\scriptsize, minimum height=12mm] (h) at (10.3,-2.6) {\textbf{hiba}\\1, 2, 4, 8, 16 perc múlva újra\\legfeljebb 6 próbálkozás};
+  \draw[nyil, draw=pePiros] ([xshift=-6mm]m.south) -- ([xshift=-6mm]h.north);
+  \draw[nyil, draw=pePiros] (h.east) -- ++(0.6,0) node[l, right, pos=1] {újra} |- ([xshift=6mm]m.south);
+  \node[felirat, align=left] at (3.4,-2.5) {Ha a tranzakció visszagörgetődik, a sor sem jön létre:\\nincs levél egy meg nem történt állapotváltásról.\\A lassú levelezőszerver nem várakoztatja a felhasználót.};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,141 @@
+# 10. Middleware és integráció
+
+@ sec-middleware-mi
+E: Hogyan kezeli a mintaprojekt a SPEC 002 nyitott kérdéseit (például K-03: hány munkanap után menjen emlékeztető)?
++ beállításként, alapértelmezett üzleti érték nélkül; amíg nincs megadva, a funkció kikapcsolt
+- az ágens által javasolt ésszerű értékkel
+- a funkció kihagyásával a kódból
+- véletlenszerű értékkel, amelyet később módosítanak
+= Üzleti szabályt nem találunk ki: ami nem a termékgazdától jön, az nyitott kérdés.
+
+I+: A middleware a szűkebb értelemben a kérés útjába illesztett réteg, tágabb értelemben mindaz, ami az alkalmazást a környezetével összeköti.
+= A közös bennük, hogy a rendszer határán vannak, ahol a hibák a környezetből érkeznek.
+
+@ sec-middleware-hatter
+E: Milyen két hibát okoz, ha az értesítést a kérés közben, közvetlenül küldjük?
++ a felhasználó vár a lassú levelezőszerverre, és visszagörgetett tranzakció után is elmehet a levél
+- a levél mindig kétszer megy el
+- a levél soha nem megy el
+- a jóváhagyó nem tud bejelentkezni
+= A kimenő sor mindkettőt megoldja.
+
+E: Mi a kimenő sor (transactional outbox) lényege?
++ az értesítés a kérés tranzakciójában egy táblába kerül, és egy háttérfolyamat a véglegesítés után küldi el
+- a levelet a böngésző küldi el
+- a levelet a jóváhagyó tölti le kézzel
+- az értesítést egy külső üzenetközvetítő tárolja a tranzakción kívül
+= Így az értesítés pontosan akkor létezik, amikor az állapotváltás is.
+
+E: Mit biztosít a FOR UPDATE SKIP LOCKED a munkásban?
++ több munkás egyszerre futhat, és nem küldik kétszer ugyanazt a sort
+- gyorsabb lesz a levélküldés
+- a sorok soha nem törlődnek
+- a levelek titkosítva mennek el
+= A zárolt sorokat a többi munkás átugorja.
+
+T: Mit állít helyesen az ADR-0005 a kimenő sorról?
++ legalább egyszer kézbesít; ritkán kétszer is elmehet a levél
++ hibánál növekvő várakozással, legfeljebb hat alkalommal próbál újra
++ kell hozzá egy második futó folyamat
+- pontosan egyszeri kézbesítést garantál minden esetben
+= E-mailnél a ritka kettőzés elfogadható; a következmények szakasz ezt kimondja.
+
+E: Hogyan tesztelhető várakozás nélkül az újrapróbálkozás és az emlékeztető?
++ a függvények paraméterként kapják a „mostot”, így a teszt bármelyik időpontot beállíthatja
+- sleep hívásokkal
+- a rendszeróra átállításával
+- sehogy, ezeket csak kézzel lehet ellenőrizni
+= Az AC-026a hétfői beküldést, csütörtöki és pénteki futást állít be.
+
+I-: A munkás a sikertelen küldés okát a címzettel és a levél tartalmával együtt naplózza, hogy könnyebb legyen a hibakeresés.
+= REQ-091: a naplóba címzett és tartalom nem kerül (NFR-03).
+
+@ sec-middleware-kulvilag
+E: Mit ellenőriz a saját kódunk az OIDC-visszahívásnál a mintaprojektben?
++ hogy a szolgáltató ellenőrzött e-mail-címet adott-e, és hogy a visszatérési cím helyi útvonal-e
+- a jelszó erősségét
+- a token aláírását kézzel írt kriptográfiai kóddal
+- a felhasználó születési dátumát
+= A protokoll részleteit bevált könyvtár (Authlib) kezeli.
+
+E: Miért veszélyes, ha a bejelentkezés utáni visszatérési cím tetszőleges lehet (például //tamado.pelda)?
++ mert a rendszer nyitott átirányítóvá válik, amellyel adathalász oldalra lehet terelni a felhasználót
+- mert lassabb lesz a bejelentkezés
+- mert a süti elvész
+- nem veszélyes
+= A mintaprojekt csak helyi útvonalat fogad el.
+
+P: Párosítsd az RFC 5545 szabályát a céljával!
+~ legfeljebb 75 oktettes sorok, szóközzel kezdődő folytatással :: a naptárprogramok sorkezelése
+~ állandó UID rendezvényenként :: a módosítás frissítés legyen, ne új esemény
+~ STATUS:CANCELLED :: a lemondott rendezvény jelölése
+~ a vessző és a pontosvessző külön jelölése :: a mezőhatárok egyértelműsége
+= A mintaprojekt kis, kézzel írt generátora minden szabályt tesztel.
+
+E: Miért rajzol a beágyazható naptár saját árnyék-DOM-ban?
++ hogy a befogadó oldal stílusa ne rontsa el, és ő se rontsa el a befogadót
+- hogy gyorsabban töltődjön le
+- hogy a keresőmotorok ne lássák
+- mert a React így működik
+= Az elem 2,7 kilobájt, React nélkül.
+
+E: Mit véd ki a CORS-beállítás a beágyazott naptárnál?
++ hogy idegen oldalak a felhasználó böngészőjén keresztül olvassák az API-t
+- minden jogosulatlan hozzáférést, a szerverről érkezőt is
+- az SQL-befecskendezést
+- a túlterhelést
+= A CORS nem jogosultsági eszköz: szerverről érkező kérést nem korlátoz.
+
+E: Miért szövegként illeszti be a widget a rendezvény címét?
++ hogy egy rosszindulatú cím ne futtathasson kódot a kari honlapon
+- hogy rövidebb legyen
+- mert a HTML-t nem lehet árnyék-DOM-ba tenni
+- a keresőoptimalizálás miatt
+= Külön teszt ellenőrzi: egy <img onerror> cím nem lesz elem.
+
+@ sec-middleware-vedelem
+E: Mit ad vissza a nyilvános API, ha egy kliens túllépi a sebességkorlátot?
++ 429-es állapotkódot RFC 9457 hibával és Retry-After fejléccel
+- 403-at
+- 500-at
+- üres választ 200-zal
+= A Retry-After megmondja, mikor érdemes újra próbálkozni.
+
+I+: A memóriában tartott tokenvödör egy példánynál működik; több példány mögött a korlátot a fordított proxy vagy egy közös tár adja.
+= Ez tudatos, dokumentált határ (15. modul).
+
+@ sec-middleware-mcp
+E: Mi a Model Context Protocol (MCP)?
++ nyílt protokoll, amellyel egy MI-alkalmazás külső szerverek eszközeihez, erőforrásaihoz és promptjaihoz kapcsolódik
+- a Claude Code belső fájlformátuma
+- egy adatbázis-lekérdező nyelv
+- a React komponensek közötti üzenetküldés
+= JSON-RPC üzenetekkel; a jelenlegi stabil változat a 2025-11-25.
+
+E: Hogyan regisztrálható az MCP-szerver úgy, hogy a tárolót klónozó csapattársak is elérjék?
++ projekt hatókörben, a tároló gyökerében lévő .mcp.json fájlban; az első indításkor jóvá kell hagyni
+- a saját gép globális beállításaiban
+- a CLAUDE.md-ben
+- a package.json-ben
+= A helyi (local) hatókör csak a saját gépre és projektre vonatkozik.
+
+E: Miért csak olvasó eszközöket kapott a rendezvénynaptár MCP-szervere?
++ mert az ágens mindent elér, amit a szerver, és a kéréseit külső szöveg is befolyásolhatja; az írás a jogosultsági és jóváhagyási lépéseket igényelné
+- mert az MCP nem támogatja az írást
+- mert a Python SDK-ban nincs írási funkció
+- mert az írás lassú
+= Az eszközök ugyanazt a szolgáltatásfüggvényt hívják, mint a nyilvános API.
+
+E: Mit talált meg a stdio-n indított MCP-szerver integrációs tesztje?
++ hogy önálló indításkor nem töltődött be minden adatbázis-modell, így az első kérdésnél hibát adott
+- hogy az MCP-szerver lassú
+- hogy a szerződés hibás
+- hogy hiányzik egy követelmény
+= Az egységtesztekben ez rejtve maradt, mert ott minden modell be volt töltve.
+
+T: Melyik két kérdést érdemes feltenni MCP-szerver írásakor?
++ mit láthat az ágens?
++ hol fut a szerver (helyben, stdio-n vagy távolról, hitelesítéssel)?
+- milyen színű legyen az ikonja?
+- hány sor kódból áll?
+= A K-09 a távoli elérésről nyitva hagyja a döntést.
