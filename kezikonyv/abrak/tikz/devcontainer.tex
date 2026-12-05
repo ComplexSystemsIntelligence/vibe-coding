@@ -1,0 +1,23 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[peKek, line width=0.9pt, rounded corners=3pt, fill=peHalvany!40] (-0.4,-2.9) rectangle (4.2,2.3);
+  \node[font=\small\bfseries, text=peKek, anchor=north west] at (-0.3,2.25) {Saját gép (gazda)};
+  \node[doboz=38mm, font=\scriptsize, minimum height=13mm] (vs) at (1.9,1.05) {\textbf{VS Code}\\szerkesztő, Dev Containers\\bővítmény};
+  \node[doboz=38mm, font=\scriptsize, minimum height=13mm] (repo) at (1.9,-1.05) {\textbf{A projekt mappája}\\git-tároló a lemezen};
+  \node[szurkedoboz=38mm, font=\scriptsize] (sec) at (1.9,-2.35) {\texttt{\textasciitilde/.ssh}, felhőkulcsok:\\\textbf{nem csatoljuk!}};
+  \draw[peZold, line width=0.9pt, rounded corners=3pt, fill=peZoldH!50] (5.6,-2.9) rectangle (12.6,2.3);
+  \node[font=\small\bfseries, text=peZold, anchor=north west] at (5.7,2.25) {Fejlesztői konténer (Docker)};
+  \node[zolddoboz=30mm, font=\scriptsize, minimum height=13mm] (cc) at (7.6,1.05) {\textbf{Claude Code}\\CLI és bővítmény,\\nem root felhasználó};
+  \node[zolddoboz=30mm, font=\scriptsize, minimum height=13mm] (tools) at (10.9,1.05) {\textbf{Eszközök}\\Python, uv, Node,\\pnpm, git, gh};
+  \node[zolddoboz=30mm, font=\scriptsize, minimum height=13mm] (ws) at (7.6,-1.05) {\textbf{/workspace}\\a projekt\\(csatolt mappa)};
+  \node[zolddoboz=30mm, font=\scriptsize, minimum height=13mm] (vol) at (10.9,-1.05) {\textbf{\textasciitilde/.claude}\\névvel ellátott kötet:\\bejelentkezés megmarad};
+  \node[kiemeltdoboz=30mm, font=\scriptsize] (fw) at (9.25,-2.35) {kimenő forgalom: tűzfal / engedélylista};
+  \draw[nyil] (vs) -- node[above, font=\tiny] {csatlakozik} (cc);
+  \draw[nyil, {Stealth[length=2.4mm]}-{Stealth[length=2.4mm]}] (repo) -- node[above, font=\tiny] {bind mount} (ws);
+  \draw[nyilv] (cc) -- (tools); \draw[nyilv] (cc) -- (ws);
+  \node[kiemeltdoboz=30mm, font=\scriptsize] (db) at (14.4,-0.0) {\textbf{PostgreSQL}\\külön konténer\\(Compose)};
+  \draw[nyilv, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (tools.east) -- (db.north west);
+\end{tikzpicture}
+\end{document}

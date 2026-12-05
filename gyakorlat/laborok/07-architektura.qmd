@@ -1,11 +1,68 @@
-# 7. gyakorlat: Tervezés és architektúra {#sec-labor-07}
+# 7. gyakorlat: a rendezvénynaptár architektúrája {#sec-labor-07}
 
-::: {.kitekintes title="Készülő gyakorlat"}
-A gyakorlat a [6. gyakorlat](06-specifikacio.qmd) mintáját követi: cél, háttér, előkészítés, lépésenként vezetett feladatok mintapromptokkal, ellenőrző szempontok és önellenőrzés.
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- plan módban, a korlátok kimondásával architektúra-alternatívákat kérni, és indokoltan választani;
+- C4-kontextus- és -konténerdiagramot, állapotgépet és adatmodellt írni szövegként (Mermaid);
+- OpenAPI-szerződést készíteni és ellenőrizni, a követelményeket végpontokra képezve;
+- ADR-t írni az MI-közreműködés jelölésével;
+- a `/plan-from-spec` skill-lel PLAN.md-t és TASKS.md-t készíttetni, és azt a szempontok szerint átnézni.
 :::
 
-**Háttér:** [7. fejezet](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/07-architektura.html)
+**Háttér:** [a kézikönyv 7. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/07-architektura.html). **Kiinduló állapot:** `git switch -c sajat-07 m07-start` (a jóváhagyott SPEC 001 és a fejlesztői környezet).
 
-**A gyakorlat tárgya.** A rendezvénynaptár architektúrája: C4-kontextus- és konténerdiagram, OpenAPI-szerződés a rendezvény-erőforrásra, ER-modell, két ADR (adatbázis, hitelesítés), PLAN.md plan módban.
+## 1. feladat: alternatívák a korlátokkal
 
-**A mintaprojekt kiinduló állapota:** a `rendezvenynaptar` tároló `m07-start` címkéje; a várt végállapot az `m07-kesz` címke.
+1. Indíts **új munkamenetet** plan módban, és kérj alternatívákat (a mintaprompt a kézikönyv 7.6. szakaszában). Ugyanezt kérd meg korlátok nélkül is: „Tervezd meg a rendezvénynaptár architektúráját.”
+2. Hasonlítsd össze a két választ: hány telepítési egységet, milyen infrastruktúrát javasol a két változat? Mit árul el ez az ágens alapértelmezett viselkedéséről?
+3. Dönts, és a döntés indoklását írd le három mondatban. Ez lesz az első ADR kontextusa.
+
+## 2. feladat: diagramok szövegként
+
+::: {.prompt title="C4 és állapotgép Mermaid-jelöléssel"}
+A döntésünk: moduláris monolit FastAPI-val, PostgreSQL, háttérfeladatok ugyanabból a kódbázisból, három kliens (web, mobil, honlapi widget), egyetemi SSO. Írd meg a docs/architektura.md fájlt Mermaid-diagramokkal: (1) rendszerkontextus, (2) konténerek, (3) a rendezvény állapotgépe a SPEC 001 REQ-020…027 követelményei alapján, minden átmeneten REQ-hivatkozással, (4) adatmodell (erDiagram). A belső modulokat táblázatban sorold fel felelősséggel és REQ-hivatkozással. Ahol a SPEC nem egyértelmű, ne dönts: jelöld kérdésként.
+:::
+
+1. Nézd meg a diagramokat a VS Code Markdown-előnézetében (vagy a GitHubon).
+2. Ellenőrizd az állapotgépet: van-e olyan átmenet, amelyhez nincs követelmény, vagy olyan követelmény, amelyhez nincs átmenet? Mi a helyzet a lemondással piszkozat állapotból?
+3. Vesd össze a mintamegoldással: `git diff m07-start m07-kesz -- docs/architektura.md`.
+
+## 3. feladat: OpenAPI-szerződés
+
+1. Készíttesd el a `docs/api/openapi.yaml` fájlt (OpenAPI 3.1), a hibákhoz RFC 9457 formátummal, és minden művelet leírásában REQ-hivatkozással.
+2. Ellenőrizd a fájlt validátorral:
+
+   ```bash
+   uv run --with openapi-spec-validator python -c "from openapi_spec_validator import validate; from openapi_spec_validator.readers import read_from_filename as r; validate(r('docs/api/openapi.yaml')[0]); print('rendben')"
+   ```
+
+3. Készíts követelmény–végpont táblázatot (a kézikönyv 7.2. táblázata a minta). Melyik követelménynek nincs végpontja? Indokolt-e ez (például REQ-026, REQ-028)?
+
+::: {.prompt title="A szerződés átnézése"}
+Egy alágenssel nézesd át a docs/api/openapi.yaml fájlt a specs/001-rendezvenyek/SPEC.md ellen. Ellenőrizze: minden funkcionális követelményhez van-e végpont; minden módosító végpont jelez-e 401-et és 403-at; az állapotfüggő műveletek jelznek-e 409-et; a nyilvános végpont sémájában van-e személyes adat (NFR-03). Csak a helyességet érintő hiányokat jelezze.
+:::
+
+## 4. feladat: döntésnaplók
+
+Írj két ADR-t a `docs/adr/` mappába a sablon szerint (a fejlesztői készlet `/fejlesztoi-keszlet:adr-new` skillje segít): az architektúrastílusról és a hitelesítésről. Mindkettőben szerepeljenek a megfontolt alternatívák és az MI-közreműködés.
+
+## 5. feladat: terv és feladatlista
+
+1. Futtasd: `/fejlesztoi-keszlet:plan-from-spec specs/001-rendezvenyek/SPEC.md`.
+2. Nézd át a PLAN.md-t és a TASKS.md-t a kézikönyv öt szempontja szerint (lefedettség, lépésméret, kockázat, visszaállítás, hatókör), és jegyezd fel a javításokat.
+3. Hagyd jóvá (J2), commitold, és nyiss pull requestet. Vesd össze a mintamegoldással (`m07-kesz`).
+
+## Ellenőrző szempontok
+
+A jó megoldásban a választott architektúra a kimondott korlátokból következik; minden diagram szövegként, verziókezelve él; az állapotgép minden átmenetéhez követelmény tartozik; az OpenAPI-leírás érvényes, és minden funkcionális követelménynek van végpontja (vagy indokolt, miért nincs); az ADR-ekben szerepelnek az alternatívák és az MI-közreműködés; a TASKS.md lépései legfeljebb egyórásak, és mindegyik REQ-re és tesztfájlra hivatkozik.
+
+::: {.onell}
+1. Miért kérjük a tervet új munkamenetben, és nem az interjú folytatásaként?
+2. Mit tegyél, ha az ágens a terv átnézésekor egy olyan lépést javasol, amely egy nem-célt valósítana meg?
+
+::: {.megoldas}
+1. Az interjú kontextusa tele van elvetett változatokkal; az új munkamenet a jóváhagyott specifikációból, tiszta kontextussal indul.
+2. A lépést kivesszük a tervből; ha a termékgazda mégis akarja, az a specifikáció módosítása (új követelmény, jóváhagyással), nem a terv része.
+:::
+:::

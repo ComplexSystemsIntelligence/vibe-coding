@@ -1,0 +1,28 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  sz/.style={circle, draw=peSotet, fill=peHalvany, minimum size=10mm, font=\scriptsize\bfseries, align=center, inner sep=1pt},
+  k/.style={doboz=30mm, font=\scriptsize, minimum height=13mm},
+  b/.style={sotetdoboz=30mm, font=\scriptsize\bfseries, minimum height=13mm},
+  kx/.style={szurkedoboz=27mm, font=\scriptsize, minimum height=11mm},
+  l/.style={font=\tiny, text=peSzurke, fill=white, inner sep=1pt}]
+  \node[sz] (u1) at (-1,4.2) {Szervező,\\jóváhagyó};
+  \node[sz] (u2) at (3.2,4.2) {Látogató};
+  \node[kx] (hon) at (7.4,4.2) {\textbf{Egyetemi honlap}\\(külső rendszer)};
+  \draw[peKek, line width=0.9pt, rounded corners=4pt, szaggatott] (-2.4,-2.75) rectangle (9.2,2.95);
+  \node[font=\small\bfseries, text=peKek, anchor=north west] at (-2.3,2.9) {Rendezvénynaptár};
+  \node[k] (web) at (-0.4,1.6) {\textbf{Webes felület}\\React + TypeScript\\(böngészőben fut)};
+  \node[k] (mob) at (3.2,1.6) {\textbf{Mobil}\\PWA, majd Expo};
+  \node[k] (wid) at (7.0,1.6) {\textbf{Honlapi widget}\\beágyazható JS};
+  \node[b] (api) at (3.2,-0.4) {API\\{\normalfont FastAPI, Python}};
+  \node[k] (wrk) at (7.0,-0.4) {\textbf{Háttérfeladatok}\\értesítés, emlékeztető};
+  \node[kiemeltdoboz=30mm, font=\scriptsize, minimum height=11mm] (db) at (3.2,-2.0) {\textbf{PostgreSQL 17}\\adatbázis};
+  \node[kx] (sso) at (-0.6,-1.8) {\textbf{Egyetemi SSO}\\OpenID Connect};
+  \node[kx] (mail) at (11.0,-0.4) {\textbf{E-mail}\\szolgáltatás};
+  \draw[nyil] (u1) -- (web); \draw[nyil] (u2) -- (mob); \draw[nyil] (hon) -- (wid);
+  \draw[nyil] (web) -- node[l, pos=0.45] {JSON/HTTPS} (api); \draw[nyil] (mob) -- node[l] {JSON/HTTPS} (api); \draw[nyil] (wid) -- node[l, pos=0.45] {/api/public} (api);
+  \draw[nyil] (api) -- node[l] {SQL} (db); \draw[nyil] (wrk) |- (db);
+  \draw[nyil] (api) -- node[l] {OIDC} (sso); \draw[nyil] (wrk) -- (mail);
+\end{tikzpicture}
+\end{document}

@@ -2,45 +2,208 @@
 
 ![](../abrak/gen/terkep-03.svg){width=100%}
 
-A Claude Code ugyanaz az ágens, akár a terminálban, akár a Visual Studio Code oldalsávjában, akár az asztali alkalmazásban vagy a böngészőben dolgozunk vele. A felület mégis számít: más a jóváhagyás, a különbségek (diffek) átnézése és a párhuzamos munka élménye. Ez a fejezet a környezet kialakításáról szól, az első telepítéstől a projektkonfigurációig.
+Egy hétfő reggeli csoportmegbeszélésen három kolléga mutatja meg, hogyan dolgozik a Claude Code-dal. Az első a terminálban gépel, és gyorsan halad, de a változtatásokat csak a git diff kimenetében látja. A második a Visual Studio Code oldalsávjában beszélget az ágenssel, minden módosítást kétoszlopos összevetésben fogad el vagy utasít el, és egérrel jelöli ki, melyik kódrészletről kérdez. A harmadik reggel a telefonján indított el egy feladatot a felhőben, és most nézi át az elkészült pull requestet. Mindhárman ugyanazzal az ágenssel dolgoznak. A különbség a felületben van, és abban, hogy mennyire rendezett a gépükön a fejlesztői környezet. Az egyiküknél a tesztek Python 3.10-zel futnak, a másiknál 3.12-vel; a harmadik gépén a Claude Code minden parancsot közvetlenül a saját gépen futtat, egy elszigetelt konténer helyett.
 
-::: {.kitekintes title="Készülő fejezet"}
-Ez a fejezet a tananyag vázát rögzíti: a tanulási eredményeket, a szakaszok tartalmát és a kapcsolódó gyakorlatot. A kidolgozás a [-@sec-specifikacio]. fejezet mintáját követi (nyitó eset, elmélet, futó eset, buktatók, összefoglalás, önellenőrzés, források).
-:::
+Ez a fejezet arról szól, hol és hogyan érdemes a Claude Code-dal dolgozni, és hogyan alakítsunk ki olyan fejlesztői környezetet, amely mindenkinél ugyanúgy viselkedik, és amelyben az ágens csak azt éri el, amit kell.
 
 ::: {.cel}
 A fejezet végére képes leszel
 
-- telepíteni és beállítani a Claude Code-ot, és ellenőrizni a működését;
-- használni a terminálos (CLI), a Visual Studio Code-bővítményes, az asztali és a webes felületet, és megindokolni, mikor melyik a jobb választás;
-- beállítani a fejlesztői környezetet (git, Python, Node.js, Docker, VS Code-bővítmények) a könyv mintaprojektjéhez;
-- elkészíteni a projekt első CLAUDE.md-jét és jogosultsági beállításait;
-- értelmezni az előfizetési csomagok és az adatkezelés különbségeit.
+- telepíteni, ellenőrizni és bejelentkezéssel használatba venni a Claude Code-ot;
+- használni a terminálos, a Visual Studio Code-bővítményes, az asztali és a felhős felületet, és megindokolni, melyik feladathoz melyik illik;
+- reprodukálható fejlesztői környezetet kialakítani fejlesztői konténerrel (dev container), amelyben az ágens elszigetelten dolgozik;
+- megválasztani és beállítani az engedélyezési módot és a projekt jogosultsági szabályait;
+- elkészíteni egy projekt első CLAUDE.md fájlját és közös beállításait.
 :::
 
-A fejezet négy lépésben halad: *Hol fut a Claude Code?*; *Telepítés és első munkamenet*; *A fejlesztői környezet*; *Beállítások, jogosultságok, adatkezelés*.
+A fejezet öt lépésben halad. Először áttekintjük a felületeket és közös elemeiket ([-@sec-cc-feluletek]. szakasz). Ezután a telepítést és az első munkamenetet ([-@sec-cc-telepites]. szakasz), majd részletesen a Visual Studio Code-bővítményt ([-@sec-cc-vscode]. szakasz) tárgyaljuk. A negyedik szakasz a fejlesztői környezetet és a fejlesztői konténert mutatja be ([-@sec-cc-kornyezet]. szakasz), az ötödik az engedélyezési módokat és a beállításokat ([-@sec-cc-beallitasok]. szakasz). A fejezetet a mintaprojekt környezetének kialakítása zárja.
 
-## Hol fut a Claude Code? {#sec-claude-code-1}
+## Egy ágens, több felület {#sec-cc-feluletek}
 
-Terminál, VS Code-bővítmény (oldalsáv, inline diffek, a kijelölés és a megnyitott fájl mint kontextus, plan mód átnézése), JetBrains-bővítmény, asztali alkalmazás, webes és felhős munkamenetek, mobil. A felületek közös beállításai és bővítései (skillek, pluginok).
+Ebben a szakaszban azt nézzük meg, milyen felületeken érhető el a Claude Code, mi bennük a közös, és mire való az egyes felület.
 
-## Telepítés és első munkamenet {#sec-claude-code-2}
+A Claude Code ugyanaz az ágens, bárhonnan indítjuk: ugyanazokat a modelleket és eszközöket használja, ugyanazt a CLAUDE.md-t olvassa be, és ugyanazokat a skilleket és pluginokat tölti be ([-@fig-feluletek]. ábra). A felhasználói beállítások egy közös fájlban, a `~/.claude/settings.json`-ban élnek, és ezek a VS Code-bővítményre és a terminálra egyaránt vonatkoznak [@anthropic2026vscode].
 
-Telepítés, bejelentkezés, ellenőrzés (/doctor), első kérdés plan módban, a /init és a CLAUDE.md, engedélyezési módok, a munkamenet parancsai.
+![A Claude Code felületei. A helyi felületek ugyanazt a beállítási és projektkörnyezetet használják; a felhős munkamenet a GitHub-tárolót klónozza, és ágat ad vissza.](../abrak/gen/feluletek.svg){#fig-feluletek width=100%}
 
-## A fejlesztői környezet {#sec-claude-code-3}
+| Felület | Erőssége | Mikor válasszuk? |
+|:--|:--|:--|
+| Terminál (CLI) | minden parancs elérhető, szkriptelhető, nem interaktív mód (`claude -p`) | gyors munka, automatizálás, CI, szerver |
+| VS Code-bővítmény | oldalsáv, kétoszlopos diff, @-hivatkozás sortartománnyal, kijelölés mint kontextus | napi fejlesztés, ahol a változtatásokat a kód mellett nézzük át |
+| JetBrains-bővítmény | integráció az IntelliJ-családdal | akinek ez a megszokott környezete |
+| Asztali alkalmazás | párhuzamos munkamenetek, git worktree, beépített böngészős előnézet, diff-átnézés | több feladat egyszerre; felület ellenőrzése futás közben |
+| Felhő (web, mobil) | a gép kikapcsolása után is fut, bármely eszközről irányítható | hosszabb, jól specifikált feladat; ágat vagy pull requestet ad vissza |
 
-Git és GitHub-fiók, Python (uv), Node.js (pnpm), Docker Desktop, VS Code ajánlott bővítményei (Python, ESLint, Prettier, Docker, GitLens), dev container mint reprodukálható környezet. A mintaprojekt indító tárolója.
+: A Claude Code felületei {#tbl-feluletek}
 
-## Beállítások, jogosultságok, adatkezelés {#sec-claude-code-4}
+Néhány különbség a gyakorlatban is számít. A VS Code-bővítmény a parancsoknak csak egy részét támogatja, a terminál mindet [@anthropic2026vscode]. Az asztali alkalmazás egy munkamenetet saját git worktree-ben, a projekt elszigetelt másolatában futtathat, és el tudja indítani a fejlesztői szervert, majd egy beépített böngészőpanelen ellenőrizni a felületet [@anthropic2026desktop]. A felhős munkamenet az Anthropic infrastruktúráján fut, a laptop lezárása után is dolgozik, és a csomagod felhasználási keretébe számít [@anthropic2026web]. A felhős munkamenet a GitHub-távtároló aktuális ágát klónozza, nem a helyi másolatot; ezért a helyi commitokat előbb fel kell tölteni [@anthropic2026web].
 
-settings.json hatókörei, engedélylisták és tiltások, sandbox, mely adat hagyja el a gépet, csomagok összevetése (egyéni, Team, Enterprise, API) és a választás szempontjai.
+Egy gyakori kérdés: használható-e a Claude Code a „nagy” Visual Studio IDE-ben (a .NET-fejlesztés környezetében)? Erre a dokumentáció nem nevez meg külön bővítményt; a terminálos Claude Code azonban bármely terminálban fut, azokban a szerkesztőkben is, amelyekbe a bővítmény nem telepíthető [@anthropic2026vscode]. A Visual Studióban tehát a beépített fejlesztői terminálból indítható. A könyv a Visual Studio Code-ot használja: ingyenes, minden platformon fut, és a Claude Code legteljesebb szerkesztőintegrációját kínálja.
 
-::: {.forras title="Felhasznált előzetes anyagok"}
-- Útmutató v2.1: 3.1–3.3, 4. fejezet, F0
-- 1. alkalom diasora (v9): 02, 07 (Claude Code), parancspuska
+## Telepítés és az első munkamenet {#sec-cc-telepites}
+
+Ebben a szakaszban a telepítéstől az első, még semmit nem módosító munkamenetig jutunk el.
+
+A Claude Code macOS 13+, Windows 10 1809+, Ubuntu 20.04+, Debian 10+ és Alpine 3.19+ rendszeren fut, legalább 4 GB memóriával [@anthropic2026setup]. A javasolt a natív telepítő, amely a háttérben automatikusan frissül:
+
+```bash
+# macOS, Linux, WSL
+curl -fsSL https://claude.ai/install.sh | bash
+# Windows PowerShell
+irm https://claude.ai/install.ps1 | iex
+```
+
+Homebrew-val (`brew install --cask claude-code`) és WinGet-tel (`winget install Anthropic.ClaudeCode`) is telepíthető; ezek nem frissülnek maguktól [@anthropic2026setup]. Telepítés után új terminálablakban két parancs ellenőriz:
+
+```bash
+claude --version     # a verziószámot írja ki
+claude doctor        # a telepítés és a beállítások állapota, munkamenet indítása nélkül
+```
+
+A használathoz fizetős csomag (Pro, Max, Ultra, Team, Enterprise) vagy Console-fiók kell; az ingyenes claude.ai-csomag nem tartalmazza a Claude Code-ot [@anthropic2026setup]. Az első `claude` indításkor a böngészőben kell bejelentkezni. Windows alatt a Git for Windows telepítése ajánlott, mert ezzel a Claude Code a Bash-eszközt használhatja; nélküle PowerShellen keresztül futtat parancsokat [@anthropic2026setup].
+
+Az első munkamenetet érdemes olvasó módban kezdeni, egy meglévő projekten. A **plan mód** az a mód, amelyben az ágens olvas és tervez, de a forrásfájlokat nem módosítja, amíg a tervet jóvá nem hagyjuk [@anthropic2026permissions]:
+
+::: {.prompt title="Első kérdés egy ismeretlen projekthez"}
+[plan mód] Térképezd fel ezt a projektet: mi a célja, milyen fő részekből áll, hogyan kell elindítani és tesztelni? Fájlhivatkozásokkal válaszolj, és jelöld, amit nem tudtál a kódból megállapítani. Ne módosíts semmit.
+:::
+
+A második lépés a projekt CLAUDE.md fájljának elkészítése. A `/init` parancs a kódbázisból javaslatot készít; ezt mindig rövidre kell vágni, mert a CLAUDE.md minden munkamenetbe betöltődik, és minden sora figyelmet köt le [@anthropic2026bestpractices]. A jó CLAUDE.md csak azt tartalmazza, amit az ágens a kódból nem tud kiolvasni: az építési és tesztelési parancsokat, a megszokottól eltérő konvenciókat és a buktatókat (a sablont lásd: [-@sec-sablon-claudemd]. szakasz).
+
+## Claude Code a Visual Studio Code-ban {#sec-cc-vscode}
+
+Ebben a szakaszban a VS Code-bővítmény használatát mutatjuk be, a telepítéstől a napi munka fogásaiig.
+
+A bővítmény neve a piactéren *Claude Code* (azonosítója `anthropic.claude-code`), legalább a VS Code 1.94-es változatát igényli, és a Visual Studio Marketplace mellett az Open VSX-ből is telepíthető; a VS Code-ból származtatott szerkesztőkben (például Cursor, Kiro) is működik [@anthropic2026vscode]. A bővítmény saját, beépített Claude Code-példányt használ, és **nem** teszi elérhetővé a `claude` parancsot a terminálban; ahhoz a terminálos változatot külön kell telepíteni [@anthropic2026vscode]. A két felület közös beszélgetési előzményeket használ: a `claude --resume` a terminálban folytatja a bővítményben kezdett munkamenetet [@anthropic2026vscode].
+
+A bővítmény a napi munkát néhány fogással gyorsítja:
+
+- **Panel és indítás.** A Claude-panel a másodlagos vagy az elsődleges oldalsávba, illetve a szerkesztőterületre húzható; a szerkesztő eszköztárának szikra ikonjával, a parancspalettáról vagy az állapotsorból nyitható meg [@anthropic2026vscode].
+- **Engedélyezési mód a beviteli mezőben.** A mód (Auto, Manual, Plan, Accept edits) a beviteli mező alján váltható. Manual módban a javasolt szerkesztések kétoszlopos diffként jelennek meg, elfogadás és elutasítás gombbal [@anthropic2026vscode].
+- **Terv mint dokumentum.** Plan módban a terv Markdown-dokumentumként nyílik meg, amelyhez a megvalósítás előtt soron belüli megjegyzéseket fűzhetünk [@anthropic2026vscode]. Ez a [-@sec-specifikacio]. fejezet jóváhagyási gyakorlatának természetes felülete.
+- **Pontos kontextus.** Az @-hivatkozás fájlt, mappát vagy sortartományt (például `@api/app/services/esemeny.py#20-45`) tesz a kérésbe, a `@terminal:név` egy terminál kimenetét; a kijelölt szöveg és a megnyitott fájl automatikusan a kontextus része [@anthropic2026vscode].
+- **Párhuzamos beszélgetések és visszalépés.** Több beszélgetés nyitható külön lapon; egy üzenetnél a munkamenet elágaztatható, vagy a kód visszaállítható az adott pontra [@anthropic2026vscode].
+
+::: {.hiba title="Két Claude Code a gépen"}
+„A bővítmény működik, de a terminálban a `claude` parancs nem található.” A bővítmény nem telepíti a terminálos parancsot; a `claude` a terminálban csak a külön telepítés után érhető el [@anthropic2026vscode]. Fordított hiba is előfordul: valaki a terminálból indítja a Claude Code-ot, és a VS Code-ban nem látja a diffeket. A terminálos munkamenetet a `/ide` paranccsal lehet a szerkesztőhöz kapcsolni, de ehhez a bővítménynek telepítve kell lennie [@anthropic2026vscode].
+:::
+
+## A fejlesztői környezet és a fejlesztői konténer {#sec-cc-kornyezet}
+
+Ebben a szakaszban azt nézzük meg, hogyan lesz a fejlesztői környezet mindenkinél azonos, és hogyan szigetelhető el az ágens a saját gépünktől.
+
+A mintaprojekthez ezek az eszközök kellenek: git és GitHub-fiók (a GitHub CLI-vel, `gh`), Python 3.12 a `uv` csomagkezelővel, Node.js 22 a `pnpm`-mel, Docker a PostgreSQL-adatbázishoz és a konténerekhez, valamint a VS Code néhány bővítménnyel (Python, ESLint, Prettier, Docker, Dev Containers). Ha ezeket mindenki kézzel telepíti, a verziók eltérnek, és a „nálam működik” jelenség a csapat mindennapjainak része lesz.
+
+### Mi a fejlesztői konténer?
+
+A **fejlesztői konténer** (*development container*, dev container) egy nyílt specifikáció szerint leírt, verziókezelt fejlesztői környezet: egy Docker-konténer a projekt eszközeivel, amelyhez a szerkesztő csatlakozik [@devcontainers2026spec]. A szerkesztő a gazdagépen fut, a terminál, a nyelvi szerverek és az építőeszközök viszont a konténerben; a projekt mappája csatolt kötetként jelenik meg a konténerben, így a módosítások azonnal látszanak a saját gépen is [@anthropic2026devcontainer]. Ha a Claude Code a konténerben fut, az általa futtatott parancsok is ott futnak, nem a gazdagépen [@anthropic2026devcontainer] ([-@fig-devcontainer]. ábra).
+
+![A fejlesztői konténer felépítése. A szerkesztő a saját gépen fut, a Claude Code és az eszközök a konténerben; a projekt csatolt mappaként, a bejelentkezés névvel ellátott kötetben él. A gazdagép titkait nem csatoljuk.](../abrak/gen/devcontainer.svg){#fig-devcontainer width=100%}
+
+A Claude Code a hivatalos Dev Container Feature-rel kerül a konténerbe; VS Code-ban a feature a bővítményt is hozzáadja [@anthropic2026devcontainer]:
+
+```json
+{
+  "name": "rendezvenynaptar",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+  },
+  "mounts": ["source=claude-code-config-${devcontainerId},target=/home/vscode/.claude,type=volume"],
+  "containerEnv": { "CLAUDE_CONFIG_DIR": "/home/vscode/.claude" },
+  "remoteUser": "vscode"
+}
+```
+
+A kötet és a `CLAUDE_CONFIG_DIR` változó azért kell, mert a konténer újraépítésekor a saját mappája elvész, és vele a bejelentkezés is [@anthropic2026devcontainer]. A `${devcontainerId}` a kötetet projektenként külön tartja.
+
+::: {.hiba title="A konténer nem varázspajzs"}
+A dokumentáció kifejezetten figyelmeztet: ha a konténerben a jóváhagyások kikapcsolásával (`--dangerously-skip-permissions`) fut az ágens, a konténer nem akadályozza meg, hogy egy rosszindulatú projekt mindent kiszivárogtasson, ami a konténerben elérhető, a Claude Code saját hitelesítő adatait is beleértve [@anthropic2026devcontainer]. Ezért fejlesztői konténert csak megbízható tárolóval használjunk, a gazdagép titkait (`~/.ssh`, felhős kulcsfájlok) ne csatoljuk, és ha a kérdések nélküli futás a cél, korlátozzuk a kimenő hálózati forgalmat is [@anthropic2026devcontainer].
+:::
+
+## Engedélyezési módok és beállítások {#sec-cc-beallitasok}
+
+Ebben a szakaszban azt nézzük meg, mennyi önállóságot kap az ágens, és hol rögzítjük ezt a projekt számára.
+
+### Az engedélyezési módok
+
+Az engedélyezési mód azt határozza meg, mit tehet az ágens kérdés nélkül ([-@fig-engedely-modok]. ábra). A terminálban a Shift+Tab váltogat a módok között, a VS Code-ban a beviteli mező alján lévő jelzőre kell kattintani [@anthropic2026permissions]. A friss változatok a terminálban és a VS Code-ban automatikus (*auto*) módban indulnak, ha az elérhető [@anthropic2026permissions].
+
+![Az engedélyezési módok az emberi kontrolltól az önállóságig. A tiltó szabályok minden módban érvényesek, a jóváhagyások teljes kikapcsolása (bypass) csak elszigetelt környezetben megengedett.](../abrak/gen/engedely-modok.svg){#fig-engedely-modok width=100%}
+
+Az automatikus módban egy osztályozó vizsgálja a műveleteket, mielőtt lefutnak. Alapértelmezés szerint letiltja többek között a letöltött kód futtatását (`curl | bash`), az éles telepítést és migrációt, a force pusht, a visszavonhatatlan git-műveleteket (`git reset --hard`, `git clean -fd`), a biztonsági tesztek kikommentelését vagy törlését, és a titkok nyilvános tárolóba töltését [@anthropic2026permissions]. Engedi viszont a munkakönyvtárban végzett fájlműveleteket, a függőségek telepítését a zárolt manifesztből és a feltöltést a tároló bármely ágára, a telepítési jellegű ágak (például `production`, `gh-pages`) kivételével [@anthropic2026permissions].
+
+A Claude Code dokumentációja két utasításfajtát különböztet meg. A **nem determinisztikus** utasítást (prompt, CLAUDE.md, skill) a modell olvassa el, és ő dönti el, mit kezd vele; a **determinisztikus** utasítást (hook, tiltó szabály, központilag kezelt beállítás) a Claude Code mindig végrehajtja, akármit dönt a modell [@anthropic2026bestpractices]. Ami nem lehet kivétel, az ezért nem a CLAUDE.md-be, hanem tiltó szabályba vagy hookba kerül.
+
+### Hol élnek a beállítások?
+
+| Szint | Fájl | Kire vonatkozik? |
+|:--|:--|:--|
+| Felhasználói | `~/.claude/settings.json` | rád, minden projektben; a terminál és a VS Code közös fájlja |
+| Projekt | `.claude/settings.json` (verziókezelt) | mindenkire, aki a tárolóban dolgozik |
+| Helyi | `.claude/settings.local.json` (nem verziókezelt) | rád, csak ebben a tárolóban |
+| Központi (managed) | szervezeti szinten terjesztett beállítás | mindenkire, felülírhatatlanul ([-@sec-felelos]. fejezet) |
+
+: A beállítások szintjei {#tbl-beallitasok}
+
+Két részlet gyakran meglepi a kezdőket. A projekt beállításaiban megadott `auto` vagy `bypassPermissions` kezdő módot a Claude Code figyelmen kívül hagyja, mert egy letöltött tároló nem kapcsolhatja ki a jóváhagyásokat a felhasználó helyett [@anthropic2026permissions]. A tiltó szabályok pedig minden módban érvényesek, a bypassban is [@anthropic2026permissions].
+
+::: {.pelda title="A mintaprojekt közös beállításai"}
+```json
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": ["Bash(uv run pytest *)", "Bash(pnpm test *)", "Bash(make *)", "Bash(git diff *)"],
+    "deny":  ["Read(./.env)", "Read(./.env.*)", "Bash(git push --force *)", "Bash(git push origin main)"]
+  }
+}
+```
+Az engedélylista a gyakori, biztonságos parancsokat engedi kérdés nélkül; a tiltólista a titkokat és a fő ágra történő közvetlen feltöltést zárja ki, minden módban.
+:::
+
+## Futó eset: a rendezvénynaptár fejlesztői környezete {#sec-cc-rendezveny}
+
+Ebben a szakaszban a mintaprojekt tárolója megkapja azt a környezetet, amelyben a további modulok dolgoznak.
+
+::: {.eset eset="A" title="Rendezvénynaptár: egy kattintás a működő környezetig"}
+A tároló gyökerébe kerül a `.devcontainer/devcontainer.json` (Python 3.12, Node.js 22, GitHub CLI, Claude Code), a `compose.yaml` egy PostgreSQL-konténerrel, a `.claude/settings.json` a fenti szabályokkal, és a CLAUDE.md első, rövid változata. A VS Code a tároló megnyitásakor felajánlja: *Reopen in Container*. Néhány perc múlva mindenki ugyanazokkal a verziókkal dolgozik, a Claude Code a konténerben fut, és a projekt beállításai minden csapattagra érvényesek.
+:::
+
+A környezet akkor jó, ha egy új kolléga a tároló klónozásától számítva ellenőrizhető lépésekben jut el a működő állapotig. A [-@sec-cc-rendezveny]. szakasz környezetét a gyakorlat erre a mércére építi: a végén a `claude doctor`, a `uv --version`, a `pnpm --version` és a `docker compose ps` parancs mind hibátlanul fut a konténerben.
+
+::: {.osszefoglalo}
+**A módszer lépésekben.**
+
+1. **Válaszd meg a felületet a feladathoz.** Napi fejlesztéshez a VS Code-bővítmény, automatizáláshoz a terminál, párhuzamos munkához az asztali alkalmazás, hosszabb, jól specifikált feladathoz a felhő.
+2. **Telepítsd és ellenőrizd.** Natív telepítő, `claude --version`, `claude doctor`; a VS Code-bővítmény mellé a terminálos változatot is.
+3. **Kezdj olvasva.** Az első munkamenet plan módban térképezze fel a projektet; utána `/init`, és a javaslat rövidre vágása.
+4. **Tedd reprodukálhatóvá a környezetet.** Fejlesztői konténer a hivatalos Claude Code-feature-rel, kötettel a bejelentkezéshez, a gazdagép titkai nélkül.
+5. **Rögzítsd a szabályokat a projektben.** `.claude/settings.json` engedély- és tiltólistával; ami nem lehet kivétel, az tiltó szabály vagy hook, nem CLAUDE.md-sor.
+6. **Válaszd meg tudatosan az engedélyezési módot.** Ismeretlen kódhoz plan, napi munkához auto vagy manual, bypass csak elszigetelt környezetben.
+:::
+
+::: {.onell}
+1. Miért nem elég a VS Code-bővítményt telepíteni, ha a terminálban is használni szeretnéd a Claude Code-ot?
+2. Mi a különbség a nem determinisztikus és a determinisztikus utasítás között? Hova kerül a „soha ne olvasd a `.env` fájlt” szabály?
+3. Mit véd meg és mit nem a fejlesztői konténer?
+4. Miért hagyja figyelmen kívül a Claude Code a projekt beállításaiban megadott `bypassPermissions` kezdő módot?
+5. Egy feladatot a felhőben indítasz, de a felhős munkamenet a tegnapi kódot látja. Mi lehet az oka?
+
+::: {.megoldas}
+1. A bővítmény saját, beépített példányt használ, és nem teszi elérhetővé a `claude` parancsot; ahhoz külön telepítés kell [@anthropic2026vscode].
+2. A nem determinisztikus utasítást (prompt, CLAUDE.md) a modell értelmezi, és dönt róla; a determinisztikusat (hook, tiltó szabály) a Claude Code mindig végrehajtja [@anthropic2026bestpractices]. A `.env` tiltása tiltó szabály a `.claude/settings.json`-ban.
+3. A parancsok a konténerben futnak, nem a gazdagépen, és a környezet mindenkinél azonos; de a csatolt projektmappát az ágens módosíthatja, és jóváhagyások nélkül a konténerben elérhető titkok kiszivároghatnak [@anthropic2026devcontainer].
+4. Mert egy letöltött tároló nem kapcsolhatja ki a felhasználó helyett a jóváhagyásokat [@anthropic2026permissions].
+5. A felhős munkamenet a GitHub-távtároló ágát klónozza, nem a helyi másolatot; a helyi commitokat előbb fel kell tölteni [@anthropic2026web].
+:::
+:::
+
+::: {.forras}
+A felületekről és a beállításokról a Claude Code dokumentációja a legfrissebb forrás: a VS Code-bővítmény [@anthropic2026vscode], a telepítés [@anthropic2026setup], az engedélyezési módok [@anthropic2026permissions], a fejlesztői konténerek [@anthropic2026devcontainer], az asztali alkalmazás [@anthropic2026desktop] és a felhős munkamenetek [@anthropic2026web] oldala. A fejlesztői konténerek nyílt specifikációja a containers.dev oldalon érhető el [@devcontainers2026spec]. A Claude Code gyorsan változik, ezért a konkrét parancsokat és beállításokat mindig a dokumentáció aktuális változatával vessük össze.
 :::
 
 ::: {.labor}
-[3. gyakorlat](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/03-claude-code.html): A rendezvénynaptár indító tárolójának klónozása, a környezet beállítása VS Code-ban dev containerrel, első munkamenet a terminálban és a VS Code-bővítményben, CLAUDE.md elkészítése és ellenőrzése.
+A [3. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/03-claude-code.html) telepítjük és ellenőrizzük a Claude Code-ot, kialakítjuk a rendezvénynaptár fejlesztői konténerét, összevetjük a terminálos és a VS Code-os munkát egy kis feladaton, és elkészítjük a projekt CLAUDE.md-jét és közös beállításait.
 :::

@@ -10,7 +10,7 @@ Használat a tároló gyökeréből:  python3 _shared/scripts/vaz_fejezetek.py
 from pathlib import Path
 
 GY = Path(__file__).resolve().parents[2]
-KESZ = {"06-specifikacio"}          # kézzel írt, kidolgozott fejezetek és gyakorlatok
+KESZ = {"06-specifikacio", "03-claude-code", "07-architektura"}          # kézzel írt, kidolgozott fejezetek és gyakorlatok
 WEB = "https://complexsystemsintelligence.github.io/vibe-coding"
 U = "Útmutató v2.1"                  # Claude Code-dal támogatott szoftverfejlesztés, 2026. október
 D = "1. alkalom diasora (v9)"

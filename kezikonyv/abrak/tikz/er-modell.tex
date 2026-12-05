@@ -1,0 +1,26 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\newcommand{\tabla}[4]{% név, pozíció, fejléc, törzs
+  \node[draw=peKek, fill=peKek, text=white, font=\scriptsize\bfseries, text width=31mm, inner sep=2.5pt, anchor=south, line width=0.8pt] (#1h) at #2 {#3};
+  \node[draw=peKek, fill=white, font=\tiny, text width=31mm, inner sep=2.5pt, anchor=north, align=left, line width=0.8pt] (#1b) at (#1h.south) {#4};
+  \node[fit=(#1h)(#1b), inner sep=0] (#1) {};}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm, r/.style={draw=peSotet, line width=0.7pt}, m/.style={font=\tiny\bfseries, text=peKiemel, fill=white, inner sep=1pt}]
+  \tabla{egy}{(0,3.2)}{egyseg}{\textbf{id} PK\\nev, kar}
+  \tabla{fel}{(0,0.2)}{felhasznalo}{\textbf{id} PK\\nev, email, oidc\_azonosito}
+  \tabla{sz}{(-4.2,1.7)}{szerepkor}{\textbf{id} PK\\felhasznalo\_id FK\\egyseg\_id FK\\szerep}
+  \tabla{r}{(4.6,3.2)}{rendezveny}{\textbf{id} PK, egyseg\_id FK\\cim, leiras, helyszin\\kezdes, befejezes \textit{(timestamptz)}\\lathatosag, kiemelt, allapot\\jovahagyta\_id FK, jovahagyva}
+  \tabla{fl}{(9.6,4.3)}{felelos}{rendezveny\_id FK\\nev, email}
+  \tabla{si}{(9.6,2.4)}{szervezesi\_igeny}{rendezveny\_id FK\\tipus, leiras, felelos\_nev, hatarido}
+  \tabla{mi}{(9.6,0.5)}{mediaigeny}{rendezveny\_id FK\\tipus, hatarido, allapot, indoklas}
+  \tabla{np}{(4.6,-0.2)}{allapot\_naplo}{rendezveny\_id FK, felhasznalo\_id FK\\regi, uj, idopont, megjegyzes}
+  \draw[r] (egy.east) -- node[m] {1 : N} (r.west |- egy.east);
+  \draw[r] (egy.west) -| node[m, pos=0.3] {1 : N} (sz.north);
+  \draw[r] (fel.west) -| node[m, pos=0.3] {1 : N} (sz.south);
+  \draw[r] (r.east) -- ++(0.45,0) |- node[m, pos=0.78] {1 : N, legalább 1} (fl.west);
+  \draw[r] (r.east) -- ++(0.45,0) |- node[m, pos=0.78] {1 : N} (si.west);
+  \draw[r] (r.east) -- ++(0.45,0) |- node[m, pos=0.78] {1 : N} (mi.west);
+  \draw[r] (r.south) -- node[m] {1 : N} (np.north);
+  \draw[r] (fel.east) -- node[m] {1 : N} (np.west |- fel.east);
+\end{tikzpicture}
+\end{document}

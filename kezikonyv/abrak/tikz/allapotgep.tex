@@ -1,0 +1,24 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm, node distance=2cm,
+  a/.style={allapot, minimum size=17mm, font=\scriptsize\bfseries},
+  e/.style={atmenetcimke, font=\tiny}]
+  \node[circle, fill=peSotet, minimum size=3mm, inner sep=0] (s) at (-2.2,0) {};
+  \node[a] (p) at (0,0) {piszkozat};
+  \node[a] (b) at (4,0) {beküldött};
+  \node[allapotjo, minimum size=17mm, font=\scriptsize\bfseries] (j) at (8,0) {jóváhagyott};
+  \node[a, draw=peKiemel, fill=peKiemelH] (v) at (4,-3.2) {vissza-\\küldött};
+  \node[allapotveszely, minimum size=17mm, font=\scriptsize\bfseries] (l) at (8,-3.2) {lemondott};
+  \draw[atmenet] (s) -- (p);
+  \draw[atmenet] (p) to[bend left=18] node[e, above] {beküldés (REQ-020)} (b);
+  \draw[atmenet] (b) to[bend left=18] node[e, below] {visszavonás (REQ-022)} (p);
+  \draw[atmenet] (b) -- node[e, above] {jóváhagyás (REQ-023)} node[e, below] {csak az egység jóváhagyója} (j);
+  \draw[atmenet] (b) to[bend left=15] node[e, right, align=left] {visszaküldés\\+ indoklás (REQ-024)} (v);
+  \draw[atmenet] (v) to[bend left=15] node[e, left] {újra beküldés} (b);
+  \draw[atmenet] (j) -- node[e, right] {lemondás (REQ-027)} (l);
+  \draw[atmenet] (v) -- node[e, above] {lemondás} (l);
+  \draw[atmenet, szaggatott] (p) |- node[e, pos=0.75, below] {lemondás (bármely nem végállapotból)} ($(l.west)+(0,-0.45)$);
+  \node[felirat, align=left, anchor=north west] at (-2.4,1.55) {Minden átmenet: tranzakció + naplóbejegyzés (ki, mikor, miből mibe, NFR-05).\\Tiltott átmenet: 409 Conflict, a kód nem dönt csendben.};
+\end{tikzpicture}
+\end{document}

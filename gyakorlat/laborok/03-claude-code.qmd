@@ -1,11 +1,94 @@
-# 3. gyakorlat: A Claude Code felületei és a fejlesztői környezet {#sec-labor-03}
+# 3. gyakorlat: a Claude Code és a fejlesztői környezet {#sec-labor-03}
 
-::: {.kitekintes title="Készülő gyakorlat"}
-A gyakorlat a [6. gyakorlat](06-specifikacio.qmd) mintáját követi: cél, háttér, előkészítés, lépésenként vezetett feladatok mintapromptokkal, ellenőrző szempontok és önellenőrzés.
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- telepíteni és ellenőrizni a Claude Code terminálos változatát és a VS Code-bővítményt;
+- megnyitni egy projektet fejlesztői konténerben, és ellenőrizni, hogy minden eszköz a konténerben fut;
+- ugyanazt a kis feladatot a terminálban és a VS Code-ban is elvégezni, és összevetni a két munkamódot;
+- elkészíteni és rövidre vágni egy projekt CLAUDE.md-jét, és beállítani a közös jogosultsági szabályokat.
 :::
 
-**Háttér:** [3. fejezet](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/03-claude-code.html)
+**Háttér:** [a kézikönyv 3. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/03-claude-code.html). **Előfeltétel:** fizetős Claude-csomag (Pro vagy magasabb) vagy Console-fiók, GitHub-fiók, Docker Desktop (vagy más Docker-futtatókörnyezet) és Visual Studio Code.
 
-**A gyakorlat tárgya.** A rendezvénynaptár indító tárolójának klónozása, a környezet beállítása VS Code-ban dev containerrel, első munkamenet a terminálban és a VS Code-bővítményben, CLAUDE.md elkészítése és ellenőrzése.
+## 1. feladat: telepítés és ellenőrzés
 
-**A mintaprojekt kiinduló állapota:** a `rendezvenynaptar` tároló `m03-start` címkéje; a várt végállapot az `m03-kesz` címke.
+1. Telepítsd a terminálos Claude Code-ot a natív telepítővel (macOS, Linux, WSL: `curl -fsSL https://claude.ai/install.sh | bash`; Windows PowerShell: `irm https://claude.ai/install.ps1 | iex`).
+2. Új terminálablakban futtasd: `claude --version` és `claude doctor`. Jegyezd fel, mit jelez a `doctor` (frissítési csatorna, beállítási fájlok, figyelmeztetések).
+3. VS Code-ban telepítsd a *Claude Code* bővítményt (`anthropic.claude-code`) és a *Dev Containers* bővítményt.
+4. Indítsd el a `claude` parancsot, és jelentkezz be a böngészőben. Ellenőrizd a `/status` paranccsal, milyen fiókkal és modellel dolgozol.
+
+**Ellenőrzés:** mindkét felület ugyanazt a fiókot mutatja; a `~/.claude/settings.json` fájl létezik (ha nem, a `/config` paranccsal hozd létre).
+
+## 2. feladat: a mintaprojekt megnyitása fejlesztői konténerben
+
+1. Klónozd a mintaprojektet, és válts a modul kiinduló állapotára:
+
+   ```bash
+   git clone https://github.com/ComplexSystemsIntelligence/rendezvenynaptar.git
+   cd rendezvenynaptar
+   git switch -c sajat-03 m03-start
+   ```
+
+2. Nyisd meg VS Code-ban. A kiinduló állapotban még nincs fejlesztői konténer: ezt most te készíted el, a Claude Code segítségével.
+
+::: {.prompt title="Fejlesztői konténer készítése"}
+[plan mód] Készíts fejlesztői konténert ehhez a projekthez a .devcontainer/devcontainer.json fájlban. Követelmények: Python 3.12, Node.js 22 pnpm-mel, GitHub CLI, a Claude Code hivatalos Dev Container Feature-je (ghcr.io/anthropics/devcontainer-features/claude-code:1.0), a ~/.claude mappa névvel ellátott kötetben projektenként (${devcontainerId}) a CLAUDE_CONFIG_DIR változóval, nem root felhasználó, és a VS Code-bővítmények: Claude Code, Python, Ruff, ESLint, Prettier, Docker. A gazdagép ~/.ssh mappáját és felhős kulcsait ne csatold. Készíts compose.yaml-t is egy PostgreSQL 17 adatbázissal, csak helyi fejlesztéshez. Előbb mutasd a tervet, a fájlokat a jóváhagyásom után írd meg.
+:::
+
+3. Hasonlítsd össze az ágens javaslatát a mintamegoldással: `git diff m03-start m03-kesz -- .devcontainer compose.yaml`. Miben tér el, és melyik változat mellett döntesz?
+4. Parancspaletta: **Dev Containers: Reopen in Container**. Az építés után a konténer terminálján futtasd:
+
+   ```bash
+   claude --version && uv --version && pnpm --version && gh --version
+   docker compose up -d && docker compose ps
+   ```
+
+5. A konténerben jelentkezz be a Claude Code-ba. Építsd újra a konténert (**Dev Containers: Rebuild Container**), és ellenőrizd, hogy a bejelentkezés megmaradt. Ha nem, mi hiányzik a beállításból?
+
+## 3. feladat: ugyanaz a feladat két felületen
+
+A feladat: egy `scripts/kornyezet_ellenor.py` szkript, amely kiírja a Python, a Node.js, a uv és a pnpm verzióját, és nem nulla kilépési kóddal áll le, ha valamelyik hiányzik vagy túl régi.
+
+1. **Terminálban** (`claude` a konténer terminálján): kérd meg az ágenst, hogy írja meg a szkriptet és egy hozzá tartozó tesztet, és futtassa le mindkettőt. A változtatásokat a `git diff` kimenetében nézd át.
+2. Állítsd vissza: `git restore . && git clean -fd scripts tests`.
+3. **VS Code-ban** (Claude-panel, *Manual* módban): ugyanez a kérés. Most minden szerkesztést kétoszlopos diffben fogadj el vagy utasíts el, és egy részletről kérdezz a kijelölés segítségével.
+
+::: {.prompt title="A feladat promptja"}
+Írj egy scripts/kornyezet_ellenor.py szkriptet, amely kiírja a Python, a Node.js, a uv és a pnpm verzióját, és 1-es kilépési kóddal áll le, ha valamelyik hiányzik, vagy a Python 3.12-nél, a Node.js 22-nél régebbi. Írj hozzá pytest-tesztet a tests/ mappába, amely a verzióellenőrzés logikáját külső programok hívása nélkül teszteli. Futtasd a tesztet, és mutasd a kimenetét.
+:::
+
+Jegyezd fel a táblázatba a tapasztalataidat:
+
+| Szempont | Terminál | VS Code |
+|:--|:--|:--|
+| Mennyire láttad, mi változik? | | |
+| Hány beavatkozás kellett? | | |
+| Hol volt könnyebb pontos kontextust adni? | | |
+| Mire használnád a jövőben? | | |
+
+## 4. feladat: CLAUDE.md és közös beállítások
+
+1. Futtasd a `/init` parancsot. Vágd rövidre az eredményt úgy, hogy csak ez maradjon benne: a környezet indítása, a (később bővülő) parancsok, a munkarend és a specifikációs szabály. Cél: 40 sor alatt.
+2. Egészítsd ki a `.claude/settings.json`-t: engedd kérdés nélkül a `uv run pytest`, a `pnpm test` és a `make` parancsokat; tiltsd a `.env` olvasását, a force pusht és a közvetlen feltöltést a fő ágra.
+3. Próbáld ki a tiltást: kérd meg az ágenst, hogy olvassa be a `.env` fájlt. Mit válaszol, és miért nem tudja megkerülni a tiltást a promptban adott engedéllyel?
+
+::: {.prompt title="A CLAUDE.md átnézése"}
+Nézd át a CLAUDE.md-t: melyik sora olyan, amelyet a kódból is ki tudnál olvasni, és melyik hiányzik, amelyet nem? Csak a javasolt törléseket és kiegészítéseket sorold fel, a fájlt ne módosítsd.
+:::
+
+## Ellenőrző szempontok
+
+A jó megoldásban a konténer újraépítése után is minden eszköz és a bejelentkezés is működik; a gazdagép titkai nincsenek csatolva; a CLAUDE.md rövid, és csak a kódból nem kiolvasható tudást tartalmazza; a tiltó szabályok a `.claude/settings.json`-ban vannak, nem a CLAUDE.md-ben; a 3. feladat táblázata megindokolt választást tartalmaz a két felület között.
+
+::: {.onell}
+1. Miért nem marad meg a bejelentkezés a konténer újraépítése után, ha nincs kötet és `CLAUDE_CONFIG_DIR`?
+2. Mi történik, ha a projekt beállításaiban `"defaultMode": "bypassPermissions"` áll?
+3. Mikor érdemes a terminált választani a VS Code-bővítmény helyett?
+
+::: {.megoldas}
+1. A Claude Code a hitelesítést és a beállításokat a `~/.claude` mappában és a `~/.claude.json` fájlban tárolja; a konténer saját mappája újraépítéskor elvész. A kötet és a `CLAUDE_CONFIG_DIR` együtt tartja meg mindkettőt.
+2. A Claude Code figyelmen kívül hagyja: egy tároló nem kapcsolhatja ki a felhasználó helyett a jóváhagyásokat.
+3. Automatizáláshoz, szkripteléshez (`claude -p`), szerveren vagy CI-ben, és amikor a terminál összes parancsára szükség van.
+:::
+:::

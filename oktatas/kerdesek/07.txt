@@ -1,0 +1,131 @@
+# 7. Tervezés és architektúra
+
+@ sec-arch-mi
+E: Miért nem jele a jó architekturális döntésnek, hogy az ágens meggyőzően indokolja?
++ mert a modell bármelyik lehetőség mellett meggyőzően tud érvelni, és nem ismeri a csapat valós korlátait
+- mert az ágens soha nem indokol
+- mert az indoklás mindig hibás
+- mert az architektúra nem fontos
+= A döntés az emberé; a korlátokat nekünk kell kimondanunk.
+
+I+: Architekturális az a döntés, amelyet később drága megváltoztatni.
+= Ilyen a felbontás, az adatbázis, a hitelesítés, a szerződés és a telepítési modell.
+
+T: Mit érdemes megadni egy tervezési kérésben, hogy elkerüljük a túltervezést?
++ a csapat méretét
++ a várható terhelést
++ az üzemeltetési képességet és a költségkeretet
+- a kedvenc programozási nyelvünk logóját
+= Kérjük a legegyszerűbb megoldást, amely minden követelményt teljesít.
+
+@ sec-arch-stilusok
+P: Párosítsd az architektúrastílust a fő árával!
+~ monolit :: nagy méretnél összefonódó kód
+~ moduláris monolit :: a modulhatárokat fegyelemmel és ellenőrzéssel kell őrizni
+~ mikroszolgáltatások :: hálózati hívások, elosztott tranzakciók, nagy üzemeltetési teher
+~ szerver nélküli függvények :: szolgáltatóhoz kötöttség, nehezebb helyi tesztelés
+= A választás a csapattól és a problémától függ.
+
+E: Miért indul a rendezvénynaptár moduláris monolitként?
++ kis csapat, alacsony terhelés, egy üzleti terület; a modulok később a szétbontás vágási pontjai lehetnek
+- mert a mikroszolgáltatások elavultak
+- mert a FastAPI csak monolitot támogat
+- mert így nem kell adatbázis
+= Fowler érvelése szerint a jó szolgáltatáshatárokat akkor lehet meghúzni, amikor a terület ismert.
+
+E: Hol a helye az üzleti szabálynak a rétegzett webes alkalmazásban?
++ a szolgáltatásrétegben
+- az útvonalkezelőben (API-réteg)
+- a böngészőben
+- az adatbázis-lekérdezés szövegében
+= Így tesztelhető, és az ágens nem kettőzi meg a következő módosításnál.
+
+@ sec-arch-szerzodes
+P: Párosítsd a HTTP-állapotkódot a jelentésével!
+~ 201 :: létrehozva
+~ 401 :: nincs bejelentkezve
+~ 403 :: nincs jogosultság
+~ 409 :: ütközés az erőforrás állapotával
+~ 422 :: érvénytelen adat
+= Az állapotkódok jelentése szabványos (RFC 9110).
+
+E: Melyik állapotkódot adja a rendszer, ha egy beküldött rendezvény időpontját próbálják módosítani?
++ 409 Conflict
+- 200 OK
+- 404 Not Found
+- 500 Internal Server Error
+= A kérés formailag helyes, de ütközik az erőforrás állapotával (REQ-022).
+
+T: Mik a „szerződés előbb” megközelítés előnyei ágenses munkában?
++ a kliensek a backend előtt, hamis szerverrel is fejleszthetők
++ az ágens nem alakíthatja át csendben a végpontokat, mert az eltérés bukó szerződéstesztként jelenik meg
+- nem kell tesztet írni
+- a szerződést az ágens jóváhagyás nélkül módosíthatja
+= ADR-0004 a mintaprojektben.
+
+E: Melyik szabvány írja le a HTTP API-k egységes hibaformátumát?
++ RFC 9457 (Problem Details for HTTP APIs)
+- RFC 2119
+- RFC 5545
+- ISO 29148
+= Az RFC 9457 az RFC 7807 utódja.
+
+I+: Az állapotgép miatt a jóváhagyási folyamat teljes tesztelése egyszerű: minden állapot × minden művelet kombinációra egy teszt.
+= A megengedett átmeneteket egyetlen táblázat írja le.
+
+@ sec-arch-adat
+E: Miért timestamptz típusúak az időpontok?
++ mert a REQ-004 egyértelmű időzónájú tárolást kér
+- mert gyorsabb
+- mert a PostgreSQL csak ezt ismeri
+- mert így kevesebb helyet foglal
+= Az időszámítás-váltás napjára külön elfogadási kritérium vonatkozik.
+
+E: Hogyan teljesül szerkezetileg az NFR-03 (személyes adat nem jelenik meg a nyilvános API-ban)?
++ a felelősök adatai külön táblában vannak, amelyet a nyilvános végpont nem olvas
+- a nyilvános API titkosítja az e-mail-címeket
+- a felelősöket nem tároljuk
+- a böngésző elrejti az e-mail-címet
+= A szerkezeti megoldás erősebb, mint a megjelenítésnél végzett szűrés.
+
+@ sec-arch-dontes
+P: Párosítsd a C4-modell szintjét a tartalmával!
+~ rendszerkontextus :: szereplők és külső rendszerek
+~ konténer :: futtatható egységek (alkalmazások, adatbázisok)
+~ komponens :: egy konténer belső építőelemei
+~ kód :: osztályok, függvények (ritkán rajzoljuk)
+= Simon Brown C4-modellje jelölés- és eszközfüggetlen.
+
+T: Mit tartalmaz Nygard eredeti ADR-formája?
++ kontextus
++ döntés
++ állapot
++ következmények
+- az MI-közreműködés jelölése
+= Az MI-közreműködés mezőt a könyv sablonja teszi hozzá, a megfontolt alternatívákkal együtt.
+
+I+: Az ágenses munkában a diagramokat érdemes szövegként (például Mermaid-jelöléssel) verziókezelni.
+= Így az ágens ugyanúgy olvassa és frissíti őket, mint a kódot.
+
+@ sec-arch-terv
+E: Mi a legfontosabb kérés egy architektúra-alternatívákat kérő promptban?
++ ne válasszon helyettünk, hanem mondja meg, milyen információ döntené el a kérdést
+- válassza ki a legmodernebb technológiát
+- írja meg rögtön a kódot
+- kerülje a táblázatokat
+= A döntés és a felelősség az emberé.
+
+T: Mely szempontok szerint nézzük át a PLAN.md-t?
++ lefedettség: minden követelményhez lépés és teszt
++ lépésméret: legfeljebb kb. egyórás, önállóan tesztelhető lépések
++ kockázat és visszaállítás
++ hatókör: nincs nem-célt megvalósító lépés
+- a betűtípus egységessége
+= A szempontok a specifikáció átnézésének logikáját követik.
+
+E: Mit tesz a terv a technikai alapértékekkel (pl. a nyilvános lista időablaka)?
++ kifejezetten technikai döntésként jelöli őket, hogy ne keveredjenek az üzleti szabályokkal
+- üzleti szabálynak tekinti őket
+- elhallgatja őket
+- a SPEC-be írja jóváhagyás nélkül
+= Így az átnézésnél egyértelmű, mi a vezető fejlesztő és mi a termékgazda döntése.
