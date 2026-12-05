@@ -54,6 +54,17 @@ A gyakorlat végére képes leszel
 3. Vedd fel a távoli végpontot is: `claude mcp add --transport http rendezvenynaptar-tavoli http://localhost:8000/mcp`, és tedd fel ugyanazt a kérdést.
 4. Fusson-e a stdio-s integrációs teszt akkor is, ha az egységtesztek már zöldek? Mit talált a mintaprojektben?
 
+## 7. feladat: változáskérés – közös karbantartás
+
+Kiindulópont az `m10-dontesek` címke; a mintamegoldás az `m10-kozos-karbantartas` kiadás. A termékgazda döntése: a naptárat közösen tartják karban (bármely munkatárs felvehet, szerkeszthet, közzétehet, lemondhat rendezvényt, kérhet sajtót és médiát, feltölthet háttérdokumentumot; jóváhagyás nincs); a típus helyett témák (Egyetemi élet, Fenntarthatóság, Kultúra, Tudomány, Sport) és campusok tetszőleges kombinációban; az emlékeztetőnél csak a munkanapok számítanak. A háttér a kézikönyv [Változáskérés](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/10-middleware.html#sec-middleware-valtozas) szakasza.
+
+1. Indítsd a kézikönyv „Változáskérés indítása” mintapromptjával. Ellenőrizd a SPEC 003-at: tételesen szerepel-e, mely korábbi követelményeket vált fel? Van-e benne olyan „alapérték”, amely nem a döntésből következik? Ami ilyen, legyen nyitott kérdés.
+2. Kérd a 0006-os migrációt adatmigrációval: a meglévő rendezvények és naplóbejegyzések állapota az új három állapot egyikébe kerüljön. Próbáld ki oda-vissza (`alembic downgrade 0005`, `alembic upgrade head`) mintaadatokkal. Mi vész el visszafelé?
+3. Frissítsd a szerződést (0.5.0), futtasd a `pnpm api-tipusok` parancsot és a fordítót. Hány helyen jelez hibát a felület? Használd ezt a listát munkalistának.
+4. Kérd a háttérdokumentumok kezelését a kézikönyv biztonsági szabályaival (tartalom szerinti típusellenőrzés, méretkorlát, véletlen tárkulcs, letöltés mellékletként). Írass tesztet arra, hogy egy `.pdf` kiterjesztésű, de futtatható fájl nem mehet át, és hogy a dokumentum bejelentkezés nélkül nem érhető el.
+5. A végén kérd meg az ágenst, hogy böngészőben játssza végig: egy szerepkör nélküli munkatárs felvesz és közzétesz egy rendezvényt, egy másik egység munkatársa módosítja a helyszínt. Nézd meg a naplót a képernyőképen: csak a helyszín szerepel? Ha nem, előbb teszt, aztán javítás.
+6. Gyűjtsd össze, mi maradt nyitva (a mintaprojektben K-11, K-12, K-13), és miért nem az ágens dönti el.
+
 ## Ellenőrző szempontok
 
 - `make ellenorzes` hibátlan; a tesztkészlet figyelmeztetés nélkül fut (`-W error::SyntaxWarning`).
@@ -63,15 +74,18 @@ A gyakorlat végére képes leszel
 - A nyilvános API `429`-et és `Retry-After`-t ad a korlát felett; a bejelentkezett végpontokat nem érinti.
 - Az MCP-szerver csak olvas; helyben projekt hatókörben regisztrált, távolról sebességkorláttal érhető el; mindkét módnak van integrációs tesztje.
 - A szerződés (openapi.yaml) új változata minden új végpontot tartalmaz; a szerződésteszt zöld.
+- A változáskérésnél a felváltott követelmények jelölve, a migráció visszafordítható és a meglévő adatokat is átviszi; a napló csak a valóban megváltozott mezőket rögzíti.
 
 ::: {.onell}
 1. Miért nem elég a levélküldést „a válasz után, a háttérben” indítani?
 2. Hogyan teszteled az időfüggő viselkedést (újrapróbálkozás, emlékeztető) várakozás nélkül?
 3. Miért kell külön integrációs teszt az MCP-szerverhez?
+4. Miért nem elég a változáskérésnél a SPEC 001-et átírni?
 
 ::: {.megoldas}
 1. Mert folyamatleállásnál a levél elvész, visszagörgetett tranzakciónál pedig egy meg nem történt eseményről szól; a kimenő sor mindkettőt megoldja.
 2. A függvények paraméterként kapják a „mostot”, így a teszt tetszőleges időpontot állíthat be.
 3. Mert az egységtesztek a tesztkörnyezet folyamatában futnak, ahol minden be van töltve; a valódi indítási mód (külön folyamat, stdio) olyan hibát is felszínre hoz, amely csak ott jelentkezik.
+4. Mert a megvalósított és tesztelt követelmények története elveszne; külön SPEC-ben látszik, mit vált fel a változás és miért, a régi követelmények pedig áthúzva, hivatkozással maradnak meg.
 :::
 :::

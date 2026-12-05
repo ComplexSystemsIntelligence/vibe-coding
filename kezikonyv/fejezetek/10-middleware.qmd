@@ -29,7 +29,7 @@ A SPEC 001 több ilyen igényt jelzett, de nem részletezett: az értesítéseke
 ![A rendezvénynaptár kapcsolatai a külvilággal. Az azonosítás kétirányú; minden kifelé mutató csatorna – iCal, beágyazott naptár, MCP – csak a nyilvános adatot éri el.](../abrak/gen/integraciok.svg){#fig-integraciok width=88%}
 
 ::: {.eset eset="A" title="Rendezvénynaptár: nyitott kérdésektől a döntésekig"}
-A specifikációs interjú három kérdést nyitva hagyott: hány munkanap után menjen emlékeztető (K-03, már a SPEC 001 óta), mely honlapok ágyazhatják be a naptárat (K-08), és kell-e az MCP-szervert távolról is elérhetővé tenni (K-09). Az első változat mindhárom kérdést *beállításként* kezelte, alapértelmezett üzleti érték nélkül: az emlékeztető ki volt kapcsolva, a beágyazást csak felsorolt eredetek kapták meg, az MCP-szerver csak helyben futott. Az ágens ilyenkor hajlamos ésszerűnek látszó értéket beírni; ezt a CLAUDE.md szabálya tiltja – üzleti szabályt nem találunk ki. A termékgazda ezután döntött: 3 munkanap; a naptár *bárhonnan* beágyazható, szervezeti egység és rendezvénytípus szerinti szűréssel; az MCP-szerver távolról is elérhető. A döntések nyomán a SPEC két új követelményt kapott (REQ-006: rendezvénytípus; REQ-122: távoli MCP-végpont), a szerződés új változatot (0.4.0), a kód a beállítások új alapértékeit. A változtatás egyetlen, jól körülhatárolt pull request lett, mert a kérdések helye előre ki volt jelölve. Két új kérdés maradt nyitva: számítanak-e az ünnepnapok (K-03b), és mi legyen a típuslista (K-10).
+A specifikációs interjú három kérdést nyitva hagyott: hány munkanap után menjen emlékeztető (K-03, már a SPEC 001 óta), mely honlapok ágyazhatják be a naptárat (K-08), és kell-e az MCP-szervert távolról is elérhetővé tenni (K-09). Az első változat mindhárom kérdést *beállításként* kezelte, alapértelmezett üzleti érték nélkül: az emlékeztető ki volt kapcsolva, a beágyazást csak felsorolt eredetek kapták meg, az MCP-szerver csak helyben futott. Az ágens ilyenkor hajlamos ésszerűnek látszó értéket beírni; ezt a CLAUDE.md szabálya tiltja – üzleti szabályt nem találunk ki. A termékgazda ezután döntött: 3 munkanap; a naptár *bárhonnan* beágyazható, szervezeti egység és rendezvénytípus szerinti szűréssel; az MCP-szerver távolról is elérhető. A döntések nyomán a SPEC két új követelményt kapott (REQ-006: rendezvénytípus; REQ-122: távoli MCP-végpont), a szerződés új változatot (0.4.0), a kód a beállítások új alapértékeit. A változtatás egyetlen, jól körülhatárolt pull request lett, mert a kérdések helye előre ki volt jelölve. Két új kérdés maradt nyitva: számítanak-e az ünnepnapok (K-03b), és mi legyen a típuslista (K-10). Ezek megválaszolása már nem egy beállítás alapértékét változtatta meg, hanem a rendszer működését – erről szól a [-@sec-middleware-valtozas]. szakasz.
 :::
 
 ::: {.kitekintes title="Hogyan lesz a döntésből kód?"}
@@ -80,7 +80,7 @@ Az iCal-generátor egyik sora `"\;"` alakban írta a pontosvessző jelölését.
 
 ### Beágyazható naptár bármely honlapra
 
-A kari és egyéb honlapok a saját oldalukon szeretnék mutatni a rendezvényeket (REQ-110). A beágyazás eszköze egy **egyedi HTML-elem** (custom element): a honlap szerkesztője egy szkriptet és egy `<rn-naptar egyseg="2" tipus="3" darab="5">` elemet helyez el, a többit az elem intézi [@whatwghtmlce]. A szűrés szervezeti egységre és rendezvénytípusra történik; a típuslistát a `/api/public/tipusok` végpont adja. Az elem saját árnyék-DOM-ban rajzol, így a befogadó oldal stílusai nem rontják el, és ő sem rontja el a befogadót; a rendezvények címét szövegként illeszti be, így egy rosszindulatú cím sem futtathat kódot a kari honlapon. A teljes elem 2,7 kilobájt, React nélkül.
+A kari és egyéb honlapok a saját oldalukon szeretnék mutatni a rendezvényeket (REQ-110). A beágyazás eszköze egy **egyedi HTML-elem** (custom element): a honlap szerkesztője egy szkriptet és egy `<rn-naptar egyseg="2" tema="3,5" campus="1" darab="5">` elemet helyez el, a többit az elem intézi [@whatwghtmlce]. A szűrés szervezeti egységre, témára és campusra történik (a K-10 döntése nyomán, lásd a [-@sec-middleware-valtozas]. szakaszt); a listákat a `/api/public/temak` és a `/api/public/campusok` végpont adja. Az elem saját árnyék-DOM-ban rajzol, így a befogadó oldal stílusai nem rontják el, és ő sem rontja el a befogadót; a rendezvények címét szövegként illeszti be, így egy rosszindulatú cím sem futtathat kódot a kari honlapon. A teljes elem nagyjából 3 kilobájt, React nélkül.
 
 A böngésző egy másik eredetről (például `mik.uni-pannon.hu`) érkező kérésre csak akkor ad választ az oldal szkriptjének, ha a szerver ezt a CORS-fejlécekkel kifejezetten engedi [@whatwgfetch]. A K-08 döntése szerint a naptár *bárhonnan* beágyazható, ezért a nyilvános API minden eredetnek engedélyt ad (`Access-Control-Allow-Origin: *`) – de csak olvasásra (`GET`) és süti nélkül (REQ-111, AC-111a). Ez biztonságos, mert a nyilvános végpontok bejelentkezés nélkül is ugyanezt adják, és a csillag mellett a böngésző sütit sem küld. A CORS nem jogosultsági eszköz – egy szerver felől érkező kérést nem korlátoz –, ezért a terhelés ellen itt a sebességkorlát véd. A beállítás felsorolt eredetekre szűkíthető, ha a döntés változik.
 
@@ -92,11 +92,51 @@ A nyilvános API-t bárki hívhatja: a honlapok elemei, a naptárprogramok, a mo
 
 A korlát a kérés útjába illesztett middleware, amely csak a `/api/public/` útvonalakra vonatkozik; a bejelentkezett felhasználók végpontjait nem érinti (ezt külön teszt ellenőrzi). A vödör memóriában él, ezért egyetlen példánynál működik; több példány mögött a korlátot a fordított proxy vagy egy közös tár adja. Ez nem hiba, hanem tudatos határ, amelyet a kód megjegyzése és a 15. fejezet telepítési döntése is rögzít. A tokenvödör algoritmusa tiszta függvény, a „most” paraméterével, így a tesztje egy másodpercet sem vár.
 
+## Változáskérés: amikor a döntés a folyamatot is átírja {#sec-middleware-valtozas}
+
+Ebben a szakaszban azt nézzük meg, hogyan vezet végig egy működő rendszeren egy olyan döntés, amely nem egy beállítást, hanem az üzleti folyamatot változtatja meg.
+
+A K-10-re adott válasz nem egy típuslista lett. A termékgazda az egyetemi honlap eseménykategóriáit jelölte meg mintának: öt *téma* (Egyetemi élet, Fenntarthatóság, Kultúra, Tudomány, Sport) és a campusok, amelyek egy rendezvénynél *tetszőleges kombinációban* szerepelhetnek. Ugyanebben a döntésben a jogosultsági modell is megfordult: a naptárat **közösen tartják karban**. Bármely munkatárs felvehet rendezvényt, rendelkezhet a közzétételéről, kérhet sajtót és médiát, és feltölthet háttérdokumentumot; jóváhagyás nincs. A K-03b válasza pedig: az emlékeztetőnél csak a munkanapok számítanak. Négy részletet a termékgazda négy rövid kérdésre adott válasszal zárt le: nincs jóváhagyási lépés; bármely munkatárs szerkeszthet; a dokumentumokat csak bejelentkezett munkatársak látják; a campus külön mező, nem a témák egyike.
+
+Ez már nem a SPEC 001 kiegészítése, hanem **változáskérés**: korábbi, megvalósított és tesztelt követelményeket vált fel. A mintaprojektben ezért külön specifikáció (SPEC 003) és döntési feljegyzés (ADR-0006) készült. A SPEC 003 elején tételesen szerepel, mit vált fel: a beküldés, jóváhagyás és visszaküldés (REQ-020…025), a típus (REQ-006), a médiaigény jóváhagyás utáni megjelenése (REQ-030). A SPEC 001-ben ezek áthúzva, hivatkozással maradnak meg – a történet nem vész el, és a lefedettségi szkript sem kér tesztet egy megszűnt követelményhez. Az új követelmények (REQ-201…209) a szokásos EARS-formában, elfogadási kritériumokkal kerültek be. Kockázati osztálya R2: a jogosultsági modell változik, és fájlfeltöltés kerül a rendszerbe. A [-@fig-valtozaskeres]. ábra a változás útját mutatja.
+
+![Egy változáskérés útja a mintaprojektben. A sorrend ugyanaz, mint egy új funkciónál; ami új, az a felváltott követelmények jelölése, a nem visszafelé kompatibilis szerződés és a meglévő adatok átvitele.](../abrak/gen/valtozaskeres.svg){#fig-valtozaskeres width=92%}
+
+Három lépés érdemel külön figyelmet. **Az adatok.** Az éles adatbázisban jóváhagyott, beküldött és visszaküldött rendezvények vannak; az új modellben három állapot marad (piszkozat, közzétett, lemondott). A 0006-os migráció ezért nemcsak a sémát alakítja át, hanem az adatokat is: a jóváhagyott rendezvény közzétett lesz, a beküldött és a visszaküldött piszkozat – a naplóbejegyzésekben is. A jóváhagyó szerepkör megszűnik, a birtokosai az egység szervezőivé válnak, mert az egységtagság továbbra is számít: az *egységen belüli* rendezvényeket csak az egység tagjai látják. A migráció visszafordítható, de nem veszteség nélkül: egy közzétett rendezvényről visszafelé már nem tudható, hogy annak idején beküldött volt-e. Ezt a migráció fejléce le is írja. **A szerződés.** A 0.5.0 nem visszafelé kompatibilis (megszűnő végpontok, új kötelező mezők), ezért a változásnaplója ezt kimondja. A felületen a típusgeneráló (`pnpm api-tipusok`) után a TypeScript-fordító kilenc fájlban 45 hibát jelzett – ez nem kellemetlenség, hanem pontos munkalista: minden hely, ahol a felület még a régi folyamatot feltételezte. **A felelősség.** Ha bárki szerkeszthet, a felelősséget nem a szerepkör, hanem a napló adja. A napló ezért a módosításokat is rögzíti (ki, mikor, mely mezők), és mindenki látja, aki a rendezvényt látja.
+
+::: {.eset eset="A" title="Rendezvénynaptár: amit a képernyőkép talált meg"}
+A változás után minden teszt zöld volt, és az ágens a szokásos végső lépésként böngészőben végigjátszotta a folyamatot: egy szerepkör nélküli munkatárs felvesz és közzétesz egy rendezvényt, egy másik egység munkatársa módosítja a helyszínét és feltölt egy programot. A napló képernyőképén ez állt: „módosította: befejezés, campusok, cím, egység, felelősök, helyszín, kezdés, kiemelt, láthatóság, témák”. Pedig csak a helyszín változott. Az ok: az űrlap a teljes rendezvényt küldi, a szolgáltatás pedig minden *elküldött* mezőt naplózott, nem csak a *megváltozottat*. A tesztek ezt nem vették észre, mert csak egy-egy mezőt küldtek. A javítás előtt új teszt készült, amely a teljes űrlapot küldi, és csak a valódi változást várja a naplóban; utána a [-@fig-rn-kozos]. ábra már a helyes naplót mutatja. A tanulság a 9. fejezeté: a felületet a felület szemével is meg kell nézni.
+:::
+
+::: {#fig-rn-kozos layout-ncol=2}
+![Az űrlap: a campus és a téma jelölőnégyzet-csoport, tetszőleges kombinációval; a szervező egység bármelyik lehet.](../abrak/kepernyo/rn-kozos-urlap.png){#fig-rn-kozos-a}
+
+![Az adatlap egy másik egység munkatársának szemével: közzététel visszavonása, lemondás, háttérdokumentum, és a napló a módosított mezővel.](../abrak/kepernyo/rn-kozos-adatlap.png){#fig-rn-kozos-b}
+
+A közös karbantartás a mintaprojekt felületén (m10-kozos-karbantartas)
+:::
+
+A háttérdokumentumok a fejezet biztonsági gondolatmenetét folytatják. Egy feltöltött fájl a rendszer határán érkező, nem megbízható bemenet [@owaspfileupload]. A mintaprojekt ezért a fájl *tartalmának* elejét is ellenőrzi (egy `.pdf` kiterjesztésű futtatható fájl nem mehet át), korlátozza a méretet, a fájlt véletlen kulccsal tárolja (a felhasználó adta név nem lehet útvonal), letöltéskor pedig mellékletként, `nosniff` fejléccel adja vissza, hogy a böngésző ne futtassa. A dokumentum a nyilvános API-ban, az iCalban és az MCP-szerveren nem jelenik meg.
+
+Végül: ami a döntésből nem következik, az nyitva marad. Az emlékeztető (REQ-026) eddig a jóváhagyóknak szólt; jóváhagyó már nincs, így a tárgya új kérdés (K-11). A munkanap-számítás elkészült – az Mt. 102. §-a szerinti munkaszüneti napokkal, a 2026-tól munkaszüneti nappá vált december 24-ével és a 2026. évi munkarend áthelyezett napjaival [@mt2012; @mt2026dec24; @munkarend2026] –, de az emlékeztető addig szünetel, amíg a K-11 el nem dől. A 2027. évi munkarend még nem jelent meg (K-12), és nyitott, hogy az egységen belüli rendezvényt csak az egység tagjai szerkeszthetik-e (K-13). Egy campus, Veszprém, nem szerepel a honlap kategóriái között; a mintamegoldás felvette, de ezt a termékgazdának meg kell erősítenie.
+
+::: {.prompt title="Változáskérés indítása"}
+```text
+Változáskérést kezelünk: a termékgazda döntése szerint [a döntés szövege].
+1. Ne írj kódot. Készítsd el a specs/003-.../SPEC.md-t: mit vált fel (REQ-azonosítókkal),
+   az új követelmények EARS-formában, AC-kkel, kockázati osztály, nyitott kérdések.
+   Ami a döntésből nem következik, az nyitott kérdés legyen, ne alapérték.
+2. Írd meg az ADR-t: a régi és az új modell, a következmények, a meglévő adatok sorsa.
+3. Sorold fel, mely fájlokat, végpontokat, táblákat és teszteket érinti, és
+   mi nem lesz visszafelé kompatibilis. Utána állj meg, és várd a jóváhagyásomat.
+```
+:::
+
 ## Az ágens és a rendszer: MCP {#sec-middleware-mcp}
 
 Ebben a szakaszban megfordítjuk a nézőpontot: eddig az ágens segített megírni a rendszert, most a rendszer ad eszközt az ágensnek.
 
-A **Model Context Protocol** (MCP) nyílt protokoll, amellyel egy MI-alkalmazás (a *gazda*, például a Claude Code vagy a Claude asztali alkalmazás) külső *szerverekhez* kapcsolódik; a szerverek eszközöket, erőforrásokat és promptokat kínálnak, JSON-RPC üzenetekkel [@mcp2025spec]. A rendezvénynaptár MCP-szervere három eszközt ad: `rendezvenyek_keresese` (időablak, szöveges keresés, egység, rendezvénytípus), `rendezvenytipusok` és `rendezveny_reszletei`. Mindegyik *csak olvasó*, ezt az eszköz annotációja is jelzi, és ugyanazt a szolgáltatásfüggvényt hívja, mint a nyilvános API – így személyes adatot sem adhat ki (REQ-121).
+A **Model Context Protocol** (MCP) nyílt protokoll, amellyel egy MI-alkalmazás (a *gazda*, például a Claude Code vagy a Claude asztali alkalmazás) külső *szerverekhez* kapcsolódik; a szerverek eszközöket, erőforrásokat és promptokat kínálnak, JSON-RPC üzenetekkel [@mcp2025spec]. A rendezvénynaptár MCP-szervere három eszközt ad: `rendezvenyek_keresese` (időablak, szöveges keresés, egység, téma, campus), `cimkek` (a témák és a campusok listája) és `rendezveny_reszletei`. Mindegyik *csak olvasó*, ezt az eszköz annotációja is jelzi, és ugyanazt a szolgáltatásfüggvényt hívja, mint a nyilvános API – így személyes adatot sem adhat ki (REQ-121).
 
 ::: {.pelda title="Az MCP-szerver regisztrálása a projektben (.mcp.json)"}
 ```json
@@ -116,7 +156,7 @@ A tároló gyökerében lévő `.mcp.json` a projekt hatókörű szervereket sor
 A rendezvénynaptár MCP-szerverével nézd meg, milyen nyilvános rendezvények lesznek a következő 30 napban a Gazdaságtudományi Karon. Csoportosítsd hetek szerint, a lemondottakat külön jelöld. Ha egy rendezvénynél hiányzik a leírás, ne találj ki helyette semmit.
 :::
 
-Az MCP-szerver írásakor két kérdést érdemes feltenni. Az első: *mit láthat az ágens?* Ha egy szerver mindent elér, amit a fejlesztő, akkor az ágens is mindent elér – a kéréseit pedig olyan szövegek is befolyásolhatják, amelyeket nem mi írtunk. A rendezvénynaptár szervere ezért csak a nyilvános adatot éri el, és írási eszközt nem kap; ha később kapna (például „rendezvény létrehozása”), ugyanazokon a jogosultsági és jóváhagyási lépéseken kellene átmennie, mint az API-nak. A második: *hol fut?* A helyi, stdio-alapú szerver a fejlesztő gépén, a fejlesztő jogosultságaival fut. A K-09 döntése szerint a rendezvénynaptár szervere távolról is elérhető: az API `POST /mcp` végpontja állapotmentes Streamable HTTP-kapcsolatot ad (REQ-120, REQ-122). Hitelesítés itt nem kell, mert a szerver csak azt adja, amit a nyilvános API is – de a sebességkorlát rá is vonatkozik, és egy írási eszköz bevezetése előtt a távoli végpontot hitelesítéssel kellene védeni. Távoli szervert a Claude Code-ban egy paranccsal lehet felvenni: `claude mcp add --transport http rendezvenynaptar https://…/mcp` [@anthropic2026mcp].
+Az MCP-szerver írásakor két kérdést érdemes feltenni. Az első: *mit láthat az ágens?* Ha egy szerver mindent elér, amit a fejlesztő, akkor az ágens is mindent elér – a kéréseit pedig olyan szövegek is befolyásolhatják, amelyeket nem mi írtunk. A rendezvénynaptár szervere ezért csak a nyilvános adatot éri el, és írási eszközt nem kap; ha később kapna (például „rendezvény létrehozása”), ugyanazokon a jogosultsági lépéseken és ugyanazon a naplón kellene átmennie, mint az API-nak. A második: *hol fut?* A helyi, stdio-alapú szerver a fejlesztő gépén, a fejlesztő jogosultságaival fut. A K-09 döntése szerint a rendezvénynaptár szervere távolról is elérhető: az API `POST /mcp` végpontja állapotmentes Streamable HTTP-kapcsolatot ad (REQ-120, REQ-122). Hitelesítés itt nem kell, mert a szerver csak azt adja, amit a nyilvános API is – de a sebességkorlát rá is vonatkozik, és egy írási eszköz bevezetése előtt a távoli végpontot hitelesítéssel kellene védeni. Távoli szervert a Claude Code-ban egy paranccsal lehet felvenni: `claude mcp add --transport http rendezvenynaptar https://…/mcp` [@anthropic2026mcp].
 
 ::: {.eset eset="A" title="Rendezvénynaptár: amit csak az integrációs teszt talált meg"}
 Az MCP-szerver eszközeinek egységtesztjei zöldek voltak: a tesztek ugyanabban a folyamatban hívták az eszközöket, ahol a tesztkörnyezet már minden adatbázis-modellt betöltött. Amikor a szervert külön folyamatként, stdio-n indítottuk – ahogy a Claude Code is indítja –, az első kérdésnél elhasalt: önálló indításkor nem töltődött be minden modell, és az ORM nem tudta feloldani a rendezvény és az igények kapcsolatát. A javítás egy import volt; a tanulság egy új teszt, amely a szervert valódi alfolyamatként indítja, és MCP-kliensként kérdez tőle. Ugyanez a hiba a háttérfolyamatot is érintette volna. A távoli végpontnak (`/mcp`) külön tesztje van: MCP-üzenetekkel kérdez, és ugyanazt az eredményt várja, mint a helyi szervertől (AC-122a).
@@ -132,6 +172,7 @@ Az MCP-szerver eszközeinek egységtesztjei zöldek voltak: a tesztek ugyanabban
 5. **Védd a nyilvános felületet.** Sebességkorlát, 429 + Retry-After, a határai (egy példány) dokumentálva.
 6. **Adj eszközt az ágensnek – szűken.** Csak olvasó MCP-szerver ugyanazzal a szolgáltatásfüggvénnyel; helyben projekt hatókörben, távolról sebességkorláttal.
 7. **Helyettesítsd a külvilágot, de próbáld ki a valódit is.** A tesztekben helyettesített szolgáltató, levelező és óra; mellettük integrációs teszt a valódi indítási módra.
+8. **A folyamatot átíró döntés változáskérés.** Külön SPEC a felváltott követelmények jelölésével, ADR, nem visszafelé kompatibilis szerződésváltozat, adatmigráció a meglévő adatokra; a végén a felület képernyőképe is.
 :::
 
 ::: {.onell}
@@ -141,14 +182,16 @@ Az MCP-szerver eszközeinek egységtesztjei zöldek voltak: a tesztek ugyanabban
 4. Miért biztonságos a K-08 döntése szerinti `Access-Control-Allow-Origin: *` a nyilvános API-n?
 5. Miért kapott csak olvasó eszközöket a rendezvénynaptár MCP-szervere?
 6. Mit talált meg a stdio-n indított MCP-szerver integrációs tesztje, amit az egységtesztek nem?
+7. Miért nem elég a közös karbantartás bevezetésekor a sémát átalakítani, és mi adja a felelősséget szerepkör helyett?
 
 ::: {.megoldas}
 1. Lassú levelezőszervernél a felhasználó vár; ha a tranzakció a küldés után visszagörgetődik, a levél egy meg nem történt állapotváltásról szól.
 2. Hogy több munkás egyszerre fusson anélkül, hogy ugyanazt a sort kétszer küldenék: a zárolt sorokat a többiek átugorják.
 3. Mert a naptárprogram ezzel azonosítja az eseményt; változó azonosítónál a módosításból új, kettőzött esemény lesz (REQ-102).
 4. Mert csak olvasásra (GET) és süti nélkül szól, a nyilvános végpontok pedig bejelentkezés nélkül is ugyanezt adják; a CORS szerverről érkező kérést amúgy sem korlátoz, a terhelés ellen a sebességkorlát véd.
-5. Mert az ágens mindent elér, amit a szerver, és a kéréseit külső szöveg is befolyásolhatja; az írási művelet ugyanazokat a jogosultsági és jóváhagyási lépéseket igényelné, mint az API.
+5. Mert az ágens mindent elér, amit a szerver, és a kéréseit külső szöveg is befolyásolhatja; az írási művelet ugyanazokat a jogosultsági lépéseket és ugyanazt a naplózást igényelné, mint az API.
 6. Hogy önálló indításkor nem töltődött be minden adatbázis-modell; a tesztkörnyezetben ez rejtve maradt, mert ott minden modell be volt töltve.
+7. Mert az éles adatbázisban a régi állapotokban lévő rendezvények és naplóbejegyzések vannak; ezeket adatmigrációval kell az új állapotokba vinni (jóváhagyott → közzétett, beküldött és visszaküldött → piszkozat). A felelősséget a mindenki számára látható napló adja: ki, mikor, mely mezőket módosította.
 :::
 :::
 
@@ -157,5 +200,5 @@ A kimenő sor mintáját Richardson írja le [@richardson2026outbox], a zárolá
 :::
 
 ::: {.labor}
-A [10. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/10-middleware.html) a SPEC 002 alapján kimenő sort és háttérfolyamatot építünk, Mailpittel kipróbáljuk az értesítéseket, iCal-előfizetést és beágyazható naptárat készítünk, sebességkorlátot teszünk a nyilvános API-ra, végül MCP-szervert írunk a naptárhoz, és a Claude Code-ból kérdezünk tőle.
+A [10. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/10-middleware.html) a SPEC 002 alapján kimenő sort és háttérfolyamatot építünk, Mailpittel kipróbáljuk az értesítéseket, iCal-előfizetést és beágyazható naptárat készítünk, sebességkorlátot teszünk a nyilvános API-ra, MCP-szervert írunk a naptárhoz, és a Claude Code-ból kérdezünk tőle; végül egy változáskérést – a közös karbantartást – vezetünk végig a specifikációtól a kiadásig.
 :::

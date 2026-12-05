@@ -104,6 +104,45 @@ E: Mit ad vissza a nyilvános API, ha egy kliens túllépi a sebességkorlátot?
 I+: A memóriában tartott tokenvödör egy példánynál működik; több példány mögött a korlátot a fordított proxy vagy egy közös tár adja.
 = Ez tudatos, dokumentált határ (15. modul).
 
+@ sec-middleware-valtozas
+E: Miért készült külön SPEC 003 a közös karbantartáshoz, ahelyett hogy a SPEC 001-et írták volna át?
++ mert megvalósított és tesztelt követelményeket vált fel; így látszik, mit és miért, a régiek pedig áthúzva, hivatkozással megmaradnak
+- mert a SPEC 001 már túl hosszú volt
+- mert minden új funkcióhoz új SPEC kell
+- mert a SPEC 001-et nem lehet módosítani
+= A lefedettségi szkript a felváltott követelményekhez nem kér tesztet.
+
+E: Mit tesz a 0006-os migráció a meglévő rendezvényekkel?
++ a jóváhagyottakat közzétetté, a beküldötteket és a visszaküldötteket piszkozattá alakítja, a naplóbejegyzésekben is
+- törli a régi állapotú rendezvényeket
+- mindet piszkozattá alakítja
+- változatlanul hagyja őket, a régi állapotokat az új kód is kezeli
+= Visszafelé a migráció nem veszteség nélküli: egy közzétettről már nem tudható, hogy beküldött volt-e.
+
+T: Mi adja a felelősséget közös karbantartás mellett?
++ a napló, amely a módosításokat is rögzíti: ki, mikor, mely mezőket
++ hogy a naplót mindenki látja, aki a rendezvényt látja
+- a jóváhagyó szerepkör
+- hogy csak a létrehozó szerkeszthet
+= A szerepkör itt csak az egységtagságot és a kommunikációs feladatlistát dönti el.
+
+E: Mit talált meg a végső, böngészős képernyőkép, amit a tesztek nem?
++ hogy a napló minden elküldött mezőt módosítottnak jelölt, mert az űrlap a teljes rendezvényt küldi
+- hogy a közzététel gomb hiányzik
+- hogy a dokumentum nyilvánosan letölthető
+- hogy a témák nem mentődnek
+= A javítás előtt új teszt készült, amely a teljes űrlapot küldi, és csak a valódi változást várja.
+
+E: Miért ellenőrzi a mintaprojekt a feltöltött fájl tartalmának elejét is, nem csak a kiterjesztését?
++ mert a kiterjesztés hamisítható: egy .pdf nevű futtatható fájl így sem mehet át
+- mert a böngésző nem küldi el a kiterjesztést
+- mert a PostgreSQL csak így tárolja a fájlt
+- mert gyorsabb, mint a kiterjesztést nézni
+= A letöltés ráadásul mellékletként, nosniff fejléccel történik, hogy a böngésző ne futtassa a tartalmat.
+
+I-: A közös karbantartás bevezetésekor az emlékeztető (REQ-026) új tárgyát az ágens döntötte el.
+= Nem: jóváhagyó híján a tárgya nyitott kérdés lett (K-11), addig az emlékeztető szünetel.
+
 @ sec-middleware-mcp
 E: Mi a Model Context Protocol (MCP)?
 + nyílt protokoll, amellyel egy MI-alkalmazás külső szerverek eszközeihez, erőforrásaihoz és promptjaihoz kapcsolódik
