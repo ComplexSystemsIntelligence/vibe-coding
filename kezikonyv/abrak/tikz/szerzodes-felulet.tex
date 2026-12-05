@@ -1,0 +1,22 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  d/.style={doboz=34mm, font=\scriptsize, minimum height=13mm},
+  l/.style={font=\tiny, text=peSzurke, fill=white, inner sep=1pt, align=center}]
+  \node[kiemeltdoboz=34mm, font=\scriptsize, minimum height=13mm] (y) at (0,2.2) {\textbf{docs/api/openapi.yaml}\\a jóváhagyott szerződés};
+  \node[d] (t) at (4.6,2.2) {\textbf{schema.d.ts}\\generált típusok\\(pnpm api-tipusok)};
+  \node[d] (k) at (9.2,2.2) {\textbf{src/api/kliens.ts}\\openapi-fetch kliens,\\RFC 9457 hibák};
+  \node[sotetdoboz=34mm, font=\scriptsize\bfseries, minimum height=13mm] (o) at (9.2,0) {Oldalak és komponensek\\\normalfont naptár, űrlap, adatlap};
+  \node[zolddoboz=34mm, font=\scriptsize, minimum height=13mm] (m) at (4.6,0) {\textbf{Hamis API (MSW)}\\felületi tesztek\\ugyanazokkal a típusokkal};
+  \node[zolddoboz=34mm, font=\scriptsize, minimum height=13mm] (b) at (0,0) {\textbf{FastAPI backend}\\szerződésteszt\\(8. modul)};
+  \draw[nyil] (y) -- node[l, above] {generálás} (t);
+  \draw[nyil] (t) -- node[l, above] {típusok} (k);
+  \draw[nyil] (k) -- node[l, right] {hívások} (o);
+  \draw[nyil] (t) -- node[l, right] {típusok} (m);
+  \draw[nyil] (y) -- node[l, right] {ellenőrzi} (b);
+  \draw[nyilv, szaggatott] (m) -- node[l, below] {tesztben} (o);
+  \draw[nyilv, szaggatott] (b.south) to[bend right=12] node[l, below] {élesben, a Vite-proxyn át: /api} (o.south);
+  \node[felirat, text width=120mm] at (4.6,-2.15) {Ha a szerződés változik, a fordító mutatja meg, hol kell a felületet igazítani –\\a backend oldalán ugyanezt a szerződésteszt teszi.};
+\end{tikzpicture}
+\end{document}

@@ -2,49 +2,155 @@
 
 ![](../abrak/gen/terkep-09.svg){width=100%}
 
-Egy felület akkor jó, ha a felhasználó észre sem veszi: tudja, hol van, mit tehet, és mi történt. Az ágens gyorsan rajzol szép képernyőket, de az állapotkezelés, a hibák kezelése és az akadálymentesség rendszerint hiányzik belőlük, ha nem kérjük. Ez a fejezet a rendezvénynaptár webes felületét építi fel.
+„Készíts egy szép felületet a rendezvénynaptárhoz.” Fél perc múlva ott a képernyő: kártyák, árnyékok, színátmenetes fejléc, ikonok minden gomb mellett. A bemutatón mindenki elégedett. Aztán a szervező üresen hagy egy mezőt, és a mentés gomb megnyomása után nem történik semmi, mert a szerver `422`-es válaszát senki nem dolgozza fel. A jóváhagyó lassú hálózaton nyitja meg az oldalt, és fél percig üres képernyőt lát. Egy látássérült kolléga képernyőolvasóval próbálja használni, de a mezőknek nincs címkéjük, és a hiba csak egy piros keretből derül ki. A Lisszabonban konferenciázó dékán pedig egy órával korábbi kezdést lát, mert a felület a böngésző időzónájában számol.
 
-::: {.kitekintes title="Készülő fejezet"}
-Ez a fejezet a tananyag vázát rögzíti: a tanulási eredményeket, a szakaszok tartalmát és a kapcsolódó gyakorlatot. A kidolgozás a [-@sec-specifikacio]. fejezet mintáját követi (nyitó eset, elmélet, futó eset, buktatók, összefoglalás, önellenőrzés, források).
-:::
+Egy felület akkor jó, ha a felhasználó észre sem veszi: tudja, hol van, mit tehet, és mi történt. Az ágens a boldog utat rajzolja meg szívesen, mert a kérés ezt írja le, és mert a képernyőképeken ez látszik. Az üres, a betöltési és a hibaállapot, a billentyűzetes használat, a képernyőolvasó és az időzóna csak akkor kerül bele, ha kérjük, és ha teszt őrzi. Ez a fejezet a rendezvénynaptár webes felületét építi fel a 8. fejezet backendjére, a szerződésből generált típusokkal, akadálymentesen és tesztelve.
 
 ::: {.cel}
 A fejezet végére képes leszel
 
-- React- és TypeScript-alapú alkalmazást felépíteni komponensekből (Vite, React Router);
-- kezelni az állapotot és a szerveroldali adatot (TanStack Query), az üres, betöltési és hibaállapotot;
-- az OpenAPI-szerződésből típusos API-klienst generálni;
-- akadálymentes, reszponzív felületet készíteni (WCAG 2.2 AA, billentyűzetes használat);
-- a felületet képernyőképpel és végponttól végpontig tartó teszttel ellenőriztetni az ágenssel.
+- React- és TypeScript-alapú alkalmazást felépíteni komponensekből (Vite, React Router), a helyi és a szerveroldali állapotot szétválasztva;
+- az OpenAPI-szerződésből típusos API-klienst generálni, és a szerver RFC 9457 hibáit mezőnként megjeleníteni;
+- az üres, a betöltési és a hibaállapotot, valamint az időzónát tudatosan kezelni;
+- akadálymentes felületet készíteni a WCAG 2.2 AA szintjén: szemantikus HTML, címkék, fókuszkezelés, szöveges hibák;
+- a felületet felhasználói szemmel írt tesztekkel (Testing Library, MSW), automatikus akadálymentességi ellenőrzéssel (axe) és képernyőképekkel ellenőrizni.
 :::
 
-A fejezet öt lépésben halad: *Komponensek és állapot*; *Adat a szerverről*; *Felület és design system*; *Akadálymentesség és reszponzivitás*; *Ellenőrzés*.
+A fejezet öt lépésben halad. Először a komponensekről és az állapotról lesz szó ([-@sec-frontend-komponens]. szakasz), majd arról, hogyan jut el az adat a szerverről a felületre a szerződésen keresztül ([-@sec-frontend-adat]. szakasz). A harmadik szakasz a felület tervezését és a design systemet tárgyalja ágenssel ([-@sec-frontend-design]. szakasz), a negyedik az akadálymentességet ([-@sec-frontend-a11y]. szakasz), az ötödik az ellenőrzést ([-@sec-frontend-ellenorzes]. szakasz). A futó eset a rendezvénynaptár webes felülete: nyilvános naptár, rendezvény-űrlap, adatlap a jóváhagyási műveletekkel és a kommunikációs feladatlista.
 
-## Komponensek és állapot {#sec-frontend-1}
+## Komponensek és állapot {#sec-frontend-komponens}
 
-JSX, propok, hookok; helyi és szerveroldali állapot; űrlapok és validáció.
+Ebben a szakaszban a React alapgondolatát és a mintaprojekt felépítését nézzük meg, különös tekintettel arra, hol él az állapot.
 
-## Adat a szerverről {#sec-frontend-2}
+A React a felületet **komponensekből** építi: egy komponens egy függvény, amely a bemenetéből (*propok*) és a saját állapotából leírja, mi jelenjen meg. Az adat felülről lefelé áramlik, az események alulról felfelé jeleznek. A React dokumentációja ezt a gondolkodást lépésekben írja le: bontsd a felületet komponensekre, készítsd el a statikus változatot, keresd meg a legkisebb szükséges állapotot és azt a komponenst, amelyben élnie kell [@react2026]. A mintaprojekt a Vite fejlesztői eszközzel és a React Routerrel épül: minden útvonalhoz egy oldal tartozik (`src/oldalak/`), az oldalak közös építőkövei a `src/komponensek/` mappában vannak.
 
-Típusos kliens az OpenAPI-ból, TanStack Query, gyorsítótár és érvénytelenítés; optimista frissítés.
+### Háromféle állapot
 
-## Felület és design system {#sec-frontend-3}
+A felületi hibák jelentős része abból fakad, hogy az állapotot rossz helyen tartjuk. A rendezvénynaptárban háromféle állapot fordul elő:
 
-Komponenskönyvtár, témák, egyetemi arculat; mockupból komponens ágenssel („be ambitious”: üres és hibaállapotok).
+- **szerveroldali adat** – rendezvények, a bejelentkezett felhasználó, médiaigények. Ennek a gazdája a backend; a felület csak egy másolatot mutat, amely elavulhat;
+- **felületi állapot** – az űrlap mezőinek értéke, egy nyitott párbeszédrész, a kiválasztott nézet;
+- **címben tárolt állapot** – a naptár nézete és a szűrő (`/?nezet=havi&egyseg=2`). Ez megosztható és könyvjelzőzhető, ezért nem komponensállapot, hanem az URL része.
 
-## Akadálymentesség és reszponzivitás {#sec-frontend-4}
+A bejelentkezett felhasználót egy React-kontextus (`AzonositasSzolgaltato`) adja minden komponensnek; a többi szerveroldali adatot az oldalak maguk kérik le. Kis alkalmazásnál ez elég. Ha nő a nézetek száma, és több oldal mutatja ugyanazt az adatot, érdemes szerveroldali állapotkezelő könyvtárra (például TanStack Query) váltani, amely gyorsítótárat, újrapróbálkozást és érvénytelenítést ad. Ez a döntés a mintaprojektben tudatosan későbbre maradt, és ugyanígy kell kezelni, mint a 7. fejezet architektúradöntéseit: az ágens szívesen hoz be könyvtárat, de a függőség ára a karbantartás.
 
-WCAG 2.2 AA a gyakorlatban, szemantikus HTML, fókuszkezelés, kontraszt; automatikus ellenőrzés (axe).
+::: {.hiba title="Effekt mindenre"}
+Az ágens által írt React-kódban gyakori, hogy minden származtatott értéket külön állapotba tesz, és egy `useEffect` szinkronizálja. Ez fölösleges újrarajzolást és nehezen követhető hibákat okoz. A React dokumentációja külön oldalon foglalkozik vele: ami a meglévő állapotból kiszámítható (például a szűrt rendezvénylista), azt rajzoláskor kell kiszámolni, nem tárolni [@react2026]. A mintaprojekt kódelemzője (oxlint) a gyanús mintákra figyelmeztet; ezeket a figyelmeztetéseket érdemes az ágenssel együtt átnézni, nem elnyomni.
+:::
 
-## Ellenőrzés {#sec-frontend-5}
+### Időpont a felületen
 
-Komponensteszt (Vitest, Testing Library), képernyőképes összevetés, /verify és böngészős ellenőrzés.
+A REQ-004 szerint az időpontokat Europe/Budapest zónában kell megjeleníteni. A böngésző alapértelmezésben a *saját* időzónájában számol, így egy külföldről megnyitott naptár eltolva mutatná a kezdést. A mintaprojekt minden időpontot egyetlen modulon (`src/ido.ts`) vezet át: a megjelenítés `Intl.DateTimeFormat` segítségével, kötött `Europe/Budapest` zónával történik, a `datetime-local` mező értékét pedig budapesti faliidőként értelmezi, és eltolással együtt küldi el (`2027-03-28T10:00:00+02:00`). A modul tesztje az időszámítás-váltás napját is ellenőrzi (AC-004a). A képernyőképek egy lisszaboni időzónájú böngészőben készültek, a felület mégis budapesti időt mutat.
 
-::: {.forras title="Felhasznált előzetes anyagok"}
-- Útmutató v2.1: F3–F4
-- Anthropic: Best practices – „be ambitious”, képernyőkép mint ellenőrzés
+## Adat a szerverről: a szerződéstől a felületig {#sec-frontend-adat}
+
+Ebben a szakaszban azt követjük végig, hogyan lesz a 7. fejezetben jóváhagyott szerződésből típusos kliens, és hogyan jelennek meg a szerver hibái a felhasználónak.
+
+A [-@fig-szerzodes-felulet]. ábra a láncot mutatja. Az `openapi-typescript` a szerződésből TypeScript-típusokat generál (`schema.d.ts`), az `openapi-fetch` ezekre építve olyan klienst ad, amely csak a szerződésben szereplő útvonalakat, paramétereket és törzseket engedi [@openapits2026]. Ha egy végpont neve vagy egy mező típusa változik, a fordító azonnal megmutatja, hol kell a felületet igazítani. A backend oldalán ugyanezt a szerződésteszt teszi; a két oldal így ugyanahhoz a dokumentumhoz kötött, nem egymáshoz.
+
+![A szerződéstől a felületig. A típusok a jóváhagyott szerződésből generálódnak; a felület és a felületi tesztek hamis API-ja ugyanazokat a típusokat használja, a backendet a szerződésteszt köti ugyanehhez a dokumentumhoz.](../abrak/gen/szerzodes-felulet.svg){#fig-szerzodes-felulet width=96%}
+
+::: {.eset eset="A" title="Rendezvénynaptár: amikor a generátor nem indult el"}
+A mintaprojekt a Vite friss sablonjával indult, amely már a TypeScript 7-es, natív fordítóját telepítette. A típusgenerátor első futása azonban azonnal elhasalt: a generátor a TypeScript JavaScript-programozói felületét használja, ez pedig a natív fordítóval nem volt elérhető. Az ágens első javaslata a projekt teljes visszaléptetése lett volna egy régebbi TypeScriptre. A választott megoldás szűkebb: a generátor egy saját, TypeScript 6-os környezetben fut (`pnpm api-tipusok`), a projekt fordítója marad a 7-es. A döntés és az oka a `web/README.md`-ben szerepel. A tanulság általános: a „legfrissebb minden” sablonok és az ágens által javasolt csomagok kombinációja nem mindig működik együtt, és a javításnál a legkisebb beavatkozást érdemes választani.
+:::
+
+### Hibák, üres és betöltési állapot
+
+A kliens egyetlen segédfüggvénnyel (`adat()`) alakítja a választ adattá vagy hibává; a hiba az RFC 9457 szerinti `Problema` objektumot hordozza. Az űrlap a `hibak` tömböt mezőnkénti szótárrá alakítja, és minden hibaüzenet a saját mezője mellé kerül, a lap tetején pedig összegzés jelenik meg. Ugyanígy minden adatot kérő nézetnek három nem boldog állapota van: *betöltés* („Betöltés…”, képernyőolvasónak is bejelentve), *üres* („A kiválasztott időszakban nincs nyilvános rendezvény.”) és *hiba* (szöveges üzenet, `role="alert"`). Ezeket a mintaprompt kifejezetten kéri, mert különben jellemzően kimaradnak.
+
+A kliensoldali ellenőrzés (kötelező mezők, a befejezés a kezdés után) ugyanazt a szabályt követi, mint a szerver, de nem helyettesíti: kényelmi funkció, amely a felesleges kérést spórolja meg. A szerver akkor is ellenőriz, és a felületnek az ő válaszát is meg kell tudnia jeleníteni. Ugyanez igaz a jogosultságra: a felület csak azokat a gombokat mutatja, amelyeket a felhasználó szerepköre alapján használhat, de a döntést mindig a backend hozza (NFR-04).
+
+### Fejlesztés a backend mellett
+
+A Vite fejlesztői szervere az `/api` kéréseket a helyi backendhez továbbítja [@vite2026]. Így a felület és az API ugyanarról a címről látszik, és a munkamenet-süti (ADR-0003) további beállítás nélkül működik; élesben ugyanezt a fordított proxy vagy a közös domain adja (15. fejezet).
+
+## Felület és design system ágenssel {#sec-frontend-design}
+
+Ebben a szakaszban azt nézzük meg, hogyan kérjünk felületet az ágenstől úgy, hogy ne csak a bemutatón legyen jó.
+
+A **design system** a felület közös szókincse: színek, betűk, térközök és újrahasznosítható komponensek, a használatuk szabályaival. A mintaprojektben ez szándékosan kicsi: a Pannon Egyetem színei CSS-változókként (`--kek`, `--narancs`), két betűcsalád, és néhány komponens – `Mezo` (címkézett mező hibaüzenettel), `HibaOsszegzo`, `AllapotCimke`. Az ágensnek a CLAUDE.md-ben is megadjuk: új nézet ezekből épüljön, ne új, egyedi stílusokból.
+
+::: {.prompt title="Nézet kérése a nem boldog utakkal együtt"}
+Készítsd el a rendezvény adatlapját (src/oldalak/Rendezveny.tsx) a meglévő komponensekből (Mezo, AllapotCimke, HibaOsszegzo) és a src/api/kliens.ts kliensével. Követelmények: REQ-020…027 a \@specs/001-rendezvenyek/SPEC.md szerint. A műveletgombok az állapottól és a felhasználó szerepkörétől függenek (szervező: beküldés, visszavonás, lemondás; a szervező egység jóváhagyója: jóváhagyás, visszaküldés indoklással). Kezeld a betöltési, a „nincs ilyen rendezvény” és a hibaállapotot; a szerver 409-es és 422-es válaszát szövegesen mutasd. A lemondáshoz kérj megerősítést, böngészős párbeszédablak nélkül. Akadálymentesség: WCAG 2.2 AA, az állapotváltásról a képernyőolvasó is értesüljön. Írj hozzá Testing Library-teszteket MSW-vel, felhasználói szemmel (szerepkör és felirat szerinti keresés). Ikonokat és új színeket ne vezess be.
+:::
+
+A prompt három dolgot tesz, amit a nyitó eset kérése nem: megnevezi a követelményeket, felsorolja a nem boldog állapotokat, és korlátozza az eszköztárat. Az ágens felületi munkájánál a képernyőkép a leghasznosabb visszajelzés: a Claude Code legjobb gyakorlatai is azt javasolják, hogy adjunk vizuális célt (mockupot vagy képernyőképet), és kérjük, hogy az ágens a saját eredményéről készült képet vesse össze vele [@anthropic2026bestpractices]. A [-@fig-rn-urlap]. ábra a mintaprojekt űrlapját mutatja üres beküldés után.
+
+::: {#fig-rn-urlap layout-ncol=2}
+![A rendezvény-űrlap üres beküldés után: a hibaösszegzés kap fókuszt, minden mező mellett szöveges hiba.](../abrak/kepernyo/rn-urlap.png){#fig-rn-urlap-a}
+
+![Az adatlap a jóváhagyó szemével: állapotcímke, jóváhagyás, visszaküldés kötelező indoklással.](../abrak/kepernyo/rn-adatlap.png){#fig-rn-urlap-b}
+
+A rendezvénynaptár szerkesztői felülete (képernyőkép a mintaprojektből, valódi backenddel).
+:::
+
+## Akadálymentesség a gyakorlatban {#sec-frontend-a11y}
+
+Ebben a szakaszban a WCAG 2.2 AA szintjének (NFR-02) leggyakoribb követelményeit nézzük meg a mintaprojekt megoldásain keresztül.
+
+A WCAG 2.2 négy elvre épül: az információ legyen *észlelhető*, a felület *kezelhető*, a működés *érthető*, a tartalom *robusztus*, vagyis segédtechnológiával is értelmezhető [@wcag22]. A legtöbb hiba néhány egyszerű szabállyal elkerülhető, és ezek jól átadhatók az ágensnek is:
+
+- **Szemantikus HTML előbb, ARIA csak ha kell.** A gomb `<button>`, a navigáció `<nav>`, a havi nézet `<table>` felirattal és oszlopfejlécekkel. Az ARIA-attribútumok a natív elemek hiányait pótolják, nem helyettesítik őket [@waiaria2024apg].
+- **Minden mezőnek címkéje van**, és a hibaüzenet szövegesen, a mezőhöz kötve (`aria-describedby`, `aria-invalid`) jelenik meg (1.3.1, 3.3.1). A `Mezo` komponens ezt egyszer oldja meg, minden mezőre.
+- **A fókusz követi a figyelmet.** Sikertelen mentés után a hibaösszegzés kap fókuszt, így a képernyőolvasó azonnal felolvassa; az oldal elején „Ugrás a tartalomra” hivatkozás van; a fókusz mindig látható (2.4.7).
+- **Az állapot nem csak színnel jelenik meg** (1.4.1): az állapotcímke szöveges („Jóváhagyásra vár”), a lemondott rendezvény áthúzva *és* „Elmarad” felirattal.
+- **A változásról értesítés jár.** Egy művelet utáni új állapotot `aria-live` terület jelenti be; a nézetváltó gombok `aria-pressed` állapotot hordoznak.
+- **Elég nagy célterület** (2.5.8): a gombok legalább 44 képpont magasak.
+
+::: {.hiba title="Az automatikus ellenőrzés nem elég – de nélküle sem megy"}
+Az axe-core motor a gyakori, géppel felismerhető hibákat (hiányzó címke, rossz ARIA-használat, kontraszt) megbízhatóan megtalálja [@axecore2026], de azt nem tudja megítélni, hogy egy hibaüzenet érthető-e, vagy hogy a fókusz logikus sorrendben halad-e. A mintaprojekt ezért kettős: az automatikus ellenőrzés minden fő nézeten teszt (NFR-02: súlyos vagy kritikus hiba nem lehet), mellette a PR-ban egy rövid kézi ellenőrzés billentyűzettel és képernyőolvasóval. A színkontrasztot a jsdom-alapú tesztkörnyezet nem tudja mérni, mert nem számol elrendezést; azt a 12. fejezet böngészős tesztje ellenőrzi.
+:::
+
+![A nyilvános naptár havi nézete: valódi táblázat felirattal és oszlopfejlécekkel, a napok celláiban a rendezvényekkel (képernyőkép a mintaprojektből).](../abrak/kepernyo/rn-havi.png){#fig-rn-havi width=82%}
+
+## Ellenőrzés: felhasználói szemmel írt tesztek {#sec-frontend-ellenorzes}
+
+Ebben a szakaszban a felület tesztelését nézzük meg: mit teszteljünk, hogyan, és mit ad hozzá az ágens.
+
+A Testing Library alapelve, hogy a teszt minél inkább úgy használja a felületet, ahogyan a felhasználó: szerepkör és felirat szerint keres („a *Mentés piszkozatként* gomb”, „a *Cím* mező”), nem CSS-osztály vagy belső állapot szerint [@testinglibrary2026]. Ennek két haszna van. A teszt nem törik el egy átszervezéstől, és mellékesen akadálymentességi ellenőrzés is: ha a teszt nem találja meg a mezőt a címkéje alapján, a képernyőolvasó sem fogja.
+
+A felületi tesztek a backend helyett **hamis API-t** használnak (Mock Service Worker), amely a hálózati kéréseket a tesztkörnyezetben fogja el [@msw2026]. A hamis válaszok a szerződésből generált típusokat követik, így nem térhetnek el csendben attól, amit a valódi backend ad. Minden teszt a saját forgatókönyvét állítja be: ki van bejelentkezve, mit ad vissza a szerver – például egy `422`-es választ mezőhibával vagy egy `409`-es ütközést.
+
+::: {.eset eset="A" title="Rendezvénynaptár: a felület tesztjei"}
+A mintaprojekt 24 felületi tesztje öt fájlban a követelményeket követi: az időkezelés (REQ-004, az időszámítás-váltás napjával), a nyilvános naptár (lista, havi nézet, egységszűrő, „Elmarad” jelölés), az űrlap (hiányzó mezők megnevezése és a fókusz, a szerver mezőhibái, a budapesti eltolással küldött időpont, az ütközési figyelmeztetés), az adatlap (műveletek szerepkör és állapot szerint, a visszaküldés indoklás nélkül el sem indul, a `409` szöveges megjelenítése) és az axe-alapú akadálymentességi ellenőrzés három nézeten. A tesztek mellett egy Playwright-szkript a valódi backenddel is végigjátszotta a fő forgatókönyvet – létrehozás, beküldés, jóváhagyás, megjelenés a nyilvános API-ban –, és ebből készültek a fejezet képernyőképei. Ezt a forgatókönyvet a 12. fejezet állandó, végponttól végpontig tartó tesztté alakítja.
+:::
+
+Az első futáskor egyetlen felületi teszt sem érte el a hamis API-t: a kliens a modul betöltésekor elmentette a böngésző `fetch` függvényét, a tesztkörnyezet pedig csak ezután cserélte le a sajátjára. A tünet félrevezető volt (kapcsolódási hiba egy nem létező szerverhez), a javítás egy sor: a kliens hívásonként oldja fel a `fetch`-et. A tesztkörnyezet ráadásul a kezeletlen kéréseket kezdetben csak figyelmeztetésként jelezte, mert a könyvtár új főváltozata átnevezte a beállítást; a helyes beállítással minden nem várt hálózati kérés hibát okoz. Az ilyen hibák miatt érdemes a tesztkörnyezetet is úgy beállítani, hogy *hangosan* bukjon el.
+
+::: {.osszefoglalo}
+**A módszer lépésekben.**
+
+1. **Bontsd komponensekre, és tedd helyére az állapotot.** Szerveroldali adat, felületi állapot, címben tárolt állapot; ami kiszámítható, azt nem tároljuk.
+2. **Generálj klienst a szerződésből.** Kézzel írt API-típus nincs; a szerződés változását a fordító jelzi.
+3. **Tervezz a nem boldog utakra.** Betöltés, üres állapot, hiba; a szerver RFC 9457 hibái a mezők mellett; a kliensoldali ellenőrzés kényelem, nem védelem.
+4. **Időpont csak egy helyen, kötött zónában.** Megjelenítés és bevitel Europe/Budapest szerint, az időszámítás-váltás napjára teszttel.
+5. **Kérj felületet követelményekkel és korlátokkal.** Meglévő komponensek, megnevezett állapotok, akadálymentességi szint; képernyőkép mint visszajelzés.
+6. **Akadálymentesen építs.** Szemantikus HTML, címkék, szöveges hibák, fókuszkezelés, állapot nem csak színnel; axe-teszt minden fő nézetre, mellette kézi ellenőrzés.
+7. **Tesztelj felhasználói szemmel.** Szerepkör és felirat szerinti keresés, hamis API a szerződés típusaival, a nem várt kérés legyen hiba.
+:::
+
+::: {.onell}
+1. Miért nem komponensállapot a naptár nézete és szűrője a mintaprojektben?
+2. Mit nyerünk azzal, hogy az API-típusok a szerződésből generálódnak?
+3. Miért kell a felületnek a szerver `422`-es válaszát is megjelenítenie, ha kliensoldalon már ellenőriz?
+4. Hogyan biztosítja a mintaprojekt, hogy egy külföldről megnyitott naptár is budapesti időt mutasson?
+5. Mit nem tud ellenőrizni az axe-core, és mi egészíti ki?
+6. Miért keresnek a Testing Library tesztjei szerepkör és felirat szerint?
+
+::: {.megoldas}
+1. Mert megosztható és könyvjelzőzhető állapot: az URL része (`?nezet=havi&egyseg=2`).
+2. A szerződés változását a fordító jelzi a felületen; a felület és a hamis API nem térhet el csendben a backendtől, mert mindkettő ugyanahhoz a dokumentumhoz kötött.
+3. Mert a kliensoldali ellenőrzés csak kényelmi funkció; a szerver további szabályokat is ellenőriz (például ismeretlen egység, e-mail-formátum), és a döntés az övé.
+4. Minden időpont egy modulon megy át, amely kötött `Europe/Budapest` zónával formáz, és a bevitt faliidőt eltolással együtt küldi; a teszt az időszámítás-váltás napját is ellenőrzi.
+5. Az érthetőséget és a logikus használatot (például hogy a hibaüzenet világos-e, a fókusz sorrendje természetes-e), jsdomban a kontrasztot sem; kézi ellenőrzés billentyűzettel és képernyőolvasóval, valamint böngészős teszt egészíti ki.
+6. Mert így a teszt úgy használja a felületet, mint a felhasználó: nem törik el átszervezéskor, és ha egy mezőt nem talál a címkéje alapján, az akadálymentességi hiba is.
+:::
+:::
+
+::: {.forras}
+A React gondolkodásmódjáról és az effektek helyes használatáról a React dokumentációja [@react2026], a fejlesztői proxyról a Vite dokumentációja [@vite2026], a szerződésből generált típusokról és kliensről az openapi-ts dokumentációja szól [@openapits2026]. Az akadálymentesség mércéje a WCAG 2.2 [@wcag22], a komponensminták akadálymentes megvalósításáé a WAI-ARIA Authoring Practices Guide [@waiaria2024apg]; az automatikus ellenőrzéshez az axe-core [@axecore2026]. A felhasználói szemmel írt tesztek elveit a Testing Library [@testinglibrary2026], a hálózat kiváltását az MSW dokumentációja írja le [@msw2026]. A vizuális visszajelzésről ágenses munkában a Claude Code legjobb gyakorlatai szólnak [@anthropic2026bestpractices].
 :::
 
 ::: {.labor}
-[9. gyakorlat](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/09-frontend.html): A nyilvános havi és listanézet, a rendezvény-űrlap és a jóváhagyói nézet elkészítése; akadálymentességi ellenőrzés; képernyőképes összevetés a mockuppal.
+A [9. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/09-frontend.html) elkészítjük a rendezvénynaptár webes felületét: típusos klienst generálunk a szerződésből, megépítjük a nyilvános naptárat, az űrlapot és az adatlapot a nem boldog utakkal együtt, akadálymentességi és felhasználói szemmel írt tesztekkel, végül képernyőképpel ellenőrizzük az eredményt a valódi backenddel.
 :::

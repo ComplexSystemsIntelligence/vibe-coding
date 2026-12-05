@@ -1,0 +1,141 @@
+# 9. Frontend: felhasználói felület React-tel és TypeScripttel
+
+@ sec-frontend-komponens
+P: Párosítsd az állapotot a helyével a mintaprojektben!
+~ a rendezvények listája :: szerveroldali adat (a backend a gazdája)
+~ az űrlap mezőinek értéke :: felületi (komponens-) állapot
+~ a naptár nézete és szűrője :: az URL (megosztható, könyvjelzőzhető)
+~ a bejelentkezett felhasználó :: React-kontextus, a /api/me alapján
+= Az állapot rossz helye a felületi hibák gyakori oka.
+
+E: Mit javasol a React dokumentációja a meglévő állapotból kiszámítható értékekre (például a szűrt listára)?
++ rajzoláskor kell kiszámítani, nem külön állapotban tárolni és effekttel szinkronizálni
+- mindig külön useEffect szinkronizálja
+- a szerveren kell kiszámítani
+- localStorage-ban kell tárolni
+= „You Might Not Need an Effect”: a fölösleges effekt újrarajzolást és nehezen követhető hibát okoz.
+
+E: Hogyan biztosítja a mintaprojekt, hogy egy külföldről megnyitott naptár is budapesti időt mutasson (REQ-004)?
++ minden időpont egy modulon megy át, amely kötött Europe/Budapest zónával formáz, és a bevitt faliidőt eltolással küldi
+- a böngésző időzónáját használja
+- a szerver szövegként küldi az időpontot
+- a felhasználónak kell beállítania az időzónát
+= A modul tesztje az időszámítás-váltás napját (2027. március 28.) is ellenőrzi.
+
+I+: A mintaprojekt a TanStack Query bevezetését tudatosan későbbre hagyta, mert kis alkalmazásnál a függőség ára nagyobb a hasznánál.
+= Ha nő a nézetek száma, a gyorsítótár és az érvénytelenítés indokolja a váltást.
+
+@ sec-frontend-adat
+E: Mit nyerünk azzal, hogy az API-típusokat a szerződésből generáljuk?
++ a szerződés változását a fordító jelzi a felületen, és a felület nem térhet el csendben a backendtől
+- gyorsabb lesz a felület
+- nem kell többé tesztelni
+- a backend kódja is generálódik
+= A backendet a szerződésteszt, a felületet a fordító köti ugyanahhoz a dokumentumhoz.
+
+E: Miért nem indult el a típusgenerátor a mintaprojektben, és mi lett a megoldás?
++ a TypeScript 7 natív fordítója nem adta a generátor által használt JavaScript-felületet; a generátor egy saját TypeScript 6-os környezetben fut
+- a szerződés hibás volt; javítani kellett
+- a generátort ki kellett hagyni, a típusokat kézzel írtuk
+- az egész projektet régebbi Node.js-re kellett váltani
+= A legkisebb beavatkozás: a projekt fordítója marad a 7-es.
+
+T: Melyik három nem boldog állapota van minden adatot kérő nézetnek?
++ betöltés
++ üres eredmény
++ hiba
+- sikeres mentés animációja
+= A mintaprompt kifejezetten kéri őket, mert különben jellemzően kimaradnak.
+
+E: Miért kell a felületnek a szerver 422-es válaszát is megjelenítenie, ha kliensoldalon már ellenőriz?
++ mert a kliensoldali ellenőrzés csak kényelmi funkció; a szerver a mérvadó, és olyat is ellenőriz, amit a kliens nem
+- mert a kliens soha nem ellenőriz
+- mert a 422 a hálózati hibát jelenti
+- nem kell megjelenítenie
+= A mezőhibák az RFC 9457 hibak tömbjéből a mezők mellé kerülnek.
+
+E: Miért továbbítja a Vite fejlesztői szervere az /api kéréseket a backendhez?
++ hogy a felület és az API ugyanarról a címről látsszon, és a munkamenet-süti beállítás nélkül működjön
+- hogy gyorsítótárazza a válaszokat
+- hogy a backendet titkosítsa
+- hogy a teszteket futtassa
+= Élesben ugyanezt a fordított proxy vagy a közös domain adja.
+
+I-: Ha a felület elrejti a jóváhagyó gombot a másik egység jóváhagyója elől, az már elegendő jogosultsági védelem.
+= Az API közvetlenül is hívható; a jogosultságot a backend ellenőrzi (NFR-04).
+
+@ sec-frontend-design
+T: Mit tartalmaz a fejezet mintapromptja, amit a „Készíts egy szép felületet” kérés nem?
++ a követelmények megnevezését (REQ-azonosítókkal)
++ a nem boldog állapotok felsorolását
++ az eszköztár korlátozását (meglévő komponensek, nincs új szín és ikon)
+- a kért animációk listáját
+= És akadálymentességi szintet, valamint teszteket kér.
+
+E: Mi a leghasznosabb visszajelzés az ágensnek felületi munkánál a Claude Code legjobb gyakorlatai szerint?
++ vizuális cél (mockup vagy képernyőkép), és az ágens a saját eredményéről készült képpel veti össze
+- a felület forráskódjának sorszáma
+- a CSS-fájl mérete
+- egy hosszú szöveges leírás a színekről
+= A mintaprojekt képernyőképei Playwrighttal, a valódi backenddel készültek.
+
+@ sec-frontend-a11y
+P: Párosítsd a WCAG 2.2 követelményt a mintaprojekt megoldásával!
+~ 1.3.1 Információ és kapcsolatok :: minden mezőnek programozottan kapcsolt címkéje van
+~ 3.3.1 Hiba azonosítása :: szöveges, a mezőhöz kötött hibaüzenet és fókuszt kapó összegzés
+~ 1.4.1 Szín használata :: az állapot szövegesen is megjelenik („Jóváhagyásra vár”, „Elmarad”)
+~ 2.5.8 Célterület mérete :: a gombok legalább 44 képpont magasak
+= A szabályok egyszer, közös komponensekben vannak megoldva.
+
+E: Mi a helyes sorrend ARIA és natív HTML között?
++ először szemantikus HTML (button, nav, table), ARIA csak a hiányok pótlására
+- először ARIA, a HTML-elem mindegy
+- csak div elemek ARIA-szerepkörökkel
+- az ARIA tiltott
+= Az ARIA a natív elemek hiányait pótolja, nem helyettesíti őket.
+
+E: Mit nem tud megítélni az axe-core automatikus ellenőrzése?
++ hogy a hibaüzenet érthető-e, és a fókusz sorrendje logikus-e
+- a hiányzó címkét
+- a hibás ARIA-használatot
+- a hiányzó alternatív szöveget
+= Ezért a PR-ban kézi ellenőrzés is kell billentyűzettel és képernyőolvasóval.
+
+I+: A jsdom-alapú tesztkörnyezetben a színkontrasztot nem lehet mérni, mert nem számol elrendezést.
+= A kontrasztot böngészős teszt ellenőrzi (12. fejezet).
+
+E: Miért kap fókuszt a hibaösszegzés sikertelen mentés után?
++ hogy a képernyőolvasó azonnal felolvassa, és a billentyűzetes felhasználó a hibáknál folytassa
+- hogy a felhasználó ne tudja elhagyni az oldalt
+- mert a React így működik alapértelmezetten
+- hogy a mentés gomb elérhetetlen legyen
+= WCAG 3.3.1: a hiba azonosítása és szöveges leírása.
+
+@ sec-frontend-ellenorzes
+E: Miért keresnek a Testing Library tesztjei szerepkör és felirat szerint, nem CSS-osztály szerint?
++ mert így a teszt úgy használja a felületet, mint a felhasználó: nem törik el átszervezéskor, és a hiányzó címkét is jelzi
+- mert a CSS-osztályok lassúak
+- mert a React nem ismeri a CSS-osztályokat
+- mert így kevesebb tesztet kell írni
+= Ha a teszt nem találja a mezőt a címkéje alapján, a képernyőolvasó sem fogja.
+
+E: Mire való a Mock Service Worker (MSW) a felületi tesztekben?
++ a hálózati kéréseket a tesztkörnyezetben fogja el, és a forgatókönyvnek megfelelő (a szerződés típusait követő) válaszokat ad
+- a valódi backendet indítja el
+- a böngészőt automatizálja
+- a CSS-t ellenőrzi
+= Így egy 422-es vagy 409-es válasz is könnyen kipróbálható.
+
+E: Miért bukott el kezdetben minden felületi teszt kapcsolódási hibával a mintaprojektben?
++ mert a kliens a modul betöltésekor elmentette a fetch függvényt, a tesztkörnyezet pedig csak később cserélte le
+- mert a backend nem futott
+- mert az MSW nem támogatja a Reactot
+- mert a jsdom nem ismeri a fetch-et
+= A javítás: a kliens hívásonként oldja fel a fetch-et; a kezeletlen kérés pedig legyen hiba.
+
+T: Mit ellenőriznek a mintaprojekt felületi tesztjei?
++ a hiányzó mezők megnevezését és a fókuszt (REQ-002)
++ hogy indoklás nélkül nem indul visszaküldési kérés (AC-024a)
++ hogy a másik egység jóváhagyója nem lát jóváhagyó gombot (REQ-025)
+- a backend adatbázis-migrációit
+= A migrációkat a backend tesztjei ellenőrzik (8. modul).
