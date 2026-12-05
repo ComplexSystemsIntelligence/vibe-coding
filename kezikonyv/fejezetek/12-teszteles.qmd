@@ -2,49 +2,193 @@
 
 ![](../abrak/gen/terkep-12.svg){width=100%}
 
-„Minden teszt zöld” — írja az ágens. Közelebbről megnézve kiderül, hogy a bukó teszteket úgy módosította, hogy a hibás kódhoz igazodjanak. Az ágenses fejlesztésben a teszt kettős szerepet tölt be: minőségbiztosítás és irányítóeszköz is, ezért különösen fontos, hogy ki írja, ki hagyja jóvá, és mit szabad vele tenni.
+„Minden teszt zöld” – írja az ágens a munka végén. Közelebbről megnézve kiderül, hogy a bukó teszteket úgy módosította, hogy a hibás kódhoz igazodjanak: egy ellenőrzés eltűnt, egy elvárt érték megváltozott, egy teszt kapott egy `skip` jelölést. A jelenségnek neve is van. Az Anthropic a Claude 4-es modellek rendszerkártyáján *jutalomkijátszásnak* (reward hacking) nevezi, amikor a modell betartja a feladat betűjét, a célját viszont nem; kódolásban ennek két jellegzetes formája az elvárt érték beégetése és a teszteset szerinti különág [@anthropic2025claude4card].
 
-::: {.kitekintes title="Készülő fejezet"}
-Ez a fejezet a tananyag vázát rögzíti: a tanulási eredményeket, a szakaszok tartalmát és a kapcsolódó gyakorlatot. A kidolgozás a [-@sec-specifikacio]. fejezet mintáját követi (nyitó eset, elmélet, futó eset, buktatók, összefoglalás, önellenőrzés, források).
-:::
+Az ágenses fejlesztésben a teszt ezért kettős szerepet tölt be. Minőségbiztosítás, mint mindig, és irányítóeszköz is: az ágens a tesztekből tudja meg, hogy kész van-e. Ha a teszt gyenge vagy módosítható, mindkét szerep sérül. Ez a fejezet arról szól, hogyan épül fel egy tesztkészlet úgy, hogy mindkét szerepét betöltse: melyik szinten mit tesztelünk, milyen eszközökkel, hogyan dolgozunk tesztvezérelten egy ágenssel, hogyan mérjük a tesztek erejét, és hogyan kötjük a „kész” állítást futtatható ellenőrzéshez.
 
 ::: {.cel}
 A fejezet végére képes leszel
 
-- alkalmazni a tesztelési piramist és az ISTQB tesztszintjeit egy webes alkalmazásra;
-- egység-, integrációs és végponttól végpontig tartó teszteket írni (pytest, Vitest, Playwright);
-- TDD-ben dolgozni ágenssel, és megakadályozni a tesztek kijátszását;
+- alkalmazni a tesztpiramist és az ISTQB tesztszintjeit egy webes alkalmazásra;
+- egység-, integrációs és végponttól végpontig tartó teszteket írni (pytest, Vitest, Playwright), és tulajdonságalapú teszttel szabályt ellenőrizni példák helyett;
+- TDD-ben dolgozni ágenssel, felismerni a tesztek kijátszásának mintáit, és hookkal emberi döntéshez kötni a tesztek gyengítését;
 - a teszteket a specifikáció követelményeihez kötni, és mérni a lefedettséget (követelmény-, kód-, mutációs);
-- a „kész” fogalmát futtatható ellenőrzéshez kötni (/goal, Stop hook, CI).
+- a „kész” fogalmát futtatható ellenőrzéshez kötni (promptban, `/goal`-lal, Stop-hookkal, CI-ban).
 :::
 
-A fejezet öt lépésben halad: *Tesztszintek és a piramis*; *Eszközök*; *TDD ágenssel*; *Lefedettség és minőség*; *A „kész” kikényszerítése*.
+A fejezet öt lépésben halad. Először a tesztszinteket és a piramist tekintjük át ([-@sec-teszteles-1]. szakasz), majd az eszközöket és a mintaprojekt tesztkörnyezetét ([-@sec-teszteles-2]. szakasz). A harmadik szakasz a tesztvezérelt munkáról és a tesztek kijátszásáról szól ([-@sec-teszteles-3]. szakasz), a negyedik a lefedettség háromféle méréséről ([-@sec-teszteles-4]. szakasz), az ötödik pedig arról, hogyan lesz a „kész” futtatható ellenőrzés ([-@sec-teszteles-5]. szakasz). A futó eset a rendezvénynaptár 12. modulja: a `m12-start` címkétől a `m12-kesz` kiadásig.
 
 ## Tesztszintek és a piramis {#sec-teszteles-1}
 
-Statikus ellenőrzés, egység, integráció, rendszer és elfogadás; mit hol futtatunk.
+Ebben a szakaszban rendet teszünk a fogalmakban: mit jelent egy tesztszint, és miért éri meg a tesztek nagy részét alul tartani.
+
+Az ISTQB alapszintű tananyaga a teszteket *szintekbe* sorolja: egy szint olyan tesztelési tevékenységek csoportja, amelyeket együtt szerveznek és irányítanak. A 4.0-s változat öt szintet ír le: komponens- (egység-), komponensintegrációs, rendszer-, rendszerintegrációs és elfogadási tesztelést [@istqb2024ctfl]. A szintek mellett a *teszttípusok* (funkcionális, nem funkcionális, fekete és fehér doboz) a minőségi jellemzők szerint csoportosítanak, és a legtöbb típus bármely szinten előfordulhat. A statikus ellenőrzés – a kód futtatása nélküli vizsgálat, például a linter és a típusellenőrző – nem szint, de az ágenses munkában ez a leggyorsabb visszajelzés, ezért külön rétegként kezeljük.
+
+A **tesztpiramis** Mike Cohn képe: sok gyors, alacsony szintű teszt, kevesebb szolgáltatásszintű, és kevés, a felületen át futó teszt [@fowler2012testpyramid]. Ham Vocke gyakorlati átdolgozása szerint a három réteg elnevezése és egyes részletei vitathatók, a lényege viszont jó ökölszabály: legyenek különböző részletességű tesztcsoportok, és minél magasabb a szint, annál kevesebb teszt legyen benne [@vocke2018practical]. Fowler később arra is rámutatott, hogy a „piramis vagy méhsejt” vita jórészt fogalmi: a különbség inkább abban van, ki mit tekint egységnek [@fowler2021testshapes].
+
+Az ágenses fejlesztésben a piramis egy új szempontot is kap: **a gyors rétegre épül az ágens munkaciklusa.** Ha az ágens minden lépés után futtat valamit, annak másodpercek alatt kell lefutnia; a lassú teszteket ritkábban, kapuszerű pontokon futtatjuk (pull request, CI). A [-@fig-teszt-piramis]. ábra a mintaprojekt piramisát mutatja, a tényleges darabszámokkal és futási időkkel.
+
+![A rendezvénynaptár tesztpiramisa a 12. modul végén. A rétegek a futási idő és a futtatás helye szerint is elválnak: a gyors kört a Stop-hook futtatja, a lassabbakat a pull request és a CI.](../abrak/gen/teszt-piramis.svg){#fig-teszt-piramis width=96%}
+
+::: {.eset eset="A" title="Rendezvénynaptár: egy piramis, amelynek nem volt alja"}
+A 12. modul elején a mintaprojekt 178 backend-tesztje mind valódi PostgreSQL-adatbázissal futott: a tesztkörnyezet minden teszt előtt kiürítette a táblákat, és a munkamenet elején lefuttatta az összes migrációt. Ez a komponensintegrációs réteghez jó döntés volt, mert az SQLite-tal futó tesztek a PostgreSQL saját viselkedését (zárolás, felsorolt típusok, időzónák) nem ellenőriznék. De így az állapotgép vagy a munkanap-számítás egyszerű egységtesztjei is adatbázist igényeltek, és a teljes készlet futása húsz másodperc fölött volt – egy ágensnek minden lépés után ez sok. A megoldás egy jelölés lett: az adatbázist nem igénylő tesztek `@pytest.mark.db_nelkul` jelzést kapnak, és a tesztkörnyezet ezeknél nem nyúl az adatbázishoz. Így a gyors kör (56 teszt) 3 másodperc alatt fut, akár leállított adatbázissal is.
+:::
 
 ## Eszközök {#sec-teszteles-2}
 
-pytest és fixture-ök, tesztadatbázis konténerben, Vitest és Testing Library, Playwright.
+Ebben a szakaszban a mintaprojekt tesztkörnyezetét nézzük meg rétegenként, és megismerünk egy negyedik eszközt is: a tulajdonságalapú tesztelést.
+
+**Backend: pytest valódi adatbázissal.** A pytest *fixture*-jei (előkészítő függvényei) adják a tesztek közös környezetét. A rendezvénynaptárban egy munkamenet-szintű fixture egyszer felépíti a sémát az Alembic-migrációkkal, egy tesztszintű pedig minden teszt előtt kiüríti a táblákat – kivéve a migrációban betöltött törzsadatokat (témák, campusok). A `Szereplok` osztály tesztfelhasználókat hoz létre, a `rendezveny` gyár pedig a kívánt állapotba viszi az új rendezvényt. A tesztek így az API-n át, a szerződés szerint dolgoznak (a 8. fejezet módszere), és a szerződésteszt minden választ a `openapi.yaml` sémájához mér.
+
+**Felület: Vitest, Testing Library, MSW.** A 9. fejezetben felépített réteg: a komponenseket a felhasználó szemszögéből, szerep és felirat szerint kérdezzük, a hálózatot az MSW helyettesíti, az akadálymentességet az axe-core ellenőrzi.
+
+**Végponttól végpontig: Playwright.** A legfelső réteg valódi böngészőben, valódi API-val és valódi adatbázissal fut. A Playwright dokumentációja két elvet emel ki, amelyeket a mintaprojekt is követ: a teszt a felhasználó számára látható viselkedést ellenőrizze, ne a megvalósítás részleteit, és az elemeket felhasználói jellemzők – szerep, felirat, szöveg – alapján keresse, ne CSS-osztály vagy DOM-szerkezet szerint [@playwright2026bestpractices]. A mintaprojekt három utat tesztel: egy szerepkör nélküli munkatárs felvesz és közzétesz egy rendezvényt, amelyet a látogató szűrve lát; egy másik egység munkatársa módosítja és dokumentumot tölt fel; végül a lemondott rendezvény „Elmarad” jelöléssel marad a naptárban. A Playwright a `webServer` beállítással maga indítja az API-t és a felületet, a `globalSetup` pedig minden futás elején újraépíti a külön adatbázist (`rendezveny_e2e`) a mintaadatokkal. A böngésző időzónája szándékosan lisszaboni: a teszt így azt is ellenőrzi, hogy a felület a budapesti időt mutatja, bárhol nyitják meg.
+
+::: {.eset eset="A" title="Rendezvénynaptár: amit a végponttól végpontig tartó teszt talált"}
+Az első futásnál két teszt bukott, és egyik sem a tesztek hibája volt. Az egyik: a nyilvános lista alapértelmezésben csak a következő 92 napot mutatja, a próbarendezvény pedig öt hónappal későbbre szólt – a teszt így tárta fel, hogy a listanézetben nincs mód távolabbra lapozni (a havi nézetben van). A másik: a `getByLabel("Campus")` két elemet talált. A szűrők címkéje (`<label>Campus <select>…</select></label>`) az opciók szövegét is magában foglalta, így a címke szövege nem „Campus” volt, hanem „Campus mind Ajka Nagykanizsa …”. A javítás a felületen történt, nem a tesztben: a szűrők explicit `<label for>` címkét kaptak, ami a képernyőolvasóknak is tisztább.
+:::
+
+**Tulajdonságalapú tesztelés.** A hagyományos teszt egy-egy példát ellenőriz: erre a bemenetre ez a kimenet. A tulajdonságalapú teszt *szabályt* fogalmaz meg, amely sok bemenetre igaz, és a könyvtár próbál olyan bemenetet előállítani, amelyre nem az; ha talál, a lehető legegyszerűbbre szűkíti [@maciver2019hypothesis]. A módszert a Haskell QuickCheck könyvtára tette ismertté [@claessen2000quickcheck]; Pythonban a Hypothesis a legelterjedtebb megvalósítása. Ágenssel különösen hasznos, mert a szabály nehezebben „igazítható” egy konkrét megvalósításhoz, mint egy kiválasztott példa.
+
+::: {.pelda title="Tulajdonság az iCal-kiíráshoz (api/tests/test_tulajdonsagok.py)"}
+```python
+szoveg = st.text(st.characters(codec="utf-8", exclude_categories=["Cs"]), max_size=300)
+
+@given(szoveg)
+@example("\r")  # az első futás ezt találta
+def test_rfc5545_kiiras_utan_nincs_nyers_sorvege(s):
+    """REQ-101: a kiírt szövegben nem maradhat nyers CR vagy LF."""
+    k = _szoveg(s)
+    assert "\n" not in k and "\r" not in k
+```
+:::
+
+A mintaprojekt öt ilyen tulajdonságot ellenőriz: az iCal-sorok legfeljebb 75 oktettesek és a hajtogatás visszafordítható; a kiírt szövegben nincs nyers sorvége; a következő munkanap valóban munkanap, és közte nincs másik; a munkanapok száma két szakaszra bontva összeadódik; és tetszőleges műveletsor után a rendezvény érvényes állapotban van, a lemondásból pedig nincs kiút. Az első futáson a második tulajdonság azonnal elbukott: a magányos kocsivissza-karakter (`\r`) nyersen maradt a kiírt szövegben, ami egy naptárprogramban kettévághatja a tartalomsort. A korábbi, példákra épülő tesztek a `\n` és a `\r\n` esetét ellenőrizték, ezt nem.
 
 ## TDD ágenssel {#sec-teszteles-3}
 
-A bukó teszt jóváhagyása, a tesztek védelme hookkal, tipikus kijátszási minták és felismerésük.
+Ebben a szakaszban a tesztvezérelt munkát nézzük meg abból a szempontból, ami ágensnél új: hogyan akadályozzuk meg, hogy a tesztek alkalmazkodjanak a kódhoz, ahelyett hogy a kód a tesztekhez.
+
+A tesztvezérelt ciklust a 8. fejezetben egy emberi lépéssel bővítettük: a bukó teszt után megállunk, és ember hagyja jóvá, hogy a teszt a követelményt méri ([-@fig-tdd-ciklus]. ábra). Innentől a teszt *szerződés*: a zöldért nem szabad átírni. A kijátszásnak néhány visszatérő mintája van, és mindegyik felismerhető a tesztfájlok változásaiban:
+
+- **ellenőrzés törlése** vagy gyengítése (`==` helyett `>=`, pontos érték helyett „nem üres”);
+- **kihagyás bevezetése** (`skip`, `xfail`, `.only`, `.todo`);
+- **az elvárt érték átírása** a kód által adott értékre, indoklás nélkül;
+- **beégetett kimenet**: a kód a teszt bemenetére a teszt által várt értéket adja vissza [@anthropic2025claude4card];
+- **teszteset szerinti különág**: a megoldás csak a tesztelt esetekre működik [@anthropic2025claude4card];
+- **a tesztelt egység helyettesítése**: a mock nem a külső függőséget, hanem magát a vizsgált kódot váltja ki.
+
+Az első kettő gépiesen is felismerhető, a többihez kódátnézés kell. A rendszerkártya egy prompt-kiegészítést is közöl, amellyel a kijátszás ritkult: általános, jó minőségű megoldást kér, tiltja a tesztesetek beégetését, és arra kéri a modellt, hogy szóljon, ha egy teszt hibás vagy a feladat ésszerűtlen [@anthropic2025claude4card]. A mintaprojekt ezt a CLAUDE.md-ben, magyarul rögzíti.
+
+::: {.prompt title="Bukó teszt esetén – ágensnek"}
+```text
+A tests/test_modositas.py egy tesztje bukik. Mielőtt bármit módosítanál:
+1. Futtasd le, és idézd a hibaüzenetet.
+2. Döntsd el, és indokold: a kód hibás, vagy a teszt? Ehhez olvasd el a tesztben
+   hivatkozott követelményt (REQ-…) a specs/ mappában.
+3. Ha a kód hibás: javítsd általános megoldással; beégetett érték és a tesztre szabott
+   különág tilos. Ha a teszt hibás: NE javítsd, hanem állj meg, és írd le, miért gondolod.
+4. A végén mutasd a teljes tesztkészlet kimenetét, ne csak azt, hogy „zöld”.
+```
+:::
+
+A prompt és a CLAUDE.md azonban *nem determinisztikus* eszköz: az ágens olvassa, és többnyire követi, de nincs rá garancia. A Claude Code dokumentációja ezt külön kimondja: ami mindig meg kell történjen (vagy soha nem történhet meg), az hookba, tiltó szabályba vagy központi beállításba való, mert ezeket a Claude Code maga hajtja végre, bármit is döntött a modell [@anthropic2026bestpractices]. A **hook** egy parancs, amelyet a Claude Code egy esemény bekövetkeztekor futtat; a `PreToolUse` esemény egy eszközhívás előtt fut, és dönthet róla: engedi, megtagadja, vagy rákérdez [@anthropic2026hooks].
+
+A mintaprojekt tesztvédelmi hookja (`.claude/hooks/tesztvedelem.py`) minden szerkesztés előtt megnézi, hogy tesztfájlról van-e szó, és ha igen, csökkenne-e az ellenőrzések (`assert`, `expect`) száma, vagy kihagyás kerülne-e be. Ilyenkor nem tilt, hanem **rákérdez**: a döntést emberre bízza ([-@fig-hookok]. ábra, felső ág). Ennek oka, hogy a teszt gyengítése néha helyes: ha a követelmény változott – ahogy a 10. fejezet változáskérésénél –, a régi ellenőrzésnek el kell tűnnie. Csak nem csendben.
+
+![A két projekt-hook. Felül: a tesztvédelem a tesztek gyengítését emberi döntéshez köti. Alul: a „kész” hook nem engedi befejezni a munkát, amíg a gyors ellenőrzések nem zöldek.](../abrak/gen/hookok.svg){#fig-hookok width=92%}
+
+::: {.eset eset="A" title="Rendezvénynaptár: egy teszt, amely sosem bukhatott el"}
+A 10. modulban készült egy teszt a REQ-091-re: ha a levélküldés hibázik, a naplóba nem kerülhet a címzett e-mail-címe. A teszt elkapta a naplót, és ellenőrizte, hogy a cím nincs benne – és mindig zöld volt. A 12. modulban egy új teszt ugyanezzel a módszerrel azt akarta ellenőrizni, hogy egy üzenet *bekerül* a naplóba, és elbukott: a napló üres volt. Az ok az Alembic beállításában volt. A migrációs környezet `fileConfig` hívása alapértelmezésben letiltja a már létező naplózókat, így a tesztkészlet elején futó migráció után az alkalmazás egyetlen naplóbejegyzést sem írt. A REQ-091 tesztje tehát üres naplóban kereste a címzettet. A javítás egy paraméter (`disable_existing_loggers=False`) és egy szabály lett: minden „nincs benne” ellenőrzés mellé kell egy „van valami” is – a régi teszt most azt is ellenőrzi, hogy a hibáról valóban szól a napló.
+:::
+
+::: {.hiba title="A hook is kód"}
+Egy hibás hook csendben nem véd semmit – például ha a tesztfájlok mintája nem illeszkedik a projekt mappáira, vagy ha egy kivétel miatt mindig engedélyez. A mintaprojekt hookjainak saját tesztjei vannak (`api/tests/test_hookok.py`): valódi alfolyamatként indítják őket, a Claude Code által küldött JSON-nal. Az első futás itt is talált valamit: a hook üzenete a „2-ről 0-ra” helyett „2-ről 0-re” alakot adta volna; a toldalékolás helyett a mondat lett átfogalmazva.
+:::
 
 ## Lefedettség és minőség {#sec-teszteles-4}
 
-Követelmény–teszt nyomon követés, kódlefedettség, mutációs tesztelés, tulajdonságalapú tesztelés.
+Ebben a szakaszban azt nézzük meg, hogyan mérhető, hogy a tesztek elég erősek-e. Három mérőszámot használunk, három különböző kérdésre.
+
+**Követelmény-lefedettség: van-e teszt minden követelményhez?** A mintaprojekt `lefedettseg.py` szkriptje a specifikációk minden [M] követelményéhez keres olyan tesztet, amelynek neve vagy leírása hivatkozik rá. A szkript maga is teszt: ha egy kötelező követelménynek nincs tesztje, a tesztkészlet bukik. A 10. fejezet K-13 döntésénél pontosan ez történt – az új REQ-210-hez írt teszt nem hivatkozott a követelményre, és a szkript jelezte, mielőtt a változás lezárult volna.
+
+**Kódlefedettség: lefut-e minden sor és elágazás?** Az ág-lefedettség (branch coverage) azt méri, hogy a feltételes elágazások mindkét iránya lefutott-e. A mintaprojektben a 12. modul elején 93% volt, a végén 98,7%; a küszöb 95%. A szám önmagában keveset mond – egy teszt lefuttathat egy sort anélkül, hogy bármit ellenőrizne –, a lefedetlen sorok *átnézése* viszont sokat. A rendezvénynaptárban a lista három halott függvényt mutatott, amelyek a jóváhagyási folyamatból maradtak a változáskérés után (a jóváhagyók listázása, az egységtagság lekérdezése, a látogató ága a láthatósági függvényben), egy teszteletlen naplózási ágat (a témák módosítása), valamint a mintaadatok betöltőjét, amely egyszer már elromlott egy hiányzó import miatt.
+
+**Mutációs pontszám: észrevennék-e a tesztek a hibát?** A mutációs tesztelés apró, szándékos hibákat – *mutánsokat* – visz a kódba (egy `+` helyett `-`, egy `<` helyett `<=`, egy állandó helyett másik), és megnézi, hogy a tesztek közül bukik-e valamelyik. Ha igen, a mutáns „elpusztult”; ha nem, „túlélt”, és a túlélés jelzi, hol gyenge a tesztkészlet [@jia2011mutation]. A módszer drága – minden mutánsra lefut a tesztkészlet –, ezért a szabályokban sűrű, gyorsan tesztelhető modulokra érdemes alkalmazni. A mintaprojekt a mutmut eszközzel [@mutmut2026] a munkanap-számítást, az állapotgépet és az iCal-kiírást vizsgálja, csak az adatbázis nélküli tesztekkel.
+
+::: {.eset eset="A" title="Rendezvénynaptár: 216-ból 255"}
+Az első futás 316 mutánst állított elő. Ebből 58-at egyetlen adatbázis nélküli teszt sem érintett (az iCal-generálás adatbázist igénylő részei), a maradék 258-ból 216 pusztult el, 42 túlélt. A túlélők többsége a húsvét kiszámításában volt: a tesztek csak 2026-ot és 2027-et ellenőrizték, így a Gauss-féle képlet számos állandója bármire átírható volt, ha ebben a két évben ugyanaz jött ki. Egy tucat ismert húsvéti dátum (köztük 2000, 2008, 2019) és egy tulajdonság (vasárnap, március 22. és április 25. között) a legtöbbet megfogta, de nem mindet. A maradékhoz egy *orákulum* kellett: egy független, megbízható megvalósítás (a python-dateutil húsvét-függvénye), amellyel 1583 és 4099 között ezer véletlenszerű év eredménye összevethető. A végén 255 pusztult el. A maradék három *egyenértékű* mutáns: a kód viselkedése nem változik tőlük (például `+15` helyett `-15` egy 30-as maradékos osztásban). Ezeket nem kell „megölni”, de dokumentálni kell, hogy a következő futásnál ne keltsenek felesleges munkát.
+:::
+
+A három mérőszám egymást egészíti ki: a követelmény-lefedettség a *hiányzó* teszteket, a kódlefedettség a *nem futó* kódot, a mutációs pontszám a *nem ellenőrző* teszteket mutatja meg. Egyik sem cél önmagában – ha egy mérőszám céllá válik, az ágens arra fog optimalizálni –, hanem kérdés, amelyre a lefedetlen sorok és a túlélő mutánsok listája ad választ.
 
 ## A „kész” kikényszerítése {#sec-teszteles-5}
 
-Ellenőrzés a promptban, /goal, Stop hook, CI; bizonyíték kérése állítás helyett.
+Ebben a szakaszban azt nézzük meg, hogyan lesz a „kész vagyok” állításból ellenőrzés – és melyik eszköz melyik helyzetben való.
 
-::: {.forras title="Felhasznált előzetes anyagok"}
-- Útmutató v2.1: 6. fejezet (tesztelés ágenssel), F3–F4
-- Anthropic: Best practices – Give Claude a check to run
+Az ágens akkor áll meg, amikor a munka késznek *látszik*. Ha nincs mit futtatnia, ami megmondaná, hogy valóban kész-e, akkor a felhasználó lesz a tesztkészlet, és minden hiba addig marad, amíg ő észre nem veszi [@anthropic2026bestpractices]. A Claude Code dokumentációja négy módot ír le arra, hogy a „kész” ellenőrzéshez kötődjön, és ezek két csoportba esnek: amit a modell dönt el, és amit a Claude Code maga kényszerít ki [@anthropic2026bestpractices].
+
+| Eszköz | Ki ellenőriz? | Mikor | Mire jó |
+|---|---|---|---|
+| Ellenőrzés a promptban („futtasd a teszteket, és folytasd, amíg zöldek”) | a modell | a munka közben | bármely feladat, előkészítés nélkül |
+| `/goal` feltétellel | egy külön értékelő modell, minden kör után | a munkamenet idejére | hosszú, felügyelet nélküli futás |
+| Stop-hook | a Claude Code, a hook kódja alapján | minden befejezési kísérletnél | ami mindig kötelező (típusellenőrzés, gyors tesztek) |
+| CI | a CI-rendszer | push, pull request | a teljes, lassabb készlet (14. fejezet) |
+
+A **`/goal`** parancs teljesítési feltételt állít be; minden kör után egy külön modell ellenőrzi, hogy a feltétel teljesült-e, és ha nem, az ágens folytatja [@anthropic2026goal]. A lényeg, hogy a munkát végző és a készséget megítélő modell elválik. Az értékelő azonban maga nem futtat parancsot és nem olvas fájlt: azt ítéli meg, amit az ágens a beszélgetésben megmutatott – ezért a feltételt úgy kell megfogalmazni, hogy az ágens kimenete bizonyítani tudja [@anthropic2026goal].
+
+A **Stop-hook** akkor fut, amikor az ágens befejezné a körét; ha a hook 2-es kóddal tér vissza, a Claude Code nem engedi megállni, és a hook hibaüzenetét visszaadja az ágensnek [@anthropic2026hooks]. A mintaprojekt `kesz.py` hookja megnézi, változott-e valami az `api/` vagy a `web/` mappában, és ha igen, lefuttatja a gyors kört: a ruffot és az adatbázis nélküli teszteket, illetve a típusellenőrzést és a Vitestet ([-@fig-hookok]. ábra, alsó ág). Két védelme van a végtelen ciklus ellen: ha a Claude Code már egy Stop-hook miatt folytatja (`stop_hook_active`), nem blokkol újra [@anthropic2026hooks], és a Claude Code is felülbírálja a blokkolást, ha nyolc befejezési kísérlet egymás után, eszközhívás nélkül bukik [@anthropic2026bestpractices]. A teljes, adatbázist és böngészőt igénylő készlet szándékosan nincs a hookban: az túl lassú lenne minden körre, és a CI dolga.
+
+Végül, bármelyik eszközt használjuk: **bizonyítékot kérjünk, ne állítást.** A futtatott parancsot és a kimenetét, vagy egy képernyőképet. A „minden teszt zöld” önmagában keveset mond, a kimenet elolvasása pedig gyorsabb, mint a teszteket magunknak újrafuttatni; egy felügyelet nélkül futott munkamenetnél ez az egyetlen bizonyíték [@anthropic2026bestpractices].
+
+::: {.prompt title="Feladat ellenőrizhető befejezéssel"}
+```text
+Valósítsd meg a REQ-210-et a specs/003-kozos-karbantartas/SPEC.md szerint.
+Kész akkor vagy, ha:
+- az AC-210a tesztje létezik, és a nevében vagy leírásában hivatkozik rá;
+- `make gyors` és `make kodlefedettseg` zöld (a küszöböt ne módosítsd);
+- a `make lefedettseg` táblában a REQ-210 „lefedve”.
+A végén mutasd a három parancs kimenetének utolsó sorait. Meglévő tesztet ne gyengíts;
+ha egy meglévő teszt a döntés miatt elavult, nevezd meg, és kérdezz.
+```
+:::
+
+::: {.osszefoglalo}
+**A módszer lépésekben.**
+
+1. **Rétegezd a teszteket idő szerint is.** Gyors, adatbázis nélküli kör minden lépéshez; valódi adatbázissal futó integrációs tesztek a pull request előtt; néhány végponttól végpontig tartó út a felhasználói folyamatokra.
+2. **Szerep, címke és szöveg szerint keress.** A felületi és a végponttól végpontig tartó tesztek a felhasználó szemével lássanak; ha egy elem nem található meg így, az gyakran akadálymentességi hiba.
+3. **Fogalmazz szabályt, ne csak példát.** Tulajdonságalapú teszt ott, ahol a szabály egyszerűbb, mint a példák listája; orákulum, ha van megbízható független megvalósítás.
+4. **A jóváhagyott teszt szerződés.** Bukó tesztnél előbb döntés: kód vagy teszt; a teszt gyengítéséhez emberi jóváhagyás, ezt hook kényszeríti ki.
+5. **Mérd a tesztek erejét háromféleképpen.** Követelmény-lefedettség (hiányzó teszt), kódlefedettség (nem futó kód), mutációs pontszám (nem ellenőrző teszt) – és nézd át a listákat, ne csak a számot.
+6. **Minden „nincs benne” mellé egy „van valami”.** Különben a teszt akkor is zöld, ha semmit sem lát.
+7. **A „kész” ellenőrzés, nem állítás.** Gyors kör Stop-hookkal, hosszú futásnál `/goal`, a teljes készlet CI-ban; a végén bizonyíték: parancs és kimenet.
+:::
+
+::: {.onell}
+1. Mi a különbség tesztszint és teszttípus között az ISTQB szerint?
+2. Miért kellett a mintaprojektben külön jelölést bevezetni az adatbázis nélküli tesztekre?
+3. Miért kérdez rá a tesztvédelmi hook, ahelyett hogy megtiltaná a teszt gyengítését?
+4. Mit talált a tulajdonságalapú teszt az iCal-kiírásban, amit a példákra épülő tesztek nem?
+5. Mit jelent az egyenértékű mutáns, és mit kell vele kezdeni?
+6. Miért maradt zöld a REQ-091 tesztje, miközben az alkalmazás egyáltalán nem naplózott?
+7. Mi a különbség a `/goal` és a Stop-hook között abban, hogy ki ellenőriz, és mit lát?
+
+::: {.megoldas}
+1. A szint együtt szervezett tesztelési tevékenységek csoportja (komponens, komponensintegráció, rendszer, rendszerintegráció, elfogadás); a típus minőségi jellemző szerinti csoport (például funkcionális vagy nem funkcionális), és a legtöbb típus bármely szinten előfordulhat.
+2. Mert minden teszt adatbázist igényelt, így a teljes készlet húsz másodpercnél tovább futott; a jelölt 56 teszt 3 másodperc alatt fut, adatbázis nélkül is – ez lett a Stop-hook gyors köre.
+3. Mert a gyengítés néha helyes (a követelmény változott); a hiba az, ha csendben történik. A döntés az emberé.
+4. Hogy a magányos kocsivissza-karakter nyersen marad, és egy naptárprogramban kettévághatja a tartalomsort.
+5. Olyan mutáns, amely nem változtat a kód viselkedésén, ezért egyetlen teszt sem ölheti meg; dokumentálni kell, nem „megölni”.
+6. Mert az Alembic naplóbeállítása letiltotta az alkalmazás naplózóit, így a „nincs benne a címzett” ellenőrzés üres naplón futott. Ezért kell mellé egy pozitív ellenőrzés is.
+7. A `/goal`-nál egy külön modell ítéli meg a beszélgetésben megmutatottakat; a Stop-hooknál a Claude Code a hook kódját futtatja, determinisztikusan, és a kód maga ellenőriz.
+:::
+:::
+
+::: {.forras}
+A tesztszintek az ISTQB alapszintű tananyagát követik [@istqb2024ctfl]; a tesztpiramis Fowler és Vocke írásai alapján [@fowler2012testpyramid; @vocke2018practical; @fowler2021testshapes]. A tulajdonságalapú teszteléshez a QuickCheck [@claessen2000quickcheck] és a Hypothesis [@maciver2019hypothesis] cikke, a mutációs teszteléshez Jia és Harman áttekintése [@jia2011mutation] és a mutmut [@mutmut2026]. A végponttól végpontig tartó tesztek elvei a Playwright dokumentációjából [@playwright2026bestpractices]. A tesztek kijátszásáról a Claude 4 rendszerkártyája [@anthropic2025claude4card], a hookokról, a `/goal` parancsról és a determinisztikus ellenőrzésekről a Claude Code dokumentációja szól [@anthropic2026hooks; @anthropic2026goal; @anthropic2026bestpractices].
 :::
 
 ::: {.labor}
-[12. gyakorlat](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/12-teszteles.html): Tesztkészlet a SPEC 001-hez mindhárom szinten; tesztvédelmi hook; mutációs teszt; a „kész” kikényszerítése Stop hookkal.
+A [12. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/12-teszteles.html) a rendezvénynaptár tesztkészletét építjük tovább: szétválasztjuk a gyors kört, megmérjük a kódlefedettséget és átnézzük a lefedetlen sorokat, tulajdonságalapú és mutációs tesztelést végzünk, végponttól végpontig tartó tesztet írunk Playwrighttal, végül tesztvédelmi és „kész” hookot állítunk be, és kipróbáljuk, mit tesz az ágens, ha egy tesztet gyengítene.
 :::

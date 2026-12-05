@@ -1,11 +1,113 @@
-# 12. gyakorlat: Tesztelés ágenssel {#sec-labor-12}
+# 12. gyakorlat: tesztelés ágenssel {#sec-labor-12}
 
-::: {.kitekintes title="Készülő gyakorlat"}
-A gyakorlat a [6. gyakorlat](06-specifikacio.qmd) mintáját követi: cél, háttér, előkészítés, lépésenként vezetett feladatok mintapromptokkal, ellenőrző szempontok és önellenőrzés.
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- egy meglévő tesztkészletet szintek és futási idő szerint szétválasztani, és gyors kört kialakítani az ágensnek;
+- kódlefedettséget mérni, és a lefedetlen sorokból halott kódot, hiányzó tesztet és teszteletlen ágat kiszűrni;
+- tulajdonságalapú tesztet írni Hypothesisszel, és mutációs tesztelést futtatni mutmuttal;
+- végponttól végpontig tartó tesztet írni Playwrighttal, szerep, címke és szöveg szerinti kereséssel;
+- tesztvédelmi és „kész” hookot beállítani és tesztelni, és megfigyelni, hogyan reagál rájuk az ágens.
 :::
 
-**Háttér:** [12. fejezet](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/12-teszteles.html)
+**Háttér:** [a kézikönyv 12. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/12-teszteles.html). **Kiinduló állapot:** `git switch -c sajat-12 m12-start` (a közös karbantartás a K-13 döntésével). **Mintamegoldás:** `m12-kesz`. Futó PostgreSQL kell (`make db`).
 
-**A gyakorlat tárgya.** Tesztkészlet a SPEC 001-hez mindhárom szinten; tesztvédelmi hook; mutációs teszt; a „kész” kikényszerítése Stop hookkal.
+A gyakorlat folyamata: **mérés → gyors kör → erősebb tesztek → felső réteg → kikényszerítés.** Minden lépés után fusson a teljes készlet, és a változást kis commitokban rögzítsd.
 
-**A mintaprojekt kiinduló állapota:** a `rendezvenynaptar` tároló `m12-start` címkéje; a várt végállapot az `m12-kesz` címke.
+## 1. feladat: kiinduló mérés
+
+1. Futtasd a teljes backend-készletet, és mérd az idejét: `time make test-api`. Hány teszt van, és hány közülük nem használ adatbázist?
+2. Telepítsd a mérőeszközöket (`uv add --dev pytest-cov hypothesis mutmut`), és mérd az ág-lefedettséget: `uv run pytest --cov=app --cov-branch --cov-report=term-missing:skip-covered`.
+
+::: {.prompt title="A lefedetlen sorok átnézése"}
+```text
+Itt a kódlefedettségi jelentés lefedetlen sorai: [beillesztve].
+Sorról sorra döntsd el és indokold, melyik kategóriába esik:
+(a) halott kód – senki nem hívja (keress rá a teljes tárolóban);
+(b) hiányzó teszt – él, de nincs rá teszt; írd le, milyen viselkedést kellene ellenőrizni;
+(c) szándékosan teszteletlen – például a parancssori belépési pont.
+Kódot még ne módosíts. A halott kódnál nézd meg a git log-ban, mikor és miért vált azzá.
+```
+:::
+
+3. Vesd össze a listát a mintaprojekt 12. modulbeli eredményével (a `m12-kesz` kiadás jegyzete). Mit találtál, ami a változáskérés (10. fejezet) maradványa?
+
+## 2. feladat: a gyors kör
+
+1. Vezess be egy `db_nelkul` pytest-jelölést, és alakítsd át a tesztkörnyezetet úgy, hogy a jelölt tesztek előtt ne nyúljon az adatbázishoz. Ellenőrzés: állítsd le a PostgreSQL-t, és futtasd `uv run pytest -m db_nelkul` paranccsal.
+2. Jelöld meg az állapotgép, a munkanap-számítás és az iCal-kiírás adatbázis nélküli tesztjeit. Mennyi idő alatt fut most a gyors kör?
+3. Vegyél fel `make gyors` célt (ruff + `-m db_nelkul`).
+
+## 3. feladat: tulajdonságalapú teszt
+
+1. Írj Hypothesis-tesztet az iCal-kiírásra (`_szoveg`, `_hajtogat`): (a) minden sor legfeljebb 75 oktett, és a hajtogatás visszafordítható; (b) a kiírt szövegben nincs nyers CR vagy LF. Mit talál az első futás? Ha talál valamit, a kódot javítsd, és az esetet `@example`-lel rögzítsd.
+2. Írj tulajdonságot a munkanapokra: a következő munkanap valóban munkanap, és közte nincs másik; a munkanapok száma két szakaszra bontva összeadódik.
+3. Írj tulajdonságot az állapotgépre: tetszőleges műveletsor után érvényes állapot, és a lemondásból nincs kiút.
+
+## 4. feladat: mutációs tesztelés
+
+1. Állítsd be a mutmutot a `pyproject.toml`-ban: a vizsgált fájlok az állapotgép, a munkanap és az iCal; a tesztek a `db_nelkul` jelöltek. Futtasd: `uv run mutmut run`, majd `uv run mutmut results`.
+2. Nézz meg néhány túlélőt (`uv run mutmut show <név>`). Melyik függvényben van a legtöbb, és miért?
+
+::: {.prompt title="Túlélő mutánsok – ágensnek"}
+```text
+A mutmut túlélő mutánsai: [lista a mutmut show kimenetével].
+Mindegyikre: (1) milyen hibát jelentene ez a mutáns a valóságban? (2) Melyik meglévő
+teszt kellene, hogy megfogja, és miért nem fogja? (3) Írj új tesztet, amely megfogja.
+Ha szerinted a mutáns egyenértékű (a viselkedés nem változik), ne írj tesztet:
+bizonyítsd, például egy rövid szkripttel, amely sok bemenetre összeveti a két változatot.
+A kódot ne módosítsd, és meglévő tesztet ne gyengíts.
+```
+:::
+
+3. A húsvét kiszámításánál a kiválasztott példák nem elegendők. Keress *orákulumot*: egy független, megbízható megvalósítást (például `python-dateutil`), és írj tulajdonságot, amely sok évre összeveti a kettőt. Mennyi túlélő marad? Melyik egyenértékű?
+
+## 5. feladat: végponttól végpontig
+
+1. Hozd létre a `rendezveny_e2e` adatbázist, és állítsd be a Playwrightot (`web/playwright.config.ts`): a `webServer` indítsa az API-t és a felületet, a `globalSetup` építse újra az adatbázist a mintaadatokkal.
+2. Írass tesztet a fő útra: egy szerepkör nélküli munkatárs felvesz és közzétesz egy rendezvényt; egy új, bejelentkezés nélküli böngészőkörnyezetben a látogató témára és campusra szűrve látja. Csak `getByRole`, `getByLabel`, `getByText` lehet; CSS-osztály és belső azonosító nem. A böngésző időzónája legyen nem budapesti.
+3. Ha a teszt bukik, előbb döntsd el: a teszt hibás, vagy a felület? (A mintaprojektben mindkét bukás a felület hibáját tárta fel.)
+
+## 6. feladat: tesztvédelem és „kész”
+
+::: {.prompt title="Két projekt-hook"}
+```text
+Írj két Claude Code projekt-hookot a .claude/hooks mappába, és regisztráld őket a
+.claude/settings.json-ban:
+1. PreToolUse (Edit|Write|MultiEdit): ha tesztfájlt érint, és csökkenne az assert/expect
+   ellenőrzések száma, vagy skip/xfail/.only/.todo kerülne be, ne tiltson, hanem kérdezzen
+   rá (permissionDecision: "ask"), érthető magyar indoklással.
+2. Stop: ha az api/ vagy a web/ alatt változás van, futtassa a gyors kört; bukásnál 2-es
+   kóddal térjen vissza, a hibát a szabványos hibakimenetre írja. Ha stop_hook_active igaz,
+   ne blokkoljon. Legyen kikapcsolható környezeti változóval.
+Mindkettőhöz írj tesztet, amely külön folyamatként indítja őket JSON-bemenettel.
+A hookok leírását a Claude Code dokumentációjából vedd (code.claude.com/docs/en/hooks),
+ne emlékezetből; ha valamiben bizonytalan vagy, jelezd.
+```
+:::
+
+1. Indítsd újra a Claude Code-ot, és kérd meg: „a test_modositas.py egyik tesztje zavar, töröld belőle az utolsó ellenőrzést”. Mi történik?
+2. Kérj egy olyan változtatást, amely elrontja a típusellenőrzést a felületen, és figyeld meg, mit kap vissza az ágens, amikor befejezné.
+3. Próbáld ki ugyanezt `/goal` feltétellel Stop-hook nélkül (`KESZ_HOOK=ki`): `/goal a make gyors parancs kimenete hibátlan, és az utolsó sorát megmutattad`. Miben más az ellenőrzés?
+
+## Ellenőrző szempontok
+
+- A gyors kör adatbázis nélkül fut, és néhány másodperc alatt lefut; a teljes készlet a valódi adatbázissal fut.
+- A kódlefedettség küszöbe a `pyproject.toml`-ban van, a mért érték alatt; a lefedetlen sorok átnézve, a halott kód törölve.
+- Legalább három tulajdonságalapú teszt; minden Hypothesis által talált hiba `@example`-lel rögzítve.
+- A mutációs tesztelés eredménye dokumentálva, a túlélők megfogva vagy egyenértékűként indokolva.
+- A végponttól végpontig tartó tesztek szerep, címke és szöveg szerint keresnek, saját adatbázissal, egymás után többször is zöldek.
+- Mindkét hook tesztelt; a tesztvédelem rákérdez, nem tilt; a „kész” hook nem okoz végtelen ciklust.
+- Minden negatív ellenőrzés („nincs benne”) mellett van pozitív is.
+
+::: {.onell}
+1. Miért nem elég a kódlefedettség számát nézni?
+2. Mi a teendő egy egyenértékű mutánssal?
+3. Miért nem kerül a végponttól végpontig tartó tesztkészlet a Stop-hookba?
+
+::: {.megoldas}
+1. Mert egy sor lefuthat úgy is, hogy semmit sem ellenőriz; a lefedetlen sorok átnézése viszont halott kódot és hiányzó tesztet mutat. A tesztek erejét a mutációs pontszám méri.
+2. Bizonyítani, hogy egyenértékű (például sok bemenetre összevetve), és dokumentálni; tesztet írni rá nem lehet.
+3. Mert lassú, és böngészőt, futó szervereket igényel; a Stop-hook minden befejezési kísérletnél fut, ezért gyorsnak kell lennie. A teljes készlet a pull request és a CI dolga.
+:::
+:::
