@@ -1,11 +1,94 @@
-# 14. gyakorlat: CI/CD és automatizálás {#sec-labor-14}
+# 14. gyakorlat: CI/CD a rendezvénynaptárhoz {#sec-labor-14}
 
-::: {.kitekintes title="Készülő gyakorlat"}
-A gyakorlat a [6. gyakorlat](06-specifikacio.qmd) mintáját követi: cél, háttér, előkészítés, lépésenként vezetett feladatok mintapromptokkal, ellenőrző szempontok és önellenőrzés.
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- GitHub Actions munkafolyamatot írni valódi adatbázissal, gyorsítótárral, függő feladatokkal és a legszűkebb jogosultságokkal;
+- egy bukó CI-futás naplójából megtalálni a döntő sort, és helyben reprodukálni a hibát;
+- többlépcsős konténerképet építeni nem root felhasználóval, és a teljes rendszert Compose-zal elindítani;
+- tájékoztató Claude-átnézést beállítani olvasási joggal, és megindokolni, miért nem kapu;
+- kiadást készíteni szemantikus verzióval, átnézett kiadási jegyzettel és visszaállítási tervvel.
 :::
 
-**Háttér:** [14. fejezet](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/14-cicd.html)
+**Háttér:** [a kézikönyv 14. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/14-cicd.html). **Kiinduló állapot:** `git switch -c sajat-14 m14-start`. **Mintamegoldás:** `m14-kesz` és a mintaprojekt 1. pull requestje, a CI-futásaival együtt. Saját GitHub-tárolóra van szükség (a kiinduló állapot feltöltve), és a fejlesztői konténerre vagy egy Dockert futtató gépre.
 
-**A gyakorlat tárgya.** CI-munkafolyamat a rendezvénynaptárhoz (tesztek, kódelemzés, kép építése); Claude-os PR-átnézés tájékoztató jelleggel; automatikus kiadási jegyzet.
+A gyakorlat folyamata: **munkafolyamat → az első futás olvasása → képek → ágens → kiadás.**
 
-**A mintaprojekt kiinduló állapota:** a `rendezvenynaptar` tároló `m14-start` címkéje; a várt végállapot az `m14-kesz` címke.
+## 1. feladat: az ellenőrzési munkafolyamat
+
+::: {.prompt title="CI-munkafolyamat a meglévő ellenőrzésekből"}
+```text
+Írj GitHub Actions munkafolyamatot (.github/workflows/ellenorzes.yml), amely pontosan azt
+futtatja, amit helyben a make ellenorzes és a make e2e:
+- backend: ruff, pytest valódi PostgreSQL 17 szolgáltatáskonténerrel, a pyproject.toml
+  lefedettségi küszöbével; a követelmény–teszt tábla a futás összefoglalójába;
+- felület: TypeScript, oxlint, Vitest, build;
+- végponttól végpontig (Playwright) és konténerképek csak az előző kettő után (needs);
+- pull_requestre és a main ágra; egy ágon egyszerre egy futás;
+- GITHUB_TOKEN alapból csak olvasás; a csomagfeltöltés joga csak a képeket építő feladaté;
+- pull_request_target nincs; az akciók változatát az akció kiadási oldaláról ellenőrizd,
+  ne emlékezetből.
+A Python- és a pnpm-változatot a tárolóban rögzített helyről olvasd (.python-version,
+package.json packageManager).
+```
+:::
+
+1. Hasonlítsd össze az eredményt a mintaprojekt `ellenorzes.yml` fájljával. Hol tér el a jogosultság? Melyik feladat tölthet fel csomagot, és miért csak az?
+2. Nyiss pull requestet a saját tárolódban. Mennyi ideig fut az egyes feladat? Melyik a leglassabb lépés?
+
+## 2. feladat: az első futás olvasása
+
+1. Ha valamelyik feladat bukik, nyisd meg a naplót, és keresd meg a *döntő* sort (nem az utolsót). A mintaprojektben az első két futás három hibát talált; nézd meg a 1. pull request futásait.
+2. Reprodukáld helyben a hibát ugyanazzal a paranccsal, és nézd meg a **teljes** kimenetet. Mi volt az, amit helyben a kimenetből senki nem olvasott el?
+
+::: {.prompt title="Bukó CI – ágensnek"}
+```text
+A CI „Ellenőrzés” munkafolyamata bukott. Itt a bukó lépés naplója: [beillesztve].
+1. Melyik feladat és lépés bukott? Idézd a döntő sort.
+2. Reprodukáld helyben, és mutasd a teljes kimenetet, ne szűrd.
+3. Ha a hiba a környezetben van, nevezd meg; ha a kódban, javítsd tesztelve. Ellenőrzést ne
+   vegyél ki a munkafolyamatból, küszöböt ne csökkents.
+```
+:::
+
+3. Kapcsold be a fő ág védelmét a tároló beállításaiban: összefésülés csak pull requesttel, zöld „Ellenőrzés” feladatokkal és legalább egy jóváhagyással.
+
+## 3. feladat: konténerképek
+
+1. Készíttess többlépcsős Dockerfile-t az API-hoz (uv, zárolt függőségek, nem root felhasználó, egészség-ellenőrzés) és a felülethez (Vite-építés, jogosultság nélküli nginx, `/api/` továbbítás az API-nak).
+2. Indítsd el a teljes rendszert: `docker compose --profile teljes up -d --build`, majd `docker compose run --rm api alembic upgrade head` és `docker compose run --rm api python -m app.mintaadatok`. Nyisd meg a http://localhost:8080 címet.
+3. Válaszolj: miért nem a konténer indításakor fut a migráció? Mi történik, ha a képet `ENV=eles` alapértékkel, `AUTH_MODE` nélkül indítod?
+
+## 4. feladat: az ágens a folyamatban
+
+1. Próbáld ki a nem interaktív módot helyben: `claude -p "Magyarázd el a legutóbbi CI-hiba okát: $(cat hiba.log)" --output-format json`. Mit tartalmaz a JSON a válaszon kívül?
+2. Állítsd be a tájékoztató átnézést (`claude-atnezes.yml`): az `ANTHROPIC_API_KEY` a tároló titkai közé kerül, a munkafolyamat jogosultsága `contents: read`, `pull-requests: write`; az engedélyezett eszközök csak olvasók és a megjegyzésíró `gh pr comment`.
+3. Nyiss egy pull requestet, amely szándékosan töröl egy ellenőrzést egy tesztből. Észreveszi-e az átnézés? Mit tesz a CI-kapu, és mit a 12. modul tesztvédelmi hookja helyben?
+4. Indokold meg írásban (3–5 mondat), miért nem kapu az átnézés.
+
+## 5. feladat: kiadás
+
+1. Kérj kiadási jegyzetet a `/fejlesztoi-keszlet:release-notes` skill-lel az utolsó kiadás óta összefésült pull requestekből. Javítsd ki: mi a nem visszafelé kompatibilis változás, és van-e migráció?
+2. Döntsd el a verziószámot a szemantikus verziózás szabályai szerint, és hozd létre a GitHub-kiadást. Ellenőrizd, hogy a `Kiadás` munkafolyamat feltöltötte-e a képeket a kiadás címkéjével, és csatolta-e a követelmény–teszt táblát.
+3. Írj visszaállítási tervet az utolsó migrációra: visszafordítható-e adatvesztés nélkül? Ha nem, hogyan lehetne bővítő migrációvá alakítani?
+
+## Ellenőrző szempontok
+
+- A munkafolyamat ugyanazt futtatja, mint a helyi `make ellenorzes` és `make e2e`; valódi PostgreSQL-lel; a lefedettségi küszöb nem csökkent.
+- A `GITHUB_TOKEN` jogosultsága feladatonként a legszűkebb; nincs `pull_request_target`; az akciók változata ellenőrzött.
+- A fő ág védett: zöld ellenőrzés és emberi jóváhagyás nélkül nem fésülhető össze.
+- A képek többlépcsősek, nem root felhasználóval futnak, titkot nem tartalmaznak; a migráció külön lépés.
+- A Claude-átnézés olvasási joggal fut, tájékoztató, és kulcs nélkül kimarad.
+- A kiadás ember hozza létre; a kiadási jegyzet átnézett; a visszaállítás leírt.
+
+::: {.onell}
+1. Miért fut a végponttól végpontig tartó teszt csak a backend és a felület után?
+2. Mi a különbség a `pull_request` és a `pull_request_target` esemény között biztonsági szempontból?
+3. Miért kell a teljes kimenetet olvasni, nem csak az utolsó sort?
+
+::: {.megoldas}
+1. Mert drága; ha egy gyorsabb ellenőrzés bukott, fölösleges futtatni.
+2. A `pull_request` egy idegen pull requestnél korlátozott jogokkal és titkok nélkül fut; a `pull_request_target` a fogadó tároló jogaival és titkaival – ha itt a pull request kódja lefut, kiszivároghatnak.
+3. Mert az összegző sor félrevezethet (a mintaprojektben „Tests 35 passed” mellett „Test Files 1 failed” állt), és mert egy szűrt kimenetből a bukás kimaradhat.
+:::
+:::

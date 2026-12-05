@@ -2,49 +2,170 @@
 
 ![](../abrak/gen/terkep-14.svg){width=100%}
 
-A folyamatos integráció azt ígéri, hogy a fő ág mindig működő állapotban van; a folyamatos szállítás azt, hogy bármikor kiadható. Az ágens ezt felgyorsíthatja, de csak akkor, ha a kapuk automatikusak és megkerülhetetlenek. Ez a fejezet a GitHub Actions munkafolyamatait és az ágens helyét mutatja be bennük.
+A 12. modul végén a rendezvénynaptár minden helyi ellenőrzése zöld volt: 213 backend-teszt, 35 felületi teszt, három végponttól végpontig tartó út, és egy Stop-hook, amelynek az volt a dolga, hogy piros teszttel ne engedje befejezni a munkát. Az első CI-futások mégis három hibát találtak. Az egyik egy nem létező akcióváltozat volt a munkafolyamatban. A másik régebbi: a Vitest a Playwright-tesztfájlt is megpróbálta futtatni, és elbukott rajta – helyben is, csak a kimenet utolsó sora („Tests 35 passed”) elfedte az előtte álló „Test Files 1 failed” sort, a fejlesztő pedig, aki a kimenetből csak ezt a sort nézte, zöldnek látta. A harmadikról – egy hookról, amely a 12. modul óta csendben semmit sem ellenőrzött – a 2. szakaszban lesz szó.
 
-::: {.kitekintes title="Készülő fejezet"}
-Ez a fejezet a tananyag vázát rögzíti: a tanulási eredményeket, a szakaszok tartalmát és a kapcsolódó gyakorlatot. A kidolgozás a [-@sec-specifikacio]. fejezet mintáját követi (nyitó eset, elmélet, futó eset, buktatók, összefoglalás, önellenőrzés, források).
-:::
+A tanulság nem az, hogy a helyi ellenőrzés felesleges, hanem az, hogy megkerülhető: kikapcsolható, rosszul olvasható, és mindig egy gépen, egy beállítással fut. A **folyamatos integráció** (CI) ugyanazt az ellenőrzést egy semleges, mindig azonos környezetben futtatja minden változásra, és a fő ágat csak akkor engedi változni, ha minden zöld. Ez a fejezet a rendezvénynaptár CI/CD-folyamatát építi fel a GitHub Actions munkafolyamataival, és megmutatja, hol a helye benne egy MI-ágensnek – és hol nincs.
 
 ::: {.cel}
 A fejezet végére képes leszel
 
-- megmagyarázni a CI és a CD fogalmát, és megtervezni egy webes alkalmazás munkafolyamatát;
-- GitHub Actions munkafolyamatot írni tesztekkel, kódelemzéssel, konténerképpel és környezetekkel;
-- konténerizálni az alkalmazást (Dockerfile, Docker Compose) reprodukálható módon;
-- a Claude Code-ot nem interaktív módban és GitHub Actionként használni (PR-átnézés, jegyből PR), és tudni, mit ne bízzunk rá;
-- kiadást kezelni: verziózás, kiadási jegyzet, visszaállítás.
+- megmagyarázni a CI és a CD fogalmát, és megtervezni egy webes alkalmazás ellenőrzési és kiadási folyamatát;
+- GitHub Actions munkafolyamatot írni szolgáltatáskonténerrel, gyorsítótárral, mátrixszal és a legszűkebb jogosultságokkal;
+- konténerizálni az alkalmazást többlépcsős építéssel, nem root felhasználóval, és a teljes rendszert Compose-zal elindítani;
+- a Claude Code-ot nem interaktív módban és GitHub Actionként használni, tájékoztató átnézésre, és megnevezni, mit nem bízunk rá;
+- kiadást kezelni szemantikus verzióval, kiadási jegyzettel és visszaállítási tervvel.
 :::
 
-A fejezet öt lépésben halad: *Alapfogalmak*; *GitHub Actions*; *Konténerek*; *Az ágens a folyamatban*; *Kiadás*.
+A fejezet öt lépésben halad. Először tisztázzuk a fogalmakat ([-@sec-cicd-1]. szakasz), majd megírjuk a GitHub Actions munkafolyamatot ([-@sec-cicd-2]. szakasz) és a konténerképeket ([-@sec-cicd-3]. szakasz). A negyedik szakasz az ágens helyéről szól a folyamatban ([-@sec-cicd-4]. szakasz), az ötödik a kiadásról és a visszaállításról ([-@sec-cicd-5]. szakasz).
 
 ## Alapfogalmak {#sec-cicd-1}
 
-CI, CD (delivery és deployment), környezetek (fejlesztői, teszt, éles), kapuk.
+Ebben a szakaszban a CI és a CD jelentését tisztázzuk, és azt, hogy mit jelent a „kapu” egy fejlesztési folyamatban.
+
+**Folyamatos integráció** az a gyakorlat, amelyben a csapat tagjai gyakran – legalább naponta – egyesítik a munkájukat a fő ággal, és minden egyesítést automatikus építés és tesztelés követ, így az integrációs hibák kicsik maradnak és gyorsan kiderülnek [@fowler2024ci]. A **folyamatos szállítás** (continuous delivery) ennél tovább megy: a szoftver minden pillanatban kiadható állapotban van, mert egy *telepítési folyamat* (deployment pipeline) minden változásról automatikusan eldönti, hogy kiadható-e [@humble2010cd]. A **folyamatos telepítés** (continuous deployment) az, amikor a kiadható változás emberi lépés nélkül élesbe is kerül. A három nem ugyanaz: a rendezvénynaptár a CI-t és a szállítást automatizálja, a telepítés viszont emberi döntés marad.
+
+A szállítási teljesítmény mérésére Forsgren, Humble és Kim kutatása négy mutatót javasolt: a telepítések gyakoriságát, a változás átfutási idejét, a hibás változások arányát és a helyreállítás idejét [@forsgren2018accelerate]. Ágenssel az első kettő könnyen javul – több és gyorsabb változás –, a második kettő viszont romolhat, ha a kapuk nem tartanak. Ez a fejezet ezért a kapukról szól.
+
+A **kapu** egy pont a folyamatban, amelyen csak a feltételek teljesülésével lehet áthaladni. A rendezvénynaptárban a fő kapu a fő ág védelme: összefésülni csak zöld ellenőrzéssel és emberi jóváhagyással lehet. A 12. fejezet szóhasználatával: a kapu *determinisztikus* ellenőrzés, nem a modell véleménye.
 
 ## GitHub Actions {#sec-cicd-2}
 
-Munkafolyamat, feladat, lépés; mátrix, gyorsítótár, titkok, környezetvédelem.
+Ebben a szakaszban megírjuk a rendezvénynaptár ellenőrzési munkafolyamatát, és megnézzük, mitől lesz gyors, megismételhető és biztonságos.
+
+A GitHub Actions *munkafolyamata* (workflow) egy YAML-fájl a `.github/workflows` mappában. Eseményre indul (`pull_request`, `push`, `release`, ütemezés, kézi indítás); *feladatokból* (job) áll, amelyek külön virtuális gépen, alapértelmezésben párhuzamosan futnak; a feladat *lépésekből* (step) áll, amelyek parancsok vagy újrahasznosítható *akciók* (action). A rendezvénynaptár munkafolyamatát a [-@fig-ci-folyamat]. ábra mutatja.
+
+![A rendezvénynaptár CI/CD-folyamata. A backend és a felület párhuzamosan fut; a végponttól végpontig tartó teszt és a konténerképek csak utánuk. A Claude-átnézés tájékoztató, nem része a kapunak; a kiadást ember hozza létre.](../abrak/gen/ci-folyamat.svg){#fig-ci-folyamat width=98%}
+
+A munkafolyamat négy feladatból áll. A **backend** a valódi PostgreSQL-lel fut: a GitHub Actions *szolgáltatáskonténere* (service container) a feladat mellett elindít egy `postgres:17` képet, és a tesztek ugyanúgy érik el, mint helyben. A **felület** a TypeScript-ellenőrzést, az oxlintet, a Vitestet és az építést futtatja. A **végponttól végpontig** tartó feladat és a **konténerképek** csak akkor indulnak, ha az előző kettő zöld (`needs`): fölösleges drága lépést futtatni, ha egy egységteszt már bukott.
+
+Négy technikai elem teszi a munkafolyamatot használhatóvá:
+
+- **Gyorsítótár.** A függőségek telepítése a futási idő nagy része. A `setup-uv` és a `setup-node` a zárolt függőséglistából (`uv.lock`, `pnpm-lock.yaml`) képzett kulccsal tárolja és visszaállítja őket; a konténerképek rétegei a GitHub Actions gyorsítótárába kerülnek.
+- **Mátrix.** Ugyanaz a feladat több változatban: a rendezvénynaptárban a két konténerkép (`api`, `web`) egyetlen mátrixos feladat.
+- **Párhuzamossági csoport.** Egy ágon egyszerre egy futás; egy új push a régit leállítja – a fő ágon nem, ott minden állapotot ellenőrizni kell.
+- **Összefoglaló.** A lefedettségi szkript a követelmény–teszt táblát a futás összefoglalójába írja, így a pull requestből egy kattintással látszik, melyik követelményhez van teszt.
+
+**Biztonság.** A munkafolyamat egy gépen futtat idegen kódot (akciókat, függőségeket, a pull request kódját) a tároló hitelesítő adataival. Három szabályt követünk. Először: a `GITHUB_TOKEN` jogosultsága feladatonként a legszűkebb – alapértelmezésben csak olvasás, a csomagfeltöltés joga csak a képeket építő feladaté. Másodszor: a `pull_request_target` eseményt nem használjuk; ez a fogadó tároló jogaival és titkaival fut, ezért egy idegen pull request kódjának futtatása itt a titkok és az írási jog kiszivárgásához vezethet [@github2026prtarget]. Harmadszor: az akciók verzióját rögzítjük, és a Dependabot hetente javasolja a frissítést – ugyanazon a kapun át, mint bármely más változást. Az OWASP külön figyelmeztet arra az esetre, amikor egy MI-asszisztenst futtató munkafolyamat titkokhoz vagy írási joghoz fér hozzá, és bárki elindíthatja: ez titokszivárgáshoz vagy jogosulatlan művelethez vezethet [@owaspghactions]. Erre a 4. szakaszban visszatérünk.
+
+::: {.eset eset="A" title="Rendezvénynaptár: amit az első CI-futások találtak"}
+Az első futásnál a backend el sem indult: a munkafolyamat a `setup-uv` akció `v10` címkéjére hivatkozott, ilyen címke azonban nincs – az akció csak pontos változatokkal (`v10.3.2`) jelenik meg. A felület tesztje viszont valódi hibát talált. A Vitest alapbeállítása minden `*.spec.ts` fájlt begyűjt, így a 12. modulban írt Playwright-tesztet is, amely a Vitest alatt nem futhat. Helyben is ugyanez történt, csak a kimenet utolsó sora („Tests 35 passed”) zöldnek látszott; az előtte álló „Test Files 1 failed” sort senki nem nézte. A javítás egy sor a `vite.config.ts`-ben (`include: ["src/**/*.test.{ts,tsx}"]`). A javítás után a második futás egy harmadik hibát talált, és ez volt a legtanulságosabb. A 12. modul „kész” hookjában egy ruff-figyelmeztetés elnémításakor a sor végére írt `# noqa: S607` megjegyzés a sorban utána álló argumentumokat is kikommentezte (`cwd=…, capture_output=…`). A hook ettől minden futáskor kivétellel állt le – ami a Claude Code-ban *nem blokkoló* hiba [@anthropic2026hooks], így a hook csendben semmit sem ellenőrzött. A hook saját tesztje bukott, de a helyi futtatás kimenetét a fejlesztő (ebben az esetben maga az ágens) szűrve, néhány kulcsszóra keresve nézte, és a bukás kimaradt a szűrésből. A tanulság kettős: a CI azért kell, mert a helyi kimenetet valaki olvassa, és rosszul is olvashatja; és a 12. fejezet szabálya – bizonyítékot kérj, ne állítást – a saját szemünkre is vonatkozik.
+:::
 
 ## Konténerek {#sec-cicd-3}
 
-Dockerfile többlépcsős építéssel, Compose a helyi fejlesztéshez, képregisztrátor.
+Ebben a szakaszban a rendezvénynaptárt konténerképbe csomagoljuk úgy, hogy ugyanaz a kép fusson a fejlesztő gépén, a CI-ban és élesben.
+
+A konténerkép a futtatáshoz szükséges mindent tartalmazza: az operációs rendszer minimális részét, a futtatókörnyezetet, a függőségeket és a kódot. A rendezvénynaptár két képet épít, mert a két rész különbözőképpen fut: az **API** egy Python-folyamat, a **felület** statikus fájlok, amelyeket egy webszerver szolgál ki, és amelyek ritkábban változnak.
+
+Mindkét kép **többlépcsős építésű** (multi-stage build). Az első lépcső mindent tartalmaz, ami az építéshez kell (a uv vagy a Node.js és a pnpm, a fejlesztői függőségek); a második csak a futtatáshoz szükséges eredményt veszi át. Az API-képben az első lépcső előbb csak a függőséglistát másolja be és telepíti, utána a kódot: így egy kódváltozásnál a függőségek rétege a gyorsítótárból jön. A futtató lépcső **nem root felhasználóval** fut, és egészség-ellenőrzést (`HEALTHCHECK`) ad. A felület képe egy jogosultság nélküli nginx, amely az ismeretlen útvonalakra az `index.html`-t adja (egyoldalas alkalmazás), az `/api/` kéréseket pedig az API-konténernek továbbítja – így a böngésző egyetlen eredetet lát, és a munkamenet-süti működik, ahogy a 9. fejezetben a fejlesztői proxyval.
+
+Két döntés nem technikai, hanem üzemeltetési. A **migráció nem része az indításnak**: külön, egyszeri parancs (`alembic upgrade head`), mert ha több API-példány indul egyszerre, nem futhat mindegyikben. A **titkok nincsenek a képben**: a kép minden környezetben ugyanaz, a beállításokat (adatbázis, titkos kulcs, azonosítási szolgáltató) környezeti változóként kapja. Az alapértelmezett környezet a képben az éles (`ENV=eles`), ahol a fejlesztői bejelentkezés indulni sem tud – a biztonságos alapérték a kép része.
+
+A **Docker Compose** a helyi kipróbáláshoz egy `teljes` profilt kapott: a `docker compose --profile teljes up` az adatbázis és a levélfogó mellett az API-t, a háttérfolyamatot és a felületet is elindítja, ugyanabból a képből, amelyet a CI épít.
+
+::: {.hiba title="„Nálam működik” – a változatok"}
+A fejlesztői konténer Python 3.12-t és pnpm 9-et írt elő, a fejlesztő gépén Python 3.13 és pnpm 10 futott, a CI-ban pedig az, amit a munkafolyamat beállított. Három környezet, három változat – a hibák egy része csak az egyikben jelentkezik. A rendezvénynaptárban a változatok egy helyen rögzítettek: `api/.python-version` (3.12) és a `package.json` `packageManager` mezője (pnpm 10.28); a fejlesztői konténer, a CI és a konténerkép is ezeket olvassa.
+:::
 
 ## Az ágens a folyamatban {#sec-cicd-4}
 
-claude -p és a GitHub Action: tájékoztató PR-átnézés, jegyből PR; az ágens nem hagy jóvá és nem telepít élesbe.
+Ebben a szakaszban azt nézzük meg, hogyan futtatható a Claude Code felügyelet nélkül, egy CI-folyamatban – és milyen szerepet nem kaphat ott.
+
+A Claude Code **nem interaktív módban** (`claude -p "…"`) egyetlen feladatot hajt végre, és kiírja az eredményt; a `--output-format json` a válasz mellett metaadatokat is ad, a `--json-schema` pedig sémához kötött, gépileg feldolgozható kimenetet kér [@anthropic2026headless]. Így egy szkriptből vagy egy CI-lépésből is hívható, például projektre szabott ellenőrzőként vagy átnézőként [@anthropic2026headless].
+
+A **Claude Code GitHub Action** (`anthropics/claude-code-action@v1`) ugyanezt a GitHub eseményeihez köti: a `prompt` bemenet adja az utasítást, a `claude_args` bármely parancssori kapcsolót továbbít, a kapcsolat pedig `@claude` említésre vagy egy eseményre (például új pull requestre) indul [@anthropic2026githubactions]. A rendezvénynaptár `claude-atnezes.yml` munkafolyamata minden új vagy frissített pull requestnél átnézést kér, három szempont szerint és ebben a sorrendben: a hivatkozott SPEC-nek megfelel-e, gyengít-e meglévő tesztet; biztonság (jogosultság, személyes adat, fájlfeltöltés, titkok); a CLAUDE.md szabályai. Stílust nem kifogásol – azt a linter végzi –, és egyetlen összefoglaló megjegyzést ír.
+
+::: {.pelda title="A Claude-átnézés lényeges része (.github/workflows/claude-atnezes.yml)"}
+```yaml
+permissions:
+  contents: read          # a tárolót csak olvassa
+  pull-requests: write    # megjegyzést írhat a pull requestre
+jobs:
+  atnezes:
+    if: github.event.pull_request.draft == false
+    steps:
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Nézd át a … pull requestjét. 1. SPEC és tesztek … 2. Biztonság … 3. CLAUDE.md …
+          claude_args: |
+            --max-turns 12
+            --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(gh pr view:*),Bash(gh pr comment:*)"
+```
+:::
+
+Az átnézés **tájékoztató**: a megjegyzést ember olvassa, a kapu nem függ tőle ([-@fig-ci-folyamat]. ábra). Ennek két oka van. Az egyik a felelősség: az összefésülés és a kiadás döntés, és a döntésért embernek kell felelnie. A másik a biztonság. Egy pull request szövegét, kódját és megjegyzéseit bárki írhatja, és ami a modell bemenetébe kerül, az befolyásolhatja a viselkedését; ezért az átnéző ágens csak olvasni és megjegyzést írni tud, a tárolóba nem írhat, titkot nem lát (a saját API-kulcsán kívül), és a `pull_request_target` helyett a `pull_request` eseményre indul [@owaspghactions; @github2026prtarget]. Ha az `ANTHROPIC_API_KEY` titok nincs beállítva, a feladat kimarad – a kapu ettől nem változik.
+
+| A folyamatban az ágens… | Szabad? |
+|---|---|
+| átnéz és megjegyzést ír | igen, tájékoztatóként |
+| hibát magyaráz a CI-naplóból (`claude -p`) | igen |
+| kiadási jegyzetet javasol | igen, ember nézi át |
+| jóváhagy, összefésül | nem |
+| küszöböt csökkent, ellenőrzést kikapcsol | nem |
+| címkéz, kiad, élesbe telepít | nem |
+
+::: {.prompt title="Bukó CI – ágensnek"}
+```text
+A CI „Ellenőrzés” munkafolyamata bukott ezen az ágon. Itt a bukó lépés naplója: [beillesztve].
+1. Mondd meg, melyik feladat és melyik lépés bukott, és idézd a döntő sort.
+2. Reprodukáld helyben ugyanazzal a paranccsal (make gyors, make ellenorzes vagy make e2e),
+   és mutasd a kimenetet – a teljeset, ne csak az utolsó sort.
+3. Ha a hiba a környezetben van (változat, gyorsítótár, akció), nevezd meg; ha a kódban,
+   javítsd a 12. fejezet szabályai szerint. A munkafolyamatból ellenőrzést ne vegyél ki,
+   küszöböt ne csökkents.
+```
+:::
 
 ## Kiadás {#sec-cicd-5}
 
-Szemantikus verziózás, kiadási jegyzet (/release-notes), visszaállítás, fokozatos élesítés.
+Ebben a szakaszban a kiadás menetét nézzük meg: hogyan lesz a fő ág egy állapotából megnevezett, megismételhető és visszavonható kiadás.
 
-::: {.forras title="Felhasznált előzetes anyagok"}
-- Útmutató v2.1: 8. fejezet (CI/CD és automatizálás), F5–F6
-- 1. alkalom diasora (v9): fej nélküli mód és CI
+A **szemantikus verziózás** három számmal (FŐ.MELLÉK.JAVÍTÁS) jelzi a változás jellegét: a fő szám nem visszafelé kompatibilis API-változásnál nő, a mellék új, visszafelé kompatibilis funkciónál, a javító hibajavításnál [@semver2]. A rendezvénynaptárban a nyilvános API a szerződés (`openapi.yaml`); a 10. fejezet közös karbantartása például nem visszafelé kompatibilis változás volt (0.5.0). A tankönyv modulcímkéi (`m12-kesz` és a többi) ettől függetlenek: oktatási állapotokat jelölnek, nem kiadásokat.
+
+A kiadás menete (`docs/kiadas.md`):
+
+1. a fő ág zöld, a szerződés verziója rendben;
+2. **kiadási jegyzet**: a `/fejlesztoi-keszlet:release-notes` skill a legutóbbi kiadás óta összefésült pull requestekből javaslatot ír – ember nézi át, különösen a nem visszafelé kompatibilis változásokat és a migrációkat;
+3. **a kiadást ember hozza létre** (GitHub Release, `vX.Y.Z` címke); a `kiadas.yml` munkafolyamat erre indul, a képeket a kiadás címkéjével is feltölti, és a kiadáshoz csatolja a követelmény–teszt táblát;
+4. telepítés: előbb a migráció, a régi kód futása mellett, utána az új képek (15. fejezet).
+
+A **visszaállítás** a kiadás része, nem utólagos rögtönzés. A kód visszaállítása egyszerű: az előző címkéjű képeket telepítjük újra. Az adatbázisé nem: egy migráció visszafordítása adatvesztéssel járhat – a 10. fejezet 0006-os migrációja visszafelé például nem tudja, melyik közzétett rendezvény volt annak idején beküldött. Ezért a migrációk lehetőleg *bővítő* jellegűek: előbb új oszlop vagy tábla, amelyet a régi kód figyelmen kívül hagy, és a régi elem csak egy későbbi kiadásban törlődik. Így a kód akkor is visszaállítható, ha a séma már előrébb jár. A visszaállításról ember dönt, és a tünet, az ok és a döntés feljegyzésre kerül.
+
+::: {.osszefoglalo}
+**A módszer lépésekben.**
+
+1. **A fő ág kapuja a CI.** Minden pull requesten ugyanaz fut, mint helyben – valódi adatbázissal, a végponttól végpontig tartó tesztekkel együtt; összefésülés csak zölddel és emberi jóváhagyással.
+2. **Gyorsan, olcsón előre.** A gyors feladatok párhuzamosan, a drágák csak utánuk; gyorsítótár a zárolt függőséglistából.
+3. **Legszűkebb jogosultság.** `GITHUB_TOKEN` feladatonként; `pull_request_target` nincs; az akciók változata rögzített, a frissítést a Dependabot javasolja.
+4. **Egy kép mindenhol.** Többlépcsős építés, nem root futtatás, titok nélkül; a migráció külön lépés; a változatok egy helyen rögzítve.
+5. **Az ágens tanácsol, nem dönt.** Tájékoztató átnézés olvasási joggal; jóváhagyás, kiadás, telepítés emberi.
+6. **Kiadás tervvel.** Szemantikus verzió, átnézett kiadási jegyzet, bővítő migrációk és előre leírt visszaállítás.
+:::
+
+::: {.onell}
+1. Mi a különbség a folyamatos szállítás és a folyamatos telepítés között?
+2. Miért nem indul a végponttól végpontig tartó feladat a backend és a felület előtt vagy mellett?
+3. Miért veszélyes a `pull_request_target` esemény egy idegen pull request kódjával?
+4. Miért nem része a migráció a konténer indításának?
+5. Miért tájékoztató a Claude-átnézés, és nem kapu?
+6. Mit találtak az első CI-futások, amit a helyi futtatás nem mutatott meg – és miért nem?
+
+::: {.megoldas}
+1. Szállításnál minden változás kiadható állapotba kerül, de az élesítés emberi döntés; telepítésnél a kiadható változás emberi lépés nélkül élesbe is kerül.
+2. Mert drága; ha egy gyorsabb ellenőrzés már bukott, fölösleges lefuttatni (`needs`).
+3. Mert a fogadó tároló jogaival és titkaival fut; ha ilyenkor a pull request kódja lefut, a titkok és az írási jog kiszivároghat.
+4. Mert több példány egyszerre indulhat, és a migrációnak egyszer, ellenőrzötten kell lefutnia – a régi kód futása mellett.
+5. Mert a döntésért embernek kell felelnie, és mert a pull request tartalmát bárki írhatja; az átnéző ágens ezért csak olvas és megjegyzést ír.
+6. Hogy a Vitest a Playwright-tesztet is begyűjtötte, és hogy a „kész” hookot egy noqa-megjegyzés működésképtelenné tette. Mindkettő helyben is bukott, de a kimenetet szűrve vagy csak az utolsó sorát olvasták.
+:::
+:::
+
+::: {.forras}
+A CI fogalmához Fowler átdolgozott írása [@fowler2024ci], a folyamatos szállításhoz Humble és Farley könyve [@humble2010cd], a szállítási mutatókhoz Forsgren, Humble és Kim kutatása [@forsgren2018accelerate]. A szemantikus verziózás a semver 2.0.0 leírása szerint [@semver2]. A munkafolyamatok biztonságához a GitHub dokumentációja [@github2026prtarget] és az OWASP ajánlása [@owaspghactions]; a Claude Code nem interaktív módjához és GitHub Actionjéhez a Claude Code dokumentációja [@anthropic2026headless; @anthropic2026githubactions].
 :::
 
 ::: {.labor}
-[14. gyakorlat](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/14-cicd.html): CI-munkafolyamat a rendezvénynaptárhoz (tesztek, kódelemzés, kép építése); Claude-os PR-átnézés tájékoztató jelleggel; automatikus kiadási jegyzet.
+A [14. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/14-cicd.html) a rendezvénynaptárhoz CI-munkafolyamatot írunk (valódi adatbázis, lefedettségi küszöb, végponttól végpontig, konténerképek), elolvassuk az első futás hibáit, konténerképet építünk és Compose-zal elindítjuk a teljes rendszert, beállítjuk a tájékoztató Claude-átnézést, végül kiadást készítünk kiadási jegyzettel és visszaállítási tervvel.
 :::

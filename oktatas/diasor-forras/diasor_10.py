@@ -101,7 +101,7 @@ s = d.tartalom("06 · Futó eset", "Amit a képernyőkép talált meg", """Minde
 d.kep(s, str(KEP / "rn-kozos-naplo.png"), y=2.05, h=1.6)
 d.kartyak(s, [("Adatok", ["jóváhagyott → közzétett", "beküldött, visszaküldött → piszkozat", "visszafelé nem veszteségmentes"]),
               ("Dokumentumok", ["típus a tartalom elejéből", "20 MB, véletlen tárkulcs", "letöltés mellékletként, nosniff"]),
-              ("Nyitva marad", ["K-11 az emlékeztető tárgya", "K-12 a 2027. évi munkarend", "K-14 két láthatóság egy viselkedéssel"])], y=3.85, h=1.75, szin=[KEK, ZOLD, NARANCS], meret=12, cimmeret=13.5)
+              ("Nyitva marad", ["K-11 az emlékeztető tárgya", "K-12 a 2027. évi munkarend", "K-14 lezárva: mindkét láthatóság marad"])], y=3.85, h=1.75, szin=[KEK, ZOLD, NARANCS], meret=12, cimmeret=13.5)
 
 s = d.tartalom("Zárás", "A módszer nyolc lépésben", "A kézikönyv összefoglaló dobozából.")
 lep = [("1 SPEC az integrációra", "nyitott kérdés = beállítás"), ("2 Kérés vagy háttér", "bizonytalan lépés a háttérbe"), ("3 Kimenő sor", "tranzakció, zár, újrapróbálás"), ("4 Szabvány + könyvtár", "OIDC, RFC 5545, custom element, CORS"),
