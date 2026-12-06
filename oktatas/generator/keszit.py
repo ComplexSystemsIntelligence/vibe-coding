@@ -7,6 +7,7 @@ Használat a tároló gyökeréből:
     python oktatas/generator/keszit.py diasor           # minden fejezet diasora (oktatas/diasorok/*.pptx)
     python oktatas/generator/keszit.py diasor 3 7       # csak a 3. és a 7. fejezeté
     python oktatas/generator/keszit.py kivonat 5        # a 5. fejezet szakaszainak kivonata (kérdésíráshoz)
+    python oktatas/generator/keszit.py oravazlat        # óravázlatok a modulleírókból (oktatas/oravazlat/*.html)
 
 A diasorokhoz Pandoc, python-pptx, Pillow, segno, lxml, PyYAML, valamint a képletek
 tartalék képeihez XeLaTeX és pdftoppm szükséges; a tesztekhez elég a Python.
@@ -20,12 +21,15 @@ sys.path.insert(0, str(GEN))
 
 
 def main(argv):
-    if not argv or argv[0] not in ("teszt", "diasor", "kivonat"):
+    if not argv or argv[0] not in ("teszt", "diasor", "kivonat", "oravazlat"):
         print(__doc__)
         return 1
     parancs, tobbi = argv[0], argv[1:]
     if parancs == "teszt":
         from oktatas.teszt import fo
+        return fo(["--gyoker", str(GYOKER)] + tobbi)
+    if parancs == "oravazlat":
+        from oktatas.oravazlat import fo
         return fo(["--gyoker", str(GYOKER)] + tobbi)
     if parancs == "diasor":
         from oktatas.diasor import fo

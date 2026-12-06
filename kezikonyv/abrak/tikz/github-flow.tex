@@ -7,7 +7,7 @@
   % --- fő lépések ---
   \node[sotetdoboz=24mm, font=\scriptsize, minimum height=13mm] (ag) at (0,0) {\textbf{1 Ág}\\a main ágból};
   \node[doboz=24mm, font=\scriptsize, minimum height=13mm] (cm) at (3.3,0) {\textbf{2 Commitok}\\kicsik, egy-egy\\logikai lépés};
-  \node[doboz=24mm, font=\scriptsize, minimum height=13mm] (pr) at (6.6,0) {\textbf{3 Pull request}\\sablon szerint,\\SPEC-hivatkozással};
+  \node[doboz=24mm, font=\scriptsize, minimum height=13mm] (pr) at (6.6,0) {\textbf{3 Pull request}\\sablon szerint,\\hibajegyre hivatkozva};
   \node[doboz=24mm, font=\scriptsize, minimum height=13mm] (ci) at (9.9,0) {\textbf{4 CI}\\az Ellenőrzés\\munkafolyamat};
   \node[kiemeltdoboz=24mm, font=\scriptsize, minimum height=13mm] (at) at (13.2,0) {\textbf{5 Átnézés}\\emberi\\jóváhagyás};
   \node[zolddoboz=24mm, font=\scriptsize, minimum height=13mm] (mg) at (16.5,0) {\textbf{6 Összefésülés}\\az ág törölhető};
@@ -22,15 +22,18 @@
   \node[liladoboz=27mm, font=\scriptsize, minimum height=11mm] (cl) at (11.55,-2.6) {\textbf{Claude-átnézés}\\tájékoztató megjegyzés};
   \draw[nyil, szaggatott] ($(pr.south)+(0.8,0)$) |- (cl.west);
   \draw[nyil, szaggatott] (cl.east) -| node[l, pos=0.75, right=2pt, fill=none] {ember olvassa} (at.south);
+  % --- jóváhagyási pontok ---
+  \foreach \n/\jl in {cm/J3,at/J4,cb/J5}
+    \node[circle, fill=peZold, text=white, font=\tiny\bfseries, minimum size=6mm, inner sep=0] at ($(\n.north east)+(-0.08,-0.05)$) {\jl};
   % --- a mintaprojekt példái ---
   \node[pl] at (0,-0.95) {\texttt{modul-11}};
-  \node[pl] at (3.3,-0.95) {\texttt{docs(spec): SPEC 005 …}\\\texttt{feat(REQ-401, …)}\\+ Co-Authored-By};
+  \node[pl] at (3.3,-0.95) {\texttt{docs(…): …}\\\texttt{feat(…): …}\\+ Co-Authored-By};
   \node[pl] at (6.6,-0.95) {\#8};
   \node[pl] at (16.5,-0.95) {\texttt{231243c}\\Merge: … (\#8)};
   \node[pl] at (19.8,-0.95) {\texttt{m11-kesz}};
   % --- a védett ág ---
   \node[pirosdoboz=34mm, font=\scriptsize, minimum height=11mm] (push) at (16.5,-3.4) {\textbf{Közvetlen push a main ágra}\\a védett ág elutasítja};
   \draw[nyil, draw=pePiros] (push.north) -- node[l, right=2pt, fill=none, pos=0.35] {nem} ($(mg.south)+(0,-0.95)$);
-  \node[felirat, align=left, anchor=north west] at (-1.3,-4.4) {Az 1–6. lépés minden változásnál ismétlődik; a 7. csak egy kiadható állapotnál. A kapu a 4. és az 5. lépés: zöld ellenőrzés és emberi jóváhagyás nélkül nincs összefésülés.};
+  \node[felirat, align=left, anchor=north west] at (-1.3,-4.4) {Az 1–6. lépés minden változásnál ismétlődik; a 7. csak egy kiadható állapotnál. A kapu a 4. és az 5. lépés: zöld ellenőrzés és emberi jóváhagyás nélkül nincs összefésülés.\\Zöld kör: emberi jóváhagyás -- J3 commit (fejlesztő), J4 átnézés és beolvasztás (átnéző), J5 kiadás (kiadásért felelős).};
 \end{tikzpicture}
 \end{document}

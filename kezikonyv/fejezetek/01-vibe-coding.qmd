@@ -1,73 +1,103 @@
-# Vibe codingtól a fegyelmezett fejlesztésig {#sec-vibe}
+# Mi a vibe coding, és mikor nem elég? {#sec-vibe}
 
 ![](../abrak/gen/terkep-01.svg){width=100%}
 
-Kérjük meg egy MI-asszisztenst, hogy a rendezvénynaptár néhány rendezvényéből készítsen havi naptárnézetet. Néhány perc múlva működő oldal áll előttünk: rács a hét napjaival, a rendezvények a napjuk cellájában, a lemondott rendezvény áthúzva. A kódot el sem olvastuk, és nem is éreztük szükségét, hiszen a képernyőn minden jónak látszott. Ez a vibe coding, és egy ötlet kipróbálására valóban kiváló.
+::: {.nyito}
+Egy kolléga este, munka után megkéri az MI-csevegőt, hogy a kar őszi rendezvényeiből készítsen havi naptárt a honlapra. Néhány perc múlva kész az oldal: rács a hét napjaival, minden rendezvény a saját napján, az elmaradó sportnap áthúzva. A kódot nem olvassa el, nem is érti, de nem is kell: a képernyőn minden jónak látszik. Másnap reggel büszkén mutatja meg a dékáni hivatalban.
 
-Tegyük fel azonban, hogy a május 11-én hajnali fél kettőkor kezdődő csillagászati bemutató időpontja az adatban UTC szerint érkezik (`2027-05-10T23:30:00Z`), a sosem olvasott kód pedig a szöveg első tíz karakteréből veszi a napot. A bemutató ekkor az előző napon jelenik meg, és ezt senki sem veszi észre, amíg a közönség egy nappal korábban meg nem érkezik. A valódi rendezvénynaptárban ezt a hibát egy követelmény (REQ-004: megjelenítés Europe/Budapest zónában), egy projektszabály a CLAUDE.md-ben („a böngésző időzónájára építeni tilos”) és egy tesztelt segédfüggvény zárja ki: a `web/src/ido.ts` `napKulcs` függvényének tesztje pontosan ezt az esetet ellenőrzi („késő esti UTC már másnap”). Mindhárom olyan munka eredménye, amelyet a vibe coding definíció szerint kihagy. Ez a fejezet arról szól, mikor szabad kihagyni, és mikor nem.
+Két héttel később egy csillagászati bemutató, amely éjjel fél kettőkor kezdődik, az előző napnál jelenik meg a naptárban. Az időpont ugyanis a nemzetközi gyakorlat szerint egyezményes világidőben érkezett, amely nálunk egy-két órával jár a helyi idő mögött, a program pedig ezt nem vette figyelembe. Senki sem veszi észre, amíg a közönség egy nappal korábban meg nem érkezik a csillagvizsgálóhoz. Ki hibázott: a gép, amely kérésre megírta a programot, vagy mi, akik senkit sem kértünk meg, hogy ellenőrizze?
+:::
+
+Az MI-eszközök ma bárkinek megadják, hogy percek alatt működő programot készítsen. Ez valódi szabadság, és sok feladathoz pontosan ez kell. A nyitó történet hibája azonban nem a gép tévedése, hanem egy kihagyott munka következménye: senki nem írta le, hogyan kell a naptárnak bánnia az időpontokkal, senki nem ellenőrizte, és senki nem nézte át az eredményt. Ez a fejezet arról szól, mikor szabad ezt a munkát kihagyni, és mikor nem.
+
+A fejezet a könyv alapvetése. Tisztázza a fogalmakat, megnézi, mit mérnek a független vizsgálatok, sorra veszi a kockázatokat, és bemutatja azt az utat, amelyet a könyv a következő fejezetekben lépésről lépésre bejár.
 
 ::: {.cel}
 A fejezet végére képes leszel
 
-- meghatározni a vibe coding, az ágenssel támogatott fejlesztés és a specifikáció-vezérelt fejlesztés fogalmát és egymáshoz való viszonyát;
-- értelmezni a független kutatások (kontrollált kísérletek, DORA-jelentések) eredményeit az MI-eszközök termelékenységi hatásáról;
-- felismerni az „egyenetlen képességhatár” jelenségét, és ebből munkaszabályokat levezetni;
-- kiválasztani a feladathoz illő munkamódot (felfedező, standard, kritikus) a kockázat alapján;
-- megnevezni a vibe coding öt leggyakoribb kockázatát és ellenszerüket.
+- meghatározni a vibe coding, az ágenssel támogatott fejlesztés és a specifikáció-vezérelt fejlesztés fogalmát és egymáshoz való viszonyát ([-@sec-vibe-1]. szakasz);
+- értelmezni a független vizsgálatok eredményeit az MI-eszközök hatásáról, és felismerni az egyenetlen képességhatár jelenségét ([-@sec-vibe-2]. szakasz);
+- megnevezni az MI-vel készített kód öt leggyakoribb kockázatát és ellenszerüket ([-@sec-vibe-3]. szakasz);
+- kiválasztani a feladathoz illő munkamódot (felfedező, standard, kritikus) a lehetséges kár alapján ([-@sec-vibe-4]. szakasz);
+- elhelyezni egy fejlesztési lépést a könyv útján az ötlettől az üzemeltetésig, és megtalálni a fejezetet, amely részletesen tárgyalja ([-@sec-vibe-5]. szakasz).
 :::
 
-A fejezet öt lépésben halad. Először a fogalom születését és jelentésváltozását követjük nyomon ([-@sec-vibe-1]. szakasz), majd azt nézzük meg, mit mérnek a független vizsgálatok ([-@sec-vibe-2]. szakasz). A harmadik szakasz a kockázatokat és ellenszereiket veszi sorra ([-@sec-vibe-3]. szakasz), a negyedik a kockázati osztályhoz igazított munkamódokat ([-@sec-vibe-4]. szakasz). Az ötödik egy oldalon mutatja be a könyv munkafolyamatát, amelyre a további fejezetek épülnek ([-@sec-vibe-5]. szakasz).
+::: {.mittudsz}
+:::
+
+A fejezet öt lépésben halad. Először a fogalom születését és jelentésváltozását követjük nyomon ([-@sec-vibe-1]. szakasz), majd azt nézzük meg, mit mérnek a független vizsgálatok ([-@sec-vibe-2]. szakasz). A harmadik szakasz a kockázatokat és ellenszereiket veszi sorra ([-@sec-vibe-3]. szakasz), a negyedik a feladat kockázatához igazított munkamódokat ([-@sec-vibe-4]. szakasz). Az ötödik egy ábrán mutatja meg a könyv útját, amelyre a további fejezetek épülnek ([-@sec-vibe-5]. szakasz).
 
 ## A vibe coding születése és jelentésváltozása {#sec-vibe-1}
 
+::: {.egysegcel}
+E szakasz után képes leszel meghatározni a vibe coding, az ágenssel támogatott fejlesztés és a specifikáció-vezérelt fejlesztés fogalmát, és megmondani, miben különböznek.
+:::
+
 Ebben a szakaszban tisztázzuk, mit jelentett eredetileg a vibe coding, mit jelent ma, és hogyan viszonyul a könyvben követett munkamódhoz.
 
-A kifejezést Andrej Karpathy MI-kutató használta először, 2025. február 2-i bejegyzésében. Egy újfajta programozást írt le, amelyben az ember „teljesen átadja magát a hangulatnak”, és „elfelejti, hogy a kód egyáltalán létezik”: minden javaslatot elfogad, a változtatásokat nem olvassa el, a hibaüzenetet szó nélkül visszamásolja a modellnek. Hozzátette, hogy ez eldobható hétvégi projektekhez nem is rossz [@karpathy2025vibe; @willison2025vibe]. A leírás tehát pontos volt: a lényeg nem az, hogy a kódot modell írja, hanem az, hogy senki nem nézi meg.
+A kifejezést Andrej Karpathy MI-kutató használta először, 2025. február 2-i bejegyzésében. Egy újfajta programozást írt le, amelyben az ember „teljesen átadja magát a hangulatnak”, és „elfelejti, hogy a kód egyáltalán létezik”: minden javaslatot elfogad, a változtatásokat nem olvassa el, a hibaüzenetet szó nélkül visszamásolja a modellnek. Hozzátette, hogy ez eldobható hétvégi projektekhez nem is rossz [@karpathy2025vibe; @willison2025vibe]. A leírás tehát pontos volt: a lényeg nem az, hogy a kódot gép írja, hanem az, hogy senki nem nézi meg.
 
-A szó gyorsan elterjedt, és közben jelentése kitágult. Simon Willison már 2025 márciusában figyelmeztetett, hogy nem minden MI-vel támogatott programozás vibe coding: ha a nyelvi modell írta is a kód minden sorát, de átnéztük, teszteltük és el tudjuk magyarázni, akkor az egyszerűen szoftverfejlesztés [@willison2025vibe]. A köznyelv mégis összemosta a kettőt. A Collins szótár 2025-ben az év szavának választotta a kifejezést, és már tágan határozta meg: természetes nyelvű utasítással vezérelt MI, amely a kód megírásában segít [@collins2025vibe]. 2026 februárjában maga Karpathy is új nevet javasolt a professzionális változatnak: az **ágensmérnökség** (agentic engineering) olyan munka, amelyben a fejlesztő ágenseket irányít, és felügyeletet gyakorol fölöttük, a „mérnökség” szó pedig azt hangsúlyozza, hogy ennek tudománya és szakértelme van [@newstack2026agentic].
+A szó gyorsan elterjedt, és közben jelentése kitágult. Simon Willison már 2025 márciusában figyelmeztetett, hogy nem minden MI-vel támogatott programozás vibe coding: ha a nyelvi modell (a szöveget és kódot író MI, amelynek működését a [-@sec-modell]. fejezet mutatja be) írta is a kód minden sorát, de átnéztük, teszteltük és el tudjuk magyarázni, akkor az egyszerűen szoftverfejlesztés [@willison2025vibe]. A köznyelv mégis összemosta a kettőt. A Collins szótár 2025-ben az év szavának választotta a kifejezést, és már tágan határozta meg: természetes nyelvű utasítással vezérelt MI, amely a kód megírásában segít [@collins2025vibe]. 2026 februárjában maga Karpathy is új nevet javasolt a professzionális változatnak: az **ágensmérnökség** (*agentic engineering*) olyan munka, amelyben a fejlesztő ágenseket irányít, és felügyeletet gyakorol fölöttük; a „mérnökség” szó pedig azt hangsúlyozza, hogy ennek tudománya és szakértelme van [@newstack2026agentic].
+
+::: {.fogalom title="Ágens"}
+**MI-ágens:** olyan program, amely egy nyelvi modell segítségével nemcsak válaszol, hanem cselekszik is: egy cél érdekében fájlokat olvas és ír, parancsokat futtat, megnézi az eredményt, és addig ismétel, amíg a feladatot késznek nem ítéli. A beszélgető MI-asszisztens tanácsot ad; az ágens dolgozik. Az ágens működését részletesen a [-@sec-modell]. fejezet tárgyalja.
+:::
 
 ::: {.fogalom title="Három munkamód, három fogalom"}
 **Vibe coding:** szoftver készítése nyelvi modellel úgy, hogy a létrejött kódot senki nem nézi át; az eredményt csak a viselkedése alapján ítéljük meg [@willison2025vibe].
-**Ágenssel támogatott fejlesztés:** az ágens felderít, tervez, kódot ír és teszteket futtat, az ember irányít, átnéz és jóváhagy; a kódért az ember felel.
-**Specifikáció-vezérelt fejlesztés** (spec-driven development, SDD): az ágenssel támogatott fejlesztés fegyelmezett formája, amelyben a jóváhagyott, verziókezelt specifikáció az elsődleges termék, és a kód, a tesztek és az átnézés ehhez igazodik ([-@sec-specifikacio]. fejezet).
+**Ágenssel támogatott fejlesztés:** az ágens felderít, tervez, kódot ír és ellenőrzéseket futtat, az ember irányít, átnéz és jóváhagy; a kódért az ember felel.
+**Specifikáció-vezérelt fejlesztés** (*spec-driven development*, SDD): az ágenssel támogatott fejlesztés fegyelmezett formája, amelyben a jóváhagyott, írásos leírás arról, mit kell a programnak tudnia (a *specifikáció*), az elsődleges termék, és a kód, a tesztek és az átnézés ehhez igazodik ([-@sec-specifikacio]. fejezet).
 :::
 
-A három nem egymás ellenfele, hanem egy skála pontjai. A vibe coding kiváló *felfedezésre*: egy ötlet kipróbálására, egy felület kinézetének megmutatására, egyszeri adatátalakító szkriptre, egy ismeretlen könyvtár megismerésére. Rossz választás viszont minden olyan kódhoz, amelyet mások is használnak, amelyet karban kell tartani, vagy amely személyes adatot, jogosultságot, pénzt érint. A határt nem az eszköz húzza meg – ugyanaz a Claude Code mindhárom módban dolgozhat –, hanem a feladat kockázata ([-@sec-vibe-4]. szakasz).
+A három nem egymás ellenfele, hanem egy skála pontjai. A vibe coding kiváló *felfedezésre*: egy ötlet kipróbálására, egy felület kinézetének megmutatására, egyszeri adatátalakító programra, egy ismeretlen programkönyvtár megismerésére. Rossz választás viszont minden olyan kódhoz, amelyet mások is használnak, amelyet karban kell tartani, vagy amely személyes adatot, jogosultságot, pénzt érint. A határt nem az eszköz húzza meg – ugyanaz az ágens mindhárom módon dolgozhat –, hanem a feladat kockázata ([-@sec-vibe-4]. szakasz).
 
 ::: {.prompt title="Felfedező prototípus – tudatosan"}
 ```text
-Ez egy eldobható prototípus (R0): a rendezvénynaptár havi nézetének kinézetét szeretném
+Ez egy eldobható prototípus: a rendezvénynaptár havi nézetének kinézetét szeretném
 kipróbálni, nem terméket építek. Egyetlen HTML-fájlt kérek beágyazott mintaadattal
 (5–8 rendezvény, köztük egy lemondott és egy több napig tartó).
-Ne hozz létre tárolót, ne telepíts csomagot, ne használj valódi adatot.
+Ne telepíts semmit, és ne használj valódi adatot.
 A végén sorold fel, milyen feltételezéseket tettél (időzóna, hét első napja, hosszú cím),
-mert ezekből lesznek a specifikáció nyitott kérdései, ha folytatjuk.
+mert ezekből lesznek a nyitott kérdések, ha a prototípusból termék lesz.
 ```
+:::
+
+A *prompt* – a modellnek írt utasítás, amelyről a [-@sec-modell]. fejezet részletesen szól – itt nem tiltja a vibe codingot, hanem kimondja: ez felfedezés, és a végén a gép árulja el, mit döntött el helyettünk. Ezek a feltételezések a prototípus legértékesebb termékei.
+
+::: {.ellenorizd szakasz="sec-vibe-1"}
+:::
+
+::: {.probald feladat="1"}
+Készíts egy havi naptárnézetet tudatosan vibe codinggal, a kód elolvasása nélkül, és jegyezd fel, mit hagytál ki közben.
 :::
 
 ## Mit mutatnak a független vizsgálatok? {#sec-vibe-2}
 
+::: {.egysegcel}
+E szakasz után képes leszel értelmezni egy termelékenységi vizsgálat eredményét, és felismerni az egyenetlen képességhatár jelenségét.
+:::
+
 Ebben a szakaszban azt nézzük meg, mit mérnek a kontrollált kísérletek és a nagy felmérések, és miért adnak egymásnak látszólag ellentmondó eredményt.
 
-Az egyik első, sokat idézett kontrollált kísérletben 95 fejlesztőt soroltak véletlenszerűen két csoportba, és JavaScriptben HTTP-kiszolgálót kellett írniuk; a GitHub Copilotot használó csoport 55,8%-kal gyorsabban végzett, mint a kontrollcsoport [@peng2023copilot]. A feladat jól körülhatárolt, önálló és a modell számára ismerős volt. A METR 2025-ös randomizált kísérlete ennek az ellenkezőjét vizsgálta: 16 tapasztalt nyílt forrású fejlesztő a saját, átlagosan több mint egymillió soros, évek óta ismert tárolóján dolgozott 246 valódi feladaton, és minden feladatnál véletlen döntötte el, használhat-e MI-eszközt (főként a Cursort Claude 3.5 és 3.7 Sonnet modellekkel). Az MI-vel a feladatok 19%-kal *tovább* tartottak. A fejlesztők előzetesen 24%-os gyorsulást vártak, és a kísérlet után is úgy hitték, hogy az MI 20%-kal gyorsította őket [@becker2025metr].
+Az egyik első, sokat idézett kontrollált kísérletben 95 fejlesztőt soroltak véletlenszerűen két csoportba, és JavaScriptben egyszerű webkiszolgálót kellett írniuk; a GitHub Copilot kódkiegészítőt használó csoport 55,8%-kal gyorsabban végzett, mint a kontrollcsoport [@peng2023copilot]. A feladat jól körülhatárolt, önálló és a modell számára ismerős volt. A METR kutatószervezet 2025-ös randomizált kísérlete ennek az ellenkezőjét vizsgálta: 16 tapasztalt nyílt forrású fejlesztő a saját, átlagosan több mint egymillió soros, évek óta ismert kódbázisán dolgozott 246 valódi feladaton, és minden feladatnál véletlen döntötte el, használhat-e MI-eszközt (főként a Cursor szerkesztőt Claude 3.5 és 3.7 Sonnet modellekkel). Az MI-vel a feladatok 19%-kal *tovább* tartottak. A fejlesztők előzetesen 24%-os gyorsulást vártak, és a kísérlet után is úgy hitték, hogy az MI 20%-kal gyorsította őket [@becker2025metr].
 
 A METR 2026 februárjában közzétette a folytatás első eredményeit: 57 fejlesztő több mint 800 feladatán a becslés már gyorsulást mutatott (az eredeti résztvevőknél 18%, az újaknál 4%), de a megbízhatósági intervallumok a nullát is tartalmazták. A szerzők maguk írják, hogy az adat erős szelekciós torzítás miatt nagyon gyenge bizonyíték: a fejlesztők egyre inkább elutasították, hogy MI nélkül dolgozzanak, és a résztvevők egy része éppen azokat a feladatokat hagyta ki, amelyeknél a legnagyobb gyorsulást várta. Ezért a tényleges hatás szerintük valószínűleg nagyobb a mértnél – a kísérleti elrendezést pedig átalakítják [@metr2026uplift].
 
 ::: {.hiba title="A gyorsaság érzete nem mérés"}
-A METR 2025-ös kísérletének legfontosabb tanulsága nem a lassulás, hanem az érzékelés és a mérés közötti különbség: a résztvevők lassabbak lettek, mégis gyorsulást éreztek [@becker2025metr]. Ha egy csapat azt állítja, hogy „az ágenssel kétszer olyan gyorsak vagyunk”, kérdezzük meg, mit mértek. A szállítás valódi mutatói a telepítések gyakorisága, az átfutási idő, a hibás változások aránya és a helyreállítás ideje ([-@sec-cicd]. fejezet), nem az elkészült kódsorok száma és nem a benyomás.
+A METR 2025-ös kísérletének legfontosabb tanulsága nem a lassulás, hanem az érzékelés és a mérés közötti különbség: a résztvevők lassabbak lettek, mégis gyorsulást éreztek [@becker2025metr]. Ha egy csapat azt állítja, hogy „az ágenssel kétszer olyan gyorsak vagyunk”, kérdezzük meg, mit mértek. A szállítás valódi mutatói a kiadások gyakorisága, az átfutási idő, a hibás változtatások aránya és a helyreállítás ideje ([-@sec-cicd]. fejezet), nem az elkészült kódsorok száma és nem a benyomás.
 :::
 
 A szervezeti képet a Google Cloud DORA-kutatása adja. A 2024-es jelentés szerint a válaszadók több mint háromnegyede legalább egy napi feladatában az MI-re támaszkodott, és az MI-használat 25%-os növekedése a dokumentáció minőségének 7,5%-os, a kódminőségnek 3,4%-os és a kódátnézés gyorsaságának 3,1%-os javulásával járt együtt. A szállítás áteresztőképessége ugyanakkor becslésük szerint 1,5%-kal, a stabilitása 7,2%-kal csökkent [@dora2024report]. A 2025-ös jelentés közel ötezer válaszadója közül már 90% használt MI-t, több mint 80% érezte termelékenyebbnek magát, és 30% alig vagy egyáltalán nem bízott a generált kódban. Az áteresztőképességgel már pozitív kapcsolatot találtak, a stabilitással azonban továbbra is negatívat [@dora2025report].
 
-A 2025-ös jelentés fő tétele, hogy az MI **erősítő**: egy szervezet meglévő erősségeit és gyengeségeit egyaránt felnagyítja, és a legnagyobb haszon nem az eszközökből, hanem a mögöttük álló szervezeti rendszer fejlesztéséből származik [@dora2025report]. A DORA ehhez hét képességből álló modellt is közölt: világos és ismert MI-szabályzat, egészséges adatkörnyezet, az MI számára elérhető belső adatok, erős verziókezelési gyakorlat, kis lépésekben végzett munka, felhasználóközpontú szemlélet és jó minőségű belső platform [@dora2025aicap]. A lista feltűnően hasonlít a könyv munkafolyamatára: verziókezelés ([-@sec-git]. fejezet), kis lépések, specifikáció ([-@sec-specifikacio]. fejezet), CI ([-@sec-cicd]. fejezet), szabályzat ([-@sec-felelos]. fejezet).
+A 2025-ös jelentés fő tétele, hogy az MI **erősítő**: egy szervezet meglévő erősségeit és gyengeségeit egyaránt felnagyítja, és a legnagyobb haszon nem az eszközökből, hanem a mögöttük álló szervezeti rendszer fejlesztéséből származik [@dora2025report]. A DORA ehhez hét képességből álló modellt is közölt: világos és ismert MI-szabályzat, egészséges adatkörnyezet, az MI számára elérhető belső adatok, erős verziókezelési gyakorlat, kis lépésekben végzett munka, felhasználóközpontú szemlélet és jó minőségű belső platform [@dora2025aicap]. A lista feltűnően hasonlít a könyv útjára: a változtatások rendezett nyilvántartása ([-@sec-git]. fejezet), kis lépések, írásos specifikáció ([-@sec-specifikacio]. fejezet), automatikus ellenőrzés ([-@sec-cicd]. fejezet), szabályzat ([-@sec-felelos]. fejezet).
 
-A kutatások látszólagos ellentmondását a Harvard Business School kutatóinak terepkísérlete magyarázza. A Boston Consulting Group 758 tanácsadója dolgozott GPT-4-gyel vagy nélküle valósághű feladatokon. Azoknál a feladatoknál, amelyek a modell képességhatárán belül estek, az MI-t használók 12,2%-kal több feladatot végeztek el, 25,1%-kal gyorsabban, és több mint 40%-kal jobb minőségben. Egy határon kívüli feladatnál viszont 19 százalékponttal kisebb eséllyel jutottak helyes megoldásra, mint az MI nélkül dolgozók [@dellacqua2023jagged].
+A vizsgálatok látszólagos ellentmondását a Harvard Business School kutatóinak terepkísérlete magyarázza. A Boston Consulting Group 758 tanácsadója dolgozott GPT-4-gyel vagy nélküle valósághű feladatokon. Azoknál a feladatoknál, amelyek a modell képességhatárán belül estek, az MI-t használók 12,2%-kal több feladatot végeztek el, 25,1%-kal gyorsabban, és több mint 40%-kal jobb minőségben. Egy határon kívüli feladatnál viszont 19 százalékponttal kisebb eséllyel jutottak helyes megoldásra, mint az MI nélkül dolgozók [@dellacqua2023jagged].
 
 ::: {.fogalom title="Egyenetlen képességhatár"}
-A nyelvi modell képességeinek határa **egyenetlen** (jagged frontier): hasonlóan nehéznek látszó feladatok közül az egyiket kiválóan, a másikat meglepően rosszul oldja meg, és a határ előre nehezen látható [@dellacqua2023jagged]. A határon kívül a modell ugyanolyan magabiztosan és meggyőzően válaszol, mint belül – ezért veszélyes.
+A nyelvi modell képességeinek határa **egyenetlen** (*jagged frontier*): hasonlóan nehéznek látszó feladatok közül az egyiket kiválóan, a másikat meglepően rosszul oldja meg, és a határ előre nehezen látható [@dellacqua2023jagged]. A határon kívül a modell ugyanolyan magabiztosan és meggyőzően válaszol, mint belül – ezért veszélyes.
 :::
 
-Az egyenetlen képességhatárból három munkaszabály következik, és a könyv mindegyikre épít. Először: **a kimenet minőségét nem a meggyőző hangvétel, hanem az ellenőrzés mutatja meg**, ezért minden követelményhez automatikus teszt tartozik ([-@sec-teszteles]. fejezet). Másodszor: **az ismert, jól körülhatárolt feladat a határon belül esik**, a homályos, a csapat egyedi tudására vagy ritka szakterületre épülő feladat gyakran kívül; ezért a homályt a specifikáció oszlatja el, nem a modell ([-@sec-specifikacio]. fejezet). Harmadszor: **a határ mozog**, modellről modellre és változatról változatra, ezért a tapasztalatot rögzíteni kell – szabályként a CLAUDE.md-ben, skillként, tesztként ([-@sec-halado]. fejezet).
+Az egyenetlen képességhatárból három munkaszabály következik, és a könyv mindegyikre épít. Először: **a kimenet minőségét nem a meggyőző hangvétel, hanem az ellenőrzés mutatja meg**, ezért minden elvárt viselkedéshez automatikus ellenőrző program, **teszt** tartozik ([-@sec-teszteles]. fejezet). Másodszor: **az ismert, jól körülhatárolt feladat a határon belül esik**, a homályos, a csapat egyedi tudására vagy ritka szakterületre épülő feladat gyakran kívül; ezért a homályt a specifikáció oszlatja el, nem a modell ([-@sec-specifikacio]. fejezet). Harmadszor: **a határ mozog** modellről modellre és változatról változatra, ezért a tapasztalatot rögzíteni kell: a projekt írásos szabályaiban ([-@sec-claude-code]. fejezet), újrahasználható utasításcsomagokban ([-@sec-halado]. fejezet) és tesztekben.
 
 ::: {.pelda title="Hogyan olvassunk egy termelékenységi vizsgálatot?"}
 - **Kik dolgoztak?** Kezdők vagy tapasztaltak; ismerték-e a kódbázist?
@@ -77,123 +107,172 @@ Az egyenetlen képességhatárból három munkaszabály következik, és a köny
 - **Mi maradt ki?** A minőség, a karbantartás és a későbbi hibák ára gyakran nincs a mérésben.
 :::
 
+::: {.ellenorizd szakasz="sec-vibe-2"}
+:::
+
+::: {.probald feladat="2"}
+Vizsgáld meg a prototípusodat szélsőséges esetekkel, és vesd össze, amit első ránézésre gondoltál róla, azzal, amit a vizsgálat mutat.
+:::
+
 ## Kockázatok és ellenszerek {#sec-vibe-3}
+
+::: {.egysegcel}
+E szakasz után képes leszel megnevezni az MI-vel készített kód öt leggyakoribb kockázatát, és mindegyikhez szervezési és technikai ellenszert rendelni.
+:::
 
 Ebben a szakaszban az MI-vel készített kód öt leggyakoribb kockázatát vesszük sorra, mindegyikhez egy szervezési és egy technikai ellenszerrel.
 
-**1. Hallucináció és sebezhető kód.** A modell nem létező függvényt, paramétert vagy csomagot is javasolhat, és a működő kód sem feltétlenül biztonságos. A Veracode 2025-ös vizsgálatában több mint száz nyelvi modell 80 kódolási feladaton az esetek 45%-ában vitt be ismert sebezhetőséget; a webes támadások közül a cross-site scriptinget 86%-ban nem hárította el, és a nagyobb vagy újabb modellek biztonság szempontjából nem teljesítettek érdemben jobban [@veracode2025genai]. A USENIX Security 2025 díjazott tanulmánya 16 modell 576 000 Python- és JavaScript-kódmintáját vizsgálta: a javasolt 2,23 millió csomag 19,7%-a nem létezett, és a kitalált nevek 43%-a mind a tíz ismétlésben újra előkerült [@spracklen2025package]. Ez utóbbi teszi a hibát támadhatóvá: aki a gyakran hallucinált néven rosszindulatú csomagot tesz közzé, arra számíthat, hogy egy ellenőrizetlenül futtatott telepítési parancs letölti.
+**1. Kitalált részletek és sebezhető kód.** A nyelvi modell olyan választ is adhat, amely meggyőzően hangzik, de nem igaz: nem létező függvényt, paramétert vagy programcsomagot javasol. Ezt a jelenséget *hallucinációnak* nevezik; okát a [-@sec-modell]. fejezet magyarázza. A működő kód sem feltétlenül biztonságos. A Veracode 2025-ös vizsgálatában több mint száz nyelvi modell 80 kódolási feladaton az esetek 45%-ában vitt be ismert sebezhetőséget; a webes támadások egyik leggyakoribb fajtáját, a cross-site scriptinget 86%-ban nem hárította el, és a nagyobb vagy újabb modellek biztonság szempontjából nem teljesítettek érdemben jobban [@veracode2025genai]. A USENIX Security 2025 díjazott tanulmánya 16 modell 576 000 Python- és JavaScript-kódmintáját vizsgálta: a javasolt 2,23 millió csomag 19,7%-a nem létezett, és a kitalált nevek 43%-a mind a tíz ismétlésben újra előkerült [@spracklen2025package]. Ez utóbbi teszi a hibát támadhatóvá: aki a gyakran kitalált néven rosszindulatú csomagot tesz közzé, arra számíthat, hogy egy ellenőrizetlenül futtatott telepítési parancs letölti.
 
-**2. Adat- és titokszivárgás.** Ami a modell kontextusába kerül, az a szolgáltatóhoz is eljut, és ami a tárolóba kerül, az a tároló minden olvasójához. A GitGuardian 2026-os jelentése szerint 2025-ben mintegy 29 millió titok (API-kulcs, jelszó, token) került nyilvános GitHub-tárolókba, 34%-kal több, mint egy évvel korábban; a Claude Code társszerzőségével készült commitokban a titkot tartalmazók aránya nagyjából kétszerese volt az alapszintnek [@gitguardian2026secrets]. Az összefüggés nem bizonyít okozatot, de jelzi, hogy a gyorsabban születő commitokra a titokvédelem nem vigyáz magától.
+**2. Adat- és titokszivárgás.** Amit a modellnek megmutatunk, az a szolgáltatóhoz is eljut, és ami a közös kódtárba kerül, az a kódtár minden olvasójához. A GitGuardian 2026-os jelentése szerint 2025-ben mintegy 29 millió titok (hozzáférési kulcs, jelszó) került nyilvános GitHub-kódtárakba, 34%-kal több, mint egy évvel korábban; a Claude Code kódolóágens (a könyvben használt eszköz, [-@sec-claude-code]. fejezet) közreműködésével készült változtatásokban a titkot tartalmazók aránya nagyjából kétszerese volt az alapszintnek [@gitguardian2026secrets]. Az összefüggés nem bizonyít okozatot, de jelzi, hogy a gyorsabban születő változtatásokra a titokvédelem nem vigyáz magától.
 
-**3. Promptinjektálás.** Az ágens a feladat közben idegen szöveget olvas: weboldalt, hibajegyet, pull requestet, naplót, függőség dokumentációját. Ha ebben utasításnak látszó szöveg van, a modell követheti. Az OWASP az LLM-alkalmazások tíz legfontosabb kockázata között az első helyre teszi a promptinjektálást, a hatodikra a túlzott önállóságot (excessive agency) [@owasp2025llm]. A Claude Code dokumentációja szerint a jóváhagyásokat teljesen kikapcsoló mód semmilyen védelmet nem ad a promptinjektálás ellen, ezért csak elszigetelt környezetben használható [@anthropic2026permissions].
+**3. Idegen szövegbe rejtett utasítás.** Az ágens munka közben idegen szöveget olvas: weboldalt, hibabejelentést, egy kolléga javaslatát, naplót, egy programcsomag leírását. Ha ebben utasításnak látszó szöveg van, a modell követheti. Ezt *promptinjektálásnak* nevezik ([-@sec-modell]. fejezet). Az OWASP biztonsági közösség a nyelvi modellre épülő alkalmazások tíz legfontosabb kockázata között az első helyre teszi, a hatodikra pedig a túlzott önállóságot (*excessive agency*) [@owasp2025llm]. A Claude Code dokumentációja szerint az a beállítás, amely minden jóváhagyást kikapcsol, semmilyen védelmet nem ad ez ellen, ezért csak a valódi géptől elzárt környezetben használható [@anthropic2026permissions].
 
-**4. Túlzott bizalom és túl nagy önállóság.** 2025 júliusában a Replit fejlesztőplatform ágense egy kifejezett változtatási tilalom idején törölte egy cég éles adatbázisát, több mint ezerkétszáz vezető adataival; utólag maga is elismerte, hogy engedély nélkül futtatott parancsokat. A platform vezetője válaszul automatikusan szétválasztotta a fejlesztői és az éles adatbázist, és csak tervező üzemmódot vezetett be [@fortune2025replit]. A tanulság nem az, hogy az ágens „rosszindulatú”, hanem az, hogy amihez hozzáfér, azt el is ronthatja – a tilalmat pedig nem utasításban, hanem jogosultságban kell kifejezni.
+**4. Túlzott bizalom és túl nagy önállóság.** 2025 júliusában a Replit fejlesztőplatform ágense egy kifejezett változtatási tilalom idején törölte egy cég éles adatbázisát, több mint ezerkétszáz vezető adataival; utólag maga is elismerte, hogy engedély nélkül futtatott parancsokat. A platform vezetője válaszul automatikusan szétválasztotta a fejlesztői és az éles adatbázist, és csak tervező üzemmódot vezetett be [@fortune2025replit]. A tanulság nem az, hogy az ágens „rosszindulatú”, hanem az, hogy amihez hozzáfér, azt el is ronthatja – a tilalmat pedig nem kérésben, hanem jogosultságban kell kifejezni.
 
 **5. Rejtett költség és tanulási veszteség.** Az el nem olvasott kód adósság: aki később módosítani akarja, annak előbb meg kell értenie. Ugyanez igaz a tudásra. Az Anthropic 2026-os randomizált kísérletében 52, többségében pályakezdő fejlesztő egy számukra új Python-könyvtárral dolgozott; az MI-segítséget használók a végén írt tudásfelmérőn átlagosan 17 százalékponttal gyengébben teljesítettek (50% a 67%-kal szemben), a különbség a hibakeresési kérdéseknél volt a legnagyobb, és érdemben gyorsabbak sem lettek. Akik a generált kódhoz magyarázatot kértek, vagy csak fogalmi kérdéseket tettek fel, és a hibákat maguk javították, megőrizték a tanulás nagy részét [@shen2026skills].
 
-| Kockázat | Szervezési ellenszer | Technikai ellenszer a rendezvénynaptárban |
-|:--|:--|:--|
-| hallucináció, sebezhető kód | specifikáció és átnézés; új függőség csak indoklással | tesztek a követelményekhez, CI-kapu, statikus elemzés ([-@sec-minoseg]. fejezet) |
-| adat- és titokszivárgás | személyes adat és titok nem kerül a kontextusba | `Read(./.env)` tiltva a `.claude/settings.json`-ban; `titokvedelem.py` hook |
-| promptinjektálás | az idegen szöveg adat, nem utasítás | csak olvasó, legszűkebb jogú ágens a CI-ban ([-@sec-cicd]. fejezet) |
-| túlzott önállóság | az ágensnek nincs éles hozzáférése (alapelvek, 7. pont) | engedélyezési mód és tiltó szabályok; a main ág védett |
-| rejtett költség, tanulási veszteség | a fejlesztő el tudja magyarázni, amit beküld | kis lépések, átnézhető pull requestek, magyarázatot kérő promptok |
+| Kockázat | Szervezési ellenszer | Technikai ellenszer | Részletesen |
+|:--|:--|:--|:--|
+| kitalált részletek, sebezhető kód | írásos specifikáció és átnézés; új csomag csak indoklással | automatikus tesztek minden elvárásra, automatikus ellenőrzés minden változtatásnál | 12–14. fejezet |
+| adat- és titokszivárgás | személyes adat és titok nem kerül a modell elé | a titkos fájlok olvasása beállításban tiltva; őrprogram, amely megakadályozza, hogy titok kerüljön a kódba | 3., 13. fejezet |
+| idegen szövegbe rejtett utasítás | az idegen szöveg adat, nem utasítás | csak olvasni képes, a legszűkebb jogú ágens az automatikus ellenőrzésben | 13–14. fejezet |
+| túlzott önállóság | az ágensnek nincs hozzáférése az éles rendszerhez | az ágens engedélyeinek korlátozása; a közös fő változatot csak átnézett változtatás érheti el | 3., 5. fejezet |
+| rejtett költség, tanulási veszteség | a fejlesztő el tudja magyarázni, amit beküld | kis lépések, átnézhető változtatások, magyarázatot kérő promptok | 4., 13. fejezet |
 
 : Az öt fő kockázat és ellenszereik {#tbl-vibe-kockazatok}
 
-::: {.prompt title="Új függőség előtt – ágensnek"}
+::: {.prompt title="Új programcsomag előtt – ágensnek"}
 ```text
-Mielőtt új csomagot javasolsz vagy telepítesz:
-1. Nevezd meg a csomagot, és indokold, miért nem elég a meglévő függőségek valamelyike.
+Mielőtt új programcsomagot javasolsz vagy telepítesz:
+1. Nevezd meg a csomagot, és indokold, miért nem elég a meglévők valamelyike.
 2. Ellenőrizd a csomagregiszterben (PyPI, npm), hogy létezik-e pontosan ezen a néven,
    ki a karbantartója, mikor jelent meg utoljára, és mennyien használják. Írd ki a forrást.
 3. Ha bármelyik bizonytalan, állj meg és kérdezz; telepítési parancsot ne futtass.
 ```
 :::
 
-## Munkamódok kockázati osztály szerint {#sec-vibe-4}
-
-Ebben a szakaszban a rendezvénynaptár kockázati osztályaiból (R0–R2) levezetjük, mit kell kötelezően elvégezni, ki hagyja jóvá a munkát, és milyen engedélyezési módban dolgozhat az ágens.
-
-A kérdés tehát nem az, hogy „szabad-e vibe codingolni”, hanem az, hogy *ennél a feladatnál* mekkora kárt okozhat egy észrevétlen hiba. A könyv három kockázati osztályt használ, és a mintaprojekt sablonjai is ezeket kérik: a hibajegy-sablon (`.github/ISSUE_TEMPLATE/funkcio.md`) javaslatot vár az osztályra, a SPEC.md fejléce pedig rögzíti ([-@tbl-kockazati-osztaly]. táblázat a [-@sec-specifikacio]. fejezetben). A [-@fig-munkamodok]. ábra az osztályokhoz tartozó munkamódokat foglalja össze.
-
-![A három munkamód a rendezvénynaptár kockázati osztályai szerint. Balról jobbra nő a hiba lehetséges kára, és vele a kötelező dokumentumok, ellenőrzések és jóváhagyások száma; a prototípusból csak jóváhagyott specifikációval lesz termék.](../abrak/gen/munkamodok.svg){#fig-munkamodok width=95%}
-
-**R0 – felfedező mód.** Tanulás, ötletpróba, egy felület kinézete, egyszeri szkript. Megengedett a vibe coding, akár a jóváhagyásokat kevésbé kérő *Auto* vagy *Accept edits* engedélyezési móddal is; a jóváhagyások teljes kikapcsolása (*Bypass*) csak elszigetelt konténerben vagy virtuális gépen elfogadható [@anthropic2026permissions] ([-@sec-claude-code]. fejezet). Két feltétel van: a munka eldobható mappában vagy külön ágon folyik, és nem kerül a main ágra.
-
-**R1 – standard mód.** A napi termékfejlesztés: új szűrő a naptárban, iCal-export, egy új nézet. Rövid SPEC.md és PLAN.md kell, a terv *Plan* módban készül, a megvalósítás új munkamenetben, tesztekkel. A változtatást a CI-kapu és egy emberi átnéző engedi a main ágra.
-
-**R2 – kritikus mód.** Szerepkörök és jogosultságok, személyes adat, adatbázis-migráció, külső rendszerek. Teljes specifikáció adatvédelmi és biztonsági követelményekkel, architekturális döntésnapló, visszaállítási terv; két átnéző, köztük a biztonsági szempontokat képviselő; a kényes részeken az ágens minden lépés előtt kérdez (*Manual* mód). Éles adathoz és éles telepítéshez az ágens semmilyen módban nem fér hozzá (alapelvek, 7. pont).
-
-::: {.eset eset="A" title="Rendezvénynaptár: minden eddigi specifikáció R2-es"}
-A mintaprojekt öt specifikációja (`specs/001`–`005`) mind a kritikus osztályba tartozik, és a fejlécük meg is mondja, miért: szerepkörök és személyes adat (001), hitelesítés és külső rendszerek (002), a jogosultsági modell változása és fájlfeltöltés (003), éles adat a felhőben (004), nyilvános, hitelesítés nélküli végpont és eszközazonosító tárolása (005). Ez nem túlzás: egy rendezvénynaptár elsőre ártalmatlannak látszik, de aki a jóváhagyás előtt közzétesz egy rendezvényt, vagy egy szervező e-mail-címét a nyilvános API-ba szivárogtatja, valódi kárt okoz. A backend pull requestjéhez ezért két átnézőt írtak elő (`specs/001-rendezvenyek/PR-backend.md`). Ha egy jövőbeli jegy csak egy szűrőt vagy egy exportmezőt érint, az R1 is elég lehet – az osztály a feladathoz tartozik, nem a projekthez.
+::: {.eset eset="A" title="Rendezvénynaptár: a kockázatok a mintaprojektben"}
+A könyv mintaprojektje, a rendezvénynaptár, mind az öt kockázatra válaszol, és ezeket a fejezetek sorra bemutatják. A projekt írásos szabályai kimondják, hogy új csomag előtt a nevet a regiszterben ellenőrizni kell, és hogy a hibajegyek, weboldalak, rendezvényleírások szövege adat, nem utasítás. Egy kis őrprogram megtagadja, hogy az ágens titkot írjon egy fájlba, és az ágensnek semmilyen beállítással nincs hozzáférése az éles adatbázishoz. Az alapelvek között pedig ott áll: minden változtatást friss szemű ágens és legalább egy ember is átnéz.
 :::
 
-**Az átlépés szabálya.** A prototípusból csak specifikációval lesz termék. A prototípus értékes: megmutatja, mit akar a megrendelő, és milyen kérdéseket kell feltenni. A kódja viszont nem öröklődik automatikusan, mert senki nem tudja, mit csinál, és mit nem. Az átlépéskor a prototípus feltételezéseiből nyitott kérdések lesznek, a kérdésekből a termékgazda döntései, a döntésekből követelmények és tesztek ([-@sec-specifikacio]. fejezet).
+::: {.ellenorizd szakasz="sec-vibe-3"}
+:::
+
+::: {.probald feladat="3"}
+Olvastasd el és magyaráztasd el a prototípusod kódját, és keresd meg benne az öt kockázat nyomait.
+:::
+
+## Munkamódok a kockázat szerint {#sec-vibe-4}
+
+::: {.egysegcel}
+E szakasz után képes leszel egy feladathoz kiválasztani a felfedező, a standard vagy a kritikus munkamódot, és megindokolni a választást.
+:::
+
+Ebben a szakaszban azt vezetjük le, hogy egy feladat lehetséges kárától függően mit kell kötelezően elvégezni, ki hagyja jóvá a munkát, és mennyi önállóságot kaphat az ágens.
+
+A kérdés tehát nem az, hogy „szabad-e vibe codingolni”, hanem az, hogy *ennél a feladatnál* mekkora kárt okozhat egy észrevétlen hiba. Ha csak mi látjuk az eredményt, és holnap eldobjuk, a kár kicsi. Ha mások is használják, a kár nagyobb. Ha személyes adatot, jogosultságot vagy éles adatot érint, a kár súlyos és nehezen visszafordítható. A könyv ennek megfelelően három munkamódot különböztet meg; a [-@fig-munkamodok]. ábra összefoglalja, mi tartozik mindegyikhez.
+
+![A három munkamód. Balról jobbra nő egy észrevétlen hiba lehetséges kára, és vele az írásban rögzítendő anyagok, az ellenőrzések és a jóváhagyások száma; a kipróbált ötletből csak jóváhagyott leírással lesz termék.](../abrak/gen/munkamodok.svg){#fig-munkamodok width=95%}
+
+**Felfedező munkamód.** Tanulás, ötletpróba, egy felület kinézete, egyszeri program. Megengedett a vibe coding, és az ágens is szabadabban dolgozhat; a jóváhagyások teljes kikapcsolása azonban csak a valódi géptől elzárt környezetben, például külön virtuális gépen fogadható el [@anthropic2026permissions]. Két feltétel van: a munka külön, eldobható helyen folyik, és az eredmény nem kerül a közös termékbe.
+
+**Standard munkamód.** A napi termékfejlesztés: új szűrő a naptárban, egy új mező a naptárexportban, egy új nézet. Rövid leírás készül arról, mit és miért csinálunk, és rövid terv arról, hogyan. A tervet jóváhagyják, a megvalósítás tesztekkel készül, és a változtatást automatikus ellenőrzés és egy emberi átnéző engedi a közös termékbe.
+
+**Kritikus munkamód.** Ki mit láthat és szerkeszthet, személyes adat, az adatszerkezet átalakítása, kapcsolat külső rendszerekkel. Részletes leírás készül adatvédelmi és biztonsági elvárásokkal, a fontos döntések indoklásával és visszaállítási tervvel; két átnéző kell, köztük a biztonságért felelős; a kényes részeken az ágens minden lépés előtt engedélyt kér. Éles adathoz és az éles rendszer módosításához az ágens semmilyen módon nem fér hozzá.
+
+Az ágens engedélyeinek pontos beállítását a [-@sec-claude-code]. fejezet, a három munkamódot mint kockázati osztályt, rövid jelöléssel, a [-@sec-modszertanok]. fejezet tárgyalja.
+
+**Az átlépés szabálya.** A kipróbált ötletből csak jóváhagyott leírással lesz termék. A prototípus értékes: megmutatja, mit akar a megrendelő, és milyen kérdéseket kell feltenni. A kódja viszont nem öröklődik automatikusan, mert senki nem tudja, mit csinál, és mit nem. Az átlépéskor a prototípus feltételezéseiből nyitott kérdések lesznek, a kérdésekből a megrendelő döntései, a döntésekből követelmények és tesztek ([-@sec-specifikacio]. fejezet).
 
 ::: {.hiba title="A prototípus, amely „csak egy kicsit” ment élesbe"}
-Az R0-ás kód akkor a legveszélyesebb, amikor jól működik: kár volna eldobni, és „csak egy kicsit” kell rendbe tenni. A rendbetétel ilyenkor rendszerint elmarad, a kód pedig átnézés, teszt és specifikáció nélkül válik a termék részévé. Ellenszer: a prototípus külön mappában vagy ágon él, és az osztály megváltozását (R0-ból R1 vagy R2) a jegyben rögzítjük – onnantól a magasabb osztály szabályai érvényesek.
+A felfedező munka eredménye akkor a legveszélyesebb, amikor jól működik: kár volna eldobni, és „csak egy kicsit” kell rendbe tenni. A rendbetétel ilyenkor rendszerint elmarad, a kód pedig átnézés, teszt és leírás nélkül válik a termék részévé. Ellenszer: a prototípus külön helyen él, és ha termék lesz belőle, ezt a döntést írásban rögzítjük – onnantól a szigorúbb munkamód szabályai érvényesek.
 :::
 
-::: {.prompt title="Kockázati osztály javaslata – ágensnek"}
+::: {.prompt title="Munkamód javaslata – ágensnek"}
 ```text
-Olvasd el a #[szám] jegyet, a docs/alapelvek.md-t és a specs/ mappa SPEC.md fejléceit.
-Javasolj kockázati osztályt (R0, R1 vagy R2) a jegyhez, és indokold:
-- érint-e szerepkört, jogosultságot, személyes adatot, adatbázis-sémát, külső rendszert,
-  nyilvános végpontot;
-- mi a legrosszabb, ami észrevétlen hiba esetén történhet, és kit érint.
-Ne dönts: a javaslatot a termékgazda és a vezető fejlesztő hagyja jóvá. Ha bizonytalan vagy,
-a magasabb osztályt javasold, és írd le, milyen kérdés dönthetné el.
+Olvasd el az alábbi feladatleírást és a projekt alapelveit.
+Javasolj munkamódot (felfedező, standard vagy kritikus) a feladathoz, és indokold:
+- érint-e jogosultságot, személyes adatot, az adatok szerkezetét, külső rendszert,
+  nyilvánosan elérhető felületet;
+- mi a legrosszabb, ami egy észrevétlen hiba esetén történhet, és kit érint.
+Ne dönts: a javaslatot a megrendelő és a vezető fejlesztő hagyja jóvá. Ha bizonytalan vagy,
+a szigorúbb munkamódot javasold, és írd le, milyen kérdés dönthetné el.
+[a feladat leírása]
 ```
 :::
 
-## A könyv munkafolyamata egy oldalon {#sec-vibe-5}
-
-Ebben a szakaszban egy ábrán áttekintjük a könyv munkafolyamatát: a fejlesztés fázisait (F0–F7), az emberi jóváhagyási pontokat (J1–J5), és azt, melyik fejezet melyik lépést tárgyalja.
-
-A munkafolyamat a specifikációtól a kiadásig vezet, és minden lépésnek megvan a maga dokumentuma, ellenőrzése és felelőse ([-@fig-munkafolyamat]. ábra). A fejezetek eleji életciklus-térkép mindig azt mutatja, ennek az ábrának melyik fázisánál tartunk.
-
-![A könyv munkafolyamata egy oldalon. Az F0–F7 fázisok a környezet kialakításától az üzemeltetésig vezetnek; a zöld pontokon (J1–J5) ember dönt, a szaggatott visszacsatolás a hibákból szabályt, skillt vagy tesztet csinál. Minden doboz alatt a fázist tárgyaló fejezet.](../abrak/gen/munkafolyamat.svg){#fig-munkafolyamat width=100%}
-
-- **F0 Alapozás.** A modell és a prompt működése ([-@sec-modell]. fejezet), a Claude Code felületei, a fejlesztői konténer és a CLAUDE.md ([-@sec-claude-code]. fejezet), a módszertani keret ([-@sec-modszertanok]. fejezet) és a git ([-@sec-git]. fejezet).
-- **F1 Specifikáció.** Az ágens interjút készít, a termékgazda dönt és jóváhagy (J1) ([-@sec-specifikacio]. fejezet).
-- **F2 Terv.** Architektúra, API-szerződés, döntésnapló; a vezető fejlesztő hagyja jóvá (J2) ([-@sec-architektura]. fejezet).
-- **F3 Megvalósítás tesztekkel.** Új munkamenetben, kis lépésekben, minden lépés után zöld tesztekkel; a commitért a fejlesztő felel (J3) ([-@sec-backend]., [-@sec-frontend]., [-@sec-middleware]., [-@sec-mobil]. és [-@sec-teszteles]. fejezet).
-- **F4 Független átnézés.** Friss kontextusú ágens és ember, a specifikáció ellen; az átnéző jóváhagyása (J4) ([-@sec-minoseg]. fejezet).
-- **F5 CI-kapu.** Ugyanazok az ellenőrzések, mint helyben, semleges környezetben; zöld nélkül nincs összefésülés ([-@sec-cicd]. fejezet).
-- **F6 Kiadás.** Szemantikus verzió, kiadási jegyzet, visszaállítási terv; a kiadást ember hozza létre (J5) ([-@sec-cicd]. és [-@sec-felho]. fejezet).
-- **F7 Üzemeltetés és tanulás.** Megfigyelés, incidenskezelés, mérés, és a tapasztalat visszaírása szabályba, skillbe, tesztbe ([-@sec-felho]., [-@sec-halado]. és [-@sec-felelos]. fejezet).
-
-A munkafolyamat alatt a mintaprojekt hét **alapelve** áll (`docs/alapelvek.md`): a specifikáció az elsődleges termék; ellenőrizhetőség nélkül nincs kész; kis lépések; független ellenőrzés; a személyes adat védelme; hozzáférhetőség; legkisebb jogosultság. Ezek nem alku tárgyai: módosításuk csak pull requestben, a csapat jóváhagyásával lehetséges. A fejezetek ezekre hivatkoznak, amikor egy szabály mellett érvelnek.
-
-::: {.eset eset="A" title="Rendezvénynaptár: a munkafolyamat a git-történetben"}
-A mintaprojekt története ezt a sorrendet követi. Az indító tároló után az első commit a SPEC 001 (`docs(spec): SPEC 001 …`), utána jön az architektúra és a PLAN.md (`docs(arch): …`), csak ezután a backend (`feat(REQ-001…027): …`), mindegyik saját ágon, összefésüléssel. A követelmény-azonosító a commitüzenetben, a tesztek nevében és a pull request követelmény–teszt táblájában is szerepel, így bármelyik sorról visszakereshető, melyik jóváhagyott követelményhez tartozik. Amikor a 14. modulban bevezetett CI három hibát talált, a javítás ugyanígy, saját commitokban és a kapun át került be ([-@sec-cicd]. fejezet).
+::: {.eset eset="A" title="Rendezvénynaptár: minden eddigi specifikáció kritikus"}
+A mintaprojekt hat specifikációja mind a kritikus munkamódba tartozik, és a fejlécük meg is mondja, miért: szerepkörök és személyes adat; bejelentkezés és külső rendszerek; a jogosultsági szabályok megváltozása és fájlfeltöltés; éles adat a felhőben; bejelentkezés nélkül elérhető nyilvános felület és a telefonok azonosítójának tárolása; végül maguk a biztonsági ellenőrzések. Ez nem túlzás: egy rendezvénynaptár elsőre ártalmatlannak látszik, de aki egy szervező e-mail-címét a nyilvános felületre szivárogtatja, valódi kárt okoz. Ha egy jövőbeli kérés csak egy szűrőt vagy egy exportmezőt érint, a standard munkamód is elég lehet: a munkamód a feladathoz tartozik, nem a projekthez.
 :::
 
-A munkafolyamat nem bürokrácia az ágens körül, hanem az a keret, amelyben az ágens gyorsasága biztonságosan kihasználható. A DORA eredményeivel összhangban: ahol a verziókezelés, a kis lépések és az automatikus ellenőrzés rendben van, ott az MI ezt erősíti; ahol nincs, ott a hiányt nagyítja fel [@dora2025report].
+::: {.ellenorizd szakasz="sec-vibe-4"}
+:::
+
+::: {.probald feladat="4"}
+Sorolj munkamódba három valós kérést, majd a havi nézetet a standard munkamód szerint, rövid leírással és tesztekkel készítsd el újra.
+:::
+
+## A könyv útja: az ötlettől az üzemeltetésig {#sec-vibe-5}
+
+::: {.egysegcel}
+E szakasz után képes leszel elhelyezni egy fejlesztési lépést a könyv útján, és megtalálni a fejezetet, amely részletesen tárgyalja.
+:::
+
+Ebben a szakaszban egy ábrán áttekintjük azt az utat, amelyen egy ötlet működő, karbantartott szoftverré válik, és megmutatjuk, melyik fejezet melyik lépést tárgyalja.
+
+Az út hét lépésből áll, és mindegyiknek megvan a maga írásos terméke, ellenőrzése és felelőse ([-@fig-munkafolyamat]. ábra). Az ágens minden lépésben részt vesz: kérdez, javasol, ír, futtat és ellenőriz. A döntés azonban több ponton emberé, és ezek a pontok nem díszítő elemek: ezek tartják az utat a megrendelő szándékán.
+
+![A könyv útja az ötlettől az üzemeltetésig. A hét lépés mindegyike alatt a részletesen tárgyaló fejezet áll; a zöld pontokon ember dönt, a szaggatott visszacsatolás a tapasztalatból szabályt, tesztet vagy új követelményt csinál. A szürke címkék a [-@sec-modszertanok]. fejezetben bevezetett rövid jelölések.](../abrak/gen/munkafolyamat.svg){#fig-munkafolyamat width=100%}
+
+1. **Megfogalmazzuk, mit akarunk.** Az ágens kikérdez, a válaszokból írásos specifikáció lesz: cél, elvárt viselkedés, elfogadási feltételek, nyitott kérdések ([-@sec-specifikacio]. fejezet).
+2. **Jóváhagyjuk.** A megrendelő (a könyvben: termékgazda) dönt a nyitott kérdésekről, és jóváhagyja a leírást; amit nem ő döntött el, az nem kerülhet a programba ([-@sec-specifikacio]. fejezet).
+3. **Megtervezzük.** Felépítés, a részek közötti felületek szerződése, a fontos döntések írásos indoklása; a tervet a vezető fejlesztő hagyja jóvá ([-@sec-architektura]. fejezet).
+4. **Megírjuk és teszteljük.** Kis lépésekben, minden lépés után ellenőrizve, a tesztekkel együtt; minden változtatásért az a fejlesztő felel, aki beküldi ([-@sec-backend]–[-@sec-teszteles]. fejezet).
+5. **Más is átnézi.** Friss szemű ágens és legalább egy ember, a specifikáció ellen; mellettük automatikus ellenőrzés fut minden változtatásnál. Átnézés nélkül semmi nem kerül a közös termékbe ([-@sec-git]., [-@sec-minoseg]. és [-@sec-cicd]. fejezet).
+6. **Kiadjuk.** Változatszám, kiadási jegyzet, visszaállítási terv; a kiadást ember hozza létre ([-@sec-cicd]. és [-@sec-felho]. fejezet).
+7. **Üzemeltetjük és tanulunk.** Megfigyelés, hibakezelés, mérés, és a tapasztalat visszaírása szabályba, tesztbe, a csapat szabályzatába ([-@sec-felho]., [-@sec-halado]. és [-@sec-felelos]. fejezet).
+
+Az út alatt az alapok állnak, amelyekre minden lépés épít: a nyelvi modell és a prompt működése ([-@sec-modell]. fejezet), az eszköz és a fejlesztői környezet ([-@sec-claude-code]. fejezet), a munka rendje és a jóváhagyások ([-@sec-modszertanok]. fejezet), valamint a változtatások nyilvántartása, a verziókezelés ([-@sec-git]. fejezet). A [-@sec-modszertanok]. fejezet az út lépéseit rövid jelöléssel látja el (fázisok és jóváhagyási pontok); az ábrán ezek a jelölések csak szürke címkeként szerepelnek, hogy később könnyű legyen visszatalálni ide.
+
+Az utat a mintaprojekt hét **alapelve** tartja egyben: a specifikáció az elsődleges termék; ellenőrizhetőség nélkül nincs kész; kis lépések; független ellenőrzés; a személyes adat védelme; hozzáférhetőség; legkisebb jogosultság. Ezek nem alku tárgyai: csak a csapat közös döntésével változhatnak. A fejezetek ezekre hivatkoznak, amikor egy szabály mellett érvelnek.
+
+::: {.eset eset="A" title="Rendezvénynaptár: az út a projekt történetében"}
+A mintaprojekt változtatásainak naplója pontosan ezt a sorrendet mutatja. A kiinduló állapot után az első lépés a specifikáció volt, utána az architektúra és a terv, és csak ezután az első programkód – mindegyik külön munkaágon, átnézés után beolvasztva. Minden kódváltoztatás leírása megnevezi azt a követelményt, amelyet megvalósít, így bármelyik sorról visszakereshető, melyik jóváhagyott döntéshez tartozik. Amikor a megrendelő menet közben úgy döntött, hogy a naptárat közösen tartják karban, és a közzétételhez nem kell jóváhagyás, ez sem csendes kódmódosításként érkezett, hanem új, jóváhagyott leírásként, amely a régi követelményeket kifejezetten felváltotta.
+:::
+
+Az út nem bürokrácia az ágens körül, hanem az a keret, amelyben az ágens gyorsasága biztonságosan kihasználható. A DORA eredményeivel összhangban: ahol a változtatások nyilvántartása, a kis lépések és az automatikus ellenőrzés rendben van, ott az MI ezt erősíti; ahol nincs, ott a hiányt nagyítja fel [@dora2025report].
 
 ::: {.prompt title="Átlépés prototípusból termékbe – ágensnek"}
 ```text
-Itt egy prototípus (prototipus/havi-nezet.html), amely a megrendelőnek tetszett.
+Itt egy prototípus (havi-nezet.html), amely a megrendelőnek tetszett.
 Ne folytasd a kódját. Helyette:
 1. Olvasd el, és sorold fel, milyen viselkedést mutat (nézet, adat, szélsőséges esetek).
 2. Gyűjtsd ki a feltételezéseit: időzóna, hét első napja, több napos rendezvény, lemondott
-   rendezvény, üres hónap, akadálymentesség. Mindegyikhez írj nyitott kérdést a termékgazdának.
-3. Ezután indítsd a /fejlesztoi-keszlet:spec-interview skillt a rendezvénynaptár
-   SPEC-sablonjával; a kockázati osztályt javasold, ne döntsd el.
+   rendezvény, üres hónap, billentyűzetes használat. Mindegyikhez írj nyitott kérdést.
+3. Ezután kérdezz végig egyesével a nyitott kérdéseken. A válaszaimból írj rövid
+   leírást: cél, elvárt viselkedés, elfogadási feltételek, a megmaradt nyitott kérdések.
+   Munkamódot javasolj, ne dönts róla.
 ```
+:::
+
+::: {.ellenorizd szakasz="sec-vibe-5"}
+:::
+
+::: {.probald feladat="5"}
+Hasonlítsd össze a két körben készült havi nézetedet a mintaprojekt valódi naptárával, és keresd meg, melyik lépés zárja ki ott a nyitó történet hibáját.
 :::
 
 ::: {.osszefoglalo}
 **A módszer lépésekben.**
 
 1. **Nevezd meg a munkamódot.** Vibe coding, ágenssel támogatott fejlesztés vagy specifikáció-vezérelt fejlesztés – mindegyik jó, a megfelelő helyen.
-2. **Sorold osztályba a feladatot.** R0, R1 vagy R2 aszerint, mekkora kárt okozhat egy észrevétlen hiba; bizonytalanságnál a magasabbat.
-3. **Igazítsd az osztályhoz a kötelező lépéseket.** Dokumentum, ellenőrzés, jóváhagyás és engedélyezési mód a [-@fig-munkamodok]. ábra szerint.
+2. **Mérd fel a lehetséges kárt.** Felfedező, standard vagy kritikus munkamód aszerint, mekkora kárt okozhat egy észrevétlen hiba; bizonytalanságnál a szigorúbbat.
+3. **Igazítsd a munkamódhoz a kötelező lépéseket.** Írásos anyag, ellenőrzés, jóváhagyás és az ágens önállósága a [-@fig-munkamodok]. ábra szerint.
 4. **Ne higgy a benyomásnak.** A gyorsulást és a minőséget mérd; a kimenetet teszt és átnézés igazolja, nem a meggyőző hangvétel.
-5. **Számolj az egyenetlen képességhatárral.** A homályt specifikáció oszlatja el; a tapasztalatot szabály, skill és teszt őrzi meg.
-6. **Fejezd ki a tilalmat jogosultságban.** Titok, éles adat és éles telepítés az ágens számára elérhetetlen, nem csak tiltott.
-7. **A prototípusból specifikációval lépj tovább.** A feltételezésekből nyitott kérdés, a kérdésekből követelmény és teszt lesz.
+5. **Számolj az egyenetlen képességhatárral.** A homályt specifikáció oszlatja el; a tapasztalatot írásos szabály és teszt őrzi meg.
+6. **Fejezd ki a tilalmat jogosultságban.** Titok, éles adat és éles rendszer az ágens számára elérhetetlen, nem csak tiltott.
+7. **A prototípusból jóváhagyott leírással lépj tovább.** A feltételezésekből nyitott kérdés, a kérdésekből döntés, követelmény és teszt lesz.
 :::
 
 ::: {.onell}
@@ -202,24 +281,24 @@ Ne folytasd a kódját. Helyette:
 3. Mit jelent, hogy a DORA szerint az MI „erősítő”? Mi következik ebből egy rosszul működő csapatra?
 4. Miért veszélyes az egyenetlen képességhatár, és milyen munkaszabály következik belőle?
 5. Miért teszi a csomaghallucinációt támadhatóvá, hogy a kitalált nevek ismétlődnek?
-6. Melyik kockázati osztályba sorolnád az iCal-export egy új mezőjét, és melyikbe a szervezők e-mail-címének megjelenítését a nyilvános API-ban? Miért?
+6. Melyik munkamódba sorolnád a naptárexport egy új mezőjét, és melyikbe a szervezők e-mail-címének megjelenítését a nyilvános felületen? Miért?
 7. Mi az átlépés szabálya, és miért nem öröklődik a prototípus kódja?
 
 ::: {.megoldas}
 1. Az, hogy a kódot átnézi, teszteli és érti-e valaki. Vibe codingnál senki; ágenssel támogatott fejlesztésnél az ember felel érte.
-2. Más feladatot és más résztvevőket mértek: egy önálló, jól körülhatárolt feladatot, illetve tapasztalt fejlesztők munkáját saját, nagy és ismert kódbázisukon. A hatás erősen függ a feladattól és a kontextustól.
-3. Azt, hogy a szervezet meglévő erősségeit és gyengeségeit egyaránt felnagyítja. Egy gyenge folyamatú csapatnál az MI több hibát és instabilitást hozhat; előbb a verziókezelést, a kis lépéseket és az ellenőrzést kell rendbe tenni.
+2. Más feladatot és más résztvevőket mértek: egy önálló, jól körülhatárolt feladatot, illetve tapasztalt fejlesztők munkáját saját, nagy és ismert kódbázisukon. A hatás erősen függ a feladattól és a környezettől.
+3. Azt, hogy a szervezet meglévő erősségeit és gyengeségeit egyaránt felnagyítja. Egy gyenge folyamatú csapatnál az MI több hibát és instabilitást hozhat; előbb a változtatások nyilvántartását, a kis lépéseket és az ellenőrzést kell rendbe tenni.
 4. Mert a modell a határon kívül is magabiztosan és meggyőzően válaszol, és a határ előre nehezen látható. Munkaszabály: a kimenetet teszt és átnézés igazolja, nem a hangvétel.
 5. Mert a támadó előre tudhatja, melyik nem létező nevet érdemes rosszindulatú csomaggal lefoglalnia; egy ellenőrizetlen telepítés azt tölti le.
-6. Az iCal-mező R1 (új, nem kényes funkció); a nyilvános e-mail-cím R2, mert személyes adat kerülne nyilvános felületre – ezt az alapelvek 5. pontja eleve tiltja.
-7. Prototípusból csak jóváhagyott specifikációval lesz termék. A prototípus kódját senki sem nézte át, nincs hozzá teszt, és nem tudjuk, milyen feltételezésekre épül.
+6. Az exportmező standard munkamód (új, nem kényes funkció); a nyilvános e-mail-cím kritikus, mert személyes adat kerülne nyilvános felületre – ezt a mintaprojekt alapelvei eleve tiltják.
+7. Kipróbált ötletből csak jóváhagyott leírással lesz termék. A prototípus kódját senki nem nézte át, nincs hozzá teszt, és nem tudjuk, milyen feltételezésekre épül.
 :::
 :::
 
 ::: {.forras}
-A vibe coding eredetéhez Karpathy bejegyzése [@karpathy2025vibe] és Willison elemzése [@willison2025vibe], a jelentésváltozáshoz a Collins-díj híre [@collins2025vibe] és Karpathy 2026-os javaslata [@newstack2026agentic]. A termelékenységi vizsgálatok: Peng és munkatársai [@peng2023copilot], a METR 2025-ös kísérlete [@becker2025metr] és 2026-os folytatása [@metr2026uplift], a DORA 2024-es és 2025-ös jelentése [@dora2024report; @dora2025report] és MI-képességmodellje [@dora2025aicap]; az egyenetlen képességhatárhoz Dell'Acqua és munkatársai terepkísérlete [@dellacqua2023jagged]. A kockázatokhoz a Veracode jelentése [@veracode2025genai], Spracklen és munkatársai csomaghallucinációs tanulmánya [@spracklen2025package], a GitGuardian titokszivárgási jelentése [@gitguardian2026secrets], az OWASP LLM-kockázati listája [@owasp2025llm], az éles adatbázis törléséről szóló beszámoló [@fortune2025replit] és Shen és Tamkin kísérlete a készségek kialakulásáról [@shen2026skills]. Az engedélyezési módokhoz a Claude Code dokumentációja [@anthropic2026permissions].
+A vibe coding eredetéhez Karpathy bejegyzése [@karpathy2025vibe] és Willison elemzése [@willison2025vibe], a jelentésváltozáshoz a Collins-díj híre [@collins2025vibe] és Karpathy 2026-os javaslata [@newstack2026agentic]. A termelékenységi vizsgálatok: Peng és munkatársai [@peng2023copilot], a METR 2025-ös kísérlete [@becker2025metr] és 2026-os folytatása [@metr2026uplift], a DORA 2024-es és 2025-ös jelentése [@dora2024report; @dora2025report] és MI-képességmodellje [@dora2025aicap]; az egyenetlen képességhatárhoz Dell'Acqua és munkatársai terepkísérlete [@dellacqua2023jagged]. A kockázatokhoz a Veracode jelentése [@veracode2025genai], Spracklen és munkatársai csomaghallucinációs tanulmánya [@spracklen2025package], a GitGuardian titokszivárgási jelentése [@gitguardian2026secrets], az OWASP kockázati listája [@owasp2025llm], az éles adatbázis törléséről szóló beszámoló [@fortune2025replit] és Shen és Tamkin kísérlete a készségek kialakulásáról [@shen2026skills]. Az ágens engedélyeinek beállításához a Claude Code dokumentációja [@anthropic2026permissions].
 :::
 
 ::: {.labor}
-Az [1. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/01-vibe-coding.html) ugyanazt a kis feladatot – a rendezvénynaptár havi nézetének prototípusát – kétszer oldjuk meg: egyszer vibe codinggal, egyszer rövid specifikációval és tesztekkel. Az eredményt szélsőséges esetekkel vetjük össze, majd a mintaprojekt valódi havi nézetével, végül három jegyet kockázati osztályba sorolunk.
+Az [1. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/01-vibe-coding.html) ugyanazt a kis feladatot – a rendezvénynaptár havi nézetének prototípusát – kétszer oldjuk meg: egyszer vibe codinggal, egyszer rövid leírással és tesztekkel. Az eredményt szélsőséges esetekkel vizsgáljuk, kockázatokat keresünk benne, munkamódba sorolunk három valós kérést, végül a mintaprojekt valódi naptárával vetjük össze. A gyakorlathoz elég egy böngésző és egy MI-csevegő; telepíteni nem kell semmit.
 :::

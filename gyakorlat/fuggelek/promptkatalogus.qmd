@@ -1,0 +1,300 @@
+# Promptkatalógus {#sec-promptkatalogus}
+
+Ez a függelék a kézikönyv [2. fejezetében](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/02-modell-prompt.html) röviden bemutatott tizenkét prompttechnika teljes katalógusa. Mindegyikhez megadjuk, mi a lényege, mikor érdemes használni, és egy rossz meg egy jó mintapromptot. A technikák eszközfüggetlenek: a böngészős Claude-ban, a fejlesztőeszközökben és a saját alkalmazásainkban egyaránt működnek. A szögletes zárójeles részeket (`[...]`) és a kapcsos zárójeles változókat (`{{...}}`) minden használatkor töltsd ki.
+
+A technikák kombinálhatók: egy jó prompt jellemzően szerepet, címkézett szerkezetet, példákat és kész-kritériumot is tartalmaz. Az alapjukat – a jó prompt hét (+1) elemét és a kész-kritériumot – a kézikönyv 2. fejezetének 3. szakasza írja le. A forrás mindegyiknél az Anthropic promptírási útmutatója és a Claude Code bevált gyakorlatai; a hivatkozások a kézikönyvben találhatók.
+
+| Technika | Mikor? | Egy mondatban |
+|:--|:--|:--|
+| [T1 Szerep és célközönség](#t1) | szakmai nézőpont kell | „Tapasztalt … vagy; a célközönség …” |
+| [T2 Világos, cselekvő utasítás](#t2) | mindig | cselekvő ige, számozott lépések, mit tegyen |
+| [T3 Kontextus és indoklás](#t3) | szabálynál | a „miért” a szabály mellé |
+| [T4 Szerkezet címkékkel](#t4) | hosszú bemenet, sablon | `<feladat>`, `<adatok>`, `<formatum>` |
+| [T5 Példák](#t5) | stílus, formátum | három–öt változatos példa |
+| [T6 Gondolkodási tér](#t6) | összetett döntés | erőfeszítési szint, végiggondolás, majd válasz |
+| [T7 Strukturált kimenet](#t7) | program dolgozza fel | séma és a bizonytalan eset kezelése |
+| [T8 Előbb idézz](#t8) | hosszú dokumentum | anyag elöl; idézet, aztán válasz |
+| [T9 Láncolás](#t9) | ellenőrizhető lépések kellenek | kinyerés, ellenőrzés, jelentés |
+| [T10 Értékelő–javító kör](#t10) | a minőség számít | készít, bírál, javít |
+| [T11 Interjú](#t11) | nagyobb, homályos feladat | „kérdezz ki, aztán írd meg a specifikációt” |
+| [T12 Metaprompt](#t12) | újrahasznosítható prompt | a modell írja a promptot tesztesetekkel |
+
+: A tizenkét technika áttekintése {#tbl-katalogus}
+
+## T1 Szerep és célközönség {#t1}
+
+**Lényege.** A szerep szakmai nézőpontot és szókincset ad, a célközönség a részletességet és a hangnemet szabja meg. Már egyetlen mondatnyi szerep is fókuszálja a viselkedést.
+
+**Mikor használd.** Ha a válasznak egy szakma szemszögéből kell szólnia, vagy egy adott olvasónak kell érthetőnek lennie. A tartós szerep a projektutasításba vagy a mesterpromptba való, az eseti a feladatpromptba. Önmagában kevés: a feladat, a formátum és a kész-kritérium ugyanúgy kell.
+
+::: {.prompt title="Rossz és jó: szerep"}
+Rossz – nincs nézőpont, nincs olvasó:
+```text
+Nézd át ezt a kódot.
+```
+Jó – szerep, célközönség, feladat, formátum:
+```text
+Tapasztalt Python-fejlesztő vagy, aki kezdő hallgatókat mentorál.
+Nézd át az alábbi függvényt, és magyarázd el a három legfontosabb tervezési problémát.
+A célközönség: egy féléve programozó hallgatók, akik ismerik a függvényeket, de a tesztelést még nem.
+Minden problémánál: mi a gond, miért baj, és egy rövid javított kódrészlet.
+<kod>
+{{FUGGVENY}}
+</kod>
+```
+:::
+
+## T2 Világos, cselekvő utasítás {#t2}
+
+**Lényege.** A mai modellek pontosan követik az utasítást: azt teszik, amit kérünk, nem azt, amit gondolunk. A „tudnál javasolni…?” kérdésre gyakran csak javaslatot kapunk, a „módosítsd…” utasításra módosítást.
+
+**Mikor használd.** Mindig. Konkrét ige, számozott lépések, ha a sorrend számít; azt írd le, mit tegyen, ne csak azt, mit ne. Ha a minimumnál többet vársz (szélső esetek, hibaállapotok), mondd ki kifejezetten.
+
+::: {.prompt title="Rossz és jó: cselekvő utasítás"}
+Rossz – kérdés, amelyre a modell joggal csak javasol:
+```text
+Tudnál valamit kezdeni ezzel a függvénnyel?
+```
+Jó – ige, lépések, elvárt eredmény:
+```text
+Írd át a kedvezmeny_szamitas() függvényt úgy, hogy
+1. a kedvezmény mértékét paraméterként kapja,
+2. negatív árnál ValueError kivételt dobjon,
+3. a meglévő tesztek továbbra is átmenjenek.
+Ne csak a legszűkebb változatot csináld meg: kezeld a nulla árat és a 100%-os kedvezményt is.
+A végén folyó szövegben foglald össze, mit változtattál.
+```
+:::
+
+## T3 Kontextus és indoklás {#t3}
+
+**Lényege.** Ha a modell érti a szabály célját, a szabályban nem szereplő esetekben is jól dönt, így kevesebb szabály kell. A csupa nagybetűs, fenyegető hangnem a mai modelleknél nem segít, inkább túlzott szabálykövetéshez vezet.
+
+**Mikor használd.** Minden szabálynál. Egy indokolt szabály többet ér öt indokolatlannál; a „ki olvassa, milyen eszközön, milyen helyzetben” gyakran többet ér egy újabb tiltásnál.
+
+::: {.prompt title="Rossz és jó: indoklás"}
+Rossz – indoklás nélküli, harsány tiltás:
+```text
+SOHA ne használj rövidítést!
+```
+Jó – a szabály oka, amelyből a modell általánosít:
+```text
+A szöveget a rendezvényekre jelentkező középiskolások és szüleik olvassák, akik nem ismerik
+az egyetemi rövidítéseket, ezért a rövidítéseket első előfordulásukkor írd ki.
+```
+Jó – a helyzet, amelyből a formátum következik:
+```text
+A hibaüzenetet a portás egy kis kijelzős kézi olvasón látja, sietve, kesztyűben:
+legfeljebb 40 karakter, cselekvésre felszólító legyen.
+```
+:::
+
+## T4 Szerkezet címkékkel {#t4}
+
+**Lényege.** Az utasítás, a kontextus, a példák és a bemenet külön címkében egyértelművé teszi az összetett promptot. A címkék neve szabadon választható, magyarul is.
+
+**Mikor használd.** Hosszú bemenetnél, több dokumentumnál, és ha a promptból sablon lesz. A címke a megbízhatatlan szöveget is elválasztja az utasítástól (lásd a kézikönyv 2. fejezetének 6. szakaszát). A válaszban is kérhetsz címkét, ha a kimenetet tovább dolgoznád fel.
+
+::: {.prompt title="Rossz és jó: címkék"}
+Rossz – utasítás és adat összefolyik:
+```text
+Csinálj összefoglalót ezekről a hibajegyekről a csapatvezetőnek, holnap tervezünk, 8-an vagyunk,
+max 10 sor legyen meg egy táblázat: [beillesztett exportszöveg]
+```
+Jó – minden résznek saját helye:
+```text
+<feladat>
+Készíts összefoglalót az alábbi hibajegyekről a csapatvezetőnek: mi kritikus,
+mi ismétlődő, mi a javasolt sorrend.
+</feladat>
+<kontextus>Nyolcfős csapat, kéthetes ciklus, holnap tervezés.</kontextus>
+<adatok>
+{{HIBAJEGYEK_CSV}}
+</adatok>
+<formatum>Legfeljebb 10 sor; utána táblázat: azonosító | súlyosság | javaslat.</formatum>
+```
+:::
+
+## T5 Példák {#t5}
+
+**Lényege.** A példa a legerősebb jelzés: többet mond tíz mondat leírásnál. A legjobb eredményhez három–öt releváns, egymástól eltérő példa kell, címkében, hogy a modell el tudja választani az utasítástól.
+
+**Mikor használd.** Ha a stílus vagy a formátum nehezen írható le. Egyetlen példát a modell hajlamos szó szerint másolni; a példák fedjék le a szélső eseteket is. Ellenpélda is adható, megmondva, mit nem szeretnénk és miért.
+
+::: {.prompt title="Rossz és jó: példák"}
+Rossz – egyetlen példa, amelyet a modell másolni fog:
+```text
+Írj hírlevélsort a rendezvényről, például így: Márc. 6., szombat 10:00 · Nyílt nap · laborbemutatók.
+```
+Jó – változatos példák címkében, szélső esettel:
+```text
+Írj egysoros hírlevél-bejegyzést a lenti rendezvényről a csapat stílusában.
+<examples>
+<example>Márc. 6., szombat 10:00 · Nyílt nap a Mérnöki Karon · laborbemutatók középiskolásoknak</example>
+<example>Márc. 11., csütörtök 17:00 · Könyvbemutató a Könyvtárban · beszélgetés a szerzővel</example>
+<example>Márc. 12–13. · Hallgatói hackathon · kétnapos csapatverseny, előzetes jelentkezéssel</example>
+</examples>
+Szabály: dátum, nap, kezdés · cím · egy rövid jellemzés; többnapos eseménynél kezdés nélkül.
+<rendezveny>{{RENDEZVENY}}</rendezveny>
+```
+:::
+
+## T6 Gondolkodási tér {#t6}
+
+**Lényege.** Összetett döntésnél a modellnek hely kell az érveléshez. A mai modellek adaptívan gondolkodnak, a mértékét az erőfeszítési szint szabja meg; a „gondolkodj nagyon alaposan” felkiáltás közönséges szöveg, a beállított szint fölé nem emel. Általános utasítás („gondold végig a szempontokat”) többnyire jobb, mint egy merev lépésterv.
+
+**Mikor használd.** Döntésnél, tervezésnél, nehéz hibakeresésnél: állítsd magasabbra a szintet, és mondd meg, milyen szempontokat mérlegeljen. Kis, gyorsan átnézhető feladatnál alacsony szint – olcsóbb és gyorsabb. Ha a gondolkodás ki van kapcsolva (régebbi modelleknél), kérd, hogy előbb gondolja végig, és a végleges választ külön címkébe tegye.
+
+::: {.prompt title="Rossz és jó: gondolkodási tér"}
+Rossz – hangos szavak, szempontok nélkül:
+```text
+GONDOLKODJ NAGYON ALAPOSAN! Melyik gyorsítótárat használjuk?
+```
+Jó – magasabb erőfeszítési szint a menüben, a promptban pedig a szempontok és a döntés formája:
+```text
+Döntsd el, melyik gyorsítótár-stratégia illik a szolgáltatásunkhoz: külön gyorsítótár-szerver,
+memóriában tartott helyi gyorsítótár, vagy semmi.
+Mielőtt válaszolsz, gondold végig: milyen a hozzáférési minta és az adatméret, mi történik
+elavult adat esetén, mekkora az üzemeltetési teher.
+A végén: választás, hárommondatos indoklás, és mi az, ami megváltoztatná a döntést.
+```
+:::
+
+## T7 Strukturált kimenet {#t7}
+
+**Lényege.** Ha a választ program dolgozza fel, adjuk meg a pontos szerkezetet: mezők, megengedett értékek, és hogy mi történjen bizonytalan esetben. Az API-ban a strukturált kimenet a sémát ki is kényszeríti.
+
+**Mikor használd.** Ha a kimenet egy másik lépés bemenete (táblázatkezelő, szkript, másik prompt). A bizonytalanság kezelését mindig írd elő, különben a modell kitalál egy értéket.
+
+::: {.prompt title="Rossz és jó: strukturált kimenet"}
+Rossz – a formát a modellre bízza:
+```text
+Osztályozd ezt az üzenetet, és add vissza JSON-ban.
+```
+Jó – séma, megengedett értékek, bizonytalan eset:
+```text
+Osztályozd az alábbi rendezvényigényt. Csak érvényes JSON-t adj vissza, ebben a szerkezetben:
+{
+  "tipus": "eloadas" | "kiallitas" | "verseny" | "egyeb",
+  "nyilvanos": true | false,
+  "osszefoglalo": "legfeljebb 20 szó",
+  "bizonytalan": true | false
+}
+Ha nem tudod biztosan besorolni, a típus legyen "egyeb", és a bizonytalan mező true.
+<igeny>{{IGENY}}</igeny>
+```
+:::
+
+## T8 Előbb idézz {#t8}
+
+**Lényege.** Hosszú dokumentumnál az anyag kerüljön a prompt elejére, a kérdés a végére – az Anthropic tesztjeiben ez akár 30 százalékkal javította a válaszokat, főleg több dokumentumnál. A válasz előtt a modell idézze szó szerint a lényeges részeket: így a válasz ellenőrizhető, és kevesebb a hallucináció.
+
+**Mikor használd.** Szerződésnél, szabályzatnál, specifikációnál, hosszú naplónál – mindenhol, ahol a válasznak a dokumentumra kell épülnie. Mondd ki azt is, mi a teendő, ha a dokumentum nem tartalmazza a választ.
+
+::: {.prompt title="Rossz és jó: előbb idézz"}
+Rossz – kérdés elöl, idézet nélkül, a „nincs benne” lehetősége nélkül:
+```text
+Felmondhatja-e a megrendelő 30 napon belül a szerződést? [beillesztett szerződés]
+```
+Jó – anyag elöl, idézet, aztán értelmezés:
+```text
+<dokumentum forras="keretszerzodes.pdf">
+{{SZERZODES_SZOVEGE}}
+</dokumentum>
+Kérdés: Milyen feltételekkel mondhatja fel a szerződést a megrendelő 30 napon belül?
+1. Először <idezetek> címkében idézd szó szerint a vonatkozó pontokat, pontszámmal.
+2. Utána <valasz> címkében értelmezd őket.
+3. Ha a dokumentum nem tartalmazza, írd: „Nincs benne.” – ne következtess.
+```
+:::
+
+## T9 Láncolás {#t9}
+
+**Lényege.** A feladatot egymást követő kérésekre bontjuk; minden lépés kimenete a következő bemenete, és a köztes eredmény ellenőrizhető. A legegyszerűbb munkafolyamat-minta (a kézikönyv 2. fejezetének 4. szakasza).
+
+**Mikor használd.** Ha a köztes eredményt látni vagy ellenőrizni akarod, ha kötött lépéssort akarsz betartatni, vagy ha a lépésekhez más-más modell illik (például kinyerés gyors, olcsó modellel, szöveg erősebbel). A hibás lépés külön javítható.
+
+::: {.prompt title="Rossz és jó: láncolás"}
+Rossz – három feladat egy kérésben, ellenőrzési pont nélkül:
+```text
+A számlákból csinálj havi összesítőt szállítónként, és szűrd ki a hibásakat.
+```
+Jó – három lépés, köztes ellenőrzéssel:
+```text
+1. kérés – kinyerés: A számlákból nyerd ki: szállító, tétel, összeg, dátum → JSON-lista. Csak ezt add vissza.
+[átnézem a listát]
+2. kérés – ellenőrzés: Ellenőrizd a JSON-t: hiányzó mező, negatív összeg, ismétlődő tétel.
+   A hibás sorokat külön listában add vissza, okkal.
+3. kérés – jelentés: A hibátlan sorokból készíts havi összesítőt szállítónként, legfeljebb 10 sorban.
+```
+:::
+
+## T10 Értékelő–javító kör {#t10}
+
+**Lényege.** Egy lépés készít, egy másik – vagy ugyanaz kritikusként – bírál a kritériumok szerint, majd javít. A független bírálat jobb, ha friss kontextusban (új beszélgetésben) történik, mert a bíráló így nem elfogult a saját munkájával.
+
+**Mikor használd.** Ha a minőség számít, és vannak világos értékelési szempontok. Kérd ki, hogy csak a valódi, követelményt érintő hiányokat jelezze: a hiányt kereső bíráló általában talál is, és a stílusbeli apróságok túlbonyolításhoz vezetnek.
+
+::: {.prompt title="Rossz és jó: értékelő–javító kör"}
+Rossz – szempontok nélküli „javítsd jobbra”:
+```text
+Nézd át és javítsd ki ezt a dokumentációt, hogy jobb legyen.
+```
+Jó – olvasó, szempontok, sorrend, határ:
+```text
+Az alábbi leírást egy külső fejlesztő fogja használni, hogy először meghívja a szolgáltatásunkat.
+1. Bíráld kritikusként: mi hiányzik ahhoz, hogy elsőre sikerüljön (hitelesítés, hibakódok,
+   példakérés, korlátok)?
+2. Sorold fel a hiányokat súlyosság szerint.
+3. Javítsd a leírást a hiányok alapján.
+Csak a valódi hiányokat jelezd, stílust ne.
+<dokumentacio>{{DOKUMENTACIO}}</dokumentacio>
+```
+:::
+
+## T11 Interjú {#t11}
+
+**Lényege.** Nagyobb, még homályos feladatnál nem nekünk kell minden részletet előre kitalálni: a modell kérdez ki bennünket, amíg a specifikáció meg nem írható. Olyan kérdéseket is feltesz, amelyekre nem gondoltunk; a döntés a miénk.
+
+**Mikor használd.** Új funkció vagy alkalmazás elején, amikor még nem tudjuk pontosan, mit akarunk. A kész leírásból a megvalósítás új beszélgetésben induljon, tiszta kontextussal. Az interjúval a kézikönyv 6. fejezete részletesen foglalkozik.
+
+::: {.prompt title="Rossz és jó: interjú"}
+Rossz – a modell minden döntést maga hoz meg:
+```text
+Tervezz egy szabadságkérő alkalmazást.
+```
+Jó – a modell kérdez, egyszerre keveset, és csak a végén ír:
+```text
+Egy belső szabadságkérő alkalmazást szeretnék. Mielőtt bármit tervezel, kérdezz ki részletesen:
+felhasználók és jogosultságok, jóváhagyási menet és kivételek, kapcsolódó rendszerek (naptár,
+munkaügyi nyilvántartás), szélső esetek és kockázatok. Egyszerre legfeljebb három kérdést tegyél fel,
+a nyilvánvalót ne kérdezd. Határidőt, számot, jogosultságot ne találj ki. Ha mindent tudsz,
+írd meg a specifikációt, a nyitva maradt kérdésekkel együtt.
+```
+:::
+
+## T12 Metaprompt {#t12}
+
+**Lényege.** A modell írja meg vagy javítja a promptot: feladatleírásból strukturált promptvázlatot készít, a hibás kimenetek alapján javítja a meglévőt, és teszteseteket is ad hozzá. A sikerkritériumot nem pótolja: azt nekünk kell megadni.
+
+**Mikor használd.** Ha újrahasznosítható promptot vagy sablont építesz, vagy egy bevált prompt hibázik, és nem látod, miért. A kész prompt a promptkönyvtárba kerül, és ha ismétlődik és stabil, később skill lehet belőle (16. fejezet).
+
+::: {.prompt title="Rossz és jó: metaprompt"}
+Rossz – mérce és tesztesetek nélkül:
+```text
+Írj nekem egy jó promptot a heti összefoglalóhoz.
+```
+Jó – kérdések, szerkezet, tesztesetek, kockázatok:
+```text
+Segíts megírni egy újrahasznosítható promptot.
+Feladat: heti rendezvény-összefoglaló a hírlevélbe a rendezvénynaptár exportjából.
+1. Tegyél fel legfeljebb öt kérdést arról, ami a jó eredményhez hiányzik.
+2. A válaszaim alapján írd meg a promptot címkékkel; a változó részek {{NAGYBETUVEL}}.
+3. Adj három tesztesetet (egy szélső esettel) a várt kimenettel.
+4. Sorold fel, milyen hibákra kell figyelnem a kimenetben.
+```
+:::
+
+## Hogyan tovább?
+
+A bevált prompt helye nem a személyes beszélgetéselőzmény, hanem egy közös, karbantartott gyűjtemény: a 2. gyakorlat összegző feladatában ilyen promptkönyvtárat készítünk (név és cél, prompt helyőrzőkkel, bemenet, ajánlott modell és gondolkodási szint, tesztesetek, állapot). A technikák elméleti hátterét, a hét gyakori hibát, a munkafolyamat-mintákat és az érvelési minták kutatási előzményeit a kézikönyv [2. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/02-modell-prompt.html) tárgyalja.

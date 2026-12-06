@@ -1,0 +1,270 @@
+# Ha elakadsz {#sec-ha-elakadsz}
+
+Ez a függelék a gép előkészítésekor és a mintaprojekt futtatásakor leggyakrabban előforduló hibákat gyűjti össze. Minden pont ugyanúgy épül fel: **tünet** (amit látsz), **ok** (ami a háttérben történik) és **teendő** – ahol a Windows és a macOS eltér, mindkettőre külön. A parancsok jelölése: `bash` – macOS, Linux, WSL és a fejlesztői konténer; `powershell` – Windows PowerShell.
+
+Két általános tanács minden hibához. Először: olvasd el a hibaüzenet **első** hibasorát, ne az utolsót; a többi gyakran csak következmény. Másodszor: ha az ágenstől kérsz segítséget, másold be a pontos parancsot és a teljes hibaüzenetet, és kérd, hogy előbb az okot mondja meg, csak utána javítson.
+
+::: {.prompt title="Hibaüzenet elemzése az ágenssel"}
+Ezt a parancsot futtattam: <parancs>. Ezt a hibát kaptam: <a teljes kimenet>. Az operációs rendszerem: <Windows 11 / macOS …>, és <a fejlesztői konténerben / a saját gépen> dolgozom. Mondd meg, mi a hiba legvalószínűbb oka, és hogyan ellenőrizhetem; javítani csak a jóváhagyásom után javasolj, és ne futtass semmit, ami a rendszerbeállításaimat módosítja.
+:::
+
+| Tünet röviden | Windows | macOS | Pont |
+|:--|:--|:--|:--|
+| „command not found”, „nem ismeri fel” | igen | igen | [-@sec-elakadsz-parancs] |
+| „Cannot connect to the Docker daemon” | igen | igen | [-@sec-elakadsz-docker] |
+| WSL- vagy virtualizációs hiba a Docker indításakor | igen | nem | [-@sec-elakadsz-virtualizacio] |
+| „port is already allocated”, „address already in use” | igen | igen | [-@sec-elakadsz-port] |
+| „permission denied” | igen | igen | [-@sec-elakadsz-jogosultsag] |
+| „running scripts is disabled on this system” | igen | nem | [-@sec-elakadsz-hazirend] |
+| `'python3\r'`, `bad interpreter`, minden fájl módosítottnak látszik | igen | ritkán | [-@sec-elakadsz-sorveg] |
+| letöltés, klónozás, képletöltés időtúllépéssel vagy tanúsítványhibával leáll | igen | igen | [-@sec-elakadsz-proxy] |
+| a telefon nem éri el a fejlesztői kiszolgálót | igen | igen | [-@sec-elakadsz-wifi] |
+| minden megnyitáskor újra be kell jelentkezni | igen | igen | [-@sec-elakadsz-bejelentkezes] |
+| a konténer nagyon lassú | igen | néha | [-@sec-elakadsz-lassu] |
+| a „Reopen in Container” hibával leáll | igen | igen | [-@sec-elakadsz-kontener] |
+| az API vagy a migráció nem éri el az adatbázist | igen | igen | [-@sec-elakadsz-adatbazis] |
+
+: Gyors kereső tünet szerint {#tbl-elakadsz}
+
+## A parancs nem található {#sec-elakadsz-parancs}
+
+**Tünet.** Telepítés után a terminál ezt írja: `command not found: claude` (macOS, Linux), illetve „The term 'claude' is not recognized…” vagy „'git' is not recognized…” (Windows). Ugyanez előfordulhat a `git`, a `code` és a `docker` paranccsal.
+
+**Ok.** A parancsértelmező a programokat a `PATH` változóban felsorolt mappákban keresi, és ezt a listát indításkor olvassa be. A telepítés előtt megnyitott terminál nem tud az új mappáról; az is lehet, hogy a telepítő nem adta hozzá a mappát a listához [@anthropic03terminalguide].
+
+**Teendő.**
+
+1. Zárd be a terminált, és nyiss **újat** (a VS Code-ot is indítsd újra, ha annak a beépített terminálját használod). A VS Code telepítője is ezt kéri a `code` parancshoz [@vscode03windows].
+2. Ha továbbra sem működik, a Claude Code telepítője a végén kiírja a teendőt; a dokumentáció szerinti javítás [@anthropic03terminalguide]:
+
+   macOS (zsh):
+
+   ```bash
+   echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+   source ~/.zshrc
+   ```
+
+   Windows PowerShell:
+
+   ```powershell
+   $currentPath = [Environment]::GetEnvironmentVariable('PATH', 'User')
+   [Environment]::SetEnvironmentVariable('PATH', "$currentPath;$env:USERPROFILE\.local\bin", 'User')
+   ```
+
+   Utána ismét új terminál.
+3. A `code` parancs macOS-en: a VS Code parancspalettáján **Shell Command: Install 'code' command in PATH**.
+4. Ha a `claude` csak a VS Code paneljén működik, a terminálban nem: a bővítmény nem telepíti a terminálos parancsot [@anthropic2026vscode]. A fejlesztői konténerben ez nem fordul elő; a saját gépen a natív telepítővel telepítsd.
+
+## A Docker nem fut {#sec-elakadsz-docker}
+
+**Tünet.** `Cannot connect to the Docker daemon…`, `error during connect…`, vagy a VS Code ezt jelzi: „Docker is not running” / „Docker version 17.12.0 or later is required”.
+
+**Ok.** A Docker parancssori eszköze telepítve van, de a háttérben futó motor (a Docker Desktop) nem indult el, vagy még indul.
+
+**Teendő.**
+
+- **macOS:** indítsd el a Dockert az Alkalmazások mappából, és várd meg, amíg a menüsor ikonja és a főablak futó állapotot mutat. Az első indításkor el kell fogadni a feltételeket, különben nem indul [@docker03mac].
+- **Windows:** indítsd el a Docker Desktopot a Start menüből, fogadd el a feltételeket [@docker03windows], és várd meg, amíg elindul. Ha a WSL-ben (Ubuntu) a `docker` parancs nem működik, de Windows-on igen, kapcsold be az integrációt: **Settings → Resources → WSL Integration**, majd **Apply** [@docker03wsl].
+- Ellenőrzés: `docker run --rm hello-world` – a „Hello from Docker!” üzenet a siker jele.
+
+## WSL 2 és virtualizáció (Windows) {#sec-elakadsz-virtualizacio}
+
+**Tünet.** A Docker Desktop indításkor WSL-hibát jelez, vagy azt, hogy a virtualizáció nem érhető el; a `wsl --list --verbose` nem mutat 2-es változatú disztribúciót.
+
+**Ok.** A Docker Desktop a WSL 2-t használja, amihez a BIOS/UEFI-ben bekapcsolt hardveres virtualizáció és támogatott Windows-változat kell (Windows 11 23H2 vagy újabb, Windows 10 22H2) [@docker03windows].
+
+**Teendő.**
+
+1. Ellenőrizd a Windows-változatot: Start → `winver`.
+2. A Feladatkezelő **Teljesítmény → CPU** lapján nézd meg, hogy a „Virtualizáció” engedélyezve van-e. Ha nincs, a gép BIOS/UEFI-beállításaiban kell bekapcsolni (a menüpont neve gyártónként eltér, például Intel VT-x, AMD-V vagy SVM). Céges vagy egyetemi gépen ehhez az informatikai ügyfélszolgálat segítsége kellhet.
+3. Telepítsd vagy frissítsd a WSL-t rendszergazdai PowerShellben, majd indítsd újra a gépet [@microsoft03wsl]:
+
+   ```powershell
+   wsl --install
+   wsl --list --verbose
+   ```
+
+   Ha a WSL-t régebben, kézzel telepítették, a virtuálisgép-platform összetevőt is be kell kapcsolni [@microsoft03wsl]:
+
+   ```powershell
+   dism.exe /online /enable-feature /featurename:VirtualMachinePlatform /all /norestart
+   ```
+
+## Foglalt port {#sec-elakadsz-port}
+
+**Tünet.** A konténer vagy az adatbázis indításakor: `Bind for 0.0.0.0:5432 failed: port is already allocated`; a `make api` vagy a `make web` indításakor: `address already in use`. A VS Code Portok nézetében a helyi cím más számra mutat, mint a konténerbeli port.
+
+**Ok.** Egy másik program már figyel ugyanazon a porton: például a gépre korábban telepített PostgreSQL (5432), a mintaprojekt egy korábban, helyi úton indított adatbázisa (`make db`), vagy egy le nem állított fejlesztői kiszolgáló (8000, 5173).
+
+**Teendő.**
+
+1. Keresd meg, mi foglalja a portot.
+
+   macOS:
+
+   ```bash
+   lsof -i :5432
+   ```
+
+   Windows PowerShell:
+
+   ```powershell
+   Get-NetTCPConnection -LocalPort 5432 | Select-Object OwningProcess
+   Get-Process -Id <a kapott szám>
+   ```
+
+2. Ha a mintaprojekt korábbi konténerei futnak: `docker ps` mutatja őket; a projekt mappájában a `docker compose down` leállítja (az adatok megmaradnak).
+3. Ha egy saját telepítésű adatbázis fut, állítsd le a munka idejére (macOS, Homebrew: `brew services stop postgresql` vagy a telepített változat neve; Windows: **Szolgáltatások** → postgresql → Leállítás).
+4. Ha egy fejlesztői kiszolgálót felejtettél futva, a saját terminálján állítsd le Ctrl+C-vel.
+5. A VS Code továbbításánál a foglalt helyi port helyett másikat választ; a Portok nézet „Forwarded Address” oszlopában látod a valódi címet [@vscode03ports].
+
+## Jogosultsági hiba {#sec-elakadsz-jogosultsag}
+
+**Tünet.** `permission denied`, `EACCES`, `Operation not permitted`, vagy `Got permission denied while trying to connect to the Docker daemon socket`.
+
+**Ok.** A program olyan fájlt vagy erőforrást próbál írni, amelyhez a felhasználódnak nincs joga: rendszermappába telepítene, egy fájl tulajdonosa más (például egy korábban `sudo`-val vagy root felhasználóként létrehozott fájl), vagy a Docker motorjához nincs hozzáférésed.
+
+**Teendő.**
+
+- **Ne használj `sudo`-t telepítésre**, különösen az `npm install -g` paranccsal: a Claude Code dokumentációja kifejezetten óv ettől, mert jogosultsági és biztonsági gondokat okoz [@anthropic2026setup]. A natív telepítő rendszergazdai jog nélkül, a saját mappádba telepít [@anthropic2026setup].
+- **A konténerben** a felhasználó `vscode`, nem root. Ha a projektmappában root tulajdonú fájl maradt (például egy korábbi kísérletből), a gazdagépen add vissza a tulajdonjogot (macOS, WSL): `sudo chown -R "$USER" .` a projekt mappájában – csak ott.
+- **Windows, Docker:** a Docker Desktop „minden felhasználónak” telepítésénél, ha a rendszergazda más fiók, a saját felhasználódat fel kell venni a `docker-users` csoportba (`net localgroup docker-users <felhasználó> /add`); a WSL 2-es Linux-konténerekhez ez nem szükséges [@docker03windows]. Ez a csoporttagság rendszergazdai szintű hozzáférést ad a géphez, ezért csak indokolt esetben [@docker03windows].
+- **Futtatható fájl:** ha egy szkriptre `Permission denied` a válasz, a futtatási jog hiányzik: `chmod +x <fájl>`.
+
+## PowerShell végrehajtási házirend (Windows) {#sec-elakadsz-hazirend}
+
+**Tünet.** PowerShellben egy parancs (például `pnpm`, `npm` vagy egy `.ps1` szkript) ezzel áll le: „… cannot be loaded because running scripts is disabled on this system”.
+
+**Ok.** A PowerShell végrehajtási házirendje szabja meg, milyen szkriptek futhatnak. Ha egyik szinten sincs beállítva, a Windows kliensgépeken a tényleges házirend `Restricted`, amely nem engedi a szkripteket [@microsoft03execpolicy].
+
+**Teendő.** Ha csak a saját felhasználódra szeretnéd engedélyezni a helyben írt és az aláírt szkripteket [@microsoft03execpolicy]:
+
+```powershell
+Get-ExecutionPolicy -List
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
+A `RemoteSigned` a helyi szkripteket aláírás nélkül is futtatja, az internetről letöltöttekhez megbízható aláírást kér [@microsoft03execpolicy]. Céges vagy egyetemi gépen a házirendet központilag is beállíthatják; ilyenkor ne próbáld megkerülni. Az ajánlott úton (fejlesztői konténer) ez a hiba nem fordul elő, mert a projekt parancsai a konténer bash-értelmezőjében futnak.
+
+## Windows-sorvégek (CRLF) {#sec-elakadsz-sorveg}
+
+**Tünet.** A konténerben vagy a WSL-ben egy szkript ezzel áll le: `/usr/bin/env: 'python3\r': No such file or directory`, `$'\r': command not found` vagy `bad interpreter`; a Claude Code hookjai hibát jeleznek; a Git minden fájlt módosítottnak mutat, pedig nem változtattál rajtuk.
+
+**Ok.** A Windows a sor végét két jellel (CRLF), a Linux eggyel (LF) jelöli. Ha a Git klónozáskor CRLF-re alakítja a fájlokat, a Linuxon futó konténer a sor végi `\r` jelet a parancs részének tekinti. A Git sok fájlt jelezhet módosítottként, amelyekben csak a sorvég más [@vscode03tips].
+
+**Teendő.**
+
+1. A legmegbízhatóbb megoldás a tárolóban lévő `.gitattributes` fájl, amely LF-et ír elő (`* text=auto eol=lf`) [@vscode03tips]. A mintaprojekt tartalmazza; a saját projektedbe is tedd bele.
+2. Állítsd be, hogy a Git a tárolóba LF-et írjon [@vscode03tips]:
+
+   ```bash
+   git config --global core.autocrlf input
+   ```
+
+3. A beállítások csak az újonnan kiírt fájlokra hatnak: klónozd újra a tárolót – Windows-on a WSL fájlrendszerébe ([-@sec-elakadsz-lassu]) –, vagy egy már klónozott tárolóban, a változtatásaid mentése után: `git add --renormalize .` [@vscode03tips].
+
+## Proxy és tanúsítványhibák {#sec-elakadsz-proxy}
+
+**Tünet.** A `git clone`, a csomagtelepítés (`uv sync`, `pnpm install`), a VS Code bővítménytelepítése vagy a Docker képletöltése időtúllépéssel, `403`-mal vagy tanúsítványhibával (`certificate verify failed`, `self-signed certificate in chain`) leáll – jellemzően céges vagy egyetemi hálózaton.
+
+**Ok.** A hálózat egy közvetítő kiszolgálón (proxyn) át engedi a forgalmat, vagy a forgalmat saját tanúsítvánnyal vizsgálja, és a program erről nem tud.
+
+**Teendő.**
+
+1. Kérdezd meg az informatikai ügyfélszolgálatot: van-e proxy (cím és port), és kell-e saját tanúsítványt telepíteni. Próbaként válts másik hálózatra (például a telefonod megosztott kapcsolatára): ha ott működik, a hálózat a gond.
+2. A parancssori eszközök többsége a `HTTPS_PROXY` környezeti változót olvassa.
+
+   macOS, Linux, WSL, konténer:
+
+   ```bash
+   export HTTPS_PROXY=http://proxy.pelda.hu:8080
+   ```
+
+   Windows PowerShell (csak az adott ablakra):
+
+   ```powershell
+   $env:HTTPS_PROXY = "http://proxy.pelda.hu:8080"
+   ```
+
+3. A Docker Desktopban a proxy a beállítások **Proxies** részében adható meg kézzel (HTTP és HTTPS cím, kivételek) [@docker03settings].
+4. A tanúsítványhibát ne a tanúsítvány-ellenőrzés kikapcsolásával „oldd meg”: kérd el a hálózat tanúsítványát, és az ügyfélszolgálat útmutatója szerint telepítsd.
+
+## A telefon nem éri el a fejlesztői kiszolgálót {#sec-elakadsz-wifi}
+
+**Tünet.** A mobil gyakorlatban (11. gyakorlat) a telefonon az Expo Go nem tud csatlakozni a gépen futó fejlesztői kiszolgálóhoz, pedig a telefon és a gép ugyanazon a Wi-Fi-n van; vagy az alkalmazás betölt, de nem éri el az API-t.
+
+**Ok.** Az egyetemi és nyilvános Wi-Fi-hálózatok gyakran elszigetelik egymástól a csatlakozó eszközöket (kliens-elszigetelés): a telefon eléri az internetet, de a szomszéd gépet nem. Windows-on a tűzfal is blokkolhatja a bejövő kapcsolatot [@expo03cli]. A fejlesztői konténerben futó kiszolgáló ráadásul csak a saját gépen (localhost) érhető el, a hálózat felől nem.
+
+**Teendő.**
+
+1. **Alagút az Expo fejlesztői kiszolgálójához.** Az Expo beépített alagutat kínál, amely korlátozó hálózaton és tűzfal mögött is működik; lassabb, és az alagút címe nyilvános [@expo03cli]:
+
+   ```bash
+   npm i -g @expo/ngrok
+   cd mobile && npx expo start --tunnel
+   ```
+
+2. **Az API is legyen elérhető.** Az alagút csak az Expo kiszolgálót (alapértelmezés szerint 8081-es port) teszi elérhetővé [@expo03cli], az API-t (8000) nem. A legegyszerűbb, ha a gép és a telefon egy elszigetelés nélküli hálózatra kerül – például a telefon megosztott kapcsolatára (hotspot) –, és az alkalmazás az API-t a gép ottani IP-címén éri el (`EXPO_PUBLIC_API_CIM=http://<a gép IP-címe>:8000`). Ehhez a helyi úton (C. út) futó API kell, vagy a fejlesztői konténer portjának közzététele a gépen.
+3. Ha egyik sem megoldható, a felület működése a böngészőben és a mobil komponenstesztekkel (`make test-mobil`) is ellenőrizhető.
+
+## A bejelentkezés elvész {#sec-elakadsz-bejelentkezes}
+
+**Tünet.** A fejlesztői konténer minden újraépítése (**Rebuild Container**) után újra be kell jelentkezni a Claude Code-ba, vagy újra lefut az első indítás beállítása. Vagy: a böngészőben sikeres a bejelentkezés, de a terminál nem lép tovább.
+
+**Ok.** A konténer saját mappája újraépítéskor elvész. A Claude Code a hitelesítést és a beállításokat a `~/.claude` mappában, a fiókadatokat egy külön fájlban (`~/.claude.json`) tárolja; ha a mappa nincs névvel ellátott kötetben, vagy a `CLAUDE_CONFIG_DIR` nem oda mutat, a fájl elvész [@anthropic2026devcontainer]. A második tünetnél a böngésző nem tud visszaszólni a konténerben futó programnak.
+
+**Teendő.**
+
+1. Ellenőrizd a `.devcontainer/devcontainer.json`-ban a kötetet és a változót [@anthropic2026devcontainer]:
+
+   ```json
+   "mounts": ["source=claude-code-config-${devcontainerId},target=/home/vscode/.claude,type=volume"],
+   "containerEnv": { "CLAUDE_CONFIG_DIR": "/home/vscode/.claude" }
+   ```
+
+   A mintaprojekt konténere ezt tartalmazza. Ha a fájlt módosítottad, építsd újra a konténert.
+2. Ha a böngészős bejelentkezés után a terminál vár: másold a terminálban kiírt bejelentkezési címet a böngésződbe, jelentkezz be, és a kapott kódot illeszd be a terminálba [@anthropic2026devcontainer].
+3. A Docker Desktopban a kötetek listájában (**Volumes**) a `claude-code-config-…` kötet törlése kijelentkeztet: csak akkor töröld, ha ez a cél.
+
+## Lassú konténer Windows-on {#sec-elakadsz-lassu}
+
+**Tünet.** A konténer Windows-on nagyon lassú: a függőségek telepítése, a tesztek, a fájlkeresés percekig tart; a fájlfigyelő (például a felület automatikus újratöltése) nem veszi észre a változásokat.
+
+**Ok.** A projekt a Windows fájlrendszerén (`C:\…`) van, és a Linuxon futó konténer egy köztes rétegen át éri el. A WSL 2 fájlrendszerében tárolt forráskóddal a VS Code dokumentációja szerint jobb a teljesítmény és a jogosultságkezelés is [@vscode03performance].
+
+**Teendő.** Klónozd a projektet a WSL fájlrendszerébe, és onnan nyisd meg:
+
+```bash
+# az Ubuntu terminálban
+mkdir -p ~/projektek && cd ~/projektek
+git clone https://github.com/ComplexSystemsIntelligence/rendezvenynaptar.git
+cd rendezvenynaptar && code .
+```
+
+Utána a VS Code-ban **Dev Containers: Reopen in Container** [@vscode03wsl]. A Windows-mappában lévő korábbi másolatban maradt, még fel nem töltött változtatásaidat előbb mentsd át. macOS-en is lassabb lehet a csatolt mappa, mint a konténer saját fájlrendszere [@vscode03performance]; itt a Docker Desktop memóriakeretének növelése is segíthet.
+
+## A konténer nem épül fel {#sec-elakadsz-kontener}
+
+**Tünet.** A **Reopen in Container** hibával leáll („An error occurred setting up the container”), vagy a napló hibát mutat a képletöltésnél, egy összetevő telepítésénél vagy a `postCreateCommand` lépésnél.
+
+**Ok.** A leggyakoribb okok: a Docker nem fut ([-@sec-elakadsz-docker]), foglalt port ([-@sec-elakadsz-port]), hálózati vagy proxyhiba a letöltésnél ([-@sec-elakadsz-proxy]), elfogyott lemezhely, vagy egy korábbi, félbemaradt építés maradványa.
+
+**Teendő.**
+
+1. A jobb alsó sarokban kattints a **Show Log** linkre, és keresd az első `ERROR` sort.
+2. Próbáld újra tisztán: parancspaletta → **Dev Containers: Rebuild Without Cache and Reopen in Container**.
+3. Nézd meg a Docker Desktopban a lemezhasználatot; a régi, nem használt képek és konténerek törölhetők.
+4. Ha a konténer felépült, de egy eszköz hiányzik (például a `uv`), a `postCreateCommand` futott hibára: a napló végén látszik, miért; a konténer termináljában kézzel is lefuttathatod.
+
+## Az API vagy a migráció nem éri el az adatbázist {#sec-elakadsz-adatbazis}
+
+**Tünet.** A `make migracio`, a `make api` vagy a `make test-api` ezzel áll le: `connection refused`, `could not connect to server`, `Connection to localhost:5432 failed`, vagy `database "rendezveny_teszt" does not exist`.
+
+**Ok.** Az adatbázis nem fut, más címen fut, mint ahol a program keresi, vagy az első indításkor nem jött létre a teszt-adatbázis. A fejlesztői konténerben az adatbázis a konténerrel közös hálózaton fut, ezért a `localhost:5432` címen érhető el; ha a konténer egy régebbi beállítással épült (különálló hálózaton), a `localhost` a konténert magát jelenti, és ott nincs adatbázis.
+
+**Teendő.**
+
+1. Fut-e az adatbázis? A gazdagépen: `docker ps` – a listában szerepel egy `…-db-1` nevű, `healthy` állapotú konténer.
+2. **Fejlesztői konténerben:** építsd újra a konténert a projekt aktuális `.devcontainer` beállításaival (**Dev Containers: Rebuild Container**). Ha az adatbázis-konténer újraindult, a fejlesztői konténert is újra kell nyitni, mert annak hálózata az adatbázishoz kötött.
+3. **Helyi úton:** futtasd a `make db` parancsot, és ellenőrizd, hogy a `.env` fájlban a `DATABASE_URL` a `localhost:5432` címre mutat (a `.env.example` szerint).
+4. **Hiányzó teszt-adatbázis:** a `rendezveny_teszt` adatbázist az adatbázis első indítása hozza létre. Ha a kötet egy régebbi változatból maradt, a projekt mappájában (a gazdagépen) a `docker compose down -v` törli az adatbázis kötetét – **minden helyi adat elvész** –, és a következő indítás mindent újra létrehoz; utána `make migracio` és `make mintaadatok`.

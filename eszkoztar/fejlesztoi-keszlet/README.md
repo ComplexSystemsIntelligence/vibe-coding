@@ -1,6 +1,6 @@
 # Fejlesztői készlet – Claude Code-plugin
 
-A *Vibe coding és hatékony szoftverfejlesztés MI-ágensekkel* (Pannon Egyetem) nyílt tankönyv pluginja. A könyv munkafolyamatát (specifikáció → terv → TDD → átnézés → kiadás) skillekbe, alágensekbe és sablonokba csomagolja.
+A *A vibe codingtól az ágensalapú szoftverfejlesztésig* (Pannon Egyetem) nyílt tankönyv pluginja. A könyv munkafolyamatát (specifikáció → terv → TDD → átnézés → kiadás) skillekbe, alágensekbe és sablonokba csomagolja.
 
 ## Telepítés
 

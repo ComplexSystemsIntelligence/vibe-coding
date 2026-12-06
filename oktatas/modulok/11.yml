@@ -1,0 +1,77 @@
+modul: 11
+cim: "Mobil: a progresszív webalkalmazástól a natív appig"
+fejezet: 11-mobil
+kiindulas: m11-start
+mintamegoldas: m11-kesz
+elofeltetelek:
+  - "a 9. fejezet: a webes felület, akadálymentesség, felhasználói szemmel írt tesztek"
+  - "a 10. fejezet: kimenő sor és munkás"
+  - "működő fejlesztői konténer, Node.js 22, egy telefon az Expo Go alkalmazással"
+nyito: "Egy társaság ötéves útikönyvvel indul városnézésre: a könyv magabiztos, de a busz már más számmal jár, a kávézó bezárt – az ágens tudása a gyorsan változó mobilvilágban ugyanilyen."
+egysegek:
+  - szakasz: sec-mobil-1
+    cim: "Döntés: web, PWA vagy app?"
+    eredmeny: "összevetni a reszponzív web, a progresszív webalkalmazás és a natív alkalmazás előnyeit és korlátait, és egy adott igényhez választani"
+    feladat: 1
+    diak: [4, 5, 6, 7]
+    magyarazat: "A három út jellemzői, majd a választó kérdéssor: telepítés, hálózat nélküli működés, értesítés, áruházi erőforrás. Az iOS webes push korlátja magyarázza, miért kell natív alkalmazás az értesítéshez."
+    bemutato: "Specifikációs interjú a mobil igényekről; a mintaprompt első sora: „/fejlesztoi-keszlet:spec-interview Téma: a rendezvénynaptár mobilon…”"
+    elakadasok:
+      - "Tévképzet: „mobilon mindenhez app kell.” Teendő: a választó kérdéssoron végigmenni egy alkalmi és egy rendszeres felhasználóval."
+  - szakasz: sec-mobil-2
+    cim: "PWA a webes felületből"
+    eredmeny: "a webes felületből telepíthető, hálózat nélkül is olvasható PWA-t készíteni, úgy, hogy személyes adat ne kerüljön a gyorsítótárba"
+    feladat: 2
+    diak: [8, 9, 10, 11]
+    magyarazat: "Telepíthetőség, a négyféle kérés stratégiája, a tiszta függvény és a frissítés. A fő gondolat: engedélylista, nem tiltólista – ami nincs megnevezve, érintetlen marad."
+    bemutato: "Chrome fejlesztői eszközök: Application lap, majd Network → Offline és újratöltés; a mintaprompt első sora: „Tedd a web/ felületet telepíthetővé és hálózat nélkül olvashatóvá…”"
+    elakadasok:
+      - "Tévképzet: „minden GET-kérés gyorsítótárazható.” Teendő: a Találd meg a hibát feladat stratégiáját közösen elemezni."
+      - "A fejlesztői szerveren (pnpm dev) nincs service worker. Teendő: pnpm build és pnpm preview."
+      - "A régi service worker beragad. Teendő: Application lap → Service workers → Unregister, majd újratöltés."
+  - szakasz: sec-mobil-3
+    cim: "Natív alkalmazás React Native-vel és Expóval"
+    eredmeny: "Expo- és React Native-alapú alkalmazást építeni, amely egy meglévő API-t használ, és a fejlesztő gépéről valódi telefonon kipróbálni"
+    feladat: 3
+    diak: [12, 13, 14, 15, 16]
+    magyarazat: "Szűk hatókör, a web gondolkodásának átvitele, SDK-hoz illő függőségek; utána a telefon és a gép kapcsolata: nem localhost, ugyanaz a hálózat, elszigetelt hálózaton alagút és hotspot, konténerből alagút és Compose."
+    bemutato: "A gép címének megkeresése (Windows: ipconfig, macOS: ipconfig getifaddr en0), az API indítása --host 0.0.0.0 kapcsolóval, majd EXPO_PUBLIC_API_CIM=http://<cím>:8000 npx expo start és a QR-kód; a mintaprompt első sora: „Hozz létre mobile/ mappában Expo-alkalmazást…”"
+    elakadasok:
+      - "Tévképzet: „a localhost a fejlesztő gépe.” Teendő: a telefon böngészőjében megnyitni a http://localhost:8000 és a http://<gép címe>:8000 címet."
+      - "PowerShellben a VALTOZO=érték parancs alak hibát ad. Teendő: $env:EXPO_PUBLIC_API_CIM beállítása külön sorban."
+      - "Egyetemi Wi-Fi-n a telefon nem éri el a gépet. Teendő: npx expo start --tunnel, az API-hoz a telefon hotspotja."
+      - "A konténerből a QR-kód a konténer belső címére mutat. Teendő: alagút, az API Compose-zal; részletek a „Ha elakadsz” függelékben."
+      - "Windowson a tűzfal blokkolja a 8000-es portot. Teendő: a magánhálózaton engedélyezni a hozzáférést."
+  - szakasz: sec-mobil-4
+    cim: "Értesítés és közzététel"
+    eredmeny: "push-értesítést megtervezni a szerver és az eszköz oldalán, és ismerni az áruházi közzététel lépéseit"
+    feladat: 4
+    diak: [17, 18, 19, 20]
+    magyarazat: "A push útja a platform szolgáltatásán át, a token a kérés törzsében, a kimenő sor, a jegy és a nyugta különbsége, az érvénytelen token törlése; az Expo Go korlátja; a közzététel lépései és a Google Play zárt tesztje."
+    bemutato: "A push-feliratkozás tesztjei helyettesített Expóval; a mintaprompt első sora: „A SPEC 005 REQ-404…407 követelményeit valósítsd meg a backendben, tesztekkel előre…”"
+    elakadasok:
+      - "Tévképzet: „az ok jegy azt jelenti, hogy az üzenet megérkezett.” Teendő: a jegy és a nyugta szerepét a folyamatábrán megmutatni."
+      - "A push Expo Go-ban nem működik. Teendő: fejlesztői build, vagy a szerveroldali és komponenstesztek."
+  - szakasz: sec-mobil-5
+    cim: "Tesztelés mobilon"
+    eredmeny: "mobilfelületet tesztelni emulátoron, valós eszközön és automatikusan, és felismerni, mikor ad elavult választ az ágens"
+    feladat: 5
+    diak: [21, 22, 23, 24]
+    magyarazat: "A tesztszintek mobilon, a valódi eszköz szerepe, és az ágens két korlátja: elavult tudás és a képernyő nem látása. Futó esetként a tesztkönyvtár aszinkronná vált API-ja."
+    bemutato: "make test-mobil, majd az „Elavult API gyanújánál” mintaprompt; első sora: „A mobile/ tesztjei bukottak: [a teljes kimenet]…”"
+    elakadasok:
+      - "Tévképzet: „ha az ágens magabiztos, akkor igaza van.” Teendő: a változásnapló vonatkozó sorát idéztetni."
+      - "Az ágens a bukó tesztet törli vagy kihagyja. Teendő: git diff-ben megkeresni, és visszaállítani; tesztet nem gyengítünk."
+osszegzo: "A mobil út bemutatása bizonyítékokkal: PWA hálózat nélkül, az alkalmazás a saját telefonon a választott hálózati úttal, a push szerveroldali tesztjei, a kitöltött valódieszköz-ellenőrzőlista és a közzétételi terv, valamint egy elavult API javítása forrással."
+hibakereso: "Egy service worker-stratégia minden GET-kérést gyorsítótáraz, így a bejelentkezett felhasználó belső adatai is a böngésző gyorsítótárába kerülnek."
+tartalek: "Ha az élő bemutató elakad: git diff m11-start m11-kesz -- web/src/pwa mobile/src; a telefonos bemutatóhoz a hotspot és az npx expo start --tunnel."
+valtozatok:
+  jelenleti: "Párban dolgoznak, egy telefonnal; a 3. feladatnál az oktató körbejár, és a hálózati gondokat a „Ha elakadsz” függelék alapján oldják meg. Az ellenőrző kérdésekre előbb egyénileg, majd párban válaszolnak."
+  online: "A telefon képernyőjét képernyőképen vagy a telefon képernyőmegosztásával mutatják; otthoni hálózaton a közös Wi-Fi többnyire elég. Az ellenőrző kérdések szavazással mennek."
+  forditott: "Előre elolvassák a fejezet 1–2. szakaszát, kitöltik a „Mit tudsz már?” kérdéseket, és elvégzik az 1–2. feladatot; az órán a telefonos kipróbálás, a push és a tesztek maradnak."
+bizonyitekok:
+  - "kérdéssor: a fejezetteszt legalább 80%"
+  - "a böngészős PWA-teszt zöld, képernyőkép a hálózat nélküli állapotról"
+  - "képernyőkép az alkalmazásról a saját telefonon"
+  - "az összegző feladat ellenőrző szempontjai teljesülnek"
+  - "a tanulási napló kitöltve"

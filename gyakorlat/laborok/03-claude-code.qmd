@@ -1,64 +1,39 @@
-# 3. gyakorlat: a Claude Code és a fejlesztői környezet {#sec-labor-03}
+# A Claude Code felületei és a fejlesztői környezet {#sec-labor-03}
+
+::: {.utvonal}
+:::
 
 ::: {.cel}
 A gyakorlat végére képes leszel
 
-- telepíteni és ellenőrizni a Claude Code terminálos változatát és a VS Code-bővítményt;
-- megnyitni egy projektet fejlesztői konténerben, és ellenőrizni, hogy minden eszköz a konténerben fut;
-- ugyanazt a kis feladatot a terminálban és a VS Code-ban is elvégezni, és összevetni a két munkamódot;
-- elkészíteni és rövidre vágni egy projekt CLAUDE.md-jét, és beállítani a közös jogosultsági szabályokat.
+- ugyanazt a kis feladatot a terminálban és a VS Code-ban is elvégezni, és megindokolni, melyik felület mire való;
+- terminálban tájékozódni, több terminállal dolgozni, és ellenőrizni a Claude Code telepítését és fiókját;
+- a VS Code fájlkezelőjét, terminálját, Portok nézetét és Claude-panelét együtt használni, és kipróbálni az asztali alkalmazás Code fülét;
+- plan módban feltérképezni egy projektet, rövid CLAUDE.md-t készíteni, és tiltó szabállyal védeni a titkokat;
+- fejlesztői konténert írni egy projekthez, és elmagyarázni, melyik programrész melyik porton fut és milyen sorrendben indul.
 :::
 
-**Háttér:** [a kézikönyv 3. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/03-claude-code.html). **Előfeltétel:** fizetős Claude-csomag (Pro vagy magasabb) vagy Console-fiók, GitHub-fiók, Docker Desktop (vagy más Docker-futtatókörnyezet) és Visual Studio Code.
+**Háttér:** [a kézikönyv 3. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/03-claude-code.html). **Kiindulás:** a [0. gyakorlatban](00-elokeszites.qmd) előkészített gép és a mintaprojekt fő ága, megnyitva a fejlesztői konténerben; az 5. feladathoz a `m03-kesz` címke előtti állapot (`git switch -c sajat-03 m03-kesz^` – a `^` jel a címke előtti commitot jelenti). **Mintamegoldás:** a `m03-kesz` címke (közös beállítások, CLAUDE.md, az első fejlesztői konténer), a fejlesztői konténer mai, az adatbázist is elérő változata pedig a fő ágon: `git show main:.devcontainer/devcontainer.json`.
 
-## 1. feladat: telepítés és ellenőrzés
+A gyakorlat folyamata: **két felület egy feladaton → terminál és ellenőrzés → VS Code és asztali alkalmazás → plan mód, CLAUDE.md, tiltó szabály → saját fejlesztői konténer és a program térképe.** Ha a 0. gyakorlatot még nem végezted el, előbb azt csináld meg; ha bármelyik lépésnél elakadsz, nézd meg a [Ha elakadsz](../fuggelek/ha-elakadsz.qmd) függeléket. A parancsok a fejlesztői konténer termináljában (bash) futnak.
 
-1. Telepítsd a terminálos Claude Code-ot a natív telepítővel (macOS, Linux, WSL: `curl -fsSL https://claude.ai/install.sh | bash`; Windows PowerShell: `irm https://claude.ai/install.ps1 | iex`).
-2. Új terminálablakban futtasd: `claude --version` és `claude doctor`. Jegyezd fel, mit jelez a `doctor` (frissítési csatorna, beállítási fájlok, figyelmeztetések).
-3. VS Code-ban telepítsd a *Claude Code* bővítményt (`anthropic.claude-code`) és a *Dev Containers* bővítményt.
-4. Indítsd el a `claude` parancsot, és jelentkezz be a böngészőben. Ellenőrizd a `/status` paranccsal, milyen fiókkal és modellel dolgozol.
+## 1. feladat: ugyanaz a feladat két felületen {#sec-labor-03-1}
 
-**Ellenőrzés:** mindkét felület ugyanazt a fiókot mutatja; a `~/.claude/settings.json` fájl létezik (ha nem, a `/config` paranccsal hozd létre).
-
-## 2. feladat: a mintaprojekt megnyitása fejlesztői konténerben
-
-1. Klónozd a mintaprojektet, és válts a modul kiinduló állapotára:
-
-   ```bash
-   git clone https://github.com/ComplexSystemsIntelligence/rendezvenynaptar.git
-   cd rendezvenynaptar
-   git switch -c sajat-03 m03-start
-   ```
-
-2. Nyisd meg VS Code-ban. A kiinduló állapotban még nincs fejlesztői konténer: ezt most te készíted el, a Claude Code segítségével.
-
-::: {.prompt title="Fejlesztői konténer készítése"}
-[plan mód] Készíts fejlesztői konténert ehhez a projekthez a .devcontainer/devcontainer.json fájlban. Követelmények: Python 3.12, Node.js 22 pnpm-mel, GitHub CLI, a Claude Code hivatalos Dev Container Feature-je (ghcr.io/anthropics/devcontainer-features/claude-code:1.0), a ~/.claude mappa névvel ellátott kötetben projektenként (${devcontainerId}) a CLAUDE_CONFIG_DIR változóval, nem root felhasználó, és a VS Code-bővítmények: Claude Code, Python, Ruff, ESLint, Prettier, Docker. A gazdagép ~/.ssh mappáját és felhős kulcsait ne csatold. Készíts compose.yaml-t is egy PostgreSQL 17 adatbázissal, csak helyi fejlesztéshez. Előbb mutasd a tervet, a fájlokat a jóváhagyásom után írd meg.
+::: {.feladatfej szakasz="sec-cc-feluletek" eredmeny="1"}
 :::
 
-3. Hasonlítsd össze az ágens javaslatát a mintamegoldással: `git diff m03-start m03-kesz -- .devcontainer compose.yaml`. Miben tér el, és melyik változat mellett döntesz?
-4. Parancspaletta: **Dev Containers: Reopen in Container**. Az építés után a konténer terminálján futtasd:
+A feladat: egy `api/scripts/kornyezet_ellenor.py` szkript, amely kiírja a Python, a Node.js, a uv és a pnpm verzióját, és nem nulla kilépési kóddal áll le, ha valamelyik hiányzik vagy túl régi.
 
-   ```bash
-   claude --version && uv --version && pnpm --version && gh --version
-   docker compose up -d && docker compose ps
-   ```
-
-5. A konténerben jelentkezz be a Claude Code-ba. Építsd újra a konténert (**Dev Containers: Rebuild Container**), és ellenőrizd, hogy a bejelentkezés megmaradt. Ha nem, mi hiányzik a beállításból?
-
-## 3. feladat: ugyanaz a feladat két felületen
-
-A feladat: egy `scripts/kornyezet_ellenor.py` szkript, amely kiírja a Python, a Node.js, a uv és a pnpm verzióját, és nem nulla kilépési kóddal áll le, ha valamelyik hiányzik vagy túl régi.
-
-1. **Terminálban** (`claude` a konténer terminálján): kérd meg az ágenst, hogy írja meg a szkriptet és egy hozzá tartozó tesztet, és futtassa le mindkettőt. A változtatásokat a `git diff` kimenetében nézd át.
-2. Állítsd vissza: `git restore . && git clean -fd scripts tests`.
-3. **VS Code-ban** (Claude-panel, *Manual* módban): ugyanez a kérés. Most minden szerkesztést kétoszlopos diffben fogadj el vagy utasíts el, és egy részletről kérdezz a kijelölés segítségével.
+1. Hozz létre egy saját ágat a fő ágról: `git switch -c sajat-03-feluletek`.
+2. **Terminálban** (`claude` a konténer termináljában): kérd meg az ágenst, hogy írja meg a szkriptet és a hozzá tartozó tesztet, és futtassa le mindkettőt. A változtatásokat a `git diff` kimenetében nézd át.
+3. Állítsd vissza a munkakönyvtárat: `git restore . && git clean -fd api/scripts api/tests` – előtte a `git status`-szal nézd meg, mit törölne.
+4. **VS Code-ban** (Claude-panel, *Manual* módban): ugyanez a kérés. Most minden szerkesztést kétoszlopos összevetésben fogadj el vagy utasíts el, és egy részletről kérdezz a kijelölés segítségével.
 
 ::: {.prompt title="A feladat promptja"}
-Írj egy scripts/kornyezet_ellenor.py szkriptet, amely kiírja a Python, a Node.js, a uv és a pnpm verzióját, és 1-es kilépési kóddal áll le, ha valamelyik hiányzik, vagy a Python 3.12-nél, a Node.js 22-nél régebbi. Írj hozzá pytest-tesztet a tests/ mappába, amely a verzióellenőrzés logikáját külső programok hívása nélkül teszteli. Futtasd a tesztet, és mutasd a kimenetét.
+Írj egy api/scripts/kornyezet_ellenor.py szkriptet, amely kiírja a Python, a Node.js, a uv és a pnpm verzióját, és 1-es kilépési kóddal áll le, ha valamelyik hiányzik, vagy a Python 3.12-nél, a Node.js 22-nél régebbi. Írj hozzá pytest-tesztet az api/tests/ mappába, amely a verzióellenőrzés logikáját külső programok hívása nélkül teszteli, és jelöld \@pytest.mark.db_nelkul jelöléssel. Futtasd a tesztet, és mutasd a kimenetét.
 :::
 
-Jegyezd fel a táblázatba a tapasztalataidat:
+Jegyezd fel a tapasztalataidat:
 
 | Szempont | Terminál | VS Code |
 |:--|:--|:--|
@@ -67,28 +42,169 @@ Jegyezd fel a táblázatba a tapasztalataidat:
 | Hol volt könnyebb pontos kontextust adni? | | |
 | Mire használnád a jövőben? | | |
 
-## 4. feladat: CLAUDE.md és közös beállítások
+**Ezt kell látnod:** mindkét felületen ugyanaz az ágens dolgozott, ugyanazt a CLAUDE.md-t olvasta, és a teszt mindkétszer lefutott (`passed`). A különbség a változtatások átnézésének módjában van.
 
-1. Futtasd a `/init` parancsot. Vágd rövidre az eredményt úgy, hogy csak ez maradjon benne: a környezet indítása, a (később bővülő) parancsok, a munkarend és a specifikációs szabály. Cél: 40 sor alatt.
-2. Egészítsd ki a `.claude/settings.json`-t: engedd kérdés nélkül a `uv run pytest`, a `pnpm test` és a `make` parancsokat; tiltsd a `.env` olvasását, a force pusht és a közvetlen feltöltést a fő ágra.
-3. Próbáld ki a tiltást: kérd meg az ágenst, hogy olvassa be a `.env` fájlt. Mit válaszol, és miért nem tudja megkerülni a tiltást a promptban adott engedéllyel?
+::: {.bovito}
+Próbáld ki a harmadik felületet is: az asztali alkalmazás Code fülén (helyi környezet, a projekt mappája) ugyanez a kérés. Ha nem a konténerben dolgozol, a teszt futtatásához a gépeden is kell Python és `uv`; ha ez nincs meg, csak a kódot és az összevetést nézd meg. Egészítsd ki a táblázatot egy harmadik oszloppal.
+:::
+
+## 2. feladat: terminál és ellenőrzés {#sec-labor-03-2}
+
+::: {.feladatfej szakasz="sec-cc-telepites" eredmeny="2"}
+:::
+
+1. A konténer termináljában járd be a projektet: `pwd`, `ls`, `cd api`, `ls tests | head`, `cd ..`. Hol van a munkakönyvtár, és mi a különbség a `cd api/tests` (relatív) és a `cd /workspaces/rendezvenynaptar/api/tests` (abszolút) útvonal között?
+2. Indítsd el az API-t (`make api`), majd nyiss egy **második** terminált, és abban kérdezd le: `curl -s http://localhost:8000/api/health`. Állítsd le az API-t az első terminálban Ctrl+C-vel, és futtasd újra a `curl`-t. Mi változott?
+3. Ellenőrizd a Claude Code-ot: `claude --version`, `claude doctor`, majd egy munkamenetben `/status` és `/help`. Jegyezd fel, mit jelez a `doctor` (frissítés, beállítási fájlok, figyelmeztetések).
+4. Írd be a munkamenetben a `/` jelet, majd a `co` betűket. Mely parancsok maradnak a listában? Nézd meg a [Parancs- és fájlpuska](../fuggelek/parancspuska.qmd) függelékben, melyik mire való.
+
+**Ezt kell látnod:** futó API mellett a `curl` válasza `{"allapot":"rendben",…}`; leállítás után `Connection refused` jellegű hiba (vagy üres válasz és nem nulla kilépési kód). A `/status` a fiókodat és a modellt mutatja.
+
+::: {.prompt title="A doctor kimenetének értelmezése"}
+Ez a claude doctor kimenete: <beillesztve>. Magyarázd el soronként, mit jelent, van-e benne olyan figyelmeztetés, amellyel foglalkoznom kell, és ha igen, mi a legkisebb beavatkozás. Ne futtass semmit.
+:::
+
+::: {.bovito}
+Ha Windows-on dolgozol, próbáld ki ugyanazt a saját gépeden, PowerShellben is: miben tér el a `ls` és a `dir`, a `cat` és a `Get-Content`? Próbáld ki, mi történik, ha PowerShellben a `NAPLO_FORMATUM=json python -c "print(1)"` formát írod, és hogyan kell helyesen (`$env:NAPLO_FORMATUM="json"`, majd külön sorban a parancs). Telepítsd a terminálos Claude Code-ot a saját gépedre is a natív telepítővel, és ellenőrizd ott is a `claude doctor` paranccsal.
+:::
+
+## 3. feladat: VS Code és asztali alkalmazás {#sec-labor-03-3}
+
+::: {.feladatfej szakasz="sec-cc-vscode" eredmeny="3"}
+:::
+
+1. A VS Code-ban azonosítsd a felület részeit: tevékenységsáv, fájlkezelő, szerkesztőterület, panel (terminál, Portok), állapotsor. Mit mutat az állapotsor bal alsó sarka?
+2. Indítsd el az API-t és a felületet (`make api`, második terminálban `make web`). Nézd meg a **Portok** nézetet: milyen portok vannak továbbítva, milyen címkével? Nyisd meg a felületet a böngészőben.
+3. A fájlkezelőben nyisd meg az `api/app/main.py` fájlt, jelölj ki benne néhány sort, és a Claude-panelben kérdezz róla (Alt+K, macOS-en Option+K beszúrja a hivatkozást). Kérj egy olyan választ is, amely a futó API termináljának kimenetére hivatkozik (`@terminal:` és a terminál neve).
+4. A parancspalettán keresd meg és nézd meg (ne futtasd): **Dev Containers: Rebuild Container**. Mikor kell újraépíteni a konténert?
+
+::: {.prompt title="Kérdés kijelölt kódról"}
+\@api/app/main.py#1-40 Mit csinálnak ezek a sorok, és melyik beállítás honnan érkezik (környezeti változó, .env, alapérték)? Fájlhivatkozásokkal válaszolj, és ne módosíts semmit.
+:::
+
+**Ezt kell látnod:** a Portok nézetben az 5173, a 8000 és a 8025 port, címkével; a Claude válasza pontosan a kijelölt sorokra vonatkozik.
+
+::: {.bovito}
+Nyisd meg az asztali alkalmazás Code fülén egy saját, kis mappádat (például egy egyszerű HTML-oldallal), és kérd meg a Claude-ot, hogy indítsa el és mutassa meg az előnézetben. Indíts két párhuzamos munkamenetet ugyanabban a mappában. Mi kell ahhoz, hogy a kettő ne zavarja egymást?
+:::
+
+## 4. feladat: plan mód, CLAUDE.md és tiltó szabály {#sec-labor-03-4}
+
+::: {.feladatfej szakasz="sec-cc-beallitasok" eredmeny="4"}
+:::
+
+1. Válts **Plan** módra (VS Code: a beviteli mező alján; terminál: Shift+Tab), és futtasd az alábbi promptot.
+
+   ::: {.prompt title="Feltérképezés plan módban"}
+   Térképezd fel ezt a projektet: mi a célja, milyen fő részekből áll, hogyan kell elindítani és tesztelni? Fájlhivatkozásokkal válaszolj, és jelöld, amit nem tudtál a kódból megállapítani. Ne módosíts semmit.
+   :::
+
+2. Egy új ágon (`git switch -c sajat-03-claudemd`) nevezd át ideiglenesen a meglévő CLAUDE.md-t (`git mv CLAUDE.md CLAUDE.eredeti.md`), és futtasd a `/init` parancsot. Vágd rövidre az eredményt úgy, hogy csak ez maradjon benne: a környezet indítása, a parancsok, a munkarend és a specifikációs szabály. Cél: 40 sor alatt. Vesd össze az eredetivel: `git diff --no-index CLAUDE.eredeti.md CLAUDE.md`.
+3. Nézd meg a `.claude/settings.json`-t: mely parancsok futhatnak kérdés nélkül, és mi tilos?
+4. Próbáld ki a tiltást: kérd meg az ágenst, hogy olvassa be a `.env` fájlt. Mit válaszol, és miért nem tudja megkerülni a tiltást a promptban adott engedéllyel?
+5. Állítsd vissza az eredeti állapotot: `git switch main && git branch -D sajat-03-claudemd` (előtte a `git status` legyen tiszta, vagy a változtatásaidat dobd el: `git restore --staged . && git restore .`).
 
 ::: {.prompt title="A CLAUDE.md átnézése"}
 Nézd át a CLAUDE.md-t: melyik sora olyan, amelyet a kódból is ki tudnál olvasni, és melyik hiányzik, amelyet nem? Csak a javasolt törléseket és kiegészítéseket sorold fel, a fájlt ne módosítsd.
 :::
 
+**Ezt kell látnod:** plan módban az ágens nem kér engedélyt fájl írására; a `.env` olvasását a Claude Code megtagadja, és az ágens a tiltó szabályra hivatkozik.
+
+::: {.bovito}
+A VS Code-ban plan módban a terv Markdown-dokumentumként nyílik meg: fűzz hozzá két soron belüli megjegyzést, és nézd meg, hogyan változik a terv. Kérd meg az ágenst, hogy a `.env.example` alapján magyarázza el a beállításokat – miért szabad ezt olvasnia, a `.env`-et pedig nem?
+:::
+
+## 5. feladat: saját fejlesztői konténer és a program térképe {#sec-labor-03-5}
+
+::: {.feladatfej szakasz="sec-cc-kornyezet" eredmeny="5"}
+:::
+
+1. Egy külön mappában klónozd újra a mintaprojektet, és válts a kiinduló állapotra, amelyben még nincs fejlesztői konténer:
+
+   ```bash
+   cd ~/projektek
+   git clone https://github.com/ComplexSystemsIntelligence/rendezvenynaptar.git rn-03
+   cd rn-03 && git switch -c sajat-03 m03-kesz^
+   ```
+
+   Nyisd meg a mappát a VS Code-ban (helyben, nem konténerben), és indíts egy Claude Code-munkamenetet plan módban (a saját gépre telepített terminálos változattal vagy az asztali alkalmazással).
+
+2. Készíttesd el a fejlesztői konténert:
+
+   ::: {.prompt title="Fejlesztői konténer készítése (plan mód)"}
+   Készíts fejlesztői konténert ehhez a projekthez. Követelmények: Python 3.12, Node.js 22 pnpm-mel, GitHub CLI, a Claude Code hivatalos Dev Container Feature-je (ghcr.io/anthropics/devcontainer-features/claude-code:1.0), a ~/.claude mappa névvel ellátott kötetben projektenként (${devcontainerId}) a CLAUDE_CONFIG_DIR változóval, nem root felhasználó, és a VS Code-bővítmények: Claude Code, Python, Ruff, ESLint, Prettier, Docker. Kell egy PostgreSQL 17 adatbázis is, csak helyi fejlesztéshez, Docker Compose-zal; a konténerből az adatbázis a localhost:5432 címen legyen elérhető, ugyanúgy, mint helyi telepítésnél. Készíts .gitattributes fájlt is, amely LF-sorvéget ír elő. A gazdagép ~/.ssh mappáját és felhős kulcsait ne csatold. Előbb mutasd a tervet, és indokold a hálózati megoldást; a fájlokat a jóváhagyásom után írd meg.
+   :::
+
+3. Vesd össze az ágens javaslatát a mintamegoldásokkal: `git diff m03-kesz^ m03-kesz -- .devcontainer compose.yaml` (az első változat) és `git show origin/main:.devcontainer/devcontainer.json` (a mai változat). Miben tér el a hálózati megoldás? Melyik mellett döntesz, és miért?
+4. Nyisd meg a mappát konténerben (**Dev Containers: Reopen in Container**), és ellenőrizd:
+
+   ```bash
+   claude --version && uv --version && pnpm --version && gh --version | head -1
+   python -c "import socket; socket.create_connection(('localhost', 5432), 2); print('az adatbázis elérhető')"
+   ```
+
+5. Építsd újra a konténert (**Dev Containers: Rebuild Container**), és ellenőrizd, hogy a Claude Code-bejelentkezés megmaradt.
+6. Rajzold fel (papíron vagy Markdown-táblázatban) a fő ágon futó alkalmazás részeit: melyik program melyik porton figyel, melyik melyikhez kapcsolódik, és milyen sorrendben kell indítani őket. Vesd össze a kézikönyv „Hogyan működik a programod?” ábrájával.
+
+**Ezt kell látnod:** a konténerben minden eszköz a kért változatban fut, az adatbázis elérhető a `localhost:5432` címen, és újraépítés után sem kell újra bejelentkezni.
+
+::: {.bovito}
+Ha macOS-en vagy WSL 2-ben dolgozol a saját gépeden, kapcsold be a sandboxot egy konténeren kívüli munkamenetben (`/sandbox`), és kérd meg az ágenst, hogy töltsön le valamit a hálózatról, illetve írjon a projektmappán kívülre. Mit enged, mit nem, és mit kérdez? Hasonlítsd össze, mit véd a sandbox és mit a konténer (kézikönyv, „Az elszigetelés rétegei” táblázat).
+:::
+
+## Találd meg a hibát {#sec-labor-03-hiba}
+
+::: {.hibakereso}
+Egy csapattárs ezzel a fejlesztői konténerrel dolgozik. A `.env` fájlban `DATABASE_URL=postgresql+psycopg://rendezveny:fejlesztoi-jelszo@localhost:5432/rendezveny` áll, a konténer termináljában a `make db` hibátlanul elindítja az adatbázist (a `docker compose ps` futó `db` szolgáltatást mutat), a `make migracio` viszont ezzel áll le: `connection refused`. A csapattárs megkérte az ágenst, hogy javítsa ki, és az ágens a `.env`-ben a jelszót írta át.
+
+```json
+{
+  "name": "rendezvenynaptar",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+  },
+  "remoteUser": "vscode",
+  "forwardPorts": [8000, 5173]
+}
+```
+
+Mi a hiba oka? Miért nem segít a jelszó átírása? Hogyan javítanád, és mit kellett volna az ágenstől kérni a javítás előtt?
+:::
+
+::: {.megoldas}
+A `docker-outside-of-docker` összetevővel a konténerből kiadott `docker compose up` a **gazdagép** Dockerét használja: az adatbázis egy külön konténerben indul, és a gazdagép 5432-es portján érhető el. A fejlesztői konténerben viszont a `localhost` magát a fejlesztői konténert jelenti, ahol nem fut adatbázis – innen a `connection refused`. A jelszó nem lehet az ok: rossz jelszónál hitelesítési hibát kapnánk, nem elutasított kapcsolatot. Javítás: a fejlesztői konténer kerüljön a Compose-projektbe (`dockerComposeFile` és `service`), és az adatbázis hálózati névterében fusson (`network_mode: service:db`), így a `localhost:5432` az adatbázis – a mintaprojekt fő ága ezt teszi; másik lehetőség a `host.docker.internal` cím használata. Az ágenstől előbb az ok megnevezését és ellenőrzését kellett volna kérni (például: „mondd meg, mi a `connection refused` oka, és hogyan ellenőrizzük, mielőtt bármit módosítasz”), nem azonnali javítást. A hiányzó `forwardPorts`-elemek (8025) és a `.gitattributes` hiánya további, kisebb hibák.
+:::
+
+## Összegző feladat {#sec-labor-03-osszegzo}
+
+Írj egy legfeljebb egyoldalas „Első nap a projektben” útmutatót egy új csapattársnak, a saját tapasztalataid alapján: melyik utat válassza, milyen sorrendben indítsa a programot, mit lát a siker esetén, mi a három leggyakoribb hiba és a teendő, melyik felületet mire használja, és mi az, amit az ágens nem tehet meg a projektben (és miért). Kérd meg az ágenst, hogy nézze át, és keressen benne pontatlanságot a projekt fájljai alapján – a javításokról te döntesz.
+
+::: {.prompt title="Az útmutató átnézése"}
+\@docs/elso-nap.md Nézd át ezt az útmutatót a projekt Makefile-ja, .devcontainer beállítása, CLAUDE.md-je és .claude/settings.json-ja alapján. Sorold fel, melyik állítás pontatlan vagy hiányos, fájlhivatkozással; a fájlt ne módosítsd.
+:::
+
+::: {.naplo}
+- Melyik lépésnél akadtál el a környezet beállításakor, és mi segített?
+- Melyik felületet választanád a napi munkához, és miért?
+:::
+
 ## Ellenőrző szempontok
 
-A jó megoldásban a konténer újraépítése után is minden eszköz és a bejelentkezés is működik; a gazdagép titkai nincsenek csatolva; a CLAUDE.md rövid, és csak a kódból nem kiolvasható tudást tartalmazza; a tiltó szabályok a `.claude/settings.json`-ban vannak, nem a CLAUDE.md-ben; a 3. feladat táblázata megindokolt választást tartalmaz a két felület között.
+A jó megoldásban: az 1. feladat táblázata megindokolt választást tartalmaz a felületek között; a terminálban magabiztosan váltasz mappát és állítasz le futó programot; a Portok nézetben azonosítod a program részeit; a CLAUDE.md rövid, és csak a kódból nem kiolvasható tudást tartalmazza; a tiltó szabályok a `.claude/settings.json`-ban vannak, nem a CLAUDE.md-ben; a saját fejlesztői konténerből az adatbázis elérhető, a bejelentkezés újraépítés után is megmarad, és a gazdagép titkai nincsenek csatolva; a program térképe minden részt, portot és az indítási sorrendet tartalmazza.
 
 ::: {.onell}
 1. Miért nem marad meg a bejelentkezés a konténer újraépítése után, ha nincs kötet és `CLAUDE_CONFIG_DIR`?
 2. Mi történik, ha a projekt beállításaiban `"defaultMode": "bypassPermissions"` áll?
 3. Mikor érdemes a terminált választani a VS Code-bővítmény helyett?
+4. Miért nem elég a konténerben a `localhost`-ra hivatkozni, ha az adatbázis a gazdagép Dockerében, külön hálózaton fut?
 
 ::: {.megoldas}
-1. A Claude Code a hitelesítést és a beállításokat a `~/.claude` mappában és a `~/.claude.json` fájlban tárolja; a konténer saját mappája újraépítéskor elvész. A kötet és a `CLAUDE_CONFIG_DIR` együtt tartja meg mindkettőt.
-2. A Claude Code figyelmen kívül hagyja: egy tároló nem kapcsolhatja ki a felhasználó helyett a jóváhagyásokat.
-3. Automatizáláshoz, szkripteléshez (`claude -p`), szerveren vagy CI-ben, és amikor a terminál összes parancsára szükség van.
+1. A Claude Code a hitelesítést és a beállításokat a `~/.claude` mappában és a `~/.claude.json` fájlban tárolja; a konténer saját mappája újraépítéskor elvész. A kötet és a `CLAUDE_CONFIG_DIR` együtt tartja meg mindkettőt [@anthropic2026devcontainer].
+2. A beállítás nem lép életbe: egy projekt nem kapcsolhatja ki a felhasználó helyett a jóváhagyásokat, és ha más beállítás nem ad meg kezdő módot, a munkamenet kézi módban indul [@anthropic2026permissions].
+3. Automatizáláshoz és szkripteléshez (`claude -p`), szerveren, és amikor a terminál összes parancsára szükség van.
+4. Mert a konténerben a `localhost` magát a konténert jelenti; a külön hálózaton futó adatbázis vagy a közös hálózati névtérrel, vagy a gazdagép címén (`host.docker.internal`) érhető el.
 :::
 :::

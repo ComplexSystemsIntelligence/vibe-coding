@@ -2,32 +2,36 @@
 \usepackage{peabra}
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm,
-  f/.style={doboz=19.5mm, font=\scriptsize, minimum height=21mm, inner sep=2.5pt},
-  fz/.style={font=\scriptsize\bfseries, text=peKek},
-  fej/.style={font=\tiny, text=peSzurke, align=center, text width=21mm},
-  j/.style={circle, fill=peZold, text=white, font=\tiny\bfseries, minimum size=6mm, inner sep=0}]
-  \foreach \i/\n/\fa/\t/\ch in {
-    0/a/F0/{\textbf{Alapozás}\\környezet,\\CLAUDE.md,\\git, sablonok}/{2., 3., 5. fejezet},
-    1/b/F1/{\textbf{SPEC.md}\\mit és miért;\\kockázati osztály,\\REQ, elfogadás}/{6. fejezet},
-    2/c/F2/{\textbf{PLAN.md}\\hogyan; ADR,\\API-szerződés,\\feladatlista}/{7. fejezet},
-    3/d/F3/{\textbf{Megvalósítás}\\tesztekkel, kis\\lépésekben, új\\munkamenetben}/{8--11., 12. fejezet},
-    4/e/F4/{\textbf{Független\\átnézés}\\friss ágens és\\ember, a SPEC ellen}/{13. fejezet},
-    5/g/F5/{\textbf{CI-kapu}\\pull request;\\zöld nélkül nincs\\összefésülés}/{5., 14. fejezet},
-    6/h/F6/{\textbf{Kiadás}\\ember hozza létre;\\verzió, jegyzet,\\visszaállítás}/{14--15. fejezet},
-    7/k/F7/{\textbf{Üzemeltetés,\\tanulás}\\megfigyelés,\\incidens, mérés}/{15--17. fejezet}} {
-    \node[f] (\n) at ({\i*2.45},0) {\t};
-    \node[fz, anchor=south] at ($(\n.north)+(0,0.08)$) {\fa};
+  f/.style={doboz=20.5mm, font=\scriptsize, minimum height=25mm, inner sep=2.5pt},
+  fd/.style={f, draw=peZold, fill=peZoldH},
+  sz/.style={font=\scriptsize\bfseries, text=white, circle, fill=peKek, minimum size=5mm, inner sep=0},
+  cimke/.style={font=\tiny, text=peSzurke},
+  fej/.style={font=\tiny, text=peSotet, align=center, text width=22mm},
+  j/.style={circle, fill=peZold, minimum size=2.6mm, inner sep=0}]
+  \foreach \i/\n/\st/\t/\ch/\cm in {
+    0/a/f/{\textbf{Megfogalmazzuk,}\\\textbf{mit akarunk}\\[2pt]cél, elvárt\\viselkedés,\\elfogadási feltétel}/{6. fejezet}/{F1},
+    1/b/fd/{\textbf{Jóváhagyjuk}\\[2pt]a megrendelő\\dönt a nyitott\\kérdésekről}/{6. fejezet}/{J1},
+    2/c/f/{\textbf{Megtervezzük}\\[2pt]felépítés,\\felületek, a döntések\\indoklása}/{7. fejezet}/{F2 · J2},
+    3/d/f/{\textbf{Megírjuk és}\\\textbf{teszteljük}\\[2pt]kis lépésekben,\\minden lépés után\\ellenőrizve}/{8--12. fejezet}/{F3 · J3},
+    4/e/f/{\textbf{Más is átnézi}\\[2pt]friss szemű ember\\és ágens; automatikus\\ellenőrzés}/{5., 13., 14. fejezet}/{F4--F5 · J4},
+    5/g/fd/{\textbf{Kiadjuk}\\[2pt]ember dönt;\\változatszám,\\visszaállítási terv}/{14--15. fejezet}/{F6 · J5},
+    6/h/f/{\textbf{Üzemeltetjük}\\\textbf{és tanulunk}\\[2pt]megfigyelés,\\hibakezelés, mérés}/{15--17. fejezet}/{F7}} {
+    \node[\st] (\n) at ({\i*2.5},0) {\t};
+    \node[sz] at ($(\n.north west)+(0.25,0.32)$) {\the\numexpr\i+1\relax};
+    \node[cimke, anchor=east] at ($(\n.north east)+(0,0.32)$) {\cm};
     \node[fej, anchor=north] at ($(\n.south)+(0,-0.08)$) {\ch};
   }
-  \foreach \a/\b in {a/b,b/c,c/d,d/e,e/g,g/h,h/k} \draw[nyil] (\a) -- (\b);
-  % jóváhagyási pontok
-  \foreach \n/\jl in {b/J1,c/J2,d/J3,e/J4,h/J5}
-    \node[j] at ($(\n.north east)+(-0.08,-0.05)$) {\jl};
-  % visszacsatolás
-  \draw[nyil, szaggatott, draw=peKiemel] (k.south) ++(0,-0.6) -- ++(0,-0.5) -| node[pos=0.25, below, font=\scriptsize, text=peKiemel, align=center]
-    {visszacsatolás: a hibából szabály a CLAUDE.md-be, skill, hook vagy új teszt lesz;\\ha a specifikáció nem tartható, a SPEC.md módosul, és újra jóváhagyják} ($(b.south)+(0,-0.6)$);
+  \foreach \a/\b in {a/b,b/c,c/d,d/e,e/g,g/h} \draw[nyil] (\a) -- (\b);
+  % ahol ember dönt
+  \foreach \n in {b,c,d,e,g} \node[j] at ($(\n.south east)+(-0.18,0.18)$) {};
+  % visszacsatolás felül
+  \draw[nyil, szaggatott, draw=peKiemel] ($(h.north)+(0,0.62)$) -- ++(0,0.45) -| node[pos=0.25, above, font=\scriptsize, text=peKiemel]
+    {a tapasztalatból szabály, teszt vagy új követelmény lesz; ha a leírás nem tartható, módosítjuk, és újra jóváhagyjuk} ($(a.north)+(0,0.62)$);
+  % alapok
+  \node[szurkedoboz=163mm, minimum height=9mm, font=\scriptsize, align=center] (alap) at (7.5,-2.55)
+    {\textbf{Alapok minden lépéshez} \textcolor{peSzurke}{(F0)}: a modell és a prompt működése (2.), az eszköz és a fejlesztői környezet (3.),\\a munka rendje és a jóváhagyások (4.), a változtatások nyilvántartása, a verziókezelés (5. fejezet)};
   % jelmagyarázat
-  \node[j] (jm) at (-0.6,-3.85) {J};
-  \node[felirat, anchor=west, align=left] at (-0.25,-3.85) {Az ágens minden fázisban javasol, ír, futtat és ellenőriz; a zöld pontokon ember dönt:\\J1 termékgazda (SPEC), J2 vezető fejlesztő (terv), J3 fejlesztő (commit), J4 átnéző (pull request), J5 kiadásért felelős (kiadás)};
+  \node[j] at (-0.8,-3.45) {};
+  \node[felirat, anchor=west, align=left] at (-0.6,-3.45) {a zöld ponton ember dönt; a szürke címkék a 4. fejezet rövid jelölései (fázisok: F, jóváhagyások: J)};
 \end{tikzpicture}
 \end{document}

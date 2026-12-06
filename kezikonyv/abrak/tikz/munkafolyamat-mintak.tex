@@ -1,0 +1,61 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  h/.style={doboz=18mm, font=\scriptsize, minimum height=7mm, inner sep=1pt},
+  hk/.style={kiemeltdoboz=18mm, font=\scriptsize, minimum height=7mm, inner sep=1pt},
+  hz/.style={zolddoboz=18mm, font=\scriptsize, minimum height=7mm, inner sep=1pt},
+  be/.style={szurkedoboz=9mm, font=\scriptsize, minimum height=7mm, inner sep=1pt},
+  t/.style={font=\small\bfseries, text=peSotet, anchor=west},
+  m/.style={font=\scriptsize, text=peSzurke, anchor=west, align=left}]
+  % 1 láncolás
+  \node[t] at (-0.6,0.90) {1 Láncolás};
+  \node[be] (a0) at (0.0,0.00) {be};
+  \node[h] (a1) at (2.0,0.00) {hívás 1};
+  \node[hz] (a2) at (4.2,0.00) {ellenőrzés};
+  \node[h] (a3) at (6.4,0.00) {hívás 2};
+  \node[be] (a4) at (8.2,0.00) {ki};
+  \draw[nyil] (a0)--(a1); \draw[nyil] (a1)--(a2); \draw[nyil] (a2)--(a3); \draw[nyil] (a3)--(a4);
+  \node[m] at (9.2,0.00) {rögzített lépéssor; minden köztes eredmény\\megnézhető, a hibás lépés külön javítható};
+  % 2 útválasztás
+  \node[t] at (-0.6,-1.15) {2 Útválasztás};
+  \node[be] (b0) at (0.0,-2.90) {be};
+  \node[hk] (b1) at (1.9,-2.90) {osztályozó};
+  \node[h] (b2) at (4.6,-2.05) {A típus};
+  \node[h] (b3) at (4.6,-2.90) {B típus};
+  \node[h] (b4) at (4.6,-3.75) {C típus};
+  \node[be] (b5) at (7.0,-2.90) {ki};
+  \draw[nyil] (b0)--(b1); \foreach \x in {2,3,4} { \draw[nyil] (b1.east) -- (b\x.west); \draw[nyil] (b\x.east) -- (b5.west); }
+  \node[m] at (9.2,-2.90) {a bemenetet előbb besoroljuk, majd a hozzá\\illő promptra vagy modellre irányítjuk};
+  % 3 párhuzamosítás
+  \node[t] at (-0.6,-4.65) {3 Párhuzamosítás};
+  \node[be] (c0) at (0.0,-6.40) {be};
+  \node[h] (c1) at (2.3,-5.55) {részfeladat};
+  \node[h] (c2) at (2.3,-6.40) {részfeladat};
+  \node[h] (c3) at (2.3,-7.25) {részfeladat};
+  \node[hk] (c4) at (4.8,-6.40) {összesítés};
+  \node[be] (c5) at (7.0,-6.40) {ki};
+  \foreach \x in {1,2,3} { \draw[nyil] (c0.east) -- (c\x.west); \draw[nyil] (c\x.east) -- (c4.west); } \draw[nyil] (c4)--(c5);
+  \node[m] at (9.2,-6.40) {független részek egyszerre, vagy ugyanaz többször,\\és a válaszok szavazással összevetve};
+  % 4 szervező–végrehajtó
+  \node[t] at (-0.6,-8.35) {4 Szervező--végrehajtó};
+  \node[be] (d0) at (0.0,-10.10) {be};
+  \node[hk] (d1) at (2.0,-10.10) {szervező};
+  \node[h] (d2) at (4.6,-9.25) {végrehajtó};
+  \node[h] (d3) at (4.6,-10.10) {végrehajtó};
+  \node[h] (d4) at (4.6,-10.95) {\dots};
+  \node[hk] (d5) at (7.0,-10.10) {szintézis};
+  \foreach \x in {2,3,4} { \draw[nyil] (d1.east) -- (d\x.west); \draw[nyil] (d\x.east) -- (d5.west); } \draw[nyil] (d0)--(d1);
+  \node[m] at (9.2,-10.10) {a részfeladatokat menet közben a szervező\\határozza meg, ezért előre nem ismertek};
+  % 5 értékelő–javító
+  \node[t] at (-0.6,-11.85) {5 Értékelő--javító};
+  \node[be] (e0) at (0.0,-12.80) {be};
+  \node[h] (e1) at (2.2,-12.80) {készítő};
+  \node[hz] (e2) at (4.8,-12.80) {értékelő};
+  \node[be] (e3) at (7.0,-12.80) {ki};
+  \draw[nyil] (e0)--(e1); \draw[nyil] (e1)--(e2); \draw[nyil] (e2)-- node[font=\scriptsize, text=peSzurke, above] {jó} (e3);
+  \draw[nyil] (e2.south) -- ++(0,-0.45) -| node[font=\scriptsize, text=peSzurke, pos=0.25, below] {visszajelzés} (e1.south);
+  \node[m] at (9.2,-12.80) {akkor éri meg, ha világos értékelési\\szempontok vannak};
+  \node[felirat, anchor=west] at (-0.6,-14.70) {Kezdd a legegyszerűbbel: egyetlen jól megírt prompttal, és csak akkor lépj tovább, ha mérhetően kell.};
+\end{tikzpicture}
+\end{document}

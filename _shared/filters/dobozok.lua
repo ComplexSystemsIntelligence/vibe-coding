@@ -27,10 +27,25 @@ local alapcim = {
   forras = "Továbbolvasás",
   labor = "Gyakorlat",
   baleset = "Esettanulmány egy balesetből",
+  -- mikrotanulási elemek (a tartalmat a tanulas.lua tölti ki)
+  nyito = "Egy eset a gyakorlatból",
+  egysegcel = "Egységcél",
+  mittudsz = "Mit tudsz már?",
+  ellenorizd = "Ellenőrizd magad",
+  ismetles = "Ismétlés a korábbi fejezetekből",
+  probald = "Próbáld ki",
+  utvonal = "Tanulói útvonal",
+  feladatfej = "A feladat helye a könyvben",
+  bovito = "Bővítő feladat",
+  hibakereso = "Találd meg a hibát",
+  naplo = "Tanulási napló",
+  ellenorzolista = "Ellenőrzőlista",
 }
 
 local sorrend = { "cel", "fogalom", "eset", "pelda", "kitekintes", "hiba", "onell",
-  "projekt", "prompt", "osszefoglalo", "forras", "labor", "baleset" }
+  "projekt", "prompt", "osszefoglalo", "forras", "labor", "baleset",
+  "nyito", "egysegcel", "mittudsz", "ellenorizd", "ismetles", "probald", "utvonal",
+  "feladatfej", "bovito", "hibakereso", "naplo", "ellenorzolista" }
 
 local function latex_escape(s)
   s = s:gsub("\\", "\\textbackslash{}")
@@ -78,6 +93,9 @@ function Div(el)
     if el.classes:includes(tipus) then
       local cim = alapcim[tipus]
       local title = el.attributes["title"] or cim
+      if tipus == "nyito" and el.attributes["title"] then
+        title = cim .. " – " .. el.attributes["title"]
+      end
       local eset = el.attributes["eset"]
       local kulcs = tipus
       if tipus == "eset" and eset then
@@ -93,12 +111,13 @@ function Div(el)
           Image = function(i) i.attributes["fig-pos"] = "H"; return i end })
         local b = { pandoc.RawBlock("latex",
           "\\begin{pedoboz}{" .. kulcs .. "}{" .. latex_escape(title) .. "}\\pefigurahelyben") }
+        if tipus == "nyito" then table.insert(b, pandoc.RawBlock("latex", "\\itshape")) end
         for _, x in ipairs(tartalom) do table.insert(b, x) end
         table.insert(b, pandoc.RawBlock("latex", "\\end{pedoboz}"))
         return b
       elseif is_html() then
         local b = { pandoc.RawBlock("html",
-          '<div class="doboz doboz-' .. kulcs .. '"><div class="doboz-cim">' ..
+          '<div class="doboz doboz-' .. kulcs .. '"' .. (el.identifier ~= "" and (' id="' .. el.identifier .. '"') or "") .. '><div class="doboz-cim">' ..
           html_escape(title) .. '</div><div class="doboz-tartalom">') }
         for _, x in ipairs(tartalom) do table.insert(b, x) end
         table.insert(b, pandoc.RawBlock("html", "</div></div>"))

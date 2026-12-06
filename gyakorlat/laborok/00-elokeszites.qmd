@@ -1,0 +1,361 @@
+# A gép előkészítése {#sec-labor-00 .unnumbered}
+
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- kiválasztani a saját helyzetedhez illő utat (csak böngésző és asztali alkalmazás, fejlesztői konténer vagy helyi telepítés);
+- Windows-on vagy macOS-en telepíteni és beállítani a Gitet, a Visual Studio Code-ot a szükséges bővítményekkel és a Docker Desktopot;
+- a mintaprojektet klónozni, fejlesztői konténerben megnyitni, és a konténerben bejelentkezni a Claude Code-ba;
+- a mintaprojektet a helyes sorrendben elindítani, a böngészőben megnyitni, a teszteket lefuttatni és a munka végén leállítani;
+- egy első, semmit nem módosító Claude Code-munkamenetet vezetni plan módban (olvasó, tervező mód; kézikönyv, 3. fejezet).
+:::
+
+**Háttér:** [a kézikönyv 3. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/03-claude-code.html) (a terminál alapjai, a VS Code, a fejlesztői konténer és a program részei). **Kiindulás:** a mintaprojekt fő ága (`main`). **Hibaelhárítás:** a [Ha elakadsz](../fuggelek/ha-elakadsz.qmd) függelék. **Parancsok:** a [Parancs- és fájlpuska](../fuggelek/parancspuska.qmd) függelék.
+
+Ez a gyakorlat egyszer kell: a végére a géped készen áll a könyv minden további gyakorlatára. Minden lépés után leírjuk, mit kell látnod, és mit tegyél, ha nem ezt látod. Ha elakadsz, ne lépj tovább: a későbbi lépések mind az előzőkre épülnek.
+
+## Három út – melyiket válaszd? {#sec-labor-00-utak}
+
+| Út | Mire elég? | Mi kell hozzá? | Kinek ajánljuk? |
+|:--|:--|:--|:--|
+| **A. Csak böngésző és asztali alkalmazás** | az 1. és a 2. gyakorlat; a mintaprojekt futtatása nem | böngésző, Claude-fiók; ha kell, a Claude asztali alkalmazása | aki most ismerkedik, vagy még nem tud telepíteni |
+| **B. VS Code + fejlesztői konténer (ajánlott)** | a könyv minden gyakorlata, Windows-on is | Git, Visual Studio Code, Docker Desktop, Claude-fiók, GitHub-fiók | mindenkinek, aki a 3. gyakorlattól tovább halad |
+| **C. Helyi telepítés** | minden gyakorlat, konténer nélkül | a B. út eszközei, és Python 3.12 + uv, Node.js 22 + pnpm, make; Windows-on WSL 2 | haladóknak, akik a saját gépükön szeretnék kezelni az eszközöket |
+
+: A három út összevetése {#tbl-utak}
+
+A **B. út** az ajánlott: csak három programot telepítesz (Git, VS Code, Docker Desktop), minden más – Python, Node.js, a csomagkezelők, a GitHub parancssori eszköze és a Claude Code – a fejlesztői konténerben van, mindenkinél ugyanabban a változatban. A gyakorlat nagy része ezt az utat írja le lépésenként ([-@fig-labor00]. ábra); az A. és a C. utat a végén röviden.
+
+![A B. út lépései. Az első sor egyszer kell egy gépen, a második projektenként, a harmadik az első munka. Ha egy lépés után nem azt látod, amit a leírás mond, a lépés „Ha nem ezt látod” pontja, utána a Ha elakadsz függelék segít.](../abrak/gen/labor00-folyamat.svg){#fig-labor00 width=100%}
+
+**Parancsok a leírásban.** A `bash` jelű blokk macOS-en, Linuxon, a WSL-ben és a fejlesztői konténerben futtatandó, a `powershell` jelű a Windows PowerShellben. A konténerben mindig bash fut.
+
+## 1. lépés: fiókok {#sec-labor-00-1}
+
+1. **Claude-fiók.** Hozz létre fiókot a <https://claude.ai> oldalon. A Claude Code használatához fizetős csomag (Pro, Max, Ultra, Team vagy Enterprise) vagy Console-fiók kell; az ingyenes csomag nem tartalmazza [@anthropic2026setup]. [Állapot: 2026. december]{.allapot} Ha a kurzusod intézményi hozzáférést ad, azt használd.
+2. **GitHub-fiók.** Hozz létre fiókot a <https://github.com> oldalon. A mintaprojekt nyilvános, a klónozásához még nem kell bejelentkezni; a saját tárolóhoz és a pull requestekhez (5. gyakorlat) viszont kell.
+
+**Ezt kell látnod:** mindkét oldalon be vagy jelentkezve; a claude.ai beállításaiban látod a csomagod nevét.
+
+**Ha nem ezt látod:** ha a Claude Code később arra kér, hogy válts magasabb csomagra, a fiókod ingyenes csomagban van. A bejelentkezési gondokat lásd: [Ha elakadsz: bejelentkezés](../fuggelek/ha-elakadsz.qmd#sec-elakadsz-bejelentkezes).
+
+## 2. lépés: a terminál megnyitása {#sec-labor-00-2}
+
+A terminál alapjait (munkakönyvtár, útvonal, `cd`, Ctrl+C) a kézikönyv 3. fejezete írja le. Most csak nyisd meg, és próbálj ki két parancsot.
+
+**macOS:** Cmd+Szóköz, írd be: `Terminal`, majd Enter [@anthropic03terminalguide].
+
+<!-- KEPERNYOKEP: macos/terminal-elso.png – a Terminál ablaka a pwd és az ls parancs kimenetével -->
+
+**Windows:** Win+X, majd **Terminal** vagy **Windows PowerShell**. A sor elején `PS C:\Users\Név>` áll; ha a `PS` hiányzik, a régi parancssorban (CMD) vagy, ilyenkor nyiss PowerShellt [@anthropic03terminalguide].
+
+<!-- KEPERNYOKEP: windows/powershell-elso.png – a PowerShell ablaka a PS előtaggal, a pwd és a dir parancs kimenetével -->
+
+Futtasd mindkét rendszeren:
+
+```bash
+pwd
+ls
+```
+
+**Ezt kell látnod:** a `pwd` a saját mappád útvonalát írja ki (macOS: `/Users/<név>`, Windows: `C:\Users\<név>`), az `ls` a benne lévő mappákat (Asztal, Dokumentumok, Letöltések…).
+
+**Ha nem ezt látod:** ha Windows-on hibaüzenetet kapsz, valószínűleg CMD-ben vagy; zárd be, és nyiss PowerShellt a Win+X menüből.
+
+## 3. lépés: a Git telepítése és beállítása {#sec-labor-00-3}
+
+A Git a verziókezelő: ezzel töltöd le (klónozod) a mintaprojektet, és ezzel rögzíted a változtatásaidat. Fogalmait az 5. fejezet vezeti be; most csak telepítjük és beállítjuk.
+
+### macOS {.unnumbered}
+
+A Git az Apple parancssori fejlesztői eszközeivel érkezik. A Terminálban [@git03mac]:
+
+```bash
+xcode-select --install
+```
+
+A felugró ablakban válaszd a telepítést. Ha Homebrew-t használsz, a `brew install git` is megfelel [@git03mac].
+
+<!-- KEPERNYOKEP: macos/xcode-select.png – a parancssori eszközök telepítését felajánló ablak -->
+
+### Windows {.unnumbered}
+
+Windows-on két helyre telepítjük a Gitet, mert a projektet a Windows Linux-alrendszerében (WSL) fogod tárolni (lásd az 5. lépést). Most a Windows-os változat jön: töltsd le a Git for Windows telepítőjét a <https://git-scm.com/install/windows> oldalról (x64 vagy ARM64 gépedtől függően), és futtasd [@git03windows]. A telepítő kérdéseinél hagyd az alapértelmezést; a PATH beállításánál a javasolt lehetőség maradjon kijelölve [@anthropic03terminalguide]. A WSL-be telepített Ubuntu a Gitet eleve tartalmazza.
+
+<!-- KEPERNYOKEP: windows/git-telepito-path.png – a Git for Windows telepítőjének „Adjusting your PATH environment” lapja a javasolt lehetőséggel -->
+
+### Beállítás (mindkét rendszeren) {.unnumbered}
+
+Nyiss **új** terminált, és add meg a nevedet és az e-mail-címedet; ezek kerülnek minden commitodba. Az e-mail legyen ugyanaz, mint a GitHub-fiókodé.
+
+```bash
+git --version
+git config --global user.name "Kovács Anna"
+git config --global user.email "anna.kovacs@example.com"
+git config --global init.defaultBranch main
+```
+
+**Windows-on** állítsd be a sorvégeket is. A Windows a sorok végét más jellel jelöli (CRLF), mint a Linux (LF); ha a projekt szkriptjei CRLF-fel kerülnek a Linuxon futó konténerbe, elhalhatnak. A beállítás azt kéri, hogy a Git a tárolóba mindig LF-et írjon [@vscode03tips]:
+
+```powershell
+git config --global core.autocrlf input
+```
+
+(A mintaprojekt `.gitattributes` fájlja ettől függetlenül is LF-et ír elő.)
+
+**Ezt kell látnod:** a `git --version` egy verziószámot ír ki (például `git version 2.56.1`) [@git03windows]; a `git config --global --list` kimenetében szerepel a neved és az e-mail-címed.
+
+**Ha nem ezt látod:** ha a `git` parancsot a terminál nem ismeri, nyiss új terminált – a telepítés után nyitott ablak ismeri csak az új programot. Lásd: [Ha elakadsz: a parancs nem található](../fuggelek/ha-elakadsz.qmd#sec-elakadsz-parancs).
+
+## 4. lépés: Visual Studio Code és bővítmények {#sec-labor-00-4}
+
+1. Töltsd le és telepítsd a VS Code-ot a <https://code.visualstudio.com> oldalról.
+   - **macOS:** nyisd meg a letöltött fájlt, és húzd a Visual Studio Code-ot az Alkalmazások (Applications) mappába.
+   - **Windows:** a felhasználói telepítő (*User setup*) nem kér rendszergazdai jogot; a telepítő a VS Code-ot a `PATH`-hoz adja, ezért utána új terminált kell nyitni [@vscode03windows].
+2. Indítsd el a VS Code-ot, nyisd meg a bővítmények nézetét (Windows: Ctrl+Shift+X, macOS: Cmd+Shift+X), és telepítsd:
+   - **Dev Containers** (Microsoft) – a fejlesztői konténerhez [@vscode03containers];
+   - **Claude Code** (Anthropic, `anthropic.claude-code`) [@anthropic2026vscode];
+   - **Windows-on** még: **WSL** (Microsoft) – a WSL-ben tárolt projekt megnyitásához [@vscode03wsl].
+
+<!-- KEPERNYOKEP: macos/vscode-bovitmenyek.png – a bővítmények nézete, a Dev Containers és a Claude Code telepítve -->
+<!-- KEPERNYOKEP: windows/vscode-bovitmenyek.png – a bővítmények nézete, a Dev Containers, a WSL és a Claude Code telepítve -->
+
+**Ezt kell látnod:** a bővítmények nézetében a „Telepítve” (*Installed*) csoportban ott van a Dev Containers és a Claude Code (Windows-on a WSL is); a bal oldali tevékenységsávon megjelent a távoli kapcsolatok ikonja.
+
+**Ha nem ezt látod:** ha a bővítmény telepítése hálózati hibával leáll, nézd meg a [proxyról szóló pontot](../fuggelek/ha-elakadsz.qmd#sec-elakadsz-proxy).
+
+## 5. lépés: Docker Desktop {#sec-labor-00-5}
+
+A Docker futtatja a konténereket: a fejlesztői konténert, az adatbázist és a levélfogót. Kisvállalkozásoknak, személyes és oktatási célra, valamint nem kereskedelmi nyílt forrású projekthez ingyenes [@docker03windows]. [Állapot: 2026. december]{.allapot}
+
+### macOS {.unnumbered}
+
+1. Nézd meg, milyen chip van a gépedben: Apple menü → **A Mac névjegye** (About This Mac). „Apple M…” jelzés esetén Apple silicon, „Intel” esetén Intel processzor.
+2. A <https://docs.docker.com/desktop/setup/install/mac-install/> oldalon töltsd le a chipnek megfelelő változatot, nyisd meg a `Docker.dmg` fájlt, és húzd a Docker ikont az Alkalmazások mappába [@docker03mac].
+3. Indítsd el a Dockert az Alkalmazások mappából, és fogadd el a felhasználási feltételeket; elfogadás nélkül a Docker Desktop nem indul [@docker03mac].
+
+A Docker Desktop a macOS aktuális és két korábbi főváltozatát támogatja, és legalább 4 GB memóriát igényel [@docker03mac].
+
+<!-- KEPERNYOKEP: macos/docker-desktop-fut.png – a Docker Desktop főablaka, a bal alsó sarokban a futó motor jelzésével -->
+
+### Windows {.unnumbered}
+
+A Docker Desktop Windows-on a WSL 2-t (a Windows beépített Linux-alrendszerét) használja. Követelmények: 64 bites Windows 11 (23H2 vagy újabb) vagy Windows 10 (22H2), legalább 8 GB memória, és a BIOS/UEFI-ben bekapcsolt hardveres virtualizáció [@docker03windows]. [Állapot: 2026. december]{.allapot}
+
+1. **WSL 2 telepítése.** Nyiss PowerShellt **rendszergazdaként** (jobb kattintás → Futtatás rendszergazdaként), és futtasd [@microsoft03wsl]:
+
+   ```powershell
+   wsl --install
+   ```
+
+   Utána indítsd újra a gépet. A parancs alapértelmezés szerint az Ubuntu Linuxot telepíti, WSL 2-es módban [@microsoft03wsl]. Az első indításkor az Ubuntu felhasználónevet és jelszót kér: ez a Linux saját fiókja, jegyezd meg.
+2. **Ellenőrzés.** Új PowerShellben:
+
+   ```powershell
+   wsl --list --verbose
+   ```
+
+   Az Ubuntu sorában a `VERSION` oszlopban `2` áll [@microsoft03wsl].
+3. **Docker Desktop.** Töltsd le a telepítőt a <https://docs.docker.com/desktop/setup/install/windows-install/> oldalról, futtasd, és a beállítások lapján hagyd kijelölve a **Use WSL 2 instead of Hyper-V** lehetőséget [@docker03windows]. A végén indítsd el a Docker Desktopot, és fogadd el a feltételeket.
+4. **WSL-integráció.** A Docker Desktopban: **Settings → Resources → WSL Integration**; az alapértelmezett disztribúcióra (Ubuntu) az integráció be van kapcsolva, ha nem, kapcsold be, majd **Apply** [@docker03wsl].
+
+<!-- KEPERNYOKEP: windows/docker-wsl-integracio.png – a Docker Desktop Settings → Resources → WSL Integration lapja, az Ubuntu bekapcsolva -->
+
+### Ellenőrzés (mindkét rendszeren) {.unnumbered}
+
+Új terminálban (Windows-on az **Ubuntu** terminálban – Start menü → Ubuntu):
+
+```bash
+docker --version
+docker run --rm hello-world
+```
+
+**Ezt kell látnod:** a verziószám után a `hello-world` próbakonténer kiírja: „Hello from Docker!”. A Docker Desktop ablakában a motor futó állapotot jelez.
+
+**Ha nem ezt látod:** „Cannot connect to the Docker daemon” – a Docker Desktop nem fut; indítsd el, és várd meg, amíg elindul ([Ha elakadsz: a Docker nem fut](../fuggelek/ha-elakadsz.qmd#sec-elakadsz-docker)). Windows-on „Virtualization support not detected” vagy WSL-hiba – a virtualizáció ki van kapcsolva ([Ha elakadsz: WSL 2 és virtualizáció](../fuggelek/ha-elakadsz.qmd#sec-elakadsz-virtualizacio)).
+
+## 6. lépés: a mintaprojekt klónozása {#sec-labor-00-6}
+
+### macOS {.unnumbered}
+
+```bash
+mkdir -p ~/projektek && cd ~/projektek
+git clone https://github.com/ComplexSystemsIntelligence/rendezvenynaptar.git
+cd rendezvenynaptar
+code .
+```
+
+Ha a `code` parancsot a terminál nem ismeri: a VS Code-ban a parancspalettán (Cmd+Shift+P) futtasd a **Shell Command: Install 'code' command in PATH** parancsot, és nyiss új terminált; vagy nyisd meg a mappát a VS Code-ban: **File → Open Folder…**.
+
+### Windows {.unnumbered}
+
+A projektet a WSL fájlrendszerébe klónozd, ne a Windows-mappák közé: így a konténer jóval gyorsabb, és a fájljogosultságok is helyesek lesznek [@vscode03performance]. Nyisd meg az **Ubuntu** terminált (Start menü → Ubuntu), és futtasd:
+
+```bash
+mkdir -p ~/projektek && cd ~/projektek
+git clone https://github.com/ComplexSystemsIntelligence/rendezvenynaptar.git
+cd rendezvenynaptar
+code .
+```
+
+Az első `code .` a VS Code-ot a WSL-hez kapcsolva nyitja meg; ehhez egyszer letölt néhány összetevőt [@vscode03wsl]. A Git-beállításokat (3. lépés) az Ubuntuban is add meg, mert ez külön rendszer:
+
+```bash
+git config --global user.name "Kovács Anna"
+git config --global user.email "anna.kovacs@example.com"
+```
+
+<!-- KEPERNYOKEP: windows/vscode-wsl-allapotsor.png – a VS Code bal alsó sarka a „WSL: Ubuntu” jelzéssel, a fájlkezelőben a rendezvenynaptar mappa -->
+
+**Ezt kell látnod:** a VS Code fájlkezelőjében a projekt mappái (`api`, `web`, `mobile`, `docs`…) és a `README.md`; Windows-on a bal alsó sarokban a „WSL: Ubuntu” jelzés. A jobb alsó sarokban a VS Code felajánlja: „Folder contains a Dev Container configuration file. Reopen folder to develop in a container.”
+
+**Ha nem ezt látod:** ha a klónozás hálózati hibával leáll, lásd a [proxyról szóló pontot](../fuggelek/ha-elakadsz.qmd#sec-elakadsz-proxy). Ha Windows-on a projektet a `C:\` meghajtóra klónoztad, működni fog, de lassan: lásd [Ha elakadsz: lassú konténer](../fuggelek/ha-elakadsz.qmd#sec-elakadsz-lassu).
+
+## 7. lépés: megnyitás fejlesztői konténerben {#sec-labor-00-7}
+
+Kattints a felajánlott **Reopen in Container** gombra, vagy a parancspalettán (Windows: Ctrl+Shift+P, macOS: Cmd+Shift+P) futtasd: **Dev Containers: Reopen in Container** [@vscode03containers].
+
+Az első építés néhány percig tart: a Docker letölti az alapképeket, telepíti a Node.js-t, a GitHub parancssori eszközét és a Claude Code-ot, majd elindítja az adatbázist és a levélfogót. A folyamatot a jobb alsó sarokban a **Show Log** linkre kattintva követheted. A későbbi megnyitások már gyorsak.
+
+<!-- KEPERNYOKEP: macos/reopen-in-container.png – a VS Code jobb alsó sarkában a „Reopen in Container” ajánlat -->
+<!-- KEPERNYOKEP: macos/kontener-kesz.png – a bal alsó sarokban a „Dev Container: rendezvenynaptar” jelzés, a beépített terminál nyitva -->
+
+Nyisd meg a beépített terminált (**Terminal → New Terminal**), és ellenőrizd az eszközöket:
+
+```bash
+python --version && node --version && gh --version | head -1 && claude --version
+pg_isready -h localhost -p 5432 || echo "az adatbázis még indul"
+```
+
+**Ezt kell látnod:** a bal alsó sarokban „Dev Container: rendezvenynaptar”; a terminál sora `vscode ➜ /workspaces/rendezvenynaptar` formájú; a verziók: Python 3.12.x, Node.js v22.x, a `gh` és a Claude Code verziószáma. Az adatbázis elérhető (`localhost:5432 - accepting connections`), ha a `pg_isready` parancs rendelkezésre áll; ha nincs, a 9. lépés migrációja úgyis jelzi, ha az adatbázis nem érhető el.
+
+**Ha nem ezt látod:** ha az építés hibával leáll, a naplóban keresd az első `ERROR` sort. „port is already allocated” – a gépeden már fut valami az 5432-es vagy a 8025-ös porton ([Ha elakadsz: foglalt port](../fuggelek/ha-elakadsz.qmd#sec-elakadsz-port)). Ha a Docker nem fut: [Ha elakadsz: a Docker nem fut](../fuggelek/ha-elakadsz.qmd#sec-elakadsz-docker). Egyéb építési hibák: [Ha elakadsz: a konténer nem épül fel](../fuggelek/ha-elakadsz.qmd#sec-elakadsz-kontener).
+
+## 8. lépés: bejelentkezés a Claude Code-ba a konténerben {#sec-labor-00-8}
+
+A konténer termináljában:
+
+```bash
+claude
+```
+
+Kövesd a képernyőn megjelenő lépéseket: válaszd a Claude-fiókkal való bejelentkezést; a böngészőben jelentkezz be, és engedélyezd a hozzáférést. Ha nem nyílik meg böngésző, vagy a bejelentkezés után „localhost” csatlakozási hibát látsz, másold a terminálban kiírt bejelentkezési címet a böngésződbe, jelentkezz be ott, és a kapott kódot illeszd be a terminálba [@anthropic2026devcontainer]. A projekt megbízhatóságára vonatkozó kérdésre válaszolj igennel: a mintaprojekt megbízható forrás.
+
+A munkamenetben írd be:
+
+```text
+/status
+```
+
+<!-- KEPERNYOKEP: macos/claude-status.png – a /status kimenete a konténer termináljában: verzió, modell, fiók -->
+
+**Ezt kell látnod:** a `/status` a Claude Code verzióját, a modellt és a fiókodat mutatja. Kilépés: `/exit`. A bejelentkezés egy külön kötetben tárolódik, ezért a konténer újraépítése után is megmarad.
+
+**Ha nem ezt látod:** ha a böngészőben sikeres a bejelentkezés, de a terminál nem lép tovább, használd a fent leírt másolós módot. Ha a következő megnyitáskor újra be kell jelentkezned: [Ha elakadsz: a bejelentkezés elvész](../fuggelek/ha-elakadsz.qmd#sec-elakadsz-bejelentkezes). Ha a Claude Code csomagváltást kér, a fiókod nem fizetős csomagban van (1. lépés).
+
+## 9. lépés: az alkalmazás elindítása {#sec-labor-00-9}
+
+Az alkalmazás részeit és az indítás sorrendjét a kézikönyv 3. fejezetének „Hogyan működik a programod?” része mutatja be. A fejlesztői konténerben az adatbázis és a levélfogó már fut, ezért a `make db` itt nem kell (ha mégis futtatod, csak ezt jelzi).
+
+**Első terminál** – az API előkészítése és indítása:
+
+```bash
+make api-telepites     # a Python-függőségek (uv)
+make migracio          # az adatbázis szerkezete
+make mintaadatok       # próbafelhasználók és rendezvények
+make api               # az API fejlesztői kiszolgálója – ez a terminál foglalt marad
+```
+
+**Ezt kell látnod:** a `make migracio` `Running upgrade … -> …` sorokat ír ki; a `make mintaadatok` ezt: „Mintaadatok betöltve: 3 egység, 5 felhasználó, 5 rendezvény.”; a `make api` végül ezt: `Uvicorn running on http://127.0.0.1:8000`. A VS Code jobb alsó sarkában értesítés jelenik meg, hogy a 8000-es port elérhető.
+
+**Második terminál** – a felület: a terminál panel **+** gombjával nyiss újat.
+
+```bash
+make web-telepites     # a felület függőségei (pnpm)
+make web               # a felület fejlesztői kiszolgálója
+```
+
+**Ezt kell látnod:** a `make web` kiírja a `Local: http://localhost:5173/` címet.
+
+**Harmadik terminál (nem kötelező)** – ha a levelezést is ki akarod próbálni: `make munkas`.
+
+**Ha nem ezt látod:** `connection refused` vagy „could not connect to server” a migrációnál – az adatbázis nem érhető el ([Ha elakadsz: az API nem éri el az adatbázist](../fuggelek/ha-elakadsz.qmd#sec-elakadsz-adatbazis)). `/usr/bin/env: 'python3\r'` vagy `bad interpreter` – a fájlok Windows-sorvégekkel kerültek a konténerbe ([Ha elakadsz: sorvégek](../fuggelek/ha-elakadsz.qmd#sec-elakadsz-sorveg)). „address already in use” – foglalt port ([Ha elakadsz: foglalt port](../fuggelek/ha-elakadsz.qmd#sec-elakadsz-port)). Ha a `make mintaadatok` ezt írja: „Az adatbázis nem üres – a mintaadatok nem töltődnek be.”, az rendben van: a próbaadatok már bent vannak.
+
+## 10. lépés: megnyitás a böngészőben {#sec-labor-00-10}
+
+A VS Code a konténerben figyelő portokat a saját gépedre továbbítja; a **Portok** (*Ports*) nézet a panelen (a terminál mellett) sorolja fel őket [@vscode03ports]. Nyisd meg a saját böngésződben:
+
+| Cím | Mit látsz? |
+|:--|:--|
+| <http://localhost:5173> | a rendezvénynaptár felülete a próbarendezvényekkel |
+| <http://localhost:8000/docs> | az API interaktív leírása |
+| <http://localhost:8025> | a levélfogó postaládája (üres, amíg a munkás nem küld levelet) |
+
+: A fejlesztés közben elérhető címek {#tbl-cimek}
+
+<!-- KEPERNYOKEP: macos/vscode-portok.png – a Portok nézet az 5173, 8000 és 8025 porttal és a címkéikkel -->
+<!-- KEPERNYOKEP: macos/naptar-bongeszoben.png – a rendezvénynaptár felülete a böngészőben, a próbarendezvényekkel -->
+
+**Ezt kell látnod:** a naptárban a próbarendezvények; az API oldalán a végpontok listája. A felületen fejlesztői bejelentkezéssel próbafelhasználóként is beléphetsz.
+
+**Ha nem ezt látod:** ha a böngésző nem éri el a címet, nézd meg a Portok nézetben, milyen helyi címre továbbít a VS Code (ha a port foglalt volt a gépeden, másik számot választ). Ha a felület betölt, de hibát jelez, az API nem fut vagy nem éri el az adatbázist: nézd meg az első terminál kimenetét.
+
+## 11. lépés: a tesztek futtatása {#sec-labor-00-11}
+
+Állítsd le a kiszolgálókat (Ctrl+C a saját terminálján), vagy nyiss egy újabb terminált, és futtasd:
+
+```bash
+make test-api          # a backend tesztjei a rendezveny_teszt adatbázison
+make test-web          # a felület tesztjei
+```
+
+**Ezt kell látnod:** a `make test-api` végén `… passed`, hibás teszt nélkül (a mintaprojekt fő ágán közel háromszáz teszt); a `make test-web` végén a tesztfájlok és a tesztek száma, `failed` nélkül.
+
+**Ha nem ezt látod:** ha az API-tesztek adatbázishibával buknak, a teszt-adatbázis hiányzik – ez a konténer első indításakor jön létre; az adatbázis kötetének törlése és újraépítése segít ([Ha elakadsz: az API nem éri el az adatbázist](../fuggelek/ha-elakadsz.qmd#sec-elakadsz-adatbazis)). Egy-egy elbukó teszt üzenetét másold ki: a 12. lépésben az ágenssel együtt nézhetitek meg.
+
+## 12. lépés: az első Claude Code-munkamenet {#sec-labor-00-12}
+
+Nyisd meg a Claude-panelt (a szerkesztő eszköztárának szikra ikonja, vagy az állapotsor jobb alsó sarkában a „Claude Code” felirat) [@anthropic2026vscode]. A beviteli mező alján válts **Plan** módra: ebben az ágens olvas és tervez, de semmit nem módosít [@anthropic2026permissions]. (A terminálban ugyanezt a Shift+Tab ismételt lenyomásával éred el.)
+
+::: {.prompt title="Ismerkedés a projekttel"}
+Térképezd fel ezt a projektet: mi a célja, milyen fő részekből áll, melyik rész melyik porton fut, és hogyan kell elindítani és tesztelni? Fájlhivatkozásokkal válaszolj, és jelöld, amit nem tudtál a kódból megállapítani. Ne módosíts semmit.
+:::
+
+<!-- KEPERNYOKEP: macos/claude-panel-plan.png – a Claude-panel Plan módban, a válasz fájlhivatkozásokkal -->
+
+**Ezt kell látnod:** az ágens fájlokat olvas (a panelen látod, melyiket), és összefoglalót ad: rendezvénynaptár, `api/` (FastAPI), `web/` (React), `mobile/` (Expo), adatbázis Compose-ban; a parancsokat a `Makefile` és a projekt írásos útmutatója, a `CLAUDE.md` alapján (kézikönyv, 3. fejezet). Nem kér engedélyt fájl módosítására.
+
+**Ha nem ezt látod:** ha a panel bejelentkezést kér, jelentkezz be ugyanazzal a fiókkal (8. lépés). Ha az ágens módosítani akar valamit, nem Plan módban vagy: utasítsd el a kérést, és válts módot.
+
+## 13. lépés: leállítás {#sec-labor-00-13}
+
+1. A futó kiszolgálókat (API, felület, munkás) a saját terminálján állítsd le: **Ctrl+C**.
+2. Zárd be a VS Code ablakát. A fejlesztői konténer és vele az adatbázis meg a levélfogó is leáll; az adatok (rendezvények, bejelentkezés) kötetekben megmaradnak.
+3. Ha a Docker Desktopra sem lesz szükséged, kiléphetsz belőle (a menüsorban vagy a tálcán lévő ikonjánál: **Quit Docker Desktop**).
+
+Legközelebb: Docker Desktop indítása → a VS Code-ban **File → Open Recent** → a projekt konténerben nyílik meg → `make api` és `make web`. A függőségek telepítése és a migráció csak akkor kell újra, ha a projekt frissült.
+
+**Ezt kell látnod:** a Docker Desktop konténerlistájában a projekt konténerei leállított állapotban.
+
+**Ha nem ezt látod:** ha a konténerek tovább futnak, a Docker Desktopban leállíthatod őket a projekt csoportjánál a leállítás gombbal.
+
+## Az A. út: csak böngésző és asztali alkalmazás {#sec-labor-00-a}
+
+Az 1. és a 2. gyakorlathoz elég egy böngésző és a Claude-fiók (<https://claude.ai>); semmit nem kell telepíteni. Ha terminál nélkül is szeretnél kódon dolgozni, telepítsd a Claude asztali alkalmazását (letöltés: <https://code.claude.com/docs/en/desktop-quickstart>); a **Code** fülön a Claude Code grafikus felülettel, külön telepítés nélkül használható, fizetős csomaggal [@anthropic03desktopquick]. Egy saját mappában lévő kis projekthez ez elég; a mintaprojekt futtatásához (adatbázis, Python, Node.js) viszont a B. út kell. Ha a 3. gyakorlathoz érsz, kezdd el ennek a gyakorlatnak az 1. lépésétől.
+
+## A C. út: helyi telepítés haladóknak {#sec-labor-00-c}
+
+A helyi úton a konténer helyett a saját gépre telepíted az eszközöket: Python 3.12 és a `uv` csomagkezelő, Node.js 22 és a `pnpm` (`corepack enable`), GNU `make` és Docker (az adatbázishoz). Windows-on a WSL 2-ben (Ubuntu) dolgozz, mert a projekt parancsai bashre és `make`-re épülnek. A Claude Code-ot a natív telepítővel telepítsd (kézikönyv, 3. fejezet). Az indítás:
+
+```bash
+cp .env.example .env   # a helyi beállítások mintája
+make db                # adatbázis és levélfogó Dockerben
+make api-telepites && make migracio && make mintaadatok
+make api               # külön terminálban: make web-telepites && make web
+```
+
+A sorrend, a címek és a tesztek ugyanazok, mint a B. úton (9–11. lépés). Leállítás: Ctrl+C, majd `docker compose down`. Ha a helyi út valamelyik eszköze nem a várt változatban fut, a legegyszerűbb visszatérni a B. útra.
+
+## Ellenőrző szempontok
+
+A gép akkor áll készen, ha: a konténer termináljában a Python 3.12 és a Node.js 22 fut; a `/status` a fiókodat mutatja; a böngészőben megnyílik a naptár és az API leírása; a `make test-api` és a `make test-web` hibátlanul lefut; és az első olvasó, tervező módú munkamenet semmit nem módosított (a VS Code forrásvezérlés nézete nem mutat változást).

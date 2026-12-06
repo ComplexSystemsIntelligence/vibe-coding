@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """A 6. modul diasora: Követelmény és specifikáció – amit az ágensnek tudnia kell.
 Használat:  python3 diasor_06.py  →  ../diasorok/06-specifikacio.pptx
+Szerkezet: címdia → nyitó eset → napirend → egységenként cél, tartalom, ellenőrző kérdés,
+„Most gyakorolj” → módszer → ismétlés → összegző feladat → források.
 """
 import sys
 from pathlib import Path
@@ -10,396 +12,257 @@ from pe_v9 import *
 KEP = Path(__file__).parent / "kepek"
 KI = Path(__file__).parents[1] / "diasorok"; KI.mkdir(exist_ok=True)
 WEB = "https://complexsystemsintelligence.github.io/vibe-coding"
-d = Diasor(Path(__file__).parent / "sablon.pptx", "Vibe coding és MI-ágensek · 6. modul")
+LAB = f"{WEB}/gyakorlat/laborok/06-specifikacio.html"
+d = Diasor(Path(__file__).parent / "sablon.pptx", "A vibe codingtól az ágensalapú szoftverfejlesztésig · 6. modul")
 
-# 1 ------------------------------------------------------------------------
+
+def ellenorzo(rovat, kerdes, opciok, helyes, magyarazat, tevkep):
+    s = d.tartalom(rovat, "Ellenőrizd magad", f"""Tedd fel a kérdést, adj fél percet, majd kérj kézfeltartást betűnként.
+Helyes válasz: {helyes}. {magyarazat}
+Tipikus tévképzet: {tevkep}""", lead=kerdes)
+    d.kartyak(s, [(b, [t]) for b, t in opciok], y=2.05, h=2.9, szin=[TURKIZ] * len(opciok), meret=14, cimmeret=20)
+    d.kulcs(s, "Válaszolj, mielőtt továbblapozunk – a felidézés többet ér az újraolvasásnál.", y=5.35)
+
+
+def gyakorolj(n, cim, lead, lepesek, jegyzet):
+    s = d.tartalom("Most gyakorolj", f"{n}. feladat: {cim}", jegyzet, lead=lead)
+    d.kartyak(s, lepesek, y=2.05, h=2.85, meret=13.5, cimmeret=14.5)
+    d.kulcs(s, f"{LAB}#sec-labor-06-{n}", y=5.3)
+
+
+# 1 Címdia --------------------------------------------------------------------
 d.cimdia("Követelmény és specifikáció\namit az ágensnek tudnia kell",
-         "Vibe coding és hatékony szoftverfejlesztés MI-ágensekkel – 6. modul\nifj. Abonyi János · dr. Abonyi János · Pannon Egyetem",
-         f"""Nyitó dia. A modul a könyv II. részének központi fejezete: itt születik meg a mintaprojekt (rendezvénynaptár) első specifikációja, amelyre a további modulok épülnek.
-Időkeret: 90 perces előadás + a 6. gyakorlat (2–4 óra).
+         "A vibe codingtól az ágensalapú szoftverfejlesztésig – 6. modul\nifj. Abonyi János · dr. Abonyi János · Pannon Egyetem",
+         f"""Nyitó dia. A modul központi kérdése: hogyan kerüljük el, hogy az ágens találja ki helyettünk, mit kell építeni. A végére a mintaprojekt első jóváhagyott specifikációja is elkészül.
 Kézikönyv: {WEB}/kezikonyv/fejezetek/06-specifikacio.html
-Gyakorlat: {WEB}/gyakorlat/laborok/06-specifikacio.html""")
+Gyakorlat: {LAB}""")
 
-# 2 ------------------------------------------------------------------------
-s = d.tartalom("Bevezetés", "A mai alkalom: felépítés és eredmények", """Az alkalom öt szakaszból áll, a kézikönyv fejezetének szerkezetét követve. A jobb oldalon a tanulási eredmények: ezekre épülnek az ellenőrző kérdések a szakaszok végén és az önellenőrző teszt.
-Módszer: minden fogalomhoz definíció, példa a rendezvénynaptárból és egy kipróbált mintaprompt.""")
-for i, (a, b) in enumerate([("01", "Miért a specifikáció?"), ("02", "A követelménymérnökség eszköztára"), ("03", "Specifikáció MI-ágenssel"),
-                            ("04", "A SPEC.md: felépítés, mélység, élet"), ("05", "Futó eset: a rendezvénynaptár"), ("Zárás", "Módszer, kérdések, gyakorlat")]):
+# 2 Nyitó eset ----------------------------------------------------------------
+s = d.tartalom("Nyitó eset", "Húsz perc alatt kész – és mégsem az", """Mesélj: egy titkárság munkatársa ennyit kér az ágenstől: „Készíts egy rendezvénynaptárt az egyetemnek.” Húsz perc múlva működő, szép alkalmazás fut. Másnap a kommunikációs iroda három kérdést tesz fel (a három kártya).
+Kérdezd meg a teremtől: ki döntött ezekről? A válasz: az ágens – a leggyakoribb minta szerint. Senki nem kérdezte meg.
+Átvezetés: a mai alkalom arról szól, hogyan tesszük láthatóvá ezeket a döntéseket, mielőtt a kódban rejtve rögzülnének.""",
+               lead="„Készíts egy rendezvénynaptárt az egyetemnek.” – a kérés egy mondat, a ki nem mondott döntés tucatnyi.")
+d.kartyak(s, [("Ki hagyja jóvá?", ["„Ki hagyja jóvá, mielőtt kikerül a honlapra?”", "", "Az ágens döntése: **bárki közzétehet.**"]),
+              ("Hol a médiaigény?", ["„Hol jelzi a szervező, hogy fotóst kér?”", "", "Az ágens döntése: **sehol.**"]),
+              ("Ki láthatja?", ["„Ki láthatja a belső eseményeket?”", "", "Az ágens döntése: **mindenki.**"])],
+          y=1.95, h=3.3, szin=[NARANCS, NARANCS, NARANCS])
+d.kulcs(s, "Ami a kérésből hiányzik, azt a modell a legvalószínűbb mintával pótolja – magabiztosan, de nem a mi szándékunk szerint.", y=5.45)
+
+# 3 Napirend ------------------------------------------------------------------
+s = d.tartalom("Napirend", "Öt egység, egy jóváhagyott specifikáció", """Minden egység ugyanúgy halad: cél, rövid magyarázat, ellenőrző kérdés, majd a gyakorlati útmutató azonos sorszámú feladata.
+A jobb oldali kártya a tanulási eredményeket mutatja; ezekre épül a fejezetteszt is.""")
+for i, (a, b) in enumerate([("1", "Miért a specifikáció?"), ("2", "A szándéktól a tesztig"), ("3", "Ellenőrizhető követelmény: EARS"),
+                            ("4", "Interjú és független átnézés"), ("5", "A SPEC.md: felépítés, mélység, élet"), ("Zárás", "Módszer, ismétlés, összegző feladat")]):
     y = 1.5 + i * 0.66
     d.doboz(s, 0.87, y, 6.37, 0.52, SZURKE)
     t = d.tb(s, 1.02, y, 1.2, 0.52, a, anchor=MSO_ANCHOR.MIDDLE, meret=13, szin=KEK, betu=RALEWAY); t.text_frame.paragraphs[0].runs[0].font.bold = True
     d.tb(s, 2.2, y, 4.9, 0.52, b, anchor=MSO_ANCHOR.MIDDLE, meret=14)
-d.oldalkartya(s, "Az alkalom végén a résztvevő…", [
-    "elhelyezi a saját munkáját a vibe coding és a spec-vezérelt fejlesztés skáláján",
-    "célból történetet, kritériumot, EARS-követelményt és tesztet vezet le",
-    "interjúval specifikációt készíttet az ágenssel, és függetlenül átnézeti",
-    "kockázattal arányos, élő SPEC.md-t kezel"], x=7.8, y=1.5, w=4.6, h=4.6, meret=13.5)
+d.oldalkartya(s, "A végére képes leszel…", [
+    "megindokolni, miért a specifikáció az irányítóeszköz",
+    "céltól tesztig levezetni a láncot",
+    "EARS-mintás, mérhető követelményt írni",
+    "interjút vezettetni és függetlenül átnézetni",
+    "kockázattal arányos, élő SPEC.md-t kezelni"], x=7.8, y=1.5, w=4.6, h=4.6, meret=13.5)
 
-# 3 ------------------------------------------------------------------------
-s = d.tartalom("Nyitó eset", "Húsz perc alatt kész – és mégsem az", """Mesélj: egy titkárság munkatársa ennyit kér az ágenstől: „Készíts egy rendezvénynaptárt az egyetemnek.” Húsz perc múlva működő, szép alkalmazás fut. Másnap a kommunikációs iroda három kérdést tesz fel (a három kártya).
-A lényeg: az ágens nem hagyta nyitva a kérdéseket, hanem eldöntötte őket – a leggyakoribb minta szerint. Bárki közzétehet, nincs médiaigény, minden nyilvános. Kérdezd meg a hallgatóságot: ki döntött volna így?
-Átvezetés: a modul arról szól, hogyan kerüljük el, hogy az ágens találja ki, mit kell építeni.""",
-               lead="„Készíts egy rendezvénynaptárt az egyetemnek.” – a kérés egy mondat, a ki nem mondott döntés tucatnyi.")
-d.kartyak(s, [("Ki hagyja jóvá?", ["„És ki hagyja jóvá, mielőtt kikerül a honlapra?”", "", "Az ágens döntése: **bárki közzétehet.**"]),
-              ("Hol a médiaigény?", ["„Hol jelzi a szervező, hogy fotóst és sajtóközleményt kér?”", "", "Az ágens döntése: **sehol.**"]),
-              ("Ki láthatja?", ["„Ki láthatja a belső, csak munkatársaknak szóló eseményeket?”", "", "Az ágens döntése: **mindenki.**"])],
-          y=1.95, h=3.4, szin=[NARANCS, NARANCS, NARANCS])
-d.kulcs(s, "Ami a kérésből hiányzik, azt a modell a legvalószínűbb mintával pótolja – magabiztosan, de nem a mi szándékunk szerint.")
+# Egység 1 --------------------------------------------------------------------
+d.szakasz("1", "Miért a specifikáció?", "Mi változik a követelmények szerepében, amikor a kódot ágens írja?",
+          ["Megmagyarázza, miért az ágenses fejlesztés elsődleges irányítóeszköze a specifikáció", "Elhelyezi a munkáját a specifikáció-vezérelt fejlesztés szintjei között"],
+          "Céldia. Kérdés a teremnek: hányan kezdtek már úgy egy feladatot az ágenssel, hogy egyetlen mondatot írtak be? Mi lett az eredmény, és mit kellett utólag kibontani?")
 
-# 4 ------------------------------------------------------------------------
-d.szakasz("01", "Miért a specifikáció?", "Mi változott a követelmények szerepében, amikor a kódot egyre nagyobb részben ágens írja?",
-          ["Megmagyarázza, miért az ágens irányítóeszköze a specifikáció", "Elhelyezi a munkáját a spec-first – spec-anchored – spec-as-source skálán", "Megkülönbözteti a specifikációt és az állandó projektkontextust"],
-          "Szakasznyitó. Kérdés a teremnek: hányan kezdtek már úgy egy feladatot az ágenssel, hogy egy mondatot írtak be? Mi lett az eredmény?")
-
-# 5 ------------------------------------------------------------------------
-s = d.tartalom("01 · Miért a specifikáció?", "Az ágens kitölti a hézagokat", """A nyelvi modell a kontextusból és a tanult mintákból dolgozik (2. modul). Ami nincs a kontextusban, azt a legvalószínűbb folytatással pótolja. A specifikáció ezért a döntéseket teszi láthatóvá, mielőtt a kódban rejtve rögzülnének.
-Karpathy 2025. februári bejegyzése nevezte el a vibe codingot: a kódot nem olvassuk, hiba esetén újrapróbáljuk. Felfedezésre jó – a hiányzó döntésekkel azonban nem tud mit kezdeni.
-A Claude Code dokumentációja (Best practices): ha nem tudjuk pontosan, mit akarunk, az ágens kérdezzen ki minket, amíg meg tudja írni a SPEC.md-t; az építés új munkamenetben induljon; ugyanez a fájl lesz az átnézés mércéje.""",
+s = d.tartalom("1 · Miért a specifikáció?", "Az ágens kitölti a hézagokat", """A nyelvi modell a kontextusból és a tanult mintákból dolgozik (2. fejezet). Ami nincs a kontextusban, azt a legvalószínűbb folytatással pótolja.
+A vibe coding (Karpathy, 2025) felfedezésre jó, de a hiányzó döntésekkel nem tud mit kezdeni.
+A Claude Code dokumentációja: ha nem tudjuk pontosan, mit akarunk, az ágens kérdezzen ki minket, amíg meg tudja írni a SPEC.md-t; az építés új munkamenetben induljon; ugyanez a fájl lesz az átnézés mércéje.
+Tipikus tévképzet: „ha nem tudja, majd megkérdezi”. Nem kérdez, ha nem kérjük.""",
                lead="A kódírás olcsó lett; a szándék pontos megfogalmazása és az eredmény ellenőrzése nem.")
-d.folyam(s, [("Rövid kérés", "„Rendezvénynaptár.” Egy mondat, tucatnyi kimondatlan döntés."),
-             ("Hiányzó döntés", "Szerepkörök, jóváhagyás, láthatóság, ütközés, közzététel."),
+d.folyam(s, [("Rövid kérés", "Egy mondat, tucatnyi kimondatlan döntés."),
+             ("Hiányzó döntés", "Szerepkörök, jóváhagyás, láthatóság, ütközés."),
              ("Legvalószínűbb minta", "A modell a tanult mintákból választ – nem kérdez, ha nem kérjük."),
-             ("Rejtett döntés a kódban", "Magabiztos, következetes, de nem a miénk; később drága kibontani.")],
-         szinek=[KEK, KEK, NARANCS, PIROS], h_test=2.1)
-d.kulcs(s, "Specifikáció: az ember és az ágens közös szerződése – mit kell elkészíteni, mit nem, és miből látszik, hogy kész.", y=5.35)
+             ("Rejtett döntés a kódban", "Magabiztos, következetes, de nem a miénk.")],
+         szinek=[KEK, KEK, NARANCS, PIROS], h_test=1.9)
+d.kulcs(s, "Specifikáció: az ember és az ágens közös szerződése – mit kell elkészíteni, mit nem, és miből látszik, hogy kész.", y=5.2)
 
-# 6 ------------------------------------------------------------------------
-s = d.tartalom("01 · Miért a specifikáció?", "Spec-first, spec-anchored, spec-as-source", """Birgitta Böckeler (Thoughtworks, martinfowler.com, 2025. október 15.) három eszközt (Kiro, Spec Kit, Tessl) vizsgálva három szintet különböztetett meg:
-– spec-first: a specifikáció a feladat előtt irányít, utána elavulhat;
-– spec-anchored: megmarad, a funkcióval együtt változik;
-– spec-as-source: az ember csak a specifikációt szerkeszti, a kód generált (ma kísérleti cél).
-A könyv a spec-anchored szintet ajánlja: a specifikáció a kóddal együtt él, a teszteket a REQ-azonosítók kötik hozzá.
-A Thoughtworks Technology Radar 2025 novemberében „Assess” kategóriába sorolta a megközelítést.""",
-               lead="A szándék rögzítésének skálája – a könyv ajánlása a spec-anchored munkamód.")
-d.kep(s, str(KEP / "sdd-spektrum.png"), y=1.95, h=3.35)
-d.kulcs(s, "A specifikáció akkor ér valamit, ha a kóddal együtt él – és tesztek kötik össze a kettőt.", y=5.5)
+s = d.tartalom("1 · Miért a specifikáció?", "Spec-first, spec-anchored, spec-as-source", """Böckeler (Thoughtworks, 2025) három szintet különböztet meg: a spec-first a feladat előtt irányít, utána elavulhat; a spec-anchored megmarad és együtt változik a funkcióval; a spec-as-source esetén az ember csak a specifikációt szerkeszti.
+A könyv a spec-anchored szintet ajánlja. Mutasd meg a három dokumentum szerepét is: CLAUDE.md (mindig érvényes parancsok, buktatók), alapelvek (nem alku tárgya), SPEC.md (egy funkció). A szétválogató kérdés: mindig érvényes, vagy csak erre a feladatra?
+A tapasztalat (Radar, 2025. nov.): túl hosszú specifikációk, figyelmen kívül hagyott részek – ezért kockázattal arányos mélység és ellenőrzött betartás.""",
+               lead="A specifikáció akkor ér valamit, ha a kóddal együtt él – és tesztek kötik össze a kettőt.")
+d.kep(s, str(KEP / "sdd-spektrum.png"), y=1.9, h=2.55)
+d.kartyak(s, [("CLAUDE.md", ["mindig betöltődik: parancsok, buktatók"]), ("Alapelvek", ["nem alku tárgya: „személyes adat nem kerül naplóba”"]),
+              ("SPEC.md", ["egyetlen funkció viselkedése"])], y=4.6, h=1.35, szin=[KEK, TURKIZ, NARANCS], meret=12.5, cimmeret=14)
 
-# 7 ------------------------------------------------------------------------
-s = d.tartalom("01 · Miért a specifikáció?", "Három dokumentum, három szerep", """Gyakori hiba, hogy a funkcióleírás a CLAUDE.md-be kerül, vagy a mindig érvényes parancsok a SPEC.md-be. Böckeler megkülönbözteti a specifikációt (egy funkció viselkedése) és az állandó projektkontextust (memory bank: szabályfájlok, architektúra, termékleírás).
-A Spec Kit „alkotmánynak” hívja a projekt nem alku tárgyát képező alapelveit.
-A kérdés mindig ugyanaz: mindig érvényes, vagy csak erre a feladatra?""",
-               lead="Mindig érvényes, vagy csak erre a feladatra?")
-d.kartyak(s, [("CLAUDE.md", ["Minden munkamenetbe betöltődik.", "**Parancsok, eltérő konvenciók, buktatók.**", "Rövid: minden sora minden feladatnál figyelmet köt le."]),
-              ("Alapelvek", ["A projekt nem alku tárgyát képező döntései.", "**„Minden végponthoz integrációs teszt.”**", "**„Személyes adat nem kerül naplóba.”**"]),
-              ("SPEC.md", ["Egyetlen funkció viselkedése.", "**Cél, hatókör, nem-cél, REQ, elfogadás, NFR, nyitott kérdések, ellenőrzés.**", "A funkcióval együtt változik."])],
-          y=1.95, h=3.35, szin=[KEK, TURKIZ, NARANCS])
-d.kulcs(s, "A CLAUDE.md-be nem kerül funkcióleírás; a SPEC.md-be nem kerülnek a mindig érvényes parancsok.", y=5.5)
+ellenorzo("1 · Miért a specifikáció?", "Mi történik jellemzően, ha a kérésből hiányzik egy üzleti döntés?",
+          [("A", "az ágens magabiztosan dönt helyettünk"), ("B", "az ágens mindig megáll, és rákérdez"), ("C", "kihagyja a funkciót"), ("D", "hibaüzenettel leáll")],
+          "A", "A modell a kontextusból és a tanult mintákból dolgozik; ami hiányzik, azt a legvalószínűbb folytatással pótolja.",
+          "sokan a B-t választják, mert emberi kollégától ezt várnák. Az ágens csak akkor kérdez, ha kérjük, vagy ha a feladat kifejezetten interjút kér.")
 
-# 8 ------------------------------------------------------------------------
-s = d.tartalom("01 · Miért a specifikáció?", "Mit tanultunk az első eszközökből?", """Böckeler tapasztalatai: az egyik eszköz egy kis hibajavításból négy felhasználói történetet és tizenhat elfogadási kritériumot generált; a hosszú, ismétlődő Markdown-fájlok átnézése fárasztó; az ágens időnként figyelmen kívül hagyta a specifikáció egyes részeit (például újra létrehozott egy már meglévő osztályt).
-Két következtetés: (1) a mélység a kockázattal arányos (4. szakasz); (2) a specifikáció betartását ellenőrizni kell – tesztekkel és független átnézéssel.""",
-               lead="A specifikáció nem biztosíték – a betartását ellenőrizni kell.")
-d.kartyak(s, [("Túl sok papír", ["Kis hibajavításból 4 történet és 16 elfogadási kritérium.", "", "**Ellenszer:** a mélység a kockázattal arányos (R0–R2)."]),
-              ("Nehéz átnézni", ["Hosszú, ismétlődő, generált Markdown-fájlok.", "", "**Ellenszer:** rövid sablon, azonosítók, nem-célok."]),
-              ("Hamis biztonságérzet", ["Az ágens a specifikáció egyes részeit figyelmen kívül hagyta.", "", "**Ellenszer:** tesztek a REQ-ekre, átnézés a SPEC ellen."])],
-          y=1.95, h=3.35, szin=[PIROS, PIROS, PIROS])
-d.kulcs(s, "Specifikáció + futtatható ellenőrzés + független átnézés – a három együtt ad kontrollt.", y=5.5)
+gyakorolj(1, "mit döntene el helyetted az ágens?", "Plan módban kérd meg az ágenst, hogy kód nélkül sorolja fel a rejtett döntéseket.",
+          [("Kérd", ["„Készíts egy rendezvénynaptárt” – milyen döntések kellenének?"]), ("Jelöld", ["melyik üzleti, és mire adna magától alapértelmezést"]),
+           ("Vesd össze", ["a projektleírással: mi mond ellent neki?"])],
+          "Átvezetés a gyakorlathoz. Elvárt eredmény: legalább tíz döntés, köztük négy üzleti, és legalább egy alapértelmezés, amely ellentmond a projektleírásnak. Ha valaki nem plan módban indítja, az ágens elkezdhet kódot írni – ezért a plan mód.")
 
-# 9 ------------------------------------------------------------------------
-d.szakasz("02", "A követelmény-mérnökség eszköztára", "Milyen bevált formák teszik a szándékot egyértelművé és ellenőrizhetővé?",
-          ["Célból történetet, kritériumot, követelményt és tesztet vezet le", "EARS-mintával és Given–When–Then formában fogalmaz", "Felismeri a homályos, nem tesztelhető követelményt"],
-          "Szakasznyitó. A követelménymérnökség eszközei évtizedes tapasztalatból csiszolódtak; az MI-ágens korában is ezek adják a jó specifikáció alapját.")
+# Egység 2 --------------------------------------------------------------------
+d.szakasz("2", "A szándéktól a tesztig", "Hogyan lesz az üzleti célból ellenőrizhető követelmény és teszt?",
+          ["Célból történetet, elfogadási kritériumot és azonosítóval ellátott követelményt vezet le", "A láncot a tesztekig nyomon követi"],
+          "Céldia. A történetet és az INVEST-et a 4. fejezetben láttuk; itt az a cél, hogy a lánc minden szeme meglegyen, és mindkét irányban követhető legyen.")
 
-# 10 -----------------------------------------------------------------------
-s = d.tartalom("02 · Eszköztár", "A szándéktól a tesztig – nyomon követhetően", """Öt szint: üzleti cél → user story → elfogadási kritérium → EARS-követelmény → automatikus teszt.
-A nyomon követhetőség (traceability) kétirányú: egy tesztről kideríthető, melyik követelményt igazolja; egy követelményről, hogy van-e tesztje. Ehhez kellenek az azonosítók (REQ-012), a commitüzenetben és a teszt nevében is.
-Az ágenses munkában ezért értékes: az átnézésnél az ágens és az ember is végig tudja járni, hogy minden követelménynek van-e megvalósítása és tesztje.""",
-               lead="Minden állítás visszavezethető egy célra, és előre vezethető egy ellenőrzésig.")
-d.kep(s, str(KEP / "spec-szintek.png"), y=1.9, h=3.45)
-d.kulcs(s, "Azonosító nélkül nincs nyomon követés; nyomon követés nélkül nincs „minden követelmény kész”.", y=5.5)
+s = d.tartalom("2 · A lánc", "Öt szint, két irány", """Üzleti cél → felhasználói történet → elfogadási kritérium (Given–When–Then) → rendszerkövetelmény azonosítóval → ellenőrzés.
+Nyomon követhetőség: egy tesztről kideríthető, melyik követelményt igazolja; egy követelményről, hogy van-e tesztje. Feltétele az állandó azonosító (REQ-012) a tesztben és a commitüzenetben.
+Mutasd meg a várólista-példát: a boldog út mellett a hibás és a tiltott utat is le kell írni – az ágens ezeket kérés nélkül ritkán fogalmazza meg.""")
+d.kep(s, str(KEP / "spec-szintek.png"), x=0.95, y=1.5, w=6.4, h=3.7)
+d.kod(s, "Példa · kurzus-várólista", ["Történet: hallgatóként várólistára", "iratkoznék egy megtelt kurzusra.", "",
+      "Adott  megtelt kurzus, jogosult hallgató", "amikor feliratkozik", "akkor  a lista végére kerül", "",
+      "Adott  a lista első tagja ütköző", "       kurzust vett fel", "amikor felszabadul egy hely", "akkor  a következő jogosult kerül be,", "       az átugrott értesítést kap"],
+      x=7.55, y=1.5, w=4.85, h=3.7, meret=11.5)
+d.kulcs(s, "Azonosító nélkül nincs nyomon követés; nyomon követés nélkül nincs „minden követelmény kész”.", y=5.45)
 
-# 11 -----------------------------------------------------------------------
-s = d.tartalom("02 · Eszköztár", "User story és INVEST", """User story: „szerepként szeretném a képességet, hogy az érték” (Cohn, 2004). Nem a teljes követelmény, hanem egy beszélgetés kiindulópontja.
-INVEST (Bill Wake, 2003): független, megtárgyalható, értéket adó, becsülhető, kicsi, tesztelhető.
-Jeff Patton történettérképe (2014) a felhasználó útja mentén rendezi a sok kis történetet, és a prioritás szerint vág belőle kiadásokat. A 4. modulban a rendezvénynaptár történettérképét is elkészítjük.""",
-               lead="„Szervezőként be szeretném küldeni a rendezvényemet jóváhagyásra, hogy megjelenjen az egyetemi naptárban.”")
-d.kartyak(s, [("I", ["**Független**", "más történettől nem függ"]), ("N", ["**Megtárgyalható**", "nem szerződés, hanem beszélgetés"]),
-              ("V", ["**Értéket ad**", "a felhasználónak vagy a megrendelőnek"]), ("E", ["**Becsülhető**", "a csapat meg tudja ítélni a méretét"]),
-              ("S", ["**Kicsi**", "egy iterációba belefér"]), ("T", ["**Tesztelhető**", "van elfogadási kritériuma"])],
-          y=2.05, h=2.5, cimmeret=24, meret=13)
-d.kulcs(s, "A történet a „miért”-et őrzi meg – a kritérium és a követelmény a „mit” pontosítja.", y=4.95)
+ellenorzo("2 · A lánc", "Mi teszi lehetővé, hogy a követelmények lánca mindkét irányban követhető legyen?",
+          [("A", "állandó azonosító a tesztben és a commitban"), ("B", "a hosszú, részletes specifikáció"), ("C", "a sok felhasználói történet"), ("D", "az ágens emlékezete")],
+          "A", "A nyomon követhetőséghez az kell, hogy a követelmény azonosítója megjelenjen a teszt nevében és a commitüzenetben.",
+          "a D: az ágens nem emlékszik a korábbi munkamenetekre; ami nincs leírva, az elvész.")
 
-# 12 -----------------------------------------------------------------------
-s = d.tartalom("02 · Eszköztár", "Elfogadási kritérium: Given–When–Then", """A viselkedésvezérelt fejlesztés (BDD, Dan North, 2006) háromrészes formája: adott kiinduló állapot, egy esemény, a várt eredmény. Gojko Adzic (2011): a csapat konkrét példákon egyezik meg, és a példákból automatikus tesztek lesznek.
-Mutasd meg: a második és harmadik kritérium a hibás és a tiltott utat írja le – ezeket hagyja ki leggyakrabban az ágens, ha nem kérjük.""")
-d.kod(s, "Példa · a beküldés elfogadási kritériumai", [
-    "AC-020a (REQ-020, REQ-021)", "  Adott  egy teljes piszkozat,", "  amikor a szervező beküldi,", "  akkor  az állapot „beküldött”,", "         és a jóváhagyók értesítést kapnak.", "",
-    "AC-002a (REQ-002)", "  Adott  egy piszkozat helyszín nélkül,", "  amikor a szervező beküldi,", "  akkor  a rendszer nem fogadja el,", "         és megnevezi a hiányzó mezőt.", "",
-    "AC-022a (REQ-022)", "  Adott  egy beküldött rendezvény,", "  amikor a szervező módosítja az időpontot,", "  akkor  a rendszer ezt nem engedi."], h=4.35, meret=11.5)
-d.oldalkartya(s, "Mi ez, mikor használd?", ["Minden funkcionális követelményhez legalább egy", "A hibás és tiltott utat is írd le", "Egy kritérium = egy forgatókönyv", "Hivatkozzon REQ-azonosítóra", "Ebből lesz az automatikus teszt"], h=4.35)
+gyakorolj(2, "a céltól az elfogadási kritériumig", "Vezesd le a láncot két történetre, és kerestesd meg a hiányzó utakat.",
+          [("Cél", ["egy bekezdés a projektleírásból"]), ("Történetek", ["kettő, „szerepként szeretném …, hogy …”"]),
+           ("Kritériumok", ["boldog út, hibás bemenet, tiltott művelet"]), ("Ágens", ["INVEST-ellenőrzés, hiányzó utak – kérdésként"])],
+          "Elvárt eredmény: történetenként legalább három kritérium, és az ágens válaszában legalább egy kérdés, amelyre csak a termékgazda felelhet. Figyelmeztesd a hallgatókat: az ágens ne írjon új üzleti szabályt.")
 
-# 13 -----------------------------------------------------------------------
-s = d.tartalom("02 · Eszköztár", "EARS: öt mondatsablon a követelményekhez", """Az EARS-t (Easy Approach to Requirements Syntax) a Rolls-Royce-nál dolgozták ki hajtóműszabályozó rendszerek követelményeihez (Mavin és mtsai, IEEE RE’09). Kis szabálykészlet, amely a kétértelműséget, a túlzott összetettséget és a homályosságot szűri ki: minden követelmény az öt sablon egyikébe illeszthető.
-Magyarul a kötőszavak jól visszaadják a mintákat. A kötelező erőt a jelen idejű kijelentő mód hordozza („a rendszer rögzíti”); a „kellene”, „lehetőleg” óhajt csinál a követelményből.
-A Big EARS (2010) a minták kombinálását is leírja (például állapot + esemény).""")
-d.tablazat(s, ["Minta", "Sablon", "Példa a rendezvénynaptárból"], [
-    ["Általános", "A rendszer …", "A rendszer minden rendezvényhez rögzíti a szervező egységet és legalább egy felelőst."],
-    ["Eseményvezérelt", "Amikor …, a rendszer …", "Amikor a szervező beküldi a rendezvényt, a rendszer „beküldött” állapotba teszi."],
-    ["Állapotvezérelt", "Amíg …, a rendszer …", "Amíg a rendezvény beküldött, a rendszer a szervezőnek csak a megjegyzés módosítását engedi."],
-    ["Nem kívánt", "Ha …, akkor a rendszer …", "Ha a jóváhagyó N munkanapon belül nem dönt, akkor a rendszer emlékeztetőt küld."],
-    ["Opcionális", "Ahol …, a rendszer …", "Ahol médiamegjelenést igényeltek, a rendszer felveszi az igényt a kommunikációs feladatok közé."]],
-    y=1.55, oszlop=[1.9, 2.75, 6.8], meret=12.5, sormag=0.6)
-d.kulcs(s, "Egy követelmény = egy sablon = egy állítás = egy (vagy több) teszt.", y=5.55)
+# Egység 3 --------------------------------------------------------------------
+d.szakasz("3", "Ellenőrizhető követelmény", "Mitől lesz egy követelmény egyértelmű, egyetlen állítású és tesztelhető?",
+          ["EARS-mintával fogalmaz", "Számszerű minőségi követelményt ír", "Felismeri a homályos, nem tesztelhető megfogalmazást"],
+          "Céldia. Kérdés: mi a baj azzal a mondattal, hogy „a rendszer legyen gyors”? Gyűjts válaszokat: nincs mérce, nincs terhelés, nincs percentilis.")
 
-# 14 -----------------------------------------------------------------------
-s = d.tartalom("02 · Eszköztár", "Mitől jó egy követelmény?", """Az ISO/IEC/IEEE 29148:2018 a jó egyedi követelmény ismérvei: szükséges, megfelelő szintű, egyértelmű, teljes, egyetlen állítás, megvalósítható, ellenőrizhető, helyes, szabálykövető. A halmaz: teljes, ellentmondásmentes, megvalósítható, érthető, validálható.
-A gyakorlatban három kérdés szűri ki a hibák többségét (a három kártya).
-Példa a harmadikra: „A rendszer Redis-gyorsítótárat használ” – ez tervezési döntés, a helye a PLAN.md vagy egy ADR (7. modul).""",
-               lead="ISO/IEC/IEEE 29148: szükséges, egyértelmű, egyetlen állítás, megvalósítható, ellenőrizhető …")
-d.kartyak(s, [("Ellenőrizhető?", ["Le tudnád írni a tesztet, amely eldönti, teljesül-e?", "", "Ha nem: **homályos.**"]),
-              ("Egyetlen állítás?", ["„és”, „valamint” köt össze két viselkedést?", "", "Ha igen: **bontsd ketté** – külön azonosító, külön teszt."]),
-              ("Megoldás-semleges?", ["A viselkedést írja le, nem a megvalósítást?", "", "Ha nem: **tervezési döntés** – PLAN.md vagy ADR."])],
-          y=1.95, h=3.35, szin=[ZOLD, ZOLD, ZOLD])
-d.kulcs(s, "A követelmény azt mondja meg, MIT tegyen a rendszer – a HOGYAN a terv dolga.", y=5.5)
+s = d.tartalom("3 · EARS", "Öt mondatsablon", """Az EARS-t a Rolls-Royce-nál dolgozták ki (Mavin és mtsai, RE’09): minden követelmény az öt sablon egyikébe illeszthető, és ez kiszűri a kétértelműség, a túlzott összetettség és a homályosság nagy részét.
+A kötelező erőt a jelen idejű kijelentő mód hordozza („a rendszer rögzíti”); a „kellene”, „lehetőleg” óhajt csinál a követelményből.""")
+d.tablazat(s, ["Minta", "Sablon", "Példa (kurzus-várólista)"], [
+    ["Általános", "A rendszer …", "A rendszer minden bejegyzéshez rögzíti a feliratkozás időpontját."],
+    ["Eseményvezérelt", "Amikor …, a rendszer …", "Amikor egy hely felszabadul, a rendszer egy percen belül beiratkoztatja az első jogosultat."],
+    ["Állapotvezérelt", "Amíg …, a rendszer …", "Amíg a beiratkozási időszak tart, a rendszer engedi a leiratkozást."],
+    ["Nem kívánt", "Ha …, akkor a rendszer …", "Ha órarendi ütközés van, akkor a rendszer a következő jogosultat választja."],
+    ["Opcionális", "Ahol …, a rendszer …", "Ahol előfeltétel van, a rendszer csak a teljesítőt veszi fel."]],
+    y=1.5, oszlop=[1.9, 2.75, 6.8], meret=12.5, sormag=0.62)
+d.kulcs(s, "Egy követelmény = egy sablon = egy állítás = legalább egy teszt.", y=5.45)
 
-# 15 -----------------------------------------------------------------------
-s = d.tartalom("02 · Eszköztár", "Homályosból mérhető", """A nem funkcionális követelményeket hagyják ki az ágensek a leggyakrabban, mert a kérésben ritkán szerepelnek, és a kód nélkülük is „működik”.
-A számok kezdetben becslések lehetnek – a lényeg, hogy legyen mihez mérni, és a termékgazda tudatosan döntsön. A követelményműhely-alkalmazás (6. gyakorlat) a homályos kifejezések listáját automatikusan jelöli.
-Pohl és Rupp (2015) tankönyve részletesen tárgyalja az átalakítás technikáit.""")
+s = d.tartalom("3 · Ismérvek", "Három kérdés és a homályos szavak", """Az ISO/IEC/IEEE 29148 ismérvei közül három kérdés szűri ki a hibák többségét (kártyák).
+A minőségi követelmény csak számszerűen ellenőrizhető: „legyen gyors” helyett percentilis, terhelés, határidő; „akadálymentes” helyett WCAG 2.2 AA. A számot az ágens javasolhatja, de javaslatként jelölve – a termékgazda dönt.
+Gyakori buktató (óhaj a követelmény helyén): „lehetőleg gyorsan értesítse az érintetteket” – nincs esemény, címzett, mérce, kötelező erő.""")
+d.kartyak(s, [("Ellenőrizhető?", ["Le tudnád írni a tesztet?", "Ha nem: **homályos.**"]),
+              ("Egyetlen állítás?", ["„és”, „valamint” két viselkedést köt össze?", "Ha igen: **bontsd ketté.**"]),
+              ("Megoldás-semleges?", ["Viselkedést ír le, nem megvalósítást?", "Ha nem: **tervezési döntés** (7. fejezet)."])],
+          y=1.5, h=2.4, szin=[ZOLD, ZOLD, ZOLD], meret=13.5)
 d.tablazat(s, ["Homályos", "Mérhető (javaslat, a termékgazda dönt)"], [
-    ["„Legyen gyors.”", "NFR-01 A nyilvános havi nézet 2000 rendezvény mellett a 95. percentilisben 500 ms alatt töltődik be."],
-    ["„Legyen akadálymentes.”", "NFR-02 A nyilvános felület megfelel a WCAG 2.2 AA szintnek; az automatikus ellenőrzés nem jelez súlyos hibát."],
-    ["„Legyen biztonságos.”", "NFR-04 Minden módosító végpont ellenőrzi a szerepkört és a szervezeti egységet; a nyilvános API csak olvasható."],
-    ["„Értesítse az érintetteket.”", "REQ-021 Amikor a rendezvény beküldött állapotba kerül, a rendszer e-mailt küld az egység minden jóváhagyójának."],
-    ["„Szükség esetén jelezze az ütközést.”", "REQ-005 Amikor … ugyanazon a napon ugyanannak a karnak kiemelt rendezvénye van, a rendszer figyelmeztet, de nem tilt."]],
-    y=1.5, oszlop=[3.4, 8.05], meret=12.5, sormag=0.66)
-d.kulcs(s, "Gyanús szavak: gyors, egyszerű, felhasználóbarát, megfelelő, szükség szerint, stb., érintettek, lehetőleg.", y=5.6)
+    ["„Legyen gyors.”", "A havi nézet 2000 tétel mellett a kérések 95%-ában 500 ms alatt töltődik be."],
+    ["„Legyen akadálymentes.”", "A nyilvános felület megfelel a WCAG 2.2 AA szintnek."]],
+    y=4.1, oszlop=[3.2, 8.25], meret=12.5, sormag=0.42)
+d.kulcs(s, "Gyanús szavak: gyors, egyszerű, felhasználóbarát, megfelelő, szükség szerint, lehetőleg, érintettek.", y=5.6)
 
-# 16 -----------------------------------------------------------------------
-s = d.tartalom("02 · Eszköztár", "Prioritás és nem-célok: MoSCoW", """MoSCoW (Clegg és Barker, 1994): must, should, could, won’t (this time). Az első kiadásba csak a „must” kerül.
-A won’t lista a specifikáció Nem cél szakasza: ez véd a hatókör-kúszás ellen, amelyre az ágensek hajlamosak („ha már ott vagyunk…”), és az átnézésnél mérce.
-Rendezvénynaptár: a teremfoglalás, a résztvevői regisztráció, az ismétlődő rendezvények és a hírlevél ebben a körben nem cél.""")
-d.kartyak(s, [("[M] Must", ["Nélküle nincs kiadás.", "", "Beküldés, jóváhagyás, közzététel, jogosultság."]),
-              ("[S] Should", ["Fontos, de átmenetileg kiváltható.", "", "Emlékeztető, ütközésfigyelmeztetés."]),
-              ("[C] Could", ["Ha belefér.", "", "Szűrés több szempont szerint, exportok."]),
-              ("Won’t – Nem cél", ["Most szándékosan nem.", "", "Teremfoglalás, regisztráció, hírlevél."])],
-          y=1.55, h=3.6, szin=[KEK, TURKIZ, TURKIZ2, NARANCS])
-d.kulcs(s, "A kimondott nem-cél a legolcsóbb védekezés a hatókör-kúszás ellen.", y=5.4)
+ellenorzo("3 · EARS", "Mit tegyél, ha egy követelményben „és” köt össze két viselkedést?",
+          [("A", "bontsd két követelményre, külön azonosítóval és teszttel"), ("B", "hagyd így, mert rövidebb"), ("C", "írj egy összefoglaló harmadikat"), ("D", "töröld az egyiket")],
+          "A", "Az ISO/IEC/IEEE 29148 szerint a jó követelmény egyetlen állítást tartalmaz; így külön tesztelhető és nyomon követhető.",
+          "a B: a rövidség csábító, de az összevont követelmény félig teljesülhet, és ezt egyetlen teszt nem mutatja meg.")
 
-# 17 -----------------------------------------------------------------------
-d.szakasz("03", "Specifikáció MI-ágenssel", "Mire jó a nyelvi modell a követelmények feltárásában, és hogyan kérdezzünk, illetve kérdeztessünk?",
-          ["Értelmezi a kutatási eredményeket az LLM-ek követelménymérnöki szerepéről", "Kiválasztja a feladathoz illő munkamódot", "Interjút vezettet és függetlenül átnézeti a specifikációt"],
-          "Szakasznyitó. Kérdés: kinél fordult már elő, hogy az ágens olyan szabályt írt a kódba, amelyet senki nem kért?")
+gyakorolj(3, "követelményműhely", "Javíts ki egy szándékosan hibás követelménylistát a böngészőben futó alkalmazásban.",
+          [("Javítsd", ["a „javítandó” sorokat EARS-mintára"]), ("Bontsd", ["az összevont követelményt kettőbe"]),
+           ("Mérd", ["a homályos minőségi elvárást számmal, javaslatként"]), ("Fedd le", ["minden követelményt kritériummal – 100%"])],
+          f"Az alkalmazás: {WEB}/gyakorlat/alkalmazasok/kovetelmenymuhely.html. Elvárt eredmény: nincs „javítandó” sor, a lefedettség 100%. Tipikus elakadás: a hírlevél – nem cél vagy nyitott kérdés? (Ha a termékgazda még nem döntött: nyitott kérdés.)")
 
-# 18 -----------------------------------------------------------------------
-s = d.tartalom("03 · Ágenssel", "Mit mutatnak a kutatások?", """Zadenoori és mtsai (arXiv 2509.11446, 2025): 74, 2023–2024 között megjelent elsődleges tanulmány; a kutatások többsége a feltárásra és validálásra használja a modelleket – szemben a korábbi korszakkal, amikor a hibakeresés és az osztályozás dominált.
-Cheng és mtsai (arXiv 2409.06741): 105 cikk 2019–2024 között; a korai fázisok túlsúlya; kihívás a megbízhatóság és a szakterületi tudás.
-Krishna és mtsai (RE@Next! 2024): GPT-4 és CodeLlama egy egyetemi klubkezelő rendszer követelményspecifikációját kezdő mérnök szintjén, teljes és következetes vázlatként készítette el, érdemi időmegtakarítással.
-Következtetés: jó kérdező, gyors vázlatíró, figyelmes hibakereső – de nem ismeri a szervezet valós szabályait.""")
-d.nagyszamok(s, [("74", "elsődleges tanulmány (2023–2024): a fő alkalmazás a követelmények feltárása és validálása", "Zadenoori és mtsai, 2025"),
-                 ("105", "cikk (2019–2024): a korai fázisok túlsúlya; kihívás a megbízhatóság és a szakterületi tudás", "Cheng és mtsai, 2024"),
-                 ("kezdő", "mérnök szintjén teljes, következetes SRS-vázlat, érdemi időmegtakarítással", "Krishna és mtsai, RE@Next! 2024"),
-                 ("0", "üzleti szabályt ismer a modell a szervezetünkről – amit nem mondtunk el, azt kitalálja", "a gyakorlati tapasztalat")],
-             y=1.5, h=3.75)
-d.kulcs(s, "Jó kérdező, gyors vázlatíró, figyelmes hibakereső – a döntés és a szervezeti tudás az emberé.", y=5.5)
+# Egység 4 --------------------------------------------------------------------
+d.szakasz("4", "Interjú és független átnézés", "Hogyan készíttessünk specifikációt az ágenssel úgy, hogy a döntés a miénk maradjon?",
+          ["Interjúmódszerrel specifikációt készíttet", "Megszervezi a vázlat független átnézését"],
+          "Céldia. A kutatások (Zadenoori és mtsai, 2025: 74 tanulmány; Krishna és mtsai, 2024) szerint a modell jó kérdező, gyors vázlatíró és figyelmes hibakereső – de nem ismeri a szervezet valós szabályait. Kérdés: kinél írt már az ágens olyan szabályt a kódba, amelyet senki nem kért?")
 
-# 19 -----------------------------------------------------------------------
-s = d.tartalom("03 · Ágenssel", "Négy bevált munkamód", """1. Interjú után az ágens ír – az alapértelmezett: nagyobb vagy kevéssé ismert funkció.
-2. Az ember ír, az ágens hiányt keres – jól ismert terület, gyorsabb így.
-3. Jegyből tervezet – kisebb feladat; a hiányt kérdésként gyűjti, nem találja ki.
-4. Prototípusból visszafejtett specifikáció – a vibe coding prototípusból csak specifikációval lesz termék; a prototípus kódja legfeljebb minta.""")
-d.kartyak(s, [("Interjú → SPEC", ["Az ágens kérdez, mi válaszolunk, ő ír a sablon szerint.", "", "**Nagy vagy új funkció.**"]),
-              ("Ember ír, ágens keres", ["Vázlat tőlünk; az ágens szélső esetet, ellentmondást, homályt keres.", "", "**Ismert terület.**"]),
-              ("Jegyből tervezet", ["gh issue view → elfogadási kritériumok; hiány = kérdés.", "", "**Kis funkció, R1.**"]),
-              ("Prototípusból spec", ["A vibe-prototípus viselkedéséből spec-vázlat; kimondatlan döntések listája.", "", "**Felfedezés után.**"])],
-          y=1.55, h=3.6)
-d.kulcs(s, "Bármelyik úton: a specifikációt ember hagyja jóvá (J1), és a megvalósítás új munkamenetben indul.", y=5.4)
+s = d.tartalom("4 · Interjú", "Az interjúmódszer és a jó kérdés", """Lila: az ágens dolgozik (felderítés csak olvasva, interjú, vázlat, átnézés). Narancs: emberi döntés. Zöld: jóváhagyás (J1).
+A Claude Code AskUserQuestion eszköze feleletválasztós kérdéseket tesz fel; saját válasz is írható. Körönként legfeljebb 3–4 kérdés.
+A jó kérdés választás elé állít, és következménye van a tervre. Gyakorlat a teremben: fogalmazz meg egy erős kérdést a várólista adatvédelméről.
+Négy munkamód: interjú után az ágens ír (alapértelmezett), az ember ír és az ágens hiányt keres, jegyből tervezet, prototípusból visszafejtett specifikáció.""")
+d.kep(s, str(KEP / "spec-interju-folyamat.png"), y=1.45, h=2.75)
+d.tablazat(s, ["Gyenge kérdés", "Erős kérdés"], [
+    ["Fontos a biztonság?", "Látja-e a hallgató, hányadik a listán, és láthatja-e a többiek nevét?"],
+    ["Mi legyen, ha felszabadul egy hely?", "Az első (a) automatikusan bekerül, (b) egy napig elfogadhatja, (c) az osztály dönt?"]],
+    y=4.35, oszlop=[3.4, 8.05], meret=12.5, sormag=0.42)
+d.kulcs(s, "Ne találj ki üzleti szabályt: amire nincs válasz, az nyitott kérdés lesz.", y=5.75)
 
-# 20 -----------------------------------------------------------------------
-s = d.tartalom("03 · Ágenssel", "Az interjúmódszer folyamata", """Lila: az ágens dolgozik (felderítés csak olvasva, interjú, vázlat, független átnézés). Narancs: emberi szerkesztés és döntés. Zöld: jóváhagyási pont (J1, Definition of Ready).
-Az AskUserQuestion feleletválasztós kérdéseket tesz fel, saját válasz mindig írható. Körönként legfeljebb 3–4 kérdés, a nyilvánvalókat kihagyva.
-Az új munkamenet azért fontos, mert az interjú kontextusa tele van elvetett változatokkal és feltevésekkel.""",
-               lead="Az ágens felderít, kérdez és vázlatot ír – a döntés és a jóváhagyás az emberé.")
-d.kep(s, str(KEP / "spec-interju-folyamat.png"), y=1.95, h=3.5)
-d.kulcs(s, "Új kérdés vagy ellentmondás? Vissza az interjúhoz – nem a kódban dől el.", y=5.6)
+s = d.tartalom("4 · Átnézés", "Friss szem, csak helyesség", """Aki írta, nehezen látja a saját hiányait – az ágens is, mert a kontextusában ott vannak a korábbi feltevései. A független átnéző nem azért jobb, mert okosabb, hanem mert nem látta a gondolatmenetet (Claude Code dokumentáció).
+„Skip style”: a hibakeresésre kért bíráló mindig talál valamit; minden megjegyzés elfogadása fölösleges absztrakciókat szül.
+A legsúlyosabb hiba a kitalált üzleti szabály: „legkésőbb 14 nappal a kezdés előtt”. Ki mondta? Ha senki: nyitott kérdés felelőssel.
+A fejlesztői készletben: /fejlesztoi-keszlet:spec-review – minden jelzésről ember dönt.""")
+d.kod(s, "Mintaprompt · átnézés friss kontextusban", ["Egy alágenssel nézesd át a @specs/[id]/SPEC.md", "fájlt; csak ezt és a sablont lássa. Ellenőrizze:", "",
+      "1. minden REQ azonosított, egyetlen állítás;", "2. minden REQ-hez van elfogadási kritérium;", "3. a minőségi követelmények számszerűek;",
+      "4. szerepelnek a nem-célok és a szélső esetek;", "5. van-e kitaláltnak tűnő üzleti szabály.", "", "Csak a helyességet érintő hiányokat jelezze,", "a stílust ne. Kimenet: hely, probléma, javaslat."], h=4.1, meret=11.5, y=1.5)
+d.oldalkartya(s, "Kitalált szabály?", ["szám, határidő, jogosultság, kivétel", "honnan jön: interjú vagy sehonnan?", "forrás nélkül: nyitott kérdés", "megelőzés: „Ne találj ki üzleti szabályt.”"], y=1.5, h=4.1)
+d.kulcs(s, "Minden jelzésről ember dönt: elfogadja, elveti, vagy nyitott kérdéssé teszi.", y=5.75)
 
-# 21 -----------------------------------------------------------------------
-s = d.tartalom("03 · Ágenssel", "Jó kérdés, rossz kérdés", """A rossz kérdésre mindig ugyanaz a válasz („Fontos a biztonság?” – „Igen.”). A jó kérdés választás elé állít, és következménye van a tervre.
-Gyakorlat a teremben: fogalmazz meg egy erős kérdést a lemondásról vagy a jóváhagyás utáni módosításról.""")
-d.tablazat(s, ["Terület", "Gyenge kérdés", "Erős kérdés"], [
-    ["Szerepkörök", "Kik használják?", "Ki teheti közzé: (a) bármely szervező, (b) az egység jóváhagyója, (c) a kommunikációs iroda?"],
-    ["Állapotok", "Kell jóváhagyás?", "Elutasításkor a rendezvény (a) törlődik, (b) indoklással piszkozatba kerül, (c) archiválódik?"],
-    ["Szélső eset", "Mi van ütközéskor?", "Két rendezvény ugyanarra a napra: (a) tiltjuk, (b) figyelmeztetünk, (c) nem kezeljük?"],
-    ["Adatvédelem", "Kell GDPR?", "A felelős neve és e-mail-címe megjelenhet a nyilvános naptárban?"],
-    ["Hatókör", "Mi legyen még benne?", "A teremfoglalás ebben a körben nem cél. Egyetértesz?"]],
-    y=1.45, oszlop=[1.8, 2.6, 7.05], meret=12.5, sormag=0.66)
-d.kulcs(s, "Jó kérdés: választás elé állít, és a válasznak következménye van.", y=5.6)
+ellenorzo("4 · Átnézés", "Miért kell a specifikációt friss kontextusú átnézővel ellenőriztetni?",
+          [("A", "az író munkamenetben ott vannak a saját feltevései"), ("B", "a friss átnéző okosabb modellt használ"), ("C", "az átnéző kódot is ír"), ("D", "így olcsóbb")],
+          "A", "A független átnéző nem látta, hogyan született a szöveg, ezért nem igazolja vissza a szerző gondolatmenetét.",
+          "a B: ugyanaz a modell ugyanazt a feladatot nem oldja meg jobban csak attól, hogy máshol fut; a függetlenség a lényeg.")
 
-# 22 -----------------------------------------------------------------------
-s = d.tartalom("03 · Ágenssel", "Mintaprompt: specifikációs interjú", """A prompt négy eleme: hatókör (mit specifikálunk), forrás (sablon, projektleírás), minta (EARS, Given–When–Then), ellenőrzés (nyitott kérdések, nincs kód).
-A „Ne találj ki üzleti szabályt” mondat a legfontosabb: ez tereli a bizonytalanságot a Nyitott kérdések közé.
-A fejlesztői készlet pluginban ugyanez skillként: /fejlesztoi-keszlet:spec-interview.""")
-d.kod(s, "Mintaprompt · interjú → SPEC.md", [
-    "Szeretném elkészíteni: [rövid leírás, jegyszám].", "Interjúztass végig az AskUserQuestion eszközzel,", "egyszerre legfeljebb négy kérdéssel.", "",
-    "Kérdezz a szerepkörökről, az állapotokról, a szélső", "esetekről, az adatokról és az adatvédelemről, a minőségi", "elvárásokról, és arról, mi nem tartozik a hatókörbe.", "",
-    "Ha mindent lefedtünk, írd meg a specs/[id]/SPEC.md", "fájlt a @docs/templates/SPEC.md sablon szerint.", "Ne találj ki üzleti szabályt: amire nem kaptál", "választ, az a Nyitott kérdések közé kerüljön.", "Ne írj kódot."], h=4.4, meret=12)
-d.oldalkartya(s, "Miért így?", ["Hatókör + forrás + minta + ellenőrzés", "Kérdésszám-korlát: átlátható körök", "Sablon: összevethető, átnézhető kimenet", "Nyitott kérdés kitalált szabály helyett", "Kód tilos: a döntés előbb"], h=4.4)
+gyakorolj(4, "specifikációs interjú és független átnézés", "Készíttesd el a rendezvénynaptár első specifikációját interjúban, majd nézesd át friss kontextusban.",
+          [("Interjú", ["/fejlesztoi-keszlet:spec-interview 001 …"]), ("Válaszolj", ["döntéssel; ha nem tudod: nyitott kérdés, felelőssel"]),
+           ("Átnézés", ["/fejlesztoi-keszlet:spec-review"]), ("Dönts", ["minden jelzésről: elfogad, elvet, nyitott kérdés"])],
+          "Elvárt eredmény: SPEC.md vázlat nyitott kérdésekkel és egy döntési táblázat. Tipikus elakadás: a hallgató udvariasan válaszol („mindkettő jó”), így az ágens dönt helyette – kérd, hogy válasszon, vagy mondja ki, hogy nyitott kérdés.")
 
-# 23 -----------------------------------------------------------------------
-s = d.tartalom("03 · Ágenssel", "Független átnézés friss kontextusban", """Aki írta, nehezen látja a saját hiányait – az ágens is, mert a munkamenetben ott vannak a korábbi feltevései. Ezért alágens nézi át, amely csak a SPEC.md-t és a sablont látja.
-A Claude Code dokumentációja ugyanezt javasolja a megvalósítás ellenőrzésére: minden követelmény megvalósult-e, a szélső eseteknek van-e tesztje – és „skip style”.
-A „stílust hagyd ki” kitétel lényeges: a hibakeresésre kért bíráló mindig talál valamit; ha minden megjegyzést elfogadunk, a specifikáció és a kód fölöslegesen bonyolult lesz.""")
-d.kod(s, "Mintaprompt · átnézés alágenssel", [
-    "Egy alágenssel nézesd át a @specs/[id]/SPEC.md", "fájlt. Csak ezt és a sablont lássa. Ellenőrizze:", "",
-    "1. minden REQ azonosított, egyetlen ellenőrizhető", "   állítás;", "2. minden REQ-hez van elfogadási kritérium;", "3. az NFR-ek számszerűek;", "4. szerepelnek a nem-célok;",
-    "5. van-e ellentmondó vagy kitaláltnak tűnő", "   üzleti szabály.", "", "Csak a helyességet és a teljességet érintő", "hiányokat jelezze, a stílust ne.", "Kimenet: táblázat – hely, probléma, javaslat."], h=4.4, meret=11.5)
-d.oldalkartya(s, "A pluginban", ["/fejlesztoi-keszlet:spec-review", "spec-reviewer alágens: csak olvas", "Minden jelzésről ember dönt: elfogad, elvet, nyitott kérdés", "Ugyanez kódra: code-reviewer a SPEC ellen"], h=4.4)
+# Egység 5 --------------------------------------------------------------------
+d.szakasz("5", "A SPEC.md", "Mit tartalmazzon a specifikáció, mekkora legyen, és hogyan él együtt a kóddal?",
+          ["A sablon szerint, önmagában megálló SPEC.md-t készít", "A kockázati osztályhoz illeszti a mélységet", "Jóváhagyatja és élő dokumentumként kezeli"],
+          "Céldia. Kérdés: mi a különbség a nem cél és a nyitott kérdés között? A nem cél döntés; a nyitott kérdés még eldöntetlen, ezért felelőse van.")
 
-# 24 -----------------------------------------------------------------------
-s = d.tartalom("03 · Ágenssel", "Gyakori buktató: a kitalált üzleti szabály", """Az ágens vázlatában ilyen mondat áll: „A rendezvényt legkésőbb 14 nappal a kezdés előtt be kell küldeni.” Senki nem mondta. Lehet, hogy jó szabály – de nem a modell dönti el.
-Minden szám, határidő, jogosultsági szabály és kivétel, amelyet nem az érintettektől kaptunk: vagy a Nyitott kérdések közé kerül felelőssel, vagy forrást kap. Az átnézésnél ezeket kell elsőként keresni.""",
-               lead="„A rendezvényt legkésőbb 14 nappal a kezdés előtt be kell küldeni.” – Ki mondta?")
-d.kartyak(s, [("Felismerés", ["Szám, határidő, jogosultság, kivétel a vázlatban.", "", "**Honnan jön?** Interjúválasz, dokumentum – vagy sehonnan?"]),
-              ("Kezelés", ["Forrás nélkül: **Nyitott kérdés**, felelőssel.", "", "K-03 Hány munkanap után menjen emlékeztető? – felelős: jóváhagyók"]),
-              ("Megelőzés", ["Promptban: **„Ne találj ki üzleti szabályt.”**", "", "CLAUDE.md-ben szabály; átnézésnél első szempont."])],
-          y=1.95, h=3.35, szin=[PIROS, NARANCS, ZOLD])
-d.kulcs(s, "A legsúlyosabb specifikációs hiba nem a hiányzó szabály, hanem a csendben kitalált.", y=5.5)
+s = d.tartalom("5 · SPEC.md", "Tíz szakasz, arányos mélység, élő dokumentum", """Tíz szakasz: cél; hatókör és nem cél; szereplők; funkcionális követelmények (REQ, EARS, MoSCoW); elfogadási kritériumok; számszerű minőségi követelmények; érintett komponensek; nyitott kérdések; végponttól végpontig tartó ellenőrzés. Ez utóbbi teszi a „késznek látszik” helyébe a „kész”-t.
+A mélység a kockázati osztálytól függ (4. fejezet). A rendezvény-jóváhagyás R2: szerepkör, jogosultság, személyes adat.
+Élő specifikáció: ha valami nem tartható, nem az ágens dönt csendben – a SPEC.md pull requestben módosul, a jóváhagyó újra ránéz. Három szokás: REQ a commitban, REQ a teszt nevében, követelmény–teszt táblázat a PR-ban.""")
+d.tablazat(s, ["Osztály", "Jellemző példa", "A specifikáció mélysége"], [
+    ["R0 – felfedező", "prototípus, egyszeri szkript", "rövid célleírás a jegyben; külön ágon"],
+    ["R1 – standard", "új szűrő, naptárexport", "rövid SPEC.md: cél, nem-célok, 3–8 REQ, kritériumok"],
+    ["R2 – kritikus", "jogosultság, személyes adat, sémamódosítás", "teljes SPEC.md, döntések rögzítése, biztonsági átnézés"]],
+    y=1.5, w=6.6, oszlop=[1.6, 2.3, 2.7], meret=11.5, sormag=0.75)
+d.kod(s, "SPEC 001 (részlet)", ["REQ-022 [M] Amíg a rendezvény", "  „beküldött”, a rendszer a szervezőnek", "  csak a megjegyzés módosítását és a", "  beküldés visszavonását engedi.", "",
+      "REQ-026 [S] Ha N munkanapon belül nincs", "  döntés, akkor emlékeztetőt küld.", "  (N: K-03)", "",
+      "K-03 Hány munkanap után? — felelős:", "  a jóváhagyók képviselője"], x=7.75, y=1.5, w=4.65, h=3.9, meret=11)
+d.kulcs(s, "Annyi specifikáció, amennyi a kockázathoz kell – és az eltérés a specifikációba kerül vissza, nem a kódba.", y=5.6)
 
-# 25 -----------------------------------------------------------------------
-d.szakasz("04", "A SPEC.md: felépítés, mélység, élet", "Mit tartalmazzon a specifikáció, mekkora legyen, és hogyan él együtt a kóddal?",
-          ["A sablon szerint, önmagában megálló SPEC.md-t készít", "A kockázati osztályhoz illeszti a mélységet", "Élő dokumentumként kezeli a jóváhagyás után"],
-          "Szakasznyitó. A SPEC.md a könyv munkafolyamatának első dokumentuma; a PLAN.md és a TASKS.md erre épül (7–8. modul).")
+ellenorzo("5 · SPEC.md", "Mi a teendő, ha megvalósítás közben kiderül, hogy egy jóváhagyott követelmény nem tartható?",
+          [("A", "a SPEC.md pull requestben módosul, a jóváhagyó újra ránéz"), ("B", "az ágens csendben eltér a kódban"), ("C", "töröljük a követelményt a tesztekkel"), ("D", "új projektet indítunk")],
+          "A", "Ez a spec-anchored munkamód lényege: a specifikáció és a kód együtt változik, verziókezelve.",
+          "a B gyorsnak tűnik, de a specifikáció ettől elavul, és a következő átnézés hibásnak látja a kódot.")
 
-# 26 -----------------------------------------------------------------------
-s = d.tartalom("04 · SPEC.md", "A SPEC.md tíz szakasza", """A Claude Code dokumentációja szerint a jól használható specifikáció önmagában megáll: megnevezi az érintett fájlokat és interfészeket, kimondja, mi esik a hatókörön kívül, és végponttól végpontig tartó ellenőrzési lépéssel zárul.
-Az utolsó szakasz teszi a „késznek látszik” helyébe a „kész”-t: ha az ágens tudja, mit kell lefuttatnia, a saját munkáját is ellenőrizni tudja.
-A sablon a kézikönyv A. függelékében és a plugin templates/ mappájában található.""")
-d.tablazat(s, ["#", "Szakasz", "Mire válaszol?"], [
-    ["1", "Cél és üzleti indoklás", "Mi a probléma, kinek, mi javul?"], ["2–3", "Hatókör, Nem cél", "Mit szállítunk most, és mit szándékosan nem?"],
-    ["4", "Szereplők, forgatókönyvek", "Kik, milyen úton?"], ["5", "Funkcionális követelmények", "REQ-azonosító, EARS, MoSCoW"],
-    ["6", "Elfogadási kritériumok", "Given–When–Then, REQ-hivatkozással"], ["7", "Nem funkcionális követelmények", "Számszerűen: teljesítmény, hozzáférhetőség, adatvédelem"],
-    ["8", "Komponensek, interfészek", "Amennyire ismert – a részlet a PLAN.md dolga"], ["9–10", "Nyitott kérdések, ellenőrzés", "Felelőssel; végrehajtható lépések a „kész”-hez"]],
-    y=1.45, oszlop=[0.8, 3.9, 6.75], meret=12.5, sormag=0.47)
-d.kulcs(s, "Önmagában megálló specifikáció: hatókör, nem-cél, interfészek, és egy lépés, amelyből kiderül: kész.", y=5.85)
+gyakorolj(5, "csiszolás, jóváhagyás és pull request", "Csiszold a specifikációt az ellenőrző lista szerint, hagyd jóvá, és tedd pull requestbe.",
+          [("Csiszold", ["minőségi követelmények számmal; forrás nélküli szabály → nyitott kérdés"]), ("Ellenőrizd", ["nem-célok, kockázati osztály, 10. szakasz"]),
+           ("Hagyd jóvá", ["Állapot: jóváhagyva (J1), név, dátum"]), ("PR", ["docs(spec): …, nyitott kérdések a leírásban"])],
+          "Elvárt eredmény: egy pull request, amely csak a SPEC.md-t tartalmazza, a jóváhagyás nyomával. Összevetés: git diff m06-kesz -- specs/001-rendezvenyek/SPEC.md. Tipikus hiba: a jóváhagyott állapotot az ágenssel íratják be – ezt csak ember állíthatja be.")
 
-# 27 -----------------------------------------------------------------------
-s = d.tartalom("04 · SPEC.md", "A mélység a kockázattól függ", """Egy elírás javításához nem kell specifikáció, egy jogosultsági funkcióhoz igen. Az osztályt a J1 jóváhagyáskor a termékgazda és a vezető fejlesztő közösen rögzíti.
-A rendezvények jóváhagyási funkciója R2: szerepköröket, jogosultságot és személyes adatot érint.
-Ez a válasz a „túl sok papír” kritikára (8. dia).""")
-d.tablazat(s, ["Osztály", "Példa a rendezvénynaptárból", "A specifikáció mélysége"], [
-    ["R0 – felfedező", "prototípus a havi nézet kinézetére; egyszeri importszkript", "rövid célleírás a jegyben; külön ágon; termékbe csak specifikációval"],
-    ["R1 – standard", "új szűrő a nyilvános nézetben; iCal-export", "rövid SPEC.md: cél, nem-célok, 3–8 REQ, elfogadási kritériumok"],
-    ["R2 – kritikus", "szerepkörök és jogosultság; személyes adat; migráció", "teljes SPEC.md, adatvédelmi és biztonsági NFR, ADR, biztonsági átnézés"]],
-    y=1.6, oszlop=[2.1, 4.4, 4.95], meret=13, sormag=0.85)
-d.kulcs(s, "Annyi specifikáció, amennyi a kockázathoz kell – se több, se kevesebb.", y=5.3)
-
-# 28 -----------------------------------------------------------------------
-s = d.tartalom("04 · SPEC.md", "Jóváhagyás és élő specifikáció", """J1: a termékgazda jóváhagyja a SPEC.md-t (Definition of Ready). J2: a vezető fejlesztő a PLAN.md-t. J3: a fejlesztő a commitot. J4: az átnéző a változtatást – a SPEC ellen.
-Ha megvalósítás közben kiderül, hogy valami nem tartható, nem az ágens dönt csendben: a SPEC.md módosul pull requestben, és a jóváhagyó újra ránéz.
-Három szokás elég: commitüzenet REQ-hivatkozással (feat(REQ-012): …), REQ-azonosító a teszt nevében, követelmény–teszt táblázat a PR-ban.""",
-               lead="Az eltérés a specifikációba kerül vissza, nem a kódban dől el.")
-d.kep(s, str(KEP / "spec-eletciklus.png"), y=1.95, h=3.45)
-d.kulcs(s, "feat(REQ-012): … · test_req_012 · követelmény–teszt táblázat a PR-ban – ennyi a nyomon követés.", y=5.6)
-
-# 29 -----------------------------------------------------------------------
-s = d.tartalom("04 · SPEC.md", "Ellenőrző lista a jóváhagyás előtt", """Ezt a listát használja a termékgazda (J1), a spec-reviewer alágens és a gyakorlat értékelése is.
-Tipp: a lista nyomtatva a jóváhagyói megbeszélésen is jól működik.""")
-d.oldalkartya(s, "A SPEC.md kész a jóváhagyásra, ha…", [
-    "minden követelménynek van azonosítója, és egyetlen, ellenőrizhető állítás",
-    "minden funkcionális követelményhez van elfogadási kritérium, és minden kritérium létező REQ-re hivatkozik",
-    "a nem-célok kifejezetten szerepelnek",
-    "a nem funkcionális követelmények számszerűek, és a termékgazda döntött róluk",
-    "nincs homályos kifejezés",
-    "nincs forrás nélküli üzleti szabály; a bizonytalan pontok felelőssel ellátott nyitott kérdések",
-    "a végponttól végpontig tartó ellenőrzés lépései végrehajthatók"], x=0.95, y=1.45, w=11.45, h=4.45, meret=15)
-d.kulcs(s, "Hét pont – ha mind teljesül, a funkció indítható (Definition of Ready).", y=6.05)
-
-# 30 -----------------------------------------------------------------------
-d.szakasz("05", "Futó eset: a rendezvény-naptár", "Hogyan születik meg a mintaprojekt első specifikációja?",
-          ["Rögzíti a szereplőket és a rendszerhatárt", "Az interjú döntéseiből követelményeket ír", "Felismeri a nyitott kérdéseket és felelőseiket"],
-          "Szakasznyitó. A mintaprojekt a könyv minden modulján végigfut; itt kapja meg az első jóváhagyott dokumentumát (m06-kesz címke).")
-
-# 31 -----------------------------------------------------------------------
-s = d.tartalom("05 · Rendezvénynaptár", "Szereplők és rendszerhatár", """Kiinduló helyzet: több szervezeti egység rendezvényei e-mailekben, táblázatokban, a honlapszerkesztők postafiókjában. Ütközések, késve érkező média- és szervezési igények, elavult honlapi adatok.
-Szerepkörök: szervező, egységgazda, jóváhagyó, kommunikációs munkatárs, látogató (és munkatárs a belső rendezvényekhez). Külső rendszerek: egyetemi SSO, honlap, értesítési csatornák.
-A rendszerhatár rögzítése az első lépés a nem-célok kimondása felé: a teremfoglalás például kívül esik.""",
-               lead="Több egység, több szerepkör, egy közös naptár – honlapon és mobilon.")
-d.kep(s, str(KEP / "rendezveny-kontextus.png"), y=1.9, h=3.6)
-d.kulcs(s, "Ami a dobozon kívül van (teremfoglalás, regisztráció), az ebben a körben nem cél.", y=5.6)
-
-# 32 -----------------------------------------------------------------------
-s = d.tartalom("05 · Rendezvénynaptár", "Négy döntés, amely nélkülünk az ágensre maradt volna", """Egy ilyen méretű funkciónál az első interjú jellemzően három-négy körben tíz-tizenöt kérdést tesz fel. A mintaprojekt kiinduló specifikációjához ez a négy döntés született (a kézikönyv 6.5. szakasza).
-Hasonlítsd össze a nyitó eset három kérdésével: most mindegyikre van emberi válasz.""")
-d.kartyak(s, [("Közzététel", ["Csak az egység jóváhagyójának döntése után.", "", "A kommunikációs iroda nem hagy jóvá, de a médiaigényt ő fogadja be."]),
-              ("Láthatóság", ["Három szint:", "**nyilvános**, **egyetemi belső** (bejelentkezés után), **egységen belüli**."]),
-              ("Ütközés", ["Ugyanaz a kar, ugyanaz a nap, két kiemelt rendezvény:", "**figyelmeztetés, nem tiltás.**", "Teremfoglalás: nem cél."]),
-              ("Médiaigény", ["Fotós, videós, sajtóközlemény, közösségi média – **határidővel**,", "a rendezvénnyel együtt rögzítve."])],
-          y=1.45, h=3.75, szin=[ZOLD, ZOLD, ZOLD, ZOLD])
-d.kulcs(s, "A nyitó eset három kérdésére most emberi döntés felel – írásban, azonosítóval.", y=5.45)
-
-# 33 -----------------------------------------------------------------------
-s = d.tartalom("05 · Rendezvénynaptár", "Részlet a specifikációból", """Figyeld meg: a REQ-026 tartalmaz egy nyitott paramétert (N), amely a K-03 kérdésre hivatkozik – az azonosító és a szerkezet már most stabil.
-A MoSCoW-betű szögletes zárójelben áll. Az NFR-03 egy adatvédelmi döntést tesz ellenőrizhetővé.
-A teljes mintamegoldás a rendezvenynaptar tároló m06-kesz címkéjén: specs/001-rendezvenyek/SPEC.md (24 REQ, 20 elfogadási kritérium, 5 NFR, 7 nyitott kérdés).""")
-d.kod(s, "specs/001-rendezvenyek/SPEC.md (részlet)", [
-    "Kockázati osztály: R2 (szerepkörök, személyes adat)", "",
-    "REQ-020 [M] Amikor a szervező beküldi a piszkozatot,", "  a rendszer „beküldött” állapotba teszi.",
-    "REQ-022 [M] Amíg a rendezvény „beküldött” állapotú, a", "  rendszer a szervezőnek csak a megjegyzés módosítását", "  és a beküldés visszavonását engedi.",
-    "REQ-026 [S] Ha egy beküldött rendezvényről N munkanapon", "  belül nem születik döntés, akkor a rendszer", "  emlékeztetőt küld.  (N: K-03)", "",
-    "NFR-03 A felelősök neve és e-mail-címe a nyilvános", "  felületen és API-ban nem jelenik meg.", "",
-    "K-03 Hány munkanap után menjen emlékeztető?", "  — felelős: a jóváhagyók képviselője"], h=4.5, meret=11)
-d.oldalkartya(s, "Mit mutat?", ["Azonosító + prioritás + EARS", "Nyitott paraméter hivatkozással", "Adatvédelem mint ellenőrizhető NFR", "Nyitott kérdés felelőssel"], h=4.5)
-
-# 34 -----------------------------------------------------------------------
-s = d.tartalom("05 · Rendezvénynaptár", "A módszer csomagban: a /spec-interview skill", """A fejlesztői készlet plugin skillje a modul módszerét csomagolja: felderítés csak olvasva, interjú legfeljebb négy kérdéssel körönként, kockázati osztály javaslata, SPEC.md a sablon szerint, és zárásként a spec-review és az új munkamenet javaslata.
-disable-model-invocation: true – csak kézzel indítható, mert a specifikáció elindítása emberi döntés.
-Telepítés: claude plugin marketplace add ComplexSystemsIntelligence/vibe-coding; claude plugin install fejlesztoi-keszlet@vibe-coding""")
-d.kod(s, "eszkoztar/fejlesztoi-keszlet/skills/spec-interview/SKILL.md", [
-    "---", "name: spec-interview", "description: Specifikációs interjú egy új funkcióhoz,", "  amelynek eredménye a specs/<azonosító>/SPEC.md …",
-    "argument-hint: \"[azonosító] [rövid leírás]\"", "disable-model-invocation: true", "allowed-tools: Read, Grep, Glob, Bash(gh issue view *)", "---", "",
-    "1. Bemenet: jegy, projektleírás, alapelvek", "2. Felderítés, csak olvasva", "3. Interjú: ≤ 4 kérdés körönként, területenként",
-    "4. Kockázati osztály javaslata (R0–R2)", "5. SPEC.md a sablon szerint – ne találj ki", "   üzleti szabályt", "6. Zárás: nyitott kérdések, J1, spec-review"], h=4.5, meret=11)
-d.oldalkartya(s, "Skill vagy prompt?", ["Ismétlődő munkafolyamat → skill", "Egy helyen javítható, verziózott", "Az egész csapat ugyanúgy dolgozik", "Kézi indítás: az ember dönt", "Részletek: 16. modul"], h=4.5)
-
-# 35 -----------------------------------------------------------------------
-s = d.tartalom("Zárás", "A módszer hét lépésben", """Összefoglaló a kézikönyv összefoglaló dobozából. Ezt a hét lépést követi a 6. gyakorlat és a /spec-interview skill is.""")
-lep = [("1 Cél és osztály", "probléma, érték; R0–R2"), ("2 Felderítés", "csak olvasva"), ("3 Interjú", "szerepkör, állapot, szélső eset, adat, minőség, hatókör"),
-       ("4 Vázlat", "REQ + EARS, GWT, NFR, nem-cél, nyitott kérdés"), ("5 Átnézés", "friss alágens, csak helyesség"), ("6 Jóváhagyás", "termékgazda, J1"), ("7 Építés, élet", "új munkamenet; eltérés → SPEC")]
+# Zárás -----------------------------------------------------------------------
+s = d.tartalom("Zárás", "A módszer hét lépésben", "A kézikönyv összefoglaló dobozából. Ezt a hét lépést követi a 6. gyakorlat és a /spec-interview parancs is.")
+lep = [("1 Cél és osztály", "probléma, érték; R0–R2"), ("2 Felderítés", "az ágens csak olvas"), ("3 Interjú", "szerepkör, állapot, szélső eset, adat, minőség, hatókör"),
+       ("4 Vázlat", "REQ + EARS, kritériumok, minőség, nem cél, nyitott kérdés"), ("5 Átnézés", "friss kontextus, csak helyesség"), ("6 Jóváhagyás", "termékgazda, J1"), ("7 Építés, élet", "új munkamenet; eltérés → SPEC")]
 d.folyam(s, lep[:4], y=1.45, h_fej=0.62, h_test=1.25, meret=12.5)
 d.folyam(s, lep[4:], y=3.55, h_fej=0.62, h_test=1.25, meret=12.5, szinek=[TURKIZ, ZOLD, KEK])
 d.kulcs(s, "Előbb a „mit és miért” – írásban, azonosítóval, jóváhagyva; utána a kód, új munkamenetben.", y=5.75)
 
-# 36 -----------------------------------------------------------------------
-s = d.tartalom("Zárás", "Ellenőrző kérdések", """Megoldások:
-1. Spec-first: a feladat előtt irányít, utána elavulhat. Spec-anchored: megmarad, együtt változik a funkcióval, tesztek kötik a kódhoz. Hosszú életű rendszernél csak ez őrzi meg, miért olyan a kód.
-2. Két követelmény, számszerűen: NFR-01 (betöltési idő percentilisben, adott terhelésnél) és egy eseményvezérelt értesítési követelmény megnevezett eseménnyel, címzettel és határidővel. A számokról a termékgazda dönt.
-3. Az ágensek kiterjesztik a hatókört; a kimondott nem-cél ezt megakadályozza, és az átnézés mércéje.
-4. A hibakereső bíráló mindig talál valamit; minden stílusmegjegyzés elfogadása fölöslegesen bonyolít.
-5. Az alapelvek közé (vagy röviden a CLAUDE.md-be): minden funkcióra érvényes; a SPEC.md egy funkcióról szól.""")
-d.oldalkartya(s, "Gondold végig", [
-    "Mi a különbség a spec-first és a spec-anchored munkamód között, és miért az utóbbit ajánljuk?",
-    "Alakítsd EARS-mintás követelménnyé: „A rendszer legyen gyors, és értesítse az érintetteket, ha valami változik.”",
-    "Miért lényeges a nem-célok kimondása ágenses fejlesztésben?",
-    "Mi a szerepe a „stílust hagyd ki” kitételnek az átnézésben?",
-    "Hova kerül: „minden új végponthoz integrációs teszt tartozik” – SPEC.md, CLAUDE.md vagy alapelvek?"], x=0.95, y=1.45, w=11.45, h=4.15, meret=15)
-d.kulcs(s, f"Önellenőrző teszt (12 sorsolt kérdés): {WEB}/oktatas/tesztek/06.html", y=5.8)
+s = d.tartalom("Zárás", "Ismétlés: amire ez a modul épült", """Kérdezd vissza a korábbi fejezetekből (térközös ismétlés):
+1. Miért nem lát az ágens egy döntést, amely nincs a kontextusában? (2. fejezet, kontextus) – Mert csak a kontextusból és a tanult mintákból dolgozik.
+2. Hogyan ágyazódik egymásba a specifikáció-vezérelt, a viselkedésvezérelt és a tesztvezérelt fejlesztés? (4. fejezet) – SDD: mit és miért; BDD: Given–When–Then példák; TDD: lépésenként bukó teszt.
+3. Ki adja a J1 jóváhagyást, és mit jelent? (4. fejezet, keretmodell) – A termékgazda; a specifikáció indítható.""")
+d.oldalkartya(s, "Gondold végig", ["Mit tesz a modell azzal, ami nincs a kontextusában?", "Hogyan ágyazódik egymásba az SDD, a BDD és a TDD?", "Ki adja a J1 jóváhagyást, és mit jelent?"],
+              x=0.95, y=1.45, w=11.45, h=3.7, meret=16)
+d.kulcs(s, f"Fejezetteszt: {WEB}/oktatas/tesztek/06.html", y=5.4)
 
-# 37 -----------------------------------------------------------------------
-s = d.tartalom("Zárás", "A 6. gyakorlat: a rendezvénynaptár specifikációja", f"""Gyakorlat: {WEB}/gyakorlat/laborok/06-specifikacio.html
-0 Előkészítés: tároló m06-start, plugin telepítése. 1 Bemelegítés a követelményműhellyel (szándékosan hibás részlet javítása). 2 Interjú: /fejlesztoi-keszlet:spec-interview. 3 Csiszolás: EARS, GWT, NFR, nem-cél, forrás nélküli szabályok. 4 Átnézés: /fejlesztoi-keszlet:spec-review. 5 Jóváhagyás, pull request, összevetés az m06-kesz címkével. 6 (haladó) Jegyből kritériumok egy R1-es funkcióhoz.
-Követelményműhely: {WEB}/gyakorlat/alkalmazasok/kovetelmenymuhely.html""",
-               lead="Hat lépés a kiinduló tárolótól a jóváhagyott SPEC.md-ig.")
-d.kep(s, str(KEP / "labor06-folyamat.png"), y=1.95, h=2.35)
-d.kartyak(s, [("Eszközök", ["VS Code + Claude Code-bővítmény vagy terminál; fejlesztői készlet plugin; követelményműhely a böngészőben."]),
-              ("Leadandó", ["Jóváhagyott specs/001-rendezvenyek/SPEC.md pull requestben; átnézési döntések táblázata."]),
-              ("Időigény", ["Bemelegítés + interjú kb. 2 óra; csiszolás és átnézés további 1–2 óra."])], y=4.45, h=1.7, meret=12.5, cimmeret=14)
+s = d.tartalom("Zárás", "Összegző feladat és napló", f"""Az összegző feladat egy R1-es funkció teljes, rövid köre. A végén a hallgató összeveti az R1-es és az R2-es funkció dokumentációs terhét.
+Napló: melyik üzleti döntést hozta volna meg helyettem az ágens? Melyik átnézési jelzést vetettem el, és miért?
+Gyakorlat: {LAB}""", lead="Egy R1-es funkció a céltól a pull requestig – és egy bekezdés arról, mennyi specifikáció volt elég.")
+d.kartyak(s, [("Összegző feladat", ["naptárexport vagy karszűrés: cél, történet, interjú, rövid SPEC.md, átnézés, J1, PR"]),
+              ("Találd meg a hibát", ["hiányzó nem-cél, összevont REQ, kitalált 14 nap, óhaj, rossz hivatkozás"]),
+              ("Napló", ["mit kértem, hol tévedett az ágens, mit csinálnék másképp"])], y=2.05, h=2.9, meret=13.5)
+d.kulcs(s, "Kiindulás: m06-start · mintamegoldás: m06-kesz", y=5.3)
 
-# 38 -----------------------------------------------------------------------
-s = d.tartalom("Források", "Fő források", "A teljes irodalomjegyzék a kézikönyv Irodalom fejezetében, DOI-kkal és webcímekkel.")
+s = d.tartalom("Források", "Fő források", "A teljes irodalomjegyzék a kézikönyv Irodalom fejezetében.")
 d.tb(s, 0.95, 1.4, 11.45, 4.8, [
-    "Anthropic (2026): Best practices for Claude Code. code.claude.com/docs/en/best-practices",
-    "Böckeler, B. (2025): Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl. martinfowler.com, okt. 15.",
-    "Thoughtworks (2025): Technology Radar – Spec-driven development (Assess), nov.",
-    "GitHub (2026): Spec Kit – Agentic SDD command overview.",
-    "Mavin, A. és mtsai (2009): Easy Approach to Requirements Syntax (EARS). IEEE RE’09, 317–322. doi:10.1109/RE.2009.9",
-    "ISO/IEC/IEEE 29148:2018 – Requirements engineering.",
-    "Pohl, K., Rupp, C. (2015): Requirements Engineering Fundamentals. 2. kiad. Rocky Nook.",
-    "Cohn, M. (2004): User Stories Applied. Addison-Wesley. · Wake, B. (2003): INVEST in Good Stories.",
-    "North, D. (2006): Introducing BDD. · Adzic, G. (2011): Specification by Example. Manning.",
+    "Anthropic (2026): Best practices for Claude Code; Tools reference. code.claude.com/docs",
+    "Böckeler, B. (2025): Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl. martinfowler.com",
+    "Thoughtworks (2025): Technology Radar – Spec-driven development (Assess), nov. · GitHub (2026): Spec Kit",
+    "Mavin, A. és mtsai (2009): Easy Approach to Requirements Syntax (EARS). IEEE RE’09",
+    "ISO/IEC/IEEE 29148:2018 – Requirements engineering · Pohl, K., Rupp, C. (2015): Requirements Engineering Fundamentals",
+    "Cohn, M. (2004): User Stories Applied · Wake, B. (2003): INVEST · Patton, J. (2014): User Story Mapping",
+    "North, D. (2006): Introducing BDD · Adzic, G. (2011): Specification by Example",
     "Zadenoori, M. A. és mtsai (2025): LLMs for Requirements Engineering: A Systematic Literature Review. arXiv:2509.11446",
-    "Cheng, H. és mtsai (2024): Generative AI for Requirements Engineering: A SLR. arXiv:2409.06741",
-    "Krishna, M. és mtsai (2024): Using LLMs in Software Requirements Specifications. RE@Next! 2024, arXiv:2404.17842",
-    "Karpathy, A. (2025): „vibe coding” bejegyzés, X, febr. 2."], meret=12, ter=3)
+    "Krishna, M. és mtsai (2024): Using LLMs in Software Requirements Specifications. arXiv:2404.17842",
+    "Mintaprojekt: specs/001-rendezvenyek/SPEC.md (m06-kesz)"], meret=12.5, ter=4)
 
 d.ment(KI / "06-specifikacio.pptx")
 print("kész:", KI / "06-specifikacio.pptx", len(d.prs.slides), "dia")

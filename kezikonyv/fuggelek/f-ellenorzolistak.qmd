@@ -1,0 +1,111 @@
+# Ellenőrzőlisták {#sec-ellenorzolistak}
+
+Az ellenőrzőlista arra való, hogy nyomás alatt se maradjon ki semmi, ami fontos. A függelék a könyv munkarendjének kulcspontjaihoz gyűjti össze a listákat: a munka indításához és befejezéséhez, egy új tároló bekapcsolásához, a specifikáció és a terv átnézéséhez, a pull request megnyitásához és a kiadáshoz. Minden pont mellett ott a szakasz, ahol az indoklását kifejtettük.
+
+A listák a csapaté: a saját projektben érdemes a tárolóba tenni őket (a mintaprojektben az indíthatóság és a készültség listája a `docs/definition-of-done.md`), és pull requestben módosítani. Ami egy listán csak kérés, az nyomás alatt elmarad; ezért ahol lehet, a pontot géppel ellenőrzött lépés váltja fel – hook, CI-kapu, a fő ág védelme ([-@sec-modszertanok-6]. szakasz). A jelölések a 4. fejezetből valók: J1 a specifikáció, J2 a terv, J3 a commit, J4 az átnézés és a beolvasztás, J5 a kiadás jóváhagyása; R0, R1 és R2 a felfedező, a standard és a kritikus kockázati osztály.
+
+## Indíthatóság és készültség {#sec-ellenorzolistak-dor-dod}
+
+Az indíthatóság (*Definition of Ready*) a J1 és a J2 feltételeit, a készültség (*Definition of Done*) a J3 és a J4 feltételeit gyűjti egy-egy listába ([-@sec-modszertanok-2]. és [-@sec-modszertanok-6]. szakasz). A kiadás feltételei külön listán szerepelnek ([-@sec-ellenorzolistak-kiadas]. szakasz).
+
+::: {.ellenorzolista title="Indíthatóság (Definition of Ready) – mikor kezdhetünk el egy tételt?"}
+1. A tétel felhasználói történet, és szerepel a backlogban ([-@sec-modszertanok-2]. szakasz).
+2. A kockázati osztálya (R0, R1, R2) rögzítve van, és tudjuk, mely fázisok és jóváhagyások kötelezők ([-@sec-modszertanok-6]. szakasz).
+3. Van elfogadási kritériuma: kis R1-tételnél a hibajegyben, Given–When–Then formában; nagyobb R1- és minden R2-tételnél a specifikációban, amelyet a termékgazda jóváhagyott (J1; [-@sec-spec-dokumentum]. szakasz).
+4. Kimondtuk, mi nem tartozik bele (nem-célok), és nincs benne kitalált üzleti szabály; a nyitott kérdéseknek felelőse van, és egyik sem akadályozza a kezdést.
+5. A megvalósításhoz jóváhagyott terv van (J2): kis, önállóan ellenőrizhető lépések, tesztstratégia, kockázat; R2-nél visszaállítási terv is ([-@sec-arch-terv]. szakasz).
+6. A tesztkörnyezet és a tesztadat rendelkezésre áll, és titok nincs a tárolóban.
+:::
+
+R0-ás tétel rövid célleírással, külön ágon indulhat; a lista rá nem vonatkozik, de a fő ágra sem kerülhet. Ha termék lesz belőle, átsoroljuk, és az indíthatóság minden pontját teljesíteni kell.
+
+::: {.ellenorzolista title="Készültség (Definition of Done) – mikor kész egy tétel?"}
+1. Minden követelményhez van zöld automatikus teszt, és a megfeleltetés a pull request követelmény–teszt táblázatában látszik ([-@sec-backend-tdd]. szakasz). Ellenőrzi: CI, átnéző.
+2. Minden ellenőrzés (kódelemző, típusellenőrzés, tesztek) zöld; a bizonyíték a futás kimenete, nem állítás ([-@sec-teszteles-5]. szakasz). Ellenőrzi: helyi hook, CI.
+3. A tesztek nem gyengültek: ellenőrzés nem tűnt el, teszt nem került ki a futásból jóváhagyás nélkül ([-@sec-teszteles-3]. szakasz). Ellenőrzi: hook, átnéző.
+4. A változtatás kis lépésekben, értelmes commitüzenetekkel készült; a fő ágra közvetlenül nem került semmi ([-@sec-git-4]. szakasz). Ellenőrzi: a fejlesztő (J3), a fő ág védelme.
+5. Független átnézés történt: friss kontextusú ágens a specifikáció ellen, és legalább egy ember (R2-nél kettő) jóváhagyta ([-@sec-minoseg-1]. szakasz). Ellenőrzi: a fő ág védelme (J4).
+6. Nincs hatókörön kívüli változtatás; ha a megvalósítás eltért, a specifikáció is módosult, és a jóváhagyó újra ránézett. Ellenőrzi: átnéző, termékgazda.
+7. A dokumentáció követi a változást (projektszabályok, leírások, a nyilvános interfész leírása). Ellenőrzi: átnéző.
+8. Az MI-közreműködés jelölve van: mit készített ágens, ki nézte át. Ellenőrzi: átnéző.
+:::
+
+## Új tároló bekapcsolása {#sec-ellenorzolistak-bekapcsolas}
+
+Egy projekt ágenses munkára való előkészítése egyszeri lépés, de minden későbbi munkamenet ezen áll. A [-@sec-felelos-2]. szakasz ezt a jóváhagyási sor elejére tett pontként (J0) írja le: a bekapcsolásért a vezető fejlesztő felel.
+
+::: {.ellenorzolista title="Új tároló bekapcsolása (J0)"}
+1. A fejlesztői környezet reprodukálható: a fejlesztői konténer leírása a tárolóban van, és tiszta gépen is felépül ([-@sec-cc-kornyezet]. szakasz).
+2. A `claude doctor` hibát nem jelez, a `/status` a várt fiókot, modellt és beállításokat mutatja ([-@sec-cc-telepites]. szakasz).
+3. A `CLAUDE.md` elkészült: a `/init` javaslatát rövidre vágtuk, és minden sorára igaz, hogy nélküle hibázna az ágens ([-@sec-cc-beallitasok]. szakasz).
+4. A `.claude/settings.json` engedélylistája a gyakori, biztonságos parancsokat tartalmazza; tiltó szabály zárja ki a titkok (például `.env`) olvasását és a fő ág felülírását; a helyi beállítások fájlja nem kerül a tárolóba ([-@sec-cc-beallitasok]. szakasz).
+5. Ahol a platform támogatja, a sandbox be van kapcsolva, és kipróbáltuk, mit enged ([-@sec-cc-kornyezet]. és [-@sec-minoseg-4]. szakasz).
+6. A kivétel nélküli szabályokat hook kényszeríti ki (tesztvédelem, titokvédelem, a „kész” ellenőrzése), és a `/hooks` mutatja őket ([-@sec-teszteles-3]. és [-@sec-halado-4]. szakasz).
+7. Skill, alágens, plugin és MCP-szerver csak megbízható forrásból kerül a projektbe; a `.mcp.json` át van nézve, és a `/mcp` csak a várt szervereket mutatja ([-@sec-minoseg-4]. és [-@sec-halado-5]. szakasz).
+8. A munkadokumentumok sablonjai a helyükön vannak: `docs/templates/`, pull request- és hibajegy-sablon, a projekt alapelvei ([-@sec-sablonok]. függelék).
+9. A fő ág védett: beolvasztás csak pull requesten át, emberi jóváhagyással és zöld CI-vel ([-@sec-git-3]. szakasz).
+10. A CI-munkafolyamatok jogosultsága feladatonként a legszűkebb, a titok csak a CI titoktárából jön; ha ágens fut a CI-ban, lépésszáma és futásideje korlátozott, és csak tanácsot ad ([-@sec-cicd-2]. és [-@sec-cicd-4]. szakasz).
+11. Próbafeladat lefutott: plan módban egy feltérképezés, utána a `/context` kimenetének átnézése – mi foglalja a kontextust ([-@sec-modell-5]. szakasz).
+12. A bekapcsolást a vezető fejlesztő jóváhagyta, és a beállítások gazdája meg van nevezve ([-@sec-felelos-2]. szakasz).
+:::
+
+## A specifikáció és a terv átnézése {#sec-ellenorzolistak-spec-plan}
+
+A két átnézés a J1 és a J2 előtt történik, lehetőleg friss kontextusú ágenssel és emberrel is. Az ágenses átnézés mintapromptjait a [-@sec-mintapromptok-spec]. és a [-@sec-mintapromptok-terv]. szakasz tartalmazza.
+
+::: {.ellenorzolista title="A SPEC.md átnézése (J1 előtt)"}
+1. Minden követelménynek van azonosítója, és mindegyik egyetlen, ellenőrizhető állítás, EARS-minta szerint ([-@sec-spec-ears]. szakasz).
+2. Minden követelményhez tartozik elfogadási kritérium, Given–When–Then formában ([-@sec-spec-alapok]. szakasz).
+3. A nem funkcionális követelmények számszerűek: válaszidő adott terhelés mellett, hozzáférhetőségi szint, adatvédelmi és biztonsági elvárás ([-@sec-spec-ears]. szakasz).
+4. A nem-célok ki vannak mondva ([-@sec-spec-dokumentum]. szakasz).
+5. A szélső esetek kezelve vannak: üres vagy hibás bemenet, egyidejű módosítás, hiányzó jogosultság, időtúllépés, részleges hiba.
+6. Nincs kitalált vagy egyeztetetlen üzleti szabály; ami nem a termékgazdától jön, az nyitott kérdés, felelőssel és azzal, melyik követelmény függ tőle ([-@sec-spec-agenssel]. szakasz).
+7. Nincs egymásnak ellentmondó követelmény; változáskérésnél a felváltott követelmények meg vannak nevezve ([-@sec-middleware-valtozas]. szakasz).
+8. A kockázati osztály rögzítve van, indoklással ([-@sec-modszertanok-6]. szakasz).
+9. Az érintett komponensek és interfészek meg vannak nevezve, és a végponttól végpontig tartó ellenőrzés pontos lépésekkel le van írva.
+10. A jóváhagyó el tudja mondani, mit hagy jóvá; a jóváhagyás nevét és dátumát ember írja a fejlécbe.
+:::
+
+::: {.ellenorzolista title="A PLAN.md és a TASKS.md átnézése (J2 előtt)"}
+1. Minden követelményhez tartozik lépés és teszt ([-@sec-arch-terv]. szakasz).
+2. A lépések kicsik: legfeljebb körülbelül egyórásak, egyszerre egy dolgot változtatnak, önállóan tesztelhetők és commitolhatók.
+3. A megközelítés mellett az elvetett alternatívák is szerepelnek, és a jelentős döntéshez ADR készült ([-@sec-arch-dontes]. szakasz).
+4. Az API-szerződés és az adatmodell a specifikációból következik; minden végpont és tábla mögött ott a követelmény ([-@sec-arch-szerzodes]. és [-@sec-arch-adat]. szakasz).
+5. A tesztstratégia megnevezi a szinteket (egység, integráció, végponttól végpontig) ([-@sec-teszteles-1]. szakasz).
+6. A kockázatok és a visszaállítás le vannak írva; adatbázis-módosításnál a migráció visszafordíthatósága is ([-@sec-backend-adat]. szakasz).
+7. Nincs hatókörön kívüli módosítás és indokolatlan új függőség; új függőségnél a csomag neve ellenőrizve ([-@sec-minoseg-4]. szakasz).
+8. A terv kimondja, mi marad ki és miért.
+:::
+
+## Pull request előtt {#sec-ellenorzolistak-pr}
+
+A lista a J3 végét és a J4 elejét köti össze: amit a szerző a pull request megnyitása előtt maga ellenőriz, azzal az átnéző idejét a lényegre fordíthatja. A pontok a mintaprojekt pull request-sablonját követik ([-@sec-sablon-pr]. szakasz).
+
+::: {.ellenorzolista title="Pull request előtt (J3–J4)"}
+1. A gyors kör és a teljes ellenőrzés helyben zöld, és a kimenetet láttam, nem csak az ágens állítását ([-@sec-teszteles-5]. szakasz).
+2. Minden követelményhez van teszt, a tesztek nevében ott a követelmény azonosítója, és a követelmény–teszt táblázat kitöltve ([-@sec-backend-tdd]. szakasz).
+3. Jóváhagyott tesztből nem tűnt el ellenőrzés, és teszt nem került ki a futásból ([-@sec-teszteles-3]. szakasz).
+4. A commitok egy-egy logikai lépések, Conventional Commits szerinti üzenettel és hivatkozással ([-@sec-git-4]. szakasz).
+5. Minden módosított sort meg tudok indokolni; amit nem értek, nem kerül a pull requestbe ([-@sec-felelos-2]. szakasz).
+6. Lefutott a független átnézés a specifikáció ellen friss kontextusú ágenssel, és a jelzett hiányokat kezeltem vagy indokoltan elvetettem ([-@sec-minoseg-1]. szakasz).
+7. Új végpontnál vagy biztonsági vonatkozású változásnál lefutott a biztonsági átnézés, és a fenyegetésmodellt is megnéztem ([-@sec-minoseg-1]. szakasz).
+8. A Kockázat szakasz kitöltve: változik-e a szerződés (és ha nem visszafelé kompatibilisen, jelölve van-e), van-e migráció és hogyan fordítható vissza, érint-e jogosultságot, személyes adatot vagy titkot ([-@sec-cicd-5]. szakasz).
+9. Nincs hatókörön kívüli változtatás; ha a megvalósítás eltért a specifikációtól, a specifikáció is módosult.
+10. Titok, személyes adat és helyi beállítás nem került a változtatásba ([-@sec-minoseg-5]. szakasz).
+11. A dokumentáció követi a változást, és az MI-közreműködés jelölve van a leírásban ([-@sec-git-4]. szakasz).
+:::
+
+## Kiadás előtt {#sec-ellenorzolistak-kiadas}
+
+A kiadás a J5-ös jóváhagyás: a fő ág egy állapotából megnevezett, megismételhető és visszavonható változat lesz ([-@sec-cicd-5]. szakasz). A lista a kiadás egészére vonatkozik; tételei a készültség listáját már teljesítették.
+
+::: {.ellenorzolista title="Kiadás előtt (J5)"}
+1. Minden tétel teljesíti a készültség feltételeit, és a fő ág ellenőrzése zöld ([-@sec-modszertanok-6]. szakasz).
+2. A verziószám a szemantikus verziózás szerint tükrözi a változást, és a szerződés verziója ehhez igazodik ([-@sec-cicd-5]. szakasz).
+3. A kiadási jegyzetet ember nézte át; a nem visszafelé kompatibilis változások és az adatbázis-módosítások külön meg vannak nevezve.
+4. A migrációk bővítő jellegűek, vagy ha nem, a következményük és a visszaállítás módja le van írva ([-@sec-backend-adat]. szakasz).
+5. A visszaállítás módja le van írva: a kód visszaállítása az előző címkéjű képekkel, az adatbázisé külön döntéssel; R2-nél a visszaállítást ki is próbáltuk ([-@sec-felho-5]. szakasz).
+6. A telepítés sorrendje rögzített: előbb a migráció a régi kód futása mellett, utána az új változat ([-@sec-felho-2]. szakasz).
+7. Tudjuk, mit figyelünk a telepítés után: állapot-ellenőrző végpontok, hibaarány, riasztások, és ki dönt a visszaállításról ([-@sec-felho-3]. szakasz).
+8. A kiadást ember hozza létre; az ágens javasolhat, de nem címkéz és nem telepít ([-@sec-cicd-5]. szakasz).
+:::

@@ -1,74 +1,95 @@
 # Előszó {.unnumbered}
 
-Néhány év alatt megváltozott, mit jelent szoftvert fejleszteni. Egy MI-ágens ma percek alatt ír működő webalkalmazást, teszteket futtat, hibát javít, és a változtatásait pull requestként adja át. Aki eddig nem programozott, az is készíthet saját eszközt; aki eddig programozott, annak a munkája egyre inkább a szándék megfogalmazásáról, a terv átnézéséről és az eredmény ellenőrzéséről szól. A kód előállítása olcsó lett. A jó döntés, a pontos követelmény és a megbízható ellenőrzés nem.
+Néhány év alatt megváltozott, mit jelent szoftvert fejleszteni. Egy MI-ágens ma percek alatt ír működő webalkalmazást, ellenőrzéseket futtat, hibát javít, és a változtatásait átnézésre készen adja át. Aki eddig nem programozott, az is készíthet saját eszközt; aki eddig programozott, annak a munkája egyre inkább a szándék megfogalmazásáról, a terv átnézéséről és az eredmény ellenőrzéséről szól. A kód előállítása olcsó lett. A jó döntés, a pontos követelmény és a megbízható ellenőrzés nem.
 
-Ez a könyv arról szól, hogyan lehet ezzel az új eszköztárral **magabiztosan és kontrolláltan** szoftvert fejleszteni: a vibe coding felfedező szabadságától a fegyelmezett, specifikáció-vezérelt, tesztekkel és jóváhagyásokkal biztosított munkáig. A Claude Code-ot használjuk példaként, de az elvek eszközfüggetlenek: a követelménymérnökség, a verziókezelés, a tesztelés, a folyamatos integráció és az üzemeltetés évtizedes tapasztalata ma is érvényes, csak más súlypontokkal.
+*A vibe codingtól az ágensalapú szoftverfejlesztésig* erről az átalakulásról szól. A cím egy utat ír le: a gyors, felfedező kísérletezéstől, amikor a kódot el sem olvassuk, ahhoz a fegyelmezett munkához, amelyben az ágens tervez, kódot ír és tesztel, az ember pedig irányít, ellenőriz és dönt. Mindkét végpontnak megvan a helye. A könyv azt tanítja meg, hogyan lehet tudatosan és magabiztosan mozogni közöttük. Példaként az Anthropic Claude Code nevű ágensét használjuk, de az elvek eszközfüggetlenek: a követelménymérnökség, a verziókezelés, a tesztelés, az automatizált szállítás és az üzemeltetés évtizedes tapasztalata ma is érvényes, csak más súlypontokkal.
+
+## Mit fogsz tudni a könyv végére?
+
+A könyv nem eszközök használatát tanítja, hanem egy munkamódot. A végére képes leszel
+
+- **eldönteni, mikor elég a gyors kísérletezés, és mikor kell több**, és a választást a feladat kockázatával megindokolni;
+- **megérteni, mit csinál a gép**, amikor promptot kap: miből dolgozik, hol téved magabiztosan, és hogyan adhatsz neki olyan utasítást, amely kevesebbet hagy a véletlenre;
+- **szavakba önteni, mit akarsz**: ellenőrizhető követelményeket és elfogadási feltételeket írni, és a nyitott kérdéseket a döntéshozó elé vinni ahelyett, hogy a gép döntene helyette;
+- **megtervezni és kis lépésekben felépíteni** egy többrétegű alkalmazást, a szerveroldaltól a webes felületen át a mobilig;
+- **bizonyítékot kérni állítás helyett**: tesztekkel, átnézéssel és automatikus ellenőrzéssel igazolni, hogy a program azt teszi, amit vártunk tőle;
+- **biztonságosan kiadni és üzemeltetni** a szoftvert, és a hibákból a csapat számára tartós szabályt csinálni;
+- **felelősen bevezetni a munkamódot egy csapatban vagy szervezetben**: szabályokkal, szerepekkel és méréssel.
 
 ## Kinek szól a könyv?
 
-Négy olvasói csoportnak, eltérő úton ugyanazokon a modulokon át:
+Négy olvasói csoportnak, eltérő úton ugyanazokon a fejezeteken át:
 
 - **nem programozó szakembereknek** (oktatóknak, kutatóknak, munkatársaknak), akik saját eszközt szeretnének készíteni, és meg akarják érteni, mikor elég a vibe coding, és mikor kell több;
 - **kutatóknak, akik írnak már Python-szkriptet**, de még nem fejlesztettek teljes webes alkalmazást;
-- **gyakorló fejlesztőknek**, akik a Claude Code-os munkamódot és annak fegyelmét szeretnék elsajátítani;
+- **gyakorló fejlesztőknek**, akik az ágensalapú munkamódot és annak fegyelmét szeretnék elsajátítani;
 - **informatikus hallgatóknak**, akik kurzus keretében, projektmunkával és értékeléssel dolgozzák fel az anyagot.
 
 A tanulási utakat és a mikrotanúsítványhoz igazolható tanulási eredményeket a [-@sec-tanulasi-utak]. függelék írja le.
 
-## Mit ad a könyv?
+## Egy projekt, az ötlettől az éles üzemig
 
-A könyv végigvezet egy teljes webes alkalmazás fejlesztésén, a tervezéstől a tesztelésen és a telepítésen át az üzemeltetésig, miközben megtanítja
+Egyetlen, átfogó fejlesztési feladaton keresztül mutatunk be mindent: egy egyetemi **rendezvénynaptár** elkészítésén, amelynek célja, hogy az egyetem rendezvényei egy helyen, időben és megbízhatóan jelenjenek meg a honlapon és a telefonon, a szervezésükkel járó teendők és médiaigények pedig ne vesszenek el útközben.
 
-1. **a klasszikus szoftverfejlesztési tudást:** módszertanok, követelmények és specifikáció, architektúra, git, tesztelés, CI/CD és DevOps;
-2. **az alkalmazás rétegeit:** frontend, backend, middleware, adatbázis, felhő és mobil;
-3. **a Claude Code használatát** a terminálban, a Visual Studio Code-ban, az asztali alkalmazásban és a weben, a CLAUDE.md-től a skilleken, alágenseken és hookokon át a pluginokig;
-4. **a felelős működtetést:** jóváhagyások, biztonság, adatvédelem, szervezeti szabályzat és mérés.
+A gond, amelyből a projekt indul, sokaknak ismerős. Egy egyetem karai, intézetei és szolgáltató egységei folyamatosan szerveznek előadást, konferenciát, nyílt napot, kiállítást. Az információ ma e-mailekben, táblázatokban és a honlapszerkesztők postafiókjában szóródik szét. Ennek ára van: két kiemelt rendezvény ugyanarra a napra kerül, a fotós- és sajtóigény későn érkezik a kommunikációs csapathoz, a honlapon pedig elavult adat marad.
+
+A rendezvénynaptárt többen és többféleképpen használják. A **látogató** bejelentkezés nélkül böngészi a nyilvános rendezvényeket a honlapon, a kari oldalakba ágyazott naptárban vagy a telefonján, feliratkozhat rájuk a saját naptárprogramjában, és értesítést kaphat, ha egy követett rendezvény elmarad. Az egyetem **munkatársai** bejelentkezve rögzítik és szerkesztik a rendezvényeket, megadják a témájukat és a helyszínt adó campust, a szervezési teendőket felelőssel és határidővel, feltöltik a háttéranyagokat, és fotóst, videóst, sajtóközleményt kérhetnek. A **kommunikációs munkatársak** ezeket a médiaigényeket fogadják be és teljesítik. A rendszer emlékeztet a közelgő határidőkre, és egy MI-asszisztens is kérdezheti, milyen rendezvények várhatók.
+
+Miért éppen ez? Mert mindenki érti, miről szól, mégis a szoftverfejlesztés szinte minden nehézségét felveti. Kérdés, ki mit láthat és szerkeszthet. Személyes adatot kell védeni. Az időpontokat időzónák és óraátállítás mellett is helyesen kell kezelni. Az alkalmazásnak e-mailt kell küldenie, más rendszerekhez kell kapcsolódnia, telefonon is működnie kell, és élesben, megfigyelve, mentéssel kell üzemelnie. A projekt elég kicsi ahhoz, hogy egy könyvben végig lehessen vinni, és elég valóságos ahhoz, hogy valódi döntések szülessenek benne. A megrendelő – a könyv nyelvén a *termékgazda* – menet közben meg is változtatta az elképzelését: eredetileg minden rendezvény jóváhagyás után jelent volna meg, később úgy döntött, hogy a naptárat a munkatársak közösen tartják karban, jóváhagyás nélkül. Ez a változás is ugyanazon az úton vonult végig, mint minden más, ahogy a valóságban is.
+
+A [-@fig-projekt-utja]. ábra azt mutatja, hogyan jut el a rendezvénynaptár az első prototípustól a működő, élesben futó rendszerig, és melyik fejezet mit tesz hozzá. A projekt részletes leírása a [-@sec-mintaprojekt]. függelékben található.
+
+![A rendezvénynaptár útja a könyv fejezetein át. Minden fejezet egy jól körülhatárolt darabbal viszi tovább a projektet: az első prototípustól a specifikáción, a terven és a rétegeken át a tesztelésig, a kiadásig és az éles üzemig; a narancs doboz a menet közben érkezett változáskérést jelzi.](abrak/gen/projekt-utja.svg){#fig-projekt-utja width=100%}
+
+A mintaprojekt forráskódja külön, nyilvános tárolóban él, és minden állomása elérhető: minden gyakorlat kiinduló és befejező állapota egy-egy névvel megjelölt pillanatkép (*címke*) a projekt történetében. Így bármelyik gyakorlatnál be lehet kapcsolódni, és a saját megoldás összevethető a mintával. A címkék használatát a [gyakorlati útmutató](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/) bevezetője és 0. gyakorlata mutatja be.
 
 ## A könyv felépítése
 
-A könyv öt részből áll. Az **I. rész** az alapokat teszi le: a vibe coding helyét, a nyelvi modell működését és a Claude Code felületeit. A **II. rész** a munka rendjéről szól: módszertanok, git, követelmények és specifikáció, architektúra. A **III. rész** az alkalmazás rétegeit építi fel: backend, frontend, middleware és mobil. A **IV. rész** a minőségről és a szállításról szól: tesztelés, kódátnézés és biztonság, CI/CD, felhő és üzemeltetés. Az **V. rész** a csapat és a szervezet szintjére emel: haladó Claude Code-építőelemek és felelős működtetés.
+A könyv öt részből áll. Az **I. rész** az alapokat teszi le: a vibe coding helyét, a nyelvi modell működését és az ágens munkakörnyezetét. A **II. rész** a munka rendjéről szól: módszertanok, verziókezelés, követelmények és specifikáció, architektúra. A **III. rész** az alkalmazás rétegeit építi fel: szerveroldal, webes felület, integrációk és mobil. A **IV. rész** a minőségről és a szállításról szól: tesztelés, kódátnézés és biztonság, automatizált szállítás, felhő és üzemeltetés. Az **V. rész** a csapat és a szervezet szintjére emel: az ágens bővítése a csapat saját eszközeivel, valamint a felelős működtetés. A könyvet rövid zárszó és függelékek zárják.
 
-Minden fejezet egy életciklus-térképpel kezdődik, amely megmutatja, a fejlesztés mely fázisánál (F0–F7) tartunk. A fejezetek elején tanulási eredmények és rövid áttekintés áll, a végén módszer-összefoglaló, önellenőrző kérdések megoldással, továbbolvasnivaló és a kapcsolódó gyakorlat.
+Minden fejezet egy térképpel kezdődik, amely megmutatja, hol tartunk az ötlettől az üzemeltetésig vezető úton ([-@sec-vibe]. fejezet). Ezt egy hétköznapi történet követi, amely felveti a fejezet kérdését, utána a tanulási eredmények és néhány belépő kérdés arról, mit tudsz már. A fejezet szakaszai önálló tanulási egységek, állandó ritmussal: az elején egy mondat mondja meg, mit fogsz tudni utána; a törzs az általános elvvel kezdődik, és csak utána jön a mintaprojekt példája; a végén néhány ellenőrző kérdés áll, és egy hivatkozás a gyakorlati útmutató azonos sorszámú feladatára. A fejezet végén módszer-összefoglaló, ismétlő kérdések a korábbi fejezetekből, önellenőrzés megoldással, továbbolvasnivaló és a kapcsolódó gyakorlat található.
 
-## A mintaprojekt: rendezvénynaptár
+## Hogyan tanulj a könyvből?
 
-A könyvön egyetlen mintaprojekt fut végig: egy **egyetemi rendezvénynaptár**, amelyet több szervezeti egység több szerepkörű munkatársa szerkeszt; rendezvényenként rögzíthető, mi kell hozzá, ki a felelős és milyen médiamegjelenést igényel; nyilvános része pedig a honlapon és mobilon is megjelenik. A projekt minden réteget érint (jogosultság, munkafolyamat, integráció, mobil, felhő), mégis mindenki számára érthető. Részletes leírása a [-@sec-mintaprojekt]. függelékben található. A specifikációja a [-@sec-specifikacio]. fejezetben születik meg, és onnan modulról modulra épül tovább.
+**Önállóan.** Olvass egy szakaszt, válaszold meg az ellenőrző kérdéseit, majd végezd el a gyakorlati útmutató azonos sorszámú feladatát. Minden gyakorlat elején egy *tanulói útvonal* mutatja meg ezt a sorrendet: melyik szakaszt olvasd, melyik kérdéssort töltsd ki, melyik az alapfeladat, és melyik a választható, nehezebb bővítés. A fejezet végén összegző feladat, tanulási napló és fejezetteszt zárja a munkát.
 
-::: {.eset eset="A" title="Rendezvénynaptár"}
-A szöveg kék dobozai a mintaprojekt aktuális lépését mutatják. A mintaprojekt forráskódja külön tárolóban él, és minden modul kiinduló és befejező állapota git-címkével elérhető (`m06-start`, `m06-kesz` …), így bármelyik modulnál be lehet kapcsolódni.
-:::
+**Vezetett formában.** Oktatóknak és csoportoknak minden fejezethez nyilvános óravázlat, diasor és kérdéssor tartozik, a könyv webhelyének *Oktatás* oldalán. Az óravázlatot a hallgató is láthatja, és maga is vezetheti magát vele; a tanulói útvonal és az óravázlat ugyanarra a fejezetszerkezetre épül, és kölcsönösen hivatkozik egymásra.
 
-## A gyakorlati útmutató és a fejlesztői készlet
+**A gép előkészítése.** Az első két fejezet gyakorlataihoz elég egy böngésző és egy MI-csevegő. A harmadik fejezettől saját fejlesztői környezet kell. Ezt a gyakorlati útmutató [0. gyakorlata](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/00-elokeszites.html) lépésenként előkészíti Windowson és macOS-en is. Az ajánlott út a Visual Studio Code szerkesztő egy *fejlesztői konténerrel*: ez egy előre összeállított, elszigetelt munkakörnyezet, amelyben minden szükséges eszköz megvan, így a saját gépre csak három programot kell telepíteni.
 
-A kézikönyvhöz külön kötet tartozik: a [*Gyakorlati útmutató*](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/). Ebben minden modulhoz lépésenként vezetett gyakorlat, mintapromptok, ellenőrző szempontok és önellenőrző kérdések tartoznak, a végén pedig vizsgaprojekt.
+## A gyakorlati útmutató
 
-A könyv skilljeit, alágenseit és sablonjait egy **Claude Code-plugin** (*fejlesztői készlet*) tartalmazza, amely egyetlen paranccsal telepíthető:
-
-```bash
-claude plugin marketplace add ComplexSystemsIntelligence/vibe-coding
-claude plugin install fejlesztoi-keszlet@vibe-coding
-```
-
-A modulokhoz diasorok és önellenőrző tesztek is tartoznak; ezek a könyv webhelyének *Oktatás* oldaláról érhetők el.
+A kézikönyvhöz külön kötet tartozik: a [*Gyakorlati útmutató*](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/). Minden fejezethez lépésenként vezetett gyakorlat tartozik, mintapromptokkal, „Találd meg a hibát” feladattal, összegző feladattal, ellenőrző szempontokkal és önellenőrző kérdésekkel; a kötet vizsgaprojekttel zárul. A könyv saját bővítményeit – az ágens számára írt újrahasználható utasításokat és sablonokat – egyetlen csomagban lehet telepíteni; ezek felépítését a [-@sec-halado]. fejezet, telepítésüket a 3. gyakorlat mutatja be.
 
 ## Jelölések
 
-A könyv a magyar szakszavakat használja, és első előfordulásukkor megadja az angol megfelelőjüket; ahol az angol szó a magyar szakmai nyelvben meghonosodott (prompt, commit, pull request, skill, hook), azt használjuk. A szószedet az [-@sec-szoszedet]. függelékben található. A kiemelődobozok jelentése:
+A könyv a magyar szakszavakat használja, és első előfordulásukkor megadja az angol megfelelőjüket; ahol az angol szó a magyar szakmai nyelvben meghonosodott (prompt, commit, pull request, skill, hook), azt használjuk. Minden szakszó egymondatos magyarázatát, angol megfelelőjét és azt a fejezetet, ahol bevezettük, a fogalomtár gyűjti össze ([-@sec-szoszedet]. függelék). A kiemelődobozok jelentése a kézikönyvben:
 
+- **Egy eset a gyakorlatból:** a fejezet nyitó története, amely előismeret nélkül is érthető.
 - **Tanulási eredmények:** mit tudsz a fejezet végére.
+- **Mit tudsz már?:** belépő kérdések a fejezet elején; megmutatják, melyik szakaszt futhatod át, és melyikkel érdemes alaposabban foglalkozni.
+- **Egységcél:** egy szakasz tanulási célja egy mondatban.
 - **Fogalom:** pontos definíció.
-- **Futó eset:** a rendezvénynaptár aktuális lépése.
 - **Kidolgozott példa:** lépésenként végigvitt példa.
 - **Mintaprompt:** kipróbált, átvehető prompt.
 - **Gyakori buktató:** tipikus tévedés és ellenszere.
+- **Futó eset:** a rendezvénynaptár aktuális lépése, az általános rész megerősítéseként.
 - **Kitekintés:** haladó vagy szomszédos téma.
-- **Gyakorlat:** a kapcsolódó feladat a gyakorlati útmutatóban.
-- **Önellenőrzés:** kérdések lenyitható megoldással.
+- **Ellenőrizd magad:** néhány gyors kérdés a szakasz végén, a weben azonnali visszajelzéssel.
+- **Próbáld ki:** a gyakorlati útmutató azonos sorszámú feladata, amely a szakasz tudását a gyakorlatban alkalmazza.
+- **Ismétlés:** kérdések a korábbi fejezetekből, amelyekre a fejezet épít.
+- **Önellenőrzés:** kérdések a fejezet egészéhez, lenyitható megoldással.
+- **Gyakorlat:** a kapcsolódó gyakorlat a gyakorlati útmutatóban.
+
+A gyakorlati útmutatóban további dobozok segítenek:
+
+- **Tanulói útvonal:** a gyakorlat elején; a fejezet egységeinek sorrendje (olvasd, ellenőrizd, gyakorold), az alap- és a bővítő feladatokkal.
+- **Bővítő feladat:** választható, nehezebb folytatás annak, aki az alapfeladattal végzett.
+- **Találd meg a hibát:** hibás ágenskimenet, rossz prompt vagy rossz kód; meg kell találni, mi a gond, és hogyan javítható.
+- **Tanulási napló:** a gyakorlat végén; mit kértél, hol tévedett az ágens, mit csinálnál másképp.
 
 ## A könyv készítéséről
 
-A könyv ifj. Abonyi János és dr. Abonyi János közös munkája. A könyv a szerzők korábbi, *Claude Code-dal támogatott szoftverfejlesztés* című módszertani útmutatójára és a hozzá tartozó képzési anyagokra épül, azokat bővíti és rendszerezi.
+A könyv ifj. Abonyi János és dr. Abonyi János közös munkája. A szerzők korábbi, *Claude Code-dal támogatott szoftverfejlesztés* című módszertani útmutatójára és a hozzá tartozó képzési anyagokra épül, azokat bővíti és rendszerezi.
 
-A könyv elkészítésében MI-eszközök is részt vettek: a vázlatok, ábrák és példák egy részét Claude Code segítségével készítettük, minden állítást forrással vetettünk össze, és minden szöveget a szerzők néztek át és hagytak jóvá. A könyv tehát maga is annak a munkamódnak a terméke, amelyet tanít.
-
-A könyv munkaváltozat: a fejezetek fokozatosan készülnek el, a [-@sec-specifikacio]. fejezet mutatja a kidolgozott forma mintáját. A hibákat és javaslatokat a GitHub-tároló „Issues” felületén lehet jelezni.
+A könyv nyílt hozzáférésű, és folyamatosan fejlődik. A hibákat és javaslatokat a könyv GitHub-tárolójának „Issues” felületén lehet jelezni; minden észrevételt köszönettel fogadunk.

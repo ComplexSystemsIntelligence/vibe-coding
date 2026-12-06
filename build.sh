@@ -11,6 +11,10 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 formatumok="${1:-all}"
+
+# a szerzői útmutató gépi ellenőrzései (stílus, fogalmi sorrend) – figyelmeztetnek, nem állítják meg
+python3 _shared/scripts/ellenor.py > _ellenorzes.txt 2>&1 || echo "FIGYELEM: az ellenőrzés eltérést talált, lásd _ellenorzes.txt" >&2
+tail -2 _ellenorzes.txt
 rm -rf _site
 mkdir -p _site
 

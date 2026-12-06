@@ -1,31 +1,59 @@
 # 3. A Claude Code felületei és a fejlesztői környezet
 
 @ sec-cc-feluletek
+E: Mit csinál egy kódolóágens, például a Claude Code, egy egyszerű csevegő asszisztenssel szemben?
++ a projekt fájljaiban dolgozik: olvas, szerkeszt, parancsot futtat, és az eredmény alapján javít
+- csak szöveges választ ad, a fájlokhoz nem fér hozzá
+- kizárólag a felhőben futhat, a saját gépen nem
+- a nyelvi modellt a saját gépen futtatja, internet nélkül
+= A kódolóágens eszközöket használ (fájlok, parancsok), és a lépések eredményét visszacsatolja; a nyelvi modell a szolgáltatónál fut.
+
 E: Mi közös a Claude Code terminálos változatában és a VS Code-bővítményben?
 + ugyanazt a felhasználói beállítási fájlt (~/.claude/settings.json) és a projekt CLAUDE.md-jét használják
 - a VS Code-bővítmény más modellt használ
 - a terminál nem olvassa a CLAUDE.md-t
-- a kettő nem osztozik semmilyen beállításon
-= A felhasználói beállítások a terminálra és a bővítményre egyaránt vonatkoznak.
+- a kettő semmilyen beállításon nem osztozik
+= A felület csak az ablak: az ágens, a modellek, az utasítások és a beállítások közösek.
 
 P: Párosítsd a felületet a tipikus feladattal!
-~ terminál (CLI) :: automatizálás, CI, nem interaktív futtatás
-~ VS Code-bővítmény :: napi fejlesztés kétoszlopos diffekkel
-~ asztali alkalmazás :: párhuzamos munkamenetek worktree-ben, előnézettel
-~ felhős munkamenet :: hosszabb, jól specifikált feladat, amely a gép kikapcsolása után is fut
+~ terminál :: automatizálás, nem interaktív futtatás, szerver
+~ VS Code-bővítmény :: napi fejlesztés kétoszlopos összevetéssel
+~ asztali alkalmazás :: kezdés terminál nélkül, párhuzamos munkamenetek, előnézet
+~ felhős munkamenet :: hosszabb, jól körülírt feladat, amely a gép kikapcsolása után is fut
 = A felület választása a feladattól függ; az ágens ugyanaz.
 
 E: A felhős munkamenet a tegnapi kódot látja. Mi a legvalószínűbb ok?
-+ a felhős munkamenet a GitHub-távtároló ágát klónozza, a helyi commitok még nincsenek feltöltve
++ a felhős munkamenet a GitHub-távtároló ágát klónozza, a helyi változtatások még nincsenek feltöltve
 - a felhő mindig egy nappal késik
-- a felhős munkamenet nem használ gitet
+- a felhős munkamenet nem használ verziókezelést
 - a CLAUDE.md hibás
-= A helyi commitokat előbb fel kell tölteni.
+= A felhő nem a helyi másolatot látja; a helyi változtatásokat előbb fel kell tölteni.
 
-I+: A Visual Studio IDE-ben a Claude Code a beépített terminálból használható, mert a terminálos változat bármely terminálban fut.
-= A dokumentáció szerint a CLI azokban a szerkesztőkben is működik, amelyekbe a bővítmény nem telepíthető.
+I+: A Claude Code használatához fizetős csomag vagy Console-fiók kell; az ingyenes claude.ai-csomag nem tartalmazza.
+= A dokumentáció szerint Pro, Max, Ultra, Team, Enterprise vagy Console-fiók szükséges.
 
 @ sec-cc-telepites
+E: Mit jelent a terminálban a munkakönyvtár?
++ azt a mappát, amelyben a terminál éppen „áll”, és amelyhez a relatív útvonalak viszonyulnak
+- a gép összes programját tartalmazó mappát
+- a Claude Code beállítási fájlját
+- azt a mappát, ahová a letöltések kerülnek
+= A pwd parancs mutatja meg; a cd parancs váltja.
+
+E: Telepítés után a terminál azt írja: „command not found: claude”. Mi az első teendő?
++ új terminálablakot nyitni, mert a parancsértelmező a PATH-t induláskor olvassa be
+- a gépet azonnal újratelepíteni
+- a Claude Code-ot rendszergazdaként, sudo-val újratelepíteni
+- a CLAUDE.md-t módosítani
+= Az új ablak többnyire megoldja; ha nem, a telepítő által kiírt mappát kell a PATH-hoz adni.
+
+E: Egy fejlesztői kiszolgáló fut a terminálban, és újabb parancsot kell kiadnod. Mi a helyes eljárás?
++ új terminált nyitok, a kiszolgálót pedig, ha már nem kell, a saját terminálján Ctrl+C-vel állítom le
+- bezárom a gépet
+- a futó kiszolgáló terminálján begépelem a következő parancsot, miközben az fut
+- a kiszolgálót mindig a Claude Code-dal állíttatom le
+= A futó program elfoglalja a terminált; több terminál egyszerre természetes.
+
 E: Melyik parancs ad munkamenet indítása nélkül diagnosztikát a telepítésről és a beállításokról?
 + claude doctor
 - claude --resume
@@ -33,59 +61,102 @@ E: Melyik parancs ad munkamenet indítása nélkül diagnosztikát a telepítés
 - claude init
 = A claude doctor csak olvas: telepítés, beállítási fájlok, figyelmeztetések.
 
-T: Mely állítások igazak a telepítésről?
-+ a natív telepítő a háttérben automatikusan frissül
-+ a Homebrew- és a WinGet-telepítés alapértelmezés szerint nem frissül magától
-+ az ingyenes claude.ai-csomag nem tartalmazza a Claude Code-ot
-- a Claude Code csak macOS-en fut
-= Támogatott: macOS 13+, Windows 10 1809+, Ubuntu 20.04+, Debian 10+, Alpine 3.19+.
+I-: PowerShellben a VALTOZO=ertek parancs alak ugyanúgy működik, mint bashben.
+= PowerShellben a változót előbb külön kell beállítani ($env:VALTOZO="ertek"), és utána futtatni a parancsot.
 
-E: Miért érdemes egy ismeretlen projekttel plan módban kezdeni?
-+ mert az ágens olvas és tervez, de a forrásfájlokat nem módosítja a terv jóváhagyása előtt
+E: Hol ismeri fel a Claude Code a / parancsot?
++ csak az üzenet elején; az utána írt szöveg az argumentuma
+- az üzenet bármely pontján
+- csak az üzenet végén
+- csak a /help után
+= A parancs az üzenet elején áll; a / beírása után a lista szűrhető.
+
+@ sec-cc-vscode
+E: Mi a VS Code parancspalettája?
++ kereshető lista a szerkesztő összes parancsáról (Windows: Ctrl+Shift+P, macOS: Cmd+Shift+P)
+- a fájlok listája
+- a Claude Code beállítási fájlja
+- a terminál egyik üzemmódja
+= A parancspalettáról indítható például a Dev Containers: Reopen in Container.
+
+I-: A VS Code-bővítmény telepítése után a terminálban is elérhető a claude parancs.
+= A bővítmény saját példányt használ, és nem teszi a claude-ot a terminál számára elérhetővé; ahhoz külön telepítés kell.
+
+E: Mire való a VS Code Portok nézete a fejlesztői konténerrel?
++ megmutatja, mely konténerbeli portokat továbbítja a szerkesztő a saját gépre, és milyen helyi címen
+- a konténer újraépítésére
+- a Git-ágak kezelésére
+- a Claude Code engedélyezési módjának váltására
+= A böngésző a továbbított címen éri el a konténerben futó programot.
+
+E: Mit tesz a @api/app/main.py#1-40 hivatkozás a Claude-panelben?
++ a fájl 1–40. sorát teszi a kérés kontextusába
+- megnyitja a fájlt egy új ablakban
+- törli az 1–40. sort
+- futtatja a fájlt
+= A hivatkozás fájlt, mappát vagy sortartományt adhat a kéréshez.
+
+T: Mely állítások igazak a Claude asztali alkalmazásáról?
++ a Code fül a Claude Code-ot grafikus felülettel adja, külön telepítés nélkül
++ párhuzamos munkamenetek indíthatók, akár a projekt elszigetelt másolatában
++ a beépített előnézet a fejlesztői kiszolgálót böngészőpanelen mutatja meg
+- a mintaprojekt adatbázisát és futtatókörnyezetét is telepíti
+= Kis projekthez önmagában elég; a mintaprojekthez a fejlesztői konténer az ajánlott.
+
+@ sec-cc-beallitasok
+E: Mit határoz meg az engedélyezési mód?
++ azt, hogy mit tehet a Claude Code kérdés nélkül, és mire kell engedélyt kérnie
+- azt, hogy melyik modellt használja
+- azt, hogy milyen nyelven válaszol
+- azt, hogy melyik felületen fut
+= A mód Shift+Tab-bal (terminál) vagy a beviteli mező alján (VS Code, asztali alkalmazás) váltható.
+
+E: Miért érdemes egy ismeretlen projektet plan módban kezdeni?
++ mert az ágens olvas és tervez, de a forrásfájlokat a terv jóváhagyása előtt nem módosítja
 - mert plan módban gyorsabb a modell
-- mert plan módban nincs szükség bejelentkezésre
+- mert plan módban nem kell bejelentkezni
 - mert plan módban a tesztek automatikusan lefutnak
 = Az első lépés a megértés, nem a módosítás.
+
+E: Hová kerül a „soha ne olvasd a .env fájlt” szabály?
++ tiltó szabályként a .claude/settings.json-ba
+- a CLAUDE.md-be
+- a README-be
+- egy kódkommentbe
+= Ami nem lehet kivétel, az determinisztikus utasítás: tiltó szabály vagy hook.
+
+P: Párosítsd az engedélyezési módot a viselkedésével!
+~ plan :: olvas és tervez, a forrást nem módosítja
+~ kézi (default) :: szerkesztés és parancs előtt kérdez
+~ acceptEdits :: fájlszerkesztést és egyszerű fájlparancsot kérdés nélkül végez
+~ auto :: mindent végez, de egy osztályozó előbb ellenőriz
+~ bypassPermissions :: nincs ellenőrzés; csak elszigetelt környezetben
+= A tiltó szabályok minden módban érvényesek.
 
 E: Mit tegyél a /init által javasolt CLAUDE.md-vel?
 + vágd rövidre: csak a parancsok, az eltérő konvenciók és a buktatók maradjanak
 - fogadd el változatlanul
 - egészítsd ki a teljes architektúra-leírással
-- másold be a specifikációt is
+- másold bele a projekt összes dokumentációját
 = A CLAUDE.md minden munkamenetbe betöltődik, minden sora figyelmet köt le.
 
-@ sec-cc-vscode
-I-: A VS Code-bővítmény telepítése után a terminálban is elérhető a claude parancs.
-= A bővítmény saját példányt használ, és nem teszi a claude-ot a PATH-ra; ahhoz külön telepítés kell.
+I+: A projekt beállításaiban megadott bypassPermissions kezdő mód nem lép életbe.
+= Egy letöltött projekt nem kapcsolhatja ki a felhasználó helyett a jóváhagyásokat.
 
-E: Mit tesz a @api/app/services/esemeny.py#20-45 hivatkozás a VS Code-bővítményben?
-+ a fájl 20–45. sorát teszi a kérés kontextusába
-- megnyitja a fájlt egy új ablakban
-- törli a 20–45. sort
-- futtatja a fájlt
-= Az @-hivatkozás fájlt, mappát vagy sortartományt adhat a kéréshez.
-
-E: Hogyan jelenik meg a terv plan módban a VS Code-bővítményben?
-+ Markdown-dokumentumként, amelyhez a megvalósítás előtt soron belüli megjegyzés fűzhető
-- csak a terminálban jelenik meg
-- egy felugró ablakban, amely nem szerkeszthető
-- PDF-ként
-= Ez a specifikáció és a terv jóváhagyásának természetes felülete.
-
-E: Hogyan kapcsolható egy terminálos Claude Code-munkamenet a VS Code-hoz?
-+ a /ide paranccsal, ha a bővítmény telepítve van
-- a /init paranccsal
-- sehogy
-- a claude doctor paranccsal
-= A /ide a terminálos munkamenetet a szerkesztőhöz köti.
+E: Melyik állítás igaz arra, mi hagyja el a gépet a Claude Code használatakor?
++ a promptok és a modell válaszai a szolgáltatóhoz jutnak, ezért amit az ágens beolvas, az is eljut oda
+- semmi nem hagyja el a gépet
+- csak a fájlnevek jutnak el a szolgáltatóhoz
+- csak üzleti csomagban jut el bármi a szolgáltatóhoz
+= Ezért titok és valódi személyes adat nem kerülhet a munkamenetbe; ezt tiltó szabály és elszigetelés biztosítja.
 
 @ sec-cc-kornyezet
-E: Hol futnak a parancsok, ha a Claude Code fejlesztői konténerben dolgozik?
-+ a konténerben; a projektmappa csatolva van, így a módosítások a saját gépen is látszanak
-- a gazdagépen
-- a felhőben
-- a GitHub-on
-= A szerkesztő a gazdagépen fut, a terminál és az eszközök a konténerben.
+E: Mi a fejlesztői konténer?
++ a projektben fájllal leírt, elszigetelt fejlesztői környezet egy konténerben, amelyhez a szerkesztő csatlakozik
+- egy felhős tárhely a forráskódnak
+- a VS Code egyik színtémája
+- egy virtuális gép, amely a teljes operációs rendszert lecseréli
+= A szerkesztő a gazdagépen, az eszközök és az ágens a konténerben futnak; a projekt csatolt mappa.
 
 E: Miért kell névvel ellátott kötet és CLAUDE_CONFIG_DIR a fejlesztői konténerben?
 + mert újraépítéskor a konténer saját mappája elvész, és vele a bejelentkezés és a beállítások
@@ -94,49 +165,30 @@ E: Miért kell névvel ellátott kötet és CLAUDE_CONFIG_DIR a fejlesztői kont
 - mert a VS Code ezt kötelezővé teszi
 = A kötet megtartja a ~/.claude tartalmát, a változó a .claude.json-t is oda irányítja.
 
+E: Mire NEM terjed ki a Claude Code sandboxa?
++ a beépített fájl- és webeszközökre, valamint a hookokra; ezekre a jogosultsági szabályok érvényesek
+- a Claude által futtatott parancsok fájlírására
+- a parancsok hálózati kapcsolataira
+- a parancsok által indított folyamatokra
+= A sandbox a parancsokat korlátozza operációsrendszer-szinten; a teljes elszigeteléshez konténer kell.
+
+E: A fejlesztői konténerből a localhost:5432 nem éri el az adatbázist, amely a gazdagép Dockerében, külön konténerben fut. Mi az ok?
++ a konténerben a localhost magát a konténert jelenti, nem a gazdagépet vagy egy másik konténert
+- a PostgreSQL nem támogatja a konténereket
+- a jelszó hibás
+- a VS Code blokkolja az 5432-es portot
+= Megoldás: közös hálózati névtér (Compose-szolgáltatás) vagy a gazdagép címe (host.docker.internal).
+
 T: Mit tegyél, hogy a fejlesztői konténer biztonságosabb legyen?
 + ne csatold a gazdagép ~/.ssh mappáját és felhős kulcsait
-+ csak megbízható tárolóval használd
++ csak megbízható projekttel használd
 + kérdések nélküli futásnál korlátozd a kimenő hálózati forgalmat
 - futtasd root felhasználóként
 = A konténer nem akadályozza meg, hogy a benne elérhető titkok kiszivárogjanak.
 
-@ sec-cc-beallitasok
-P: Párosítsd az engedélyezési módot a viselkedésével!
-~ plan :: olvas és tervez, szerkesztés a terv jóváhagyása után
-~ default (Manual) :: szerkesztés, parancs és hálózat előtt kérdez
-~ acceptEdits :: szerkesztést és egyszerű fájlparancsot kérdés nélkül végez
-~ auto :: mindent végez, de egy osztályozó előbb ellenőriz
-~ bypassPermissions :: nincs ellenőrzés; csak elszigetelt környezetben
-= A tiltó szabályok minden módban érvényesek.
-
-T: Mit tilt alapértelmezés szerint az automatikus mód osztályozója?
-+ letöltött kód futtatását (curl | bash)
-+ force pusht
-+ biztonsági tesztek kikommentelését vagy törlését
-- a munkakönyvtárban végzett fájlműveleteket
-= A munkakönyvtár fájlműveletei és a zárolt függőségek telepítése alapértelmezés szerint engedélyezett.
-
-E: Hová kerül a „soha ne olvasd a .env fájlt” szabály?
-+ tiltó szabályként a .claude/settings.json-ba
-- a CLAUDE.md-be
-- a SPEC.md-be
-- a README-be
-= Ami nem lehet kivétel, az determinisztikus utasítás: tiltó szabály vagy hook.
-
-I+: A projekt beállításaiban megadott bypassPermissions kezdő módot a Claude Code figyelmen kívül hagyja.
-= Egy letöltött tároló nem kapcsolhatja ki a felhasználó helyett a jóváhagyásokat.
-
-P: Párosítsd a beállítási szintet a fájllal!
-~ felhasználói :: ~/.claude/settings.json
-~ projekt :: .claude/settings.json
-~ helyi :: .claude/settings.local.json
-= A projektszintű fájl verziókezelt, a helyi nem.
-
-@ sec-cc-rendezveny
-E: Mikor jó egy projekt fejlesztői környezete?
-+ ha egy új kolléga a klónozástól ellenőrizhető lépésekben jut el a működő állapotig
-- ha minden csapattag maga telepíti az eszközöket
-- ha a README hosszú
-- ha csak a vezető fejlesztő gépén működik
-= A mintaprojektben ezt a doctor, a verziók és a docker compose ps ellenőrzi.
+E: Melyik a webalkalmazás helyes indítási sorrendje fejlesztés közben?
++ adatbázis, függőségek, migráció, próbaadatok, API, majd külön terminálban a felület
+- felület, API, adatbázis
+- próbaadatok, migráció, adatbázis, API
+- a sorrend tetszőleges, a részek megvárják egymást
+= A korábbi lépés hiánya többnyire egy későbbi lépés hibaüzenetében jelentkezik.

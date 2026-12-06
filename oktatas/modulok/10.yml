@@ -1,0 +1,89 @@
+modul: 10
+cim: "Middleware és integráció"
+fejezet: 10-middleware
+kiindulas: m10-start
+mintamegoldas: m10-kesz          # a változáskéréshez: m10-dontesek → m10-kozos-karbantartas
+elofeltetelek:
+  - "a 6. fejezet: specifikációs interjú, nyitott kérdések"
+  - "a 7. fejezet: API-szerződés (OpenAPI) és ADR"
+  - "a 8. fejezet: tranzakció, migráció, hibakezelés a backendben"
+  - "működő fejlesztői konténer, futó adatbázis és levélfogó (make db)"
+nyito: "Egy jegyrendszer a visszaigazoló levelet a vásárlás közben küldi el: lassú levelezőszervernél a vevő vár, meghiúsult fizetésnél pedig a levél már elment egy meg nem történt vásárlásról."
+egysegek:
+  - szakasz: sec-middleware-mi
+    cim: "Mi a middleware, és hogyan lesz belőle specifikáció?"
+    eredmeny: "megkülönböztetni a middleware két jelentését, és a külső kapcsolatokra önálló specifikációt írni, a nyitott kérdéseket beállításként kezelve"
+    feladat: 1
+    diak: [4, 5, 6, 7]
+    magyarazat: "Tisztázd a két jelentést, majd azt, miért kap az integráció saját specifikációt. A fő gondolat: a nyitott üzleti részlet beállítás, alapérték nélkül; a döntés után a sorrend specifikáció, szerződés, kód."
+    bemutato: "Specifikációs interjú az integrációkról; a mintaprompt első sora: „/fejlesztoi-keszlet:spec-interview Integrációk a rendezvénynaptárhoz…”"
+    elakadasok:
+      - "Tévképzet: „az ésszerű alapérték jobb, mint a semmi.” Teendő: rámutatni, hogy az ésszerű érték is üzleti döntés, felelőssel kell nyitott kérdésként kezelni."
+      - "Az ágens a tervezetben számot ír a nyitott kérdés helyére. Teendő: a CLAUDE.md szabályára hivatkozva visszakérni nyitott kérdésként."
+  - szakasz: sec-middleware-hatter
+    cim: "Háttérfolyamat és kimenő sor"
+    eredmeny: "eldönteni, mi tartozik a kérés útjába és mi a háttérfolyamatba, és megbízható értesítést építeni kimenő sorral"
+    feladat: 2
+    diak: [8, 9, 10, 11]
+    magyarazat: "A nyitó esetből vezesd le, miért kevés a „küldjük a háttérben”: folyamatleállás és visszagörgetés. Utána a kimenő sor három részlete (zárolás kihagyással, újrapróbálkozás, legalább egyszeri kézbesítés), és az idő mint paraméter."
+    bemutato: "A Mailpit leállítása (docker compose stop mail), egy beküldés, majd újraindítás: a levél pontosan egyszer érkezik meg; az emlékeztető mintaprompt első sora: „Írd meg előbb az AC-026a tesztjét, várakozás és valódi óra nélkül…”"
+    elakadasok:
+      - "Tévképzet: „elég a levelet a válasz után a háttérben küldeni.” Teendő: a visszagörgetett tranzakció esetét végiggondoltatni."
+      - "Az ágens sleep-et ír a tesztbe. Teendő: a „most” paraméterként való átadását kérni."
+      - "A munkás nem küld, mert nem fut a levélfogó. Teendő: make db, a Mailpit a http://localhost:8025 címen."
+  - szakasz: sec-middleware-kulvilag
+    cim: "Kapcsolódás a külvilághoz"
+    eredmeny: "külső szolgáltatásokhoz szabvánnyal kapcsolódni: OpenID Connect-bejelentkezés, iCalendar-közzététel, beágyazható webes elem CORS-szabályokkal"
+    feladat: 3
+    diak: [12, 13, 14, 15]
+    magyarazat: "Két szabály: szabvánnyal kapcsolódj, a biztonsági protokollt bevált könyvtár kezelje. Az OIDC-nél a saját két szabály (ellenőrzött e-mail, csak helyi visszatérési cím), az iCalnál az állandó UID, a beágyazásnál az árnyék-DOM és a szöveges beillesztés. A CORS nem jogosultsági eszköz."
+    bemutato: "Egy egyszerű HTML-oldal egy másik porton (python -m http.server 5500), a beágyazott elem és a böngésző konzolja két CORS-beállítással."
+    elakadasok:
+      - "Tévképzet: „a CORS megvéd a támadóktól.” Teendő: megmutatni, hogy curl-lel a válasz CORS-tól függetlenül megjön."
+      - "A naptárprogram nem frissíti az előfizetést azonnal. Teendő: a letöltött .ics fájllal ellenőrizni, vagy kézzel frissíteni."
+  - szakasz: sec-middleware-vedelem
+    cim: "A nyilvános felület védelme"
+    eredmeny: "a nyilvános felületet sebességkorláttal és szabványos hibaválasszal védeni"
+    feladat: 4
+    diak: [16, 17, 18, 19]
+    magyarazat: "A tokenvödör működése, a 429 és a Retry-After, a middleware hatóköre (csak nyilvános útvonalak), a tiszta függvény és a kimondott határ (egy példány)."
+    bemutato: "A 130 kéréses ciklus bash-ben, majd ugyanez PowerShellben; a 121. kérésnél jön a 429."
+    elakadasok:
+      - "Tévképzet: „a 403 a helyes válasz, hiszen tiltott.” Teendő: a 403 jogosultságot, a 429 a kérések számát jelzi."
+      - "A PowerShell-ciklus a 429-nél kivétellel leáll. Teendő: a gyakorlat try/catch változatát használni."
+  - szakasz: sec-middleware-mcp
+    cim: "Az ágens és a rendszer: MCP"
+    eredmeny: "saját, csak olvasó MCP-szervert írni Pythonban, kipróbálni, a Claude Code-ban bekötni, és a valódi indítási módot integrációs teszttel ellenőrizni"
+    feladat: 5
+    diak: [20, 21, 22, 23]
+    magyarazat: "Fogalmak röviden (gazda, szerver, eszköz, erőforrás, prompt; stdio és Streamable HTTP; hatókörök), majd a nyolc lépés a könyvtári példán. Hangsúlyozd a docstring szerepét, a print() tilalmát stdio-n, és a két kérdést: mit láthat az ágens, hol fut."
+    bemutato: "uv add \"mcp[cli]\", a konyvtar.py, uv run mcp dev konyvtar.py, claude mcp add konyvtar -- uv run konyvtar.py, /mcp; a mintaprompt első sora: „Írj MCP-szervert a hivatalos Python SDK-val…”"
+    elakadasok:
+      - "Az ágens FastMCP-t importál, és a szerver nem indul. Teendő: a telepített SDK változatát megnézni; a 2.x-ben az osztály MCPServer."
+      - "A szerver „nem csatlakozik”. Teendő: print() keresése a kódban, helyette logging; kipróbálás az Inspectorral."
+      - "Az MCP Inspector nem indul. Teendő: a Node.js meglétét ellenőrizni (az Inspector npx-szel fut)."
+      - "Tévképzet: „az eszközjelölés (csak olvasó) megvédi a rendszert.” Teendő: a jelölés tájékoztatás; a védelem az, hogy írási eszköz nincs."
+  - szakasz: sec-middleware-valtozas
+    cim: "Változáskérés: amikor a döntés a folyamatot is átírja"
+    eredmeny: "egy működő rendszer folyamatát átíró döntést változáskérésként végigvezetni: felváltott követelmények, nem visszafelé kompatibilis szerződés, adatmigráció"
+    feladat: 6
+    diak: [24, 25, 26, 27]
+    magyarazat: "A négy új dolog: a felváltott követelmények jelölése, a meglévő adatok sorsa, a nem visszafelé kompatibilis szerződés (a fordító hibalistája munkalista), és a felelősség új helye, a napló. Zárásként a képernyőkép-eset."
+    bemutato: "A „Változáskérés indítása” mintaprompt; első sora: „Változáskérést kezelünk: a termékgazda döntése szerint…”"
+    elakadasok:
+      - "Tévképzet: „elég a régi specifikációt átírni.” Teendő: megmutatni, hogyan vész el így a felváltás oka és hatóköre."
+      - "A migráció visszafelé hibával áll le. Teendő: mintaadatokkal oda-vissza kipróbálni, és a veszteséget a fejlécben kimondani."
+      - "Minden teszt zöld, mégis hibás a napló. Teendő: böngészős végigjátszás és képernyőkép, majd új teszt a teljes űrlappal."
+osszegzo: "Integrációs jelentés a pull requesthez bizonyítékokkal: a levélfogó leállítása után pontosan egy levél, ugyanaz a nyilvános adat az iCalban, a beágyazott elemben és az MCP-szerveren, a 429-es válaszok, és egy kérdés a Claude Code-ból az MCP-szerveren át."
+hibakereso: "Egy ágens által írt MCP-szerver print()-tel naplóz, ezért a Claude Code-ban nem csatlakozik; ráadásul semmitmondó a leírása, és kérés nélkül törlő eszközt is kapott."
+tartalek: "Ha az élő bemutató elakad: git diff m10-start m10-kesz -- api/app/munkas.py api/app/mcp_szerver.py; az MCP-részhez a kézikönyv konyvtar.py példája; a változáskéréshez git diff m10-dontesek m10-kozos-karbantartas --stat."
+valtozatok:
+  jelenleti: "Párban dolgoznak: az egyik az ágenssel dolgozik, a másik a bizonyítékokat gyűjti a jelentéshez; az 5. feladatnál szerepet cserélnek. Az ellenőrző kérdésekre előbb egyénileg, majd párban válaszolnak."
+  online: "A Mailpit és az MCP Inspector felületét képernyőmegosztással mutatják be; az ellenőrző kérdések szavazással mennek, a változáskérés megbeszélése csoportszobákban."
+  forditott: "Előre elolvassák a fejezet 1–4. szakaszát, kitöltik a „Mit tudsz már?” kérdéseket, és elvégzik az 1. feladatot; az órán a saját MCP-szerver és a változáskérés marad, közös megbeszéléssel."
+bizonyitekok:
+  - "kérdéssor: a fejezetteszt legalább 80%"
+  - "zöld make ellenorzes, figyelmeztetés nélküli tesztfutás"
+  - "a saját MCP-szerver az MCP Inspectorban és a /mcp kimenetében, integrációs teszttel"
+  - "az összegző feladat ellenőrző szempontjai teljesülnek"
+  - "a tanulási napló kitöltve"

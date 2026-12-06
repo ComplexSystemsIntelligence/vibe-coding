@@ -1,0 +1,33 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  l/.style={font=\scriptsize, text=peSzurke, fill=white, inner sep=1pt, align=center},
+  parancs/.style={font=\scriptsize\ttfamily, text=peSotet}]
+  % --- gazdagép: böngésző
+  \node[sotetdoboz=26mm, font=\scriptsize, minimum height=50mm] (b) at (0.6,0.6) {\textbf{Böngésző}\\a saját gépeden\\[3pt]localhost:5173\\localhost:8000/docs\\localhost:8025};
+  % --- a program részei, amelyeket te indítasz
+  \draw[peZold, line width=0.9pt, rounded corners=3pt, fill=peZoldH!45] (3.3,-3.0) rectangle (9.5,4.4);
+  \node[font=\small\bfseries, text=peZold, anchor=north west] at (3.4,4.35) {Fejlesztői konténer (vagy a saját gép)};
+  \node[zolddoboz=34mm, font=\scriptsize, minimum height=13mm] (web) at (6.4,2.85) {\textbf{Felület}\\React + Vite, port 5173\\\texttt{make web}};
+  \node[zolddoboz=34mm, font=\scriptsize, minimum height=13mm] (api) at (6.4,0.6) {\textbf{API}\\FastAPI, port 8000\\\texttt{make api}};
+  \node[zolddoboz=34mm, font=\scriptsize, minimum height=13mm] (mu) at (6.4,-1.65) {\textbf{Munkás}\\levelek, emlékeztetők\\\texttt{make munkas}};
+  % --- Docker Compose szolgáltatások
+  \draw[peKek, line width=0.9pt, rounded corners=3pt, fill=peHalvany!45] (10.6,-3.0) rectangle (16.9,4.4);
+  \node[font=\small\bfseries, text=peKek, anchor=north west] at (10.7,4.35) {Docker-konténerek (Compose)};
+  \node[doboz=36mm, font=\scriptsize, minimum height=13mm, dashed] (pr) at (13.75,2.85) {\textbf{Prometheus} (nem kötelező)\\port 9090\\\texttt{make megfigyeles}};
+  \node[kiemeltdoboz=36mm, font=\scriptsize, minimum height=13mm] (db) at (13.75,0.6) {\textbf{PostgreSQL}\\port 5432\\\texttt{make db}};
+  \node[doboz=36mm, font=\scriptsize, minimum height=13mm] (ml) at (13.75,-1.65) {\textbf{Levélfogó (Mailpit)}\\SMTP 1025, felület 8025\\\texttt{make db}};
+  % --- kapcsolatok
+  \draw[nyil] (b.east |- web.west) -- node[l, above=2pt, fill=none] {oldal} (web.west);
+  \draw[nyil] (web) -- node[l, right=2pt, fill=none] {/api kérések} (api);
+  \draw[nyil] (b.east |- api.west) -- node[l, above=2pt, fill=none] {/docs} (api.west);
+  \draw[nyil] (api) -- node[l, above=2pt, fill=none] {SQL} (db);
+  \draw[nyil] (mu.east) -- node[l, above=2pt, fill=none, pos=0.35] {SMTP} (ml.west);
+  \draw[nyil] (mu.north east) -- node[l, sloped, above=1pt, fill=none, pos=0.5] {kimenő sor} (db.south west);
+  \draw[nyil, szaggatott] (pr.south west) -- node[l, sloped, above=1pt, fill=none, pos=0.5] {/api/metrics} (api.north east);
+  \draw[nyil] (b.south) -- (0.6,-3.5) -- node[l, below=2pt, fill=none, pos=0.5] {a levelek olvasása (8025)} (13.75,-3.5) -- (ml.south);
+  % --- sorrend
+  \node[felirat, align=left, anchor=north west, text width=16.5cm] at (-0.6,-4.05) {Indítási sorrend: adatbázis $\rightarrow$ függőségek $\rightarrow$ migráció $\rightarrow$ mintaadatok $\rightarrow$ API; külön terminálban a felület, szükség esetén egy harmadikban a munkás. A fejlesztői konténerben az adatbázis és a levélfogó a konténerrel együtt indul.};
+\end{tikzpicture}
+\end{document}

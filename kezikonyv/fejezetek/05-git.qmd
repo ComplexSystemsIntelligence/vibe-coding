@@ -2,37 +2,48 @@
 
 ![](../abrak/gen/terkep-05.svg){width=100%}
 
-A rendezvénynaptár teljes előzménye nyilvános, és érdemes úgy olvasni, ahogy a régész a lelőhelyet. A fejezet írásakor a `main` ágon 52 commit áll, ebből 14 összefésülés – de csak öt érkezett pull requesten át (`#1`, `#6`–`#9`), és tíz commit közvetlenül a fő ágra került, holott a `CLAUDE.md` kezdettől kimondja: „a main ágra közvetlenül soha”. Az egyik ilyen eset tanulságos. A K-11 döntés ágát (`k11-teendo-emlekezteto`) helyben, pull request nélkül fésülték össze; a fő ágon ezután lefutó CI a végponttól végpontig tartó tesztekben megbukott, és a `main` addig piros maradt, amíg a következő, már pull requesten érkező változás után újra zöld nem lett. Ugyanitt található egy 80 fájlt érintő commit (`604e81f`), amely típus nélküli üzenettel hozott egy nem visszafelé kompatibilis szerződésváltozást.
+::: {.nyito title="A pénteki gyors javítás"}
+Egy kutatócsoport közös mappában tartja a mérések kiértékelő programját. Pénteken délután egy doktorandusz „csak gyorsan” kijavít benne egy hibát, egy MI-asszisztens segítségével, amely a javítás kedvéért húsz fájlt alakít át egyszerre. Hétfőn a csoport másik tagja észreveszi, hogy a heti kiértékelés eredményei megváltoztak. Senki sem tudja megmondani, pontosan mi módosult, miért, és melyik változtatás okozza az eltérést.
 
-Egyik sem hanyagság. Az ágens percek alatt tucatnyi fájlt módosít, a fejlesztő gyorsan halad, és ami csak kérés – egy sor a `CLAUDE.md`-ben –, az nyomás alatt elmarad. A git az ágenses munkában ezért nem adminisztráció, hanem biztonsági háló: minden kis lépés után visszaállítható, átnézhető állapot. Hálóként viszont csak akkor tart, ha a lépések valóban kicsik, és ha a fő ágat nem a jó szándék, hanem a kiszolgáló védi. Ez a fejezet a mintaprojekt `m05-kesz` állapotát építi fel: ágkezelési szabályt, pull request- és hibajegysablont, védett fő ágat.
+A csütörtöki, még jó állapotot sem lehet visszahozni: a mappáról nincs mentés, a fájlok neve pedig nem árulja el, melyik a régi. A javítást tehát nem lehet sem megérteni, sem visszavonni, sem részenként megtartani. A program hibája egy délután alatt keletkezett; a belőle következő bizonytalanság hetekig tart.
+:::
+
+A verziókezelés erre a helyzetre ad választ: minden változás egy-egy visszakereshető, megindokolt, visszavonható lépés, és a közös változatba csak az kerül, amit valaki átnézett. Ágenssel ez nem adminisztráció, hanem biztonsági háló. Az ágens percek alatt tucatnyi fájlt módosít, és ami csak kérés – „a közös változatot ne írd közvetlenül” –, az nyomás alatt elmarad. Hálóként viszont csak akkor tart, ha a lépések valóban kicsik, és ha a közös változatot nem a jó szándék, hanem a kiszolgáló védi.
+
+Ez a fejezet a git és a GitHub használatát mutatja be úgy, ahogy egy ágenssel dolgozó csapatnak szüksége van rá. A 4. fejezet jóváhagyási pontjai közül kettő itt kap technikai alapot: a commit (J3) és az átnézés és beolvasztás (J4).
 
 ::: {.cel}
 A fejezet végére képes leszel
 
-- elmagyarázni a git alapfogalmait (commit, ág, összefésülés, átbázisolás, távoli tároló) és a mögöttük álló adatmodellt;
-- alkalmazni egy egyszerű ágkezelési stratégiát (GitHub flow, trunk-alapú fejlesztés) és a konvencionális commitüzeneteket;
-- pull requestet nyitni, átnézni és összefésülni, ütközést feloldani;
-- biztonságosan dolgozni ágenssel gitben: kis atomikus commitok, worktree a párhuzamos munkához, védett fő ág;
-- visszaállni hibás állapotból (revert, reset, reflog) adatvesztés nélkül.
+- elmagyarázni a git alapfogalmait (commit, ág, címke, távoli tároló) és a mögöttük álló adatmodellt ([-@sec-git-1]. szakasz);
+- ágakkal dolgozni, összefésülni, ütközést feloldani, és egyszerű ágkezelési stratégiát választani (GitHub flow, trunk-alapú fejlesztés) ([-@sec-git-2]. szakasz);
+- pull requestet nyitni, átnézni és összefésülni, és a fő ágat a kiszolgálón védeni ([-@sec-git-3]. szakasz);
+- biztonságosan dolgozni ágenssel gitben: kis konvencionális commitok, worktree a párhuzamos munkához, kiszolgálóoldali kapu ([-@sec-git-4]. szakasz);
+- visszaállni hibás állapotból (revert, reset, reflog) adatvesztés nélkül ([-@sec-git-5]. szakasz).
+:::
+
+::: {.mittudsz}
 :::
 
 A fejezet öt lépésben halad. Előbb a git adatmodelljét nézzük meg, mert minden későbbi művelet ezen a néhány fogalmon nyugszik ([-@sec-git-1]. szakasz). Utána az ágakról, az összefésülésről és az ütközésekről lesz szó, a két elterjedt ágkezelési stratégiával együtt ([-@sec-git-2]. szakasz). A harmadik szakasz a GitHubon folyó együttműködésé: pull request, átnézés, védett ág ([-@sec-git-3]. szakasz). A negyedik azt mutatja meg, milyen szabályokkal dolgozik biztonságosan egy ágens a tárolóban ([-@sec-git-4]. szakasz), az ötödik pedig azt, hogyan jutunk vissza egy hibás állapotból ([-@sec-git-5]. szakasz).
 
 ## A git adatmodellje és alapműveletei {#sec-git-1}
 
-Ebben a szakaszban azt nézzük meg, mit tárol a git valójában, mert ebből érthető, miért olcsó egy ág, és miért nehéz igazán elveszíteni egy commitot.
-
-A git nem változások sorát tárolja, hanem **pillanatképeket**: minden commit a projekt teljes állapotát rögzíti [@chacon2014progit]. A tárolás alapja egy tartalom szerint címzett kulcs–érték tár. Háromféle objektum van benne. A **blob** egy fájl tartalma, név nélkül; a **tree** egy mappa, amely neveket rendel blobokhoz és további tree-khez; a **commit** pedig a gyökér-tree-re mutat, megnevezi a szülő commitot (összefésülésnél a szülőket), és rögzíti a szerzőt, az időt és az üzenetet. Minden objektum neve a tartalmából képzett SHA-1 kivonat, így ugyanaz a tartalom mindig ugyanazt a nevet kapja, és egy utólagos módosítás új nevet adna [@chacon2014progit].
-
-::: {.fogalom title="Pillanatkép és mutató"}
-Az **ág** egy könnyű, mozgatható mutató egy commitra: egyetlen fájl, amely a commit 40 karakteres kivonatát tartalmazza – létrehozni ezért szinte semmibe sem kerül [@chacon2014progit]. A **HEAD** azt mutatja, melyik ágon állunk; új commitnál ez az ág lép tovább. A **címke** (tag) is mutató, de nem mozdul: a mintaprojekt `m11-kesz` címkéje mindig ugyanarra az állapotra mutat.
+::: {.egysegcel}
+E szakasz után képes leszel elmagyarázni a git alapfogalmait és a mögöttük álló adatmodellt.
 :::
 
-A [-@fig-git-adatmodell]. ábra a mintaprojekt egy valódi összefésülését mutatja. A `231243c` commitnak két szülője van: a fő ág előző állapota és a `modul-11` ág csúcsa. Ugyanerre a commitra mutat a `main` ág és az `m11-kesz` címke. A commit gyökér-tree-je a teljes projektet írja le; ha egy fájl két commit között nem változott, mindkét tree ugyanarra a blobra hivatkozik, így a pillanatkép nem foglal kétszer helyet.
+A **git** elosztott verziókezelő: a projekt teljes története minden résztvevő gépén megvan, és a **tároló** (repository) ezt a történetet tartalmazza. Érdemes megérteni, mit tárol valójában, mert ebből érthető, miért olcsó egy ág, és miért nehéz igazán elveszíteni egy commitot.
 
-![A git adatmodellje a rendezvénynaptár egy valódi összefésülésén. A commit egy pillanatképre (tree) és a szülőire mutat; az ág, a címke és a HEAD csak mutató. Az objektumok neve a tartalmukból képzett kivonat.](../abrak/gen/git-adatmodell.svg){#fig-git-adatmodell width=95%}
+**Pillanatképek, nem különbségek.** A git nem változások sorát tárolja, hanem **pillanatképeket**: minden **commit** a projekt teljes állapotát rögzíti [@chacon2014progit]. A tárolás alapja egy tartalom szerint címzett kulcs–érték tár, háromféle objektummal. A **blob** egy fájl tartalma, név nélkül; a **tree** egy mappa, amely neveket rendel blobokhoz és további tree-khez; a commit pedig a gyökér-tree-re mutat, megnevezi a szülő commitot (összefésülésnél a szülőket), és rögzíti a szerzőt, az időt és az üzenetet. Minden objektum neve a tartalmából képzett SHA-1 kivonat, így ugyanaz a tartalom mindig ugyanazt a nevet kapja, és egy utólagos módosítás új nevet adna [@chacon2014progit]. Ha egy fájl két commit között nem változott, mindkét tree ugyanarra a blobra hivatkozik, így a pillanatkép nem foglal kétszer helyet.
 
-A munka három helyen folyik [@chacon2014progit]. A **munkakönyvtár** a fájlok szerkeszthető példánya; az **index** (előkészítési terület) a következő commit javasolt pillanatképe; a **HEAD** az utolsó commit. A `git add` a munkakönyvtárból az indexbe visz, a `git commit` az indexből új commitot készít. Ez a három hely magyarázza a visszaállító parancsok különbségeit is ([-@sec-git-5]. szakasz).
+::: {.fogalom title="Commit, ág, HEAD, címke"}
+A **commit** a projekt egy rögzített, névvel (kivonattal) azonosított pillanatképe a szülőjére mutató hivatkozással és egy üzenettel. Az **ág** (branch) egy könnyű, mozgatható mutató egy commitra: egyetlen fájl, amely a commit 40 karakteres kivonatát tartalmazza – létrehozni ezért szinte semmibe sem kerül [@chacon2014progit]. A **HEAD** azt mutatja, melyik ágon állunk; új commitnál ez az ág lép tovább. A **címke** (tag) is mutató, de nem mozdul: egy kiadás vagy egy mérföldkő állandó neve, például `v1.0.0`.
+:::
+
+![A git adatmodellje egy valódi összefésülésen. A commit egy pillanatképre (tree) és a szülőire mutat; az ág, a címke és a HEAD csak mutató. Az objektumok neve a tartalmukból képzett kivonat.](../abrak/gen/git-adatmodell.svg){#fig-git-adatmodell width=95%}
+
+**A három munkaterület.** A munka három helyen folyik [@chacon2014progit]. A **munkakönyvtár** a fájlok szerkeszthető példánya; az **index** (előkészítési terület) a következő commit javasolt pillanatképe; a **HEAD** az utolsó commit. A `git add` a munkakönyvtárból az indexbe visz, a `git commit` az indexből új commitot készít. Ez a három hely magyarázza a visszaállító parancsok különbségeit is ([-@sec-git-5]. szakasz).
 
 | Parancs | Mit csinál |
 |---|---|
@@ -43,119 +54,198 @@ A munka három helyen folyik [@chacon2014progit]. A **munkakönyvtár** a fájlo
 | `git log --oneline --graph` | az előzmény gráfként |
 | `git switch -c <ág>` | új ág létrehozása és átállás rá |
 | `git restore <fájl>` | a munkakönyvtár változásának eldobása |
+| `git tag <név>` | címke az aktuális commitra |
 
-::: {.pelda title="Egy commit belülről"}
+: A git leggyakoribb parancsai {#tbl-git-parancsok}
+
+::: {.eset eset="A" title="Rendezvénynaptár: egy commit belülről"}
+A mintaprojekt tárolójában minden fejezet munkája egy összefésüléssel kerül a fő ágra. Az egyik ilyen összefésülő commit belülről így néz ki ([-@fig-git-adatmodell]. ábra):
+
 ```text
 $ git cat-file -p 231243c
 tree 1a5fada4e3929d28774654442a52c2675cfacd73
 parent 2f573f3f5081fee38c7142a9e9c84821f5936337
 parent f15c9eba68dc889c9c2499c20963ed62a8457560
 author dr. Abonyi János <…> 1796517311 +0100
-committer dr. Abonyi János <…> 1796517311 +0100
 gpgsig -----BEGIN SSH SIGNATURE----- …
 
 Merge: 11. modul – Mobil: PWA, Expo-alkalmazás, push (#8)
 ```
-A két `parent` sor jelzi az összefésülést; a `gpgsig` mező szerint a commit SSH-kulccsal aláírt.
+
+A két `parent` sor jelzi az összefésülést: az egyik szülő a fő ág előző állapota, a másik a beolvasztott ág csúcsa. A `gpgsig` mező szerint a commit SSH-kulccsal aláírt. Erre a commitra mutat a gyakorlati útmutató `m11-kesz` címkéje is, és amikor elkészült, ide mutatott a fő ág – két mutató, egy pillanatkép.
+:::
+
+::: {.ellenorizd szakasz="sec-git-1"}
+:::
+
+::: {.probald feladat="1"}
+Nézz bele egy valódi tároló előzményébe: számold meg az összefésüléseket, és bonts ki egy commitot a tree-jéig és a blobjaiig.
 :::
 
 ## Ágak, összefésülés, ütközések {#sec-git-2}
 
-Ebben a szakaszban azt nézzük meg, hogyan kerül vissza egy ág munkája a fő ágra, mi történik, ha két ág ugyanazt a helyet módosítja, és melyik ágkezelési stratégia illik egy ágenssel dolgozó kis csapathoz.
-
-Az **összefésülés** (merge) két esetben különbözik. Ha a fő ág az ág elágazása óta nem mozdult, a git egyszerűen előretolja a mutatót: ez a **gyors előretolás** (fast-forward). Ha mindkét oldalon született munka, a git háromutas összefésülést végez a két ágcsúcs és a közös ős pillanatképéből, és az eredményt egy kétszülős összefésülő commit rögzíti [@chacon2014progit]. A mintaprojekt ezt az utóbbit használja: minden modul egy „Merge: …” commit, így az előzményből egy pillantással látszik, mi tartozott egy egységbe.
-
-Az **átbázisolás** (rebase) ehelyett az ág commitjait újrajátssza a fő ág aktuális csúcsán. Az előzmény egyenes lesz, de a commitok új nevet kapnak – tehát másik commitok lesznek. A Pro Git aranyszabálya ezért: ne bázisolj át olyan commitot, amely már a saját tárolódon kívül is létezik, és amelyre mások építhettek. Helyben, a feltöltés előtt nyugodtan rendezhetjük vele a saját munkánkat, de amit már feltöltöttünk, azt nem [@chacon2014progit].
-
-**Ütközés** akkor keletkezik, ha két ág ugyanazt a részt eltérően módosította. A git ilyenkor jelölőkkel írja be mindkét változatot a fájlba (`<<<<<<<`, `=======`, `>>>>>>>`); a feloldás azt jelenti, hogy kézzel – vagy az ágenssel – megírjuk a helyes változatot, eltávolítjuk a jelölőket, és `git add`-dal jelezzük, hogy kész [@chacon2014progit]. Az ágens itt hasznos segítő, mert mindkét oldal szándékát el tudja olvasni a commitüzenetekből és a specifikációból. A döntés azonban a miénk: az ütközés gyakran azt jelzi, hogy két változás ugyanazt a követelményt érinti.
-
-::: {.hiba title="Ütközés nélkül is lehet ütközés"}
-A git sorokat fésül össze, nem jelentést. A `modul-11` ág és a K-11 ág is módosította a `CLAUDE.md`-t, a `config.py`-t és a `munkas.py`-t, a git mégis ütközés nélkül egyesítette őket, mert más-más sorokhoz nyúltak. Ha viszont két párhuzamos ág egyaránt `0007` sorszámú, a `0006`-ra épülő migrációt hozott volna létre, a két fájl neve különbözik, így a git nem jelez semmit – az Alembic viszont két „fejet” találna, és a migráció leállna. Az ilyen szemantikus ütközést a teszt és a CI fogja meg, nem a git. A rendezvénynaptárban a `modul-11` ág a K-11 összefésülése után indult, ezért a `0008`-as migráció már a `0007`-esre épül.
+::: {.egysegcel}
+E szakasz után képes leszel ágakkal dolgozni, összefésülni, ütközést feloldani, és egyszerű ágkezelési stratégiát választani.
 :::
 
-Az ágkezelési stratégia azt dönti el, mennyi ideig él egy ág, és mikor kerül vissza. A **GitHub flow** egyszerű: rövid, beszédes nevű ág a fő ágból; commitok, amelyek mindegyike lehetőleg egy elkülönült, teljes változás; pull request; átnézés; összefésülés; végül az ág törlése [@github2026flow]. A **trunk-alapú fejlesztésben** mindenki egyetlen fő ágon („törzsön”) dolgozik, a rövid életű ágak csak az átnézést és a CI-t szolgálják [@hammant2026tbd]. A DORA kutatási programja szerint a csapatok szállítási és üzemeltetési teljesítménye magasabb, ha legfeljebb három aktív águk van, az ágakat legalább naponta visszafésülik a törzsbe, és nem tartanak kódfagyasztást [@dora2026tbd]. A két stratégia nem zárja ki egymást: egy kis csapat a GitHub flow-t gyakorolva lényegében trunk-alapon fejleszt, ha az ágai rövidek. A rendezvénynaptár ezt követi: egy ág egy modul vagy egy döntés, és a `docs/agkezeles.md` rögzíti a szabályokat.
+Az ág lényege, hogy egy változtatás a közös változat zavarása nélkül készülhet el. A kérdés az, hogyan kerül vissza – és mi történik, ha közben más is ugyanahhoz a részhez nyúlt.
+
+**Összefésülés.** Az **összefésülés** (merge) két esetben különbözik. Ha a fő ág az ág elágazása óta nem mozdult, a git egyszerűen előretolja a mutatót: ez a **gyors előretolás** (fast-forward). Ha mindkét oldalon született munka, a git háromutas összefésülést végez a két ágcsúcs és a közös ős pillanatképéből, és az eredményt egy kétszülős összefésülő commit rögzíti [@chacon2014progit]. Az utóbbi előnye, hogy az előzményből egy pillantással látszik, mi tartozott egy egységbe.
+
+**Átbázisolás.** Az **átbázisolás** (rebase) ehelyett az ág commitjait újrajátssza a fő ág aktuális csúcsán. Az előzmény egyenes lesz, de a commitok új nevet kapnak – tehát másik commitok lesznek. A Pro Git aranyszabálya ezért: ne bázisolj át olyan commitot, amely már a saját tárolódon kívül is létezik, és amelyre mások építhettek. Helyben, a feltöltés előtt nyugodtan rendezhetjük vele a saját munkánkat, de amit már feltöltöttünk, azt nem [@chacon2014progit].
+
+**Ütközés.** **Ütközés** akkor keletkezik, ha két ág ugyanazt a részt eltérően módosította. A git ilyenkor jelölőkkel írja be mindkét változatot a fájlba (`<<<<<<<`, `=======`, `>>>>>>>`); a feloldás azt jelenti, hogy kézzel – vagy az ágenssel – megírjuk a helyes változatot, eltávolítjuk a jelölőket, és `git add`-dal jelezzük, hogy kész [@chacon2014progit]. Az ágens itt hasznos segítő, mert mindkét oldal szándékát el tudja olvasni a commitüzenetekből és a hozzájuk tartozó leírásból. A döntés azonban a miénk: az ütközés gyakran azt jelzi, hogy két változás ugyanazt a követelményt érti eltérően.
+
+::: {.hiba title="Ütközés nélkül is lehet ütközés"}
+A git sorokat fésül össze, nem jelentést. Ha két ág más-más sorhoz nyúl, a git ütközés nélkül egyesíti őket, akkor is, ha együtt hibásak. A tipikus eset az adatbázis szerkezetét módosító lépés (a *migráció*, a [-@sec-backend]. fejezetben). Ha két párhuzamos ág egyaránt „hetedik” lépést hoz létre a hatodikra építve, a két fájl neve különbözik, így a git nem jelez semmit – a migrációs eszköz viszont két egymással versengő utolsó lépést talál, és leáll. Az ilyen *szemantikus ütközést* a teszt és az automatikus ellenőrzés fogja meg, nem a git.
+:::
+
+**Ágkezelési stratégia.** A stratégia azt dönti el, mennyi ideig él egy ág, és mikor kerül vissza. A **GitHub flow** egyszerű: rövid, beszédes nevű ág a fő ágból; commitok, amelyek mindegyike lehetőleg egy elkülönült, teljes változás; pull request; átnézés; összefésülés; végül az ág törlése [@github2026flow]. A **trunk-alapú fejlesztésben** mindenki egyetlen fő ágon („törzsön”) dolgozik, a rövid életű ágak csak az átnézést és az automatikus ellenőrzést szolgálják [@hammant2026tbd]. A DORA kutatási programja szerint a csapatok szállítási és üzemeltetési teljesítménye magasabb, ha legfeljebb három aktív águk van, az ágakat legalább naponta visszafésülik a törzsbe, és nem tartanak kódfagyasztást [@dora2026tbd]. A két stratégia nem zárja ki egymást: egy kis csapat a GitHub flow-t gyakorolva lényegében trunk-alapon fejleszt, ha az ágai rövidek.
+
+**Miért fontos ez ágenssel?** Az ágens gyorsan dolgozik, ezért kísértés hosszú ágat nyitni, és sok mindent belepakolni. Minél tovább él egy ág, annál jobban eltávolodik a fő ágtól, és annál nagyobb, kockázatosabb az összefésülés. A rövid ág és a gyakori visszafésülés ugyanazt szolgálja, mint a kis commit: az átnézhetőséget.
 
 ::: {.prompt title="Ütközés feloldása – ágenssel"}
 ```text
-A feature/REQ-211-teendo-emlekezteto ág összefésülése a main ágra ütközést jelez.
+A fix/57-ical-idozona ág összefésülése a main ágra ütközést jelez.
 1. Sorold fel az ütköző fájlokat, és mindegyiknél foglald össze a két oldal szándékát
-   a commitüzenetek és a hivatkozott SPEC alapján.
+   a commitüzenetek és a hivatkozott hibajegyek alapján.
 2. Javasolj feloldást, de még ne írd be. Ha a két oldal ugyanazt a követelményt eltérően
    érti, állj meg, és kérdezz.
-3. Jóváhagyás után oldd fel, futtasd a make gyors parancsot, és mutasd a kimenetet.
-   A migrációs láncot (down_revision) külön ellenőrizd.
+3. Jóváhagyás után oldd fel, futtasd a gyors ellenőrzést (make gyors), és mutasd a kimenetet.
+   Ha valamelyik oldal adatbázis-módosító lépést hoz, a lépések sorrendjét külön ellenőrizd.
 ```
+:::
+
+::: {.ellenorizd szakasz="sec-git-2"}
+:::
+
+::: {.probald feladat="2"}
+Hozz létre két ágat, módosítsd mindkettőben ugyanazt a sort, és oldd fel az ütközést ágenssel úgy, hogy a feloldásról te döntesz.
 :::
 
 ## Együttműködés GitHubon {#sec-git-3}
 
-Ebben a szakaszban a távoli tárolóra épülő munkamenetet nézzük meg: hogyan lesz egy ágból átnézett, ellenőrzött és összefésült változás, és mi védi a fő ágat.
+::: {.egysegcel}
+E szakasz után képes leszel pull requestet nyitni, átnézni és összefésülni, és a fő ágat a kiszolgálón védeni.
+:::
 
-A **távoli tároló** (a mintaprojektben a GitHubon álló `origin`) ugyanolyan git-tároló, mint a helyi; a `git push` és a `git fetch` objektumokat és mutatókat visz át a kettő között. Akinek nincs írási joga, az **elágaztatott másolatban** (fork) dolgozik, és onnan nyit pull requestet. A **pull request** kérés arra, hogy egy ág változását átnézzék és összefésüljék; ahogy az ágra újabb commitok kerülnek, a pull request magától frissül [@github2026flow]. A [-@fig-github-flow]. ábra a teljes utat mutatja a mintaprojekt 8. pull requestjén.
+Amíg egyedül dolgozunk, a git a saját gépünkön elég. Csapatban, és ágenssel is, kell egy közös hely, ahol a változtatások találkoznak, ahol átnézik őket, és ahol egy szabály dönti el, mi kerülhet a fő ágra.
 
-![A GitHub flow a rendezvénynaptárban. Az ágból kis commitok, majd pull request lesz; a kapu a zöld CI és az emberi jóváhagyás. Az ágens átnézése tájékoztató, a közvetlen feltöltést a fő ágra a védett ág elutasítja.](../abrak/gen/github-flow.svg){#fig-github-flow width=95%}
+**Távoli tároló és pull request.** A **távoli tároló** (például a GitHubon álló `origin`) ugyanolyan git-tároló, mint a helyi; a `git push` és a `git fetch` objektumokat és mutatókat visz át a kettő között. Akinek nincs írási joga, az **elágaztatott másolatban** (fork) dolgozik, és onnan kéri a beolvasztást. A **pull request** kérés arra, hogy egy ág változását átnézzék és összefésüljék; ahogy az ágra újabb commitok kerülnek, a pull request magától frissül [@github2026flow]. A 4. fejezet nyelvén a pull request a J4 tárgya: itt történik az átnézés, és innen a beolvasztás. A [-@fig-github-flow]. ábra a teljes utat mutatja.
 
-A GitHub háromféleképpen fésül össze [@github2026mergemethods]. Az **összefésülő commit** megtartja az ág commitjait, és egy külön commit köti őket a fő ághoz. Az **összevonás** (squash) az ág összes commitját egyetlen commitba sűríti – az egyes lépések szerzője és ideje ilyenkor elvész. Az **átbázisolva összefésülés** egyenként újrajátssza a commitokat, összefésülő commit nélkül, új kivonatokkal. A rendezvénynaptár az elsőt választja, mert a modulok kis commitjai az átnézésnél és a hibakeresésnél is hasznosak.
+![A GitHub flow a jóváhagyási pontokkal. Az ágból kis commitok, majd pull request lesz; a kapu a zöld CI és az emberi jóváhagyás. Az ágens átnézése tájékoztató, a közvetlen feltöltést a fő ágra a védett ág elutasítja.](../abrak/gen/github-flow.svg){#fig-github-flow width=95%}
 
-A **védett ág** szabályai a kiszolgálón érvényesülnek, nem a fejlesztő gépén. A GitHub kérhet összefésülés előtt jóváhagyó átnézést, sikeres állapotellenőrzéseket, lezárt beszélgetéseket, aláírt commitokat és egyenes előzményt; a védett ágon a kényszerített feltöltés (force push) és az ág törlése alapból tiltott [@github2026protected]. A **szabálykészlet** (ruleset) ugyanezt rugalmasabban adja: több készlet is vonatkozhat egy ágra, ilyenkor a legszigorúbb szabály érvényes, és a készlet törlés nélkül kikapcsolható [@github2026rulesets]. Mindkettő elérhető a GitHub ingyenes csomagjában a nyilvános tárolókhoz [@github2026protected; @github2026rulesets]. A **CODEOWNERS** fájl megnevezi, kinek a felelőssége egy-egy útvonal; a GitHub őket automatikusan felkéri átnézésre, és a védett ág megkövetelheti a jóváhagyásukat [@github2026codeowners].
+::: {.fogalom title="CI, védett ág"}
+A **folyamatos integráció** (CI) minden feltöltött változáson automatikusan ugyanazokat az ellenőrzéseket futtatja (tesztek, kódelemzők) egy semleges környezetben; az eredménye a pull requesten zöld vagy piros jelzés. A [-@sec-cicd]. fejezet építi fel. A **védett ág** (ágvédelem, *branch protection*) olyan ág, amelyre a kiszolgáló csak meghatározott feltételekkel enged változtatást: például csak pull requesten át, jóváhagyással és zöld CI-vel.
+:::
 
-| A `main` ág védelme a `docs/agkezeles.md` szerint | Előírás |
+**Három összefésülési mód.** A GitHub háromféleképpen fésül össze [@github2026mergemethods]. Az **összefésülő commit** megtartja az ág commitjait, és egy külön commit köti őket a fő ághoz. Az **összevonás** (squash) az ág összes commitját egyetlen commitba sűríti – az egyes lépések szerzője és ideje ilyenkor elvész. Az **átbázisolva összefésülés** egyenként újrajátssza a commitokat, összefésülő commit nélkül, új kivonatokkal. Ha a kis commitok az átnézésnél és a hibakeresésnél hasznosak, az első a jó választás.
+
+**Az ágvédelem a kiszolgálón él.** A védett ág szabályai a kiszolgálón érvényesülnek, nem a fejlesztő gépén. A GitHub kérhet összefésülés előtt jóváhagyó átnézést, sikeres állapotellenőrzéseket, lezárt beszélgetéseket, aláírt commitokat és egyenes előzményt; a védett ágon a kényszerített feltöltés (force push) és az ág törlése alapból tiltott [@github2026protected]. A **szabálykészlet** (ruleset) ugyanezt rugalmasabban adja: több készlet is vonatkozhat egy ágra, ilyenkor a legszigorúbb szabály érvényes, és a készlet törlés nélkül kikapcsolható [@github2026rulesets]. Mindkettő elérhető a GitHub ingyenes csomagjában a nyilvános tárolókhoz [@github2026protected; @github2026rulesets]. A **CODEOWNERS** fájl megnevezi, kinek a felelőssége egy-egy útvonal; a GitHub őket automatikusan felkéri átnézésre, és a védett ág megkövetelheti a jóváhagyásukat [@github2026codeowners].
+
+| A fő ág védelme egy ágenssel dolgozó csapatban | Előírás |
 |---|---|
 | összefésülés csak pull requesttel | igen |
-| legalább egy jóváhagyó átnézés; új commit után a régi jóváhagyás érvényét veszti | igen |
-| kötelező állapotellenőrzés: az Ellenőrzés munkafolyamat feladatai | igen |
+| legalább egy jóváhagyó átnézés (kritikus változtatásnál kettő); új commit után a régi jóváhagyás érvényét veszti | igen |
+| kötelező állapotellenőrzés: a CI feladatai | igen |
 | a beszélgetések lezárása összefésülés előtt | igen |
 | kényszerített feltöltés, az ág törlése | nem engedélyezett |
 | kivétel a rendszergazdáknak | nincs |
 
-::: {.eset eset="A" title="Rendezvénynaptár: sablon, amelyet senki nem töltött ki"}
-A tárolóban kezdettől volt pull request-sablon (`.github/pull_request_template.md`): mit és miért, követelmény–teszt tábla, ellenőrzés, MI-közreműködés. A 8. pull request leírása mégis szabad szöveg lett – tartalmilag jó összefoglaló, de a követelmény–teszt tábla és az átnéző neve hiányzik belőle. Átnézése sincs: sem a 8., sem a 9. pull requesten nem áll egyetlen jóváhagyás, mert semmi nem követelte meg. Az `m05-kesz` állapot ezért két dolgot tesz: a sablon a `docs/templates/PR.md` szerkezetét követi, kiegészítve a kockázattal és a kapcsolódó hibajeggyel, a `docs/agkezeles.md` pedig kimondja, hogy az ágens a pull request leírását ebből a sablonból írja. A hibabejelentés űrlap lett (`.github/ISSUE_TEMPLATE/hiba.yml`), kötelező mezőkkel: lépések, várt és tapasztalt viselkedés, környezet [@github2026issueforms]. Az átnézést pedig nem szabály kéri, hanem a védett ág követeli meg.
+: A fő ág ajánlott védelme {#tbl-agvedelem}
+
+**Sablonok.** Az átnézés minősége azon múlik, mit lát az átnéző. A pull request-sablon (`.github/pull_request_template.md`) kéri a változtatás célját, a követelmények és a tesztek megfeleltetését, a futtatott ellenőrzések kimenetét, a kockázatot és az MI-közreműködést. A hibabejelentés pedig űrlap lehet (`.github/ISSUE_TEMPLATE/` mappában egy YAML-fájl), kötelező mezőkkel: lépések, várt és tapasztalt viselkedés, környezet [@github2026issueforms].
+
+::: {.eset eset="B" title="Rendezvénynaptár: az előzmény mint lelőhely"}
+A mintaprojekt előzménye nyilvános, és érdemes úgy olvasni, ahogy a régész a lelőhelyet. A fő ágon a fejezet írásakor 60 commit áll, ebből 15 összefésülés – de csak hat érkezett pull requesten át, és tíz commit közvetlenül a fő ágra került, holott a projektszabályok kezdettől kimondják: „a main ágra közvetlenül soha”. [Állapot: 2026. december]{.allapot} Az egyik ágat helyben, pull request nélkül fésülték össze; a fő ágon ezután lefutó CI megbukott, és a fő ág addig piros maradt, amíg a következő, már pull requesten érkező változás után újra zöld nem lett. A tárolóban kezdettől volt pull request-sablon, az egyik pull request leírása mégis szabad szöveg lett, átnézés nélkül, mert semmi nem követelte meg. A tanulság az, hogy a szabály a projektszabályokban kérés; kapu csak a kiszolgáló beállításából lesz. A mintaprojekt `docs/agkezeles.md` fájlja ezért a [-@tbl-agvedelem]. táblázat szerinti védelmet írja elő, és kimondja, hogy az ágens a pull request leírását a sablonból írja.
+:::
+
+::: {.ellenorizd szakasz="sec-git-3"}
+:::
+
+::: {.probald feladat="3"}
+Írj ágenssel ágkezelési szabályt, pull request-sablont és hibajegy-űrlapot, kapcsold be a fő ág védelmét, és próbáld ki, mit válaszol a kiszolgáló egy közvetlen feltöltésre.
 :::
 
 ## Git ágenssel {#sec-git-4}
 
-Ebben a szakaszban azokat a szabályokat és eszközöket nézzük meg, amelyekkel egy ágens úgy dolgozik a tárolóban, hogy minden lépése átnézhető és visszavonható maradjon.
-
-**Kis atomikus commitok.** A mintaprojekt alapelvei szerint egy commit egy logikai lépés, működő állapottal. Ágensnél ez még fontosabb, mint embernél, mert az ágens egyetlen kérésre is nagy, sok témát érintő változást készít. A kis commit átnézhető, egyenként visszavonható ([-@sec-git-5]. szakasz), és a `git bisect` is csak kis lépések között talál pontos okot. Ha egy változás mégis nagyra nőtt, a `git add -p` és egy átgondolt sorrend szétbontja.
-
-**Konvencionális commitüzenetek.** A Conventional Commits 1.0.0 szerkezete `<típus>[(hatókör)]: <leírás>`, utána törzs és lábléc [@conventionalcommits100]. A `fix` hibajavítás, a `feat` új funkció; ezek a szemantikus verzió javító, illetve mellékszámának felelnek meg. A nem visszafelé kompatibilis változást a típus utáni `!` vagy egy `BREAKING CHANGE:` lábléc jelzi, és ez a főszám növelését jelenti. További típusok is használhatók (`docs`, `test`, `ci`, `chore`, `refactor` és mások). A lábléc a git trailer-formáját követi, például `Refs: REQ-211` [@conventionalcommits100]. A rendezvénynaptár fő ágának 38 nem összefésülő commitjából 34 követi a formát. A szabvány szerint a hatókör a kódbázis egy részét megnevező főnév (`fix(parser):`); a mintaprojekt helyi megállapodása, hogy a hatókörbe követelményazonosítót ír (`feat(REQ-211): …`). Ez olvasható és kereshető, de eltér a szabvány szándékától, ezért a `docs/agkezeles.md` az újabb commitokban a kódbázis egy részét (például `api`, `web`, `ertesites`) írja a hatókörbe, a követelményt pedig láblécbe teszi.
-
-::: {.eset eset="A" title="Rendezvénynaptár: egy commit, amelyet hatnak kellett volna lennie"}
-A `604e81f` commit („Közös karbantartás: témák, campusok, háttérdokumentumok”) 80 fájlt módosít, hat követelményt valósít meg, migrációt hoz, és a szerződést 0.5.0-ra emeli – nem visszafelé kompatibilis módon. Az üzenetének nincs típusa, és sem `!`, sem `BREAKING CHANGE:` nem jelzi a törést; egy kiadási jegyzetet előállító eszköz így nem venné észre. A törzse viszont példás: felsorolja a döntést, a követelményeket és a nyitott kérdéseket. Jobb lett volna hat commit – állapotgép, napló, témák és campusok, dokumentumok, médiaigény, munkanapok –, az elsőn `feat(karbantartas)!:` fejléccel és `BREAKING CHANGE:` lábléccel.
+::: {.egysegcel}
+E szakasz után képes leszel biztonságosan dolgozni ágenssel gitben: kis konvencionális commitokkal, worktree-vel a párhuzamos munkához és kiszolgálóoldali kapuval.
 :::
 
-**Közreműködés jelölése.** A GitHub a `Co-authored-by:` láblécből ismeri fel a társszerzőt; a sor előtt üres sornak kell állnia [@github2026coauthor]. A Claude Code alapból ilyen láblécet ír az általa készített commitokba, és ezt az `attribution` beállítással módosíthatjuk vagy kikapcsolhatjuk [@anthropic2026settingsref]. A mintaprojekt fő ágának mindegyik commitjában szerepel a `Co-Authored-By: Claude Opus 5.5` sor: az előzmény így maga is dokumentálja, hol dolgozott ágens.
+Az ágens ugyanazokat a git-parancsokat futtatja, mint mi, csak gyorsabban és nagyobb lépésekben. Ebben a szakaszban azokat a szabályokat és eszközöket nézzük meg, amelyekkel minden lépése átnézhető és visszavonható marad.
 
-**Mit nem tesz az ágens.** Nem tölt fel közvetlenül a fő ágra, nem használ kényszerített feltöltést, nem bázisol át feltöltött commitot, és nem írja át az előzményt. A mintaprojekt `.claude/settings.json` fájlja ezt engedélyszabályokkal kéri: tiltja a `git push --force *` és a `git push origin main` parancsot. Ezek a szabályok azonban a parancs szövegére illeszkednek. A dokumentáció szerint egy `Bash(git push *)` tiltás sem állítja meg a `git -C . push origin main` alakot, és a szabályok nem biztonsági határok [@anthropic2026permrules]. Erősebb a PreToolUse-hook, amely a teljes parancsot megvizsgálhatja és elutasíthatja [@anthropic2026permrules; @anthropic2026hooks]; a döntő védelem mégis a kiszolgálón van: a védett ág minden feltöltést elutasít, bármilyen alakban érkezik.
+**Kis atomikus commitok.** Egy commit egy logikai lépés, működő állapottal. Ágensnél ez még fontosabb, mint embernél, mert az ágens egyetlen kérésre is nagy, sok témát érintő változást készít. A kis commit átnézhető, egyenként visszavonható ([-@sec-git-5]. szakasz), és a `git bisect` – amely felezéssel keresi meg, melyik commit rontott el valamit – csak kis lépések között talál pontos okot. Ez a J3 tárgya: a commit szerzője, akár ő írta a kódot, akár az ágens, érti és meg tudja indokolni a változást. Ha egy változás mégis nagyra nőtt, a `git add -p` és egy átgondolt sorrend szétbontja.
+
+**Konvencionális commitüzenetek.** A Conventional Commits 1.0.0 szerkezete `<típus>[(hatókör)]: <leírás>`, utána törzs és lábléc [@conventionalcommits100]. A `fix` hibajavítás, a `feat` új funkció; ezek a szemantikus verzió javító-, illetve mellékszámának felelnek meg. A nem visszafelé kompatibilis változást a típus utáni `!` vagy egy `BREAKING CHANGE:` lábléc jelzi, és ez a főszám növelését jelenti. További típusok is használhatók (`docs`, `test`, `ci`, `chore`, `refactor` és mások). A hatókör a kódbázis egy részét megnevező főnév (`fix(parser):`); a lábléc a git trailer-formáját követi, például `Refs: #57` [@conventionalcommits100]. Ha a projekt követelményeket azonosítóval jelöl (a [-@sec-specifikacio]. fejezetben ezt vezetjük be), az azonosító is a láblécbe kerül.
+
+::: {.pelda title="Egy jó commitüzenet"}
+```text
+feat(export)!: az iCal-export időpontjai mindig budapesti időzónában
+
+A korábbi export a kiszolgáló időzónáját használta, ezért nyári időszámításkor
+egy órával eltolva jelentek meg a rendezvények a naptárprogramokban.
+
+BREAKING CHANGE: az export minden időpontja TZID=Europe/Budapest jelöléssel érkezik.
+Refs: #57
+Co-authored-by: Claude <noreply@anthropic.com>
+```
+A fejléc típusa, hatóköre és `!` jele géppel is olvasható; a törzs a miértet mondja el; a lábléc a hibajegyre és a közreműködőre hivatkozik.
+:::
+
+**Közreműködés jelölése.** A GitHub a `Co-authored-by:` láblécből ismeri fel a társszerzőt; a sor előtt üres sornak kell állnia [@github2026coauthor]. A Claude Code alapból ilyen láblécet ír az általa készített commitokba, és ezt az `attribution` beállítással módosíthatjuk vagy kikapcsolhatjuk [@anthropic2026settingsref]. Az előzmény így maga is dokumentálja, hol dolgozott ágens.
+
+::: {.eset eset="C" title="Rendezvénynaptár: egy commit, amelynek hatnak kellett volna lennie"}
+A mintaprojekt egyik commitja („Közös karbantartás: témák, campusok, háttérdokumentumok”) 80 fájlt módosít, hat követelményt valósít meg, adatbázis-módosítást hoz, és a nyilvános API leírását nem visszafelé kompatibilis módon változtatja. Az üzenetének nincs típusa, és sem `!`, sem `BREAKING CHANGE:` nem jelzi a törést; egy kiadási jegyzetet előállító eszköz így nem venné észre. A törzse viszont példás: felsorolja a döntést, a követelményeket és a nyitott kérdéseket. Jobb lett volna hat commit, mindegyik egy-egy témával, az elsőn `feat(karbantartas)!:` fejléccel és `BREAKING CHANGE:` lábléccel.
+:::
+
+**Mit nem tesz az ágens.** Nem tölt fel közvetlenül a fő ágra, nem használ kényszerített feltöltést, nem bázisol át feltöltött commitot, és nem írja át az előzményt. Ezt három szinten lehet kérni, és a három nem egyformán erős.
+
+1. **Projektszabály.** Egy sor a CLAUDE.md-ben. Az ágens olvassa, de ez kérés, nem korlát.
+2. **Helyi tiltás és hook.** A `.claude/settings.json` tiltó szabályai, például `Bash(git push --force *)` és `Bash(git push origin main)` ([-@sec-cc-beallitasok]. szakasz). Ezek azonban a parancs szövegére illeszkednek: a dokumentáció szerint egy `Bash(git push *)` tiltás sem állítja meg a `git -C . push origin main` alakot, és a szabályok nem biztonsági határok [@anthropic2026permrules]. Erősebb egy parancsfuttatás előtti hook, amely a teljes parancsot megvizsgálhatja és elutasíthatja [@anthropic2026hooks]. A fejlesztő saját parancsait egyik sem érinti.
+3. **Kiszolgálóoldali kapu.** A védett ág minden feltöltést elutasít, amely nem pull requesten, jóváhagyással és zöld CI-vel érkezik – bármilyen alakban, bárkitől.
 
 ::: {.hiba title="A kérés nem kapu"}
-A mintaprojekt tíz közvetlen commitja a fő ágon egyetlen akadályba sem ütközött. A `CLAUDE.md` szabálya és a helyi tiltás az ágens útját szabályozza, és azt is csak a parancs szövegén át; a fejlesztő saját parancsait egyik sem érinti. Ezért kell a fő ág védelmét a GitHubon bekapcsolni – a mintaprojekt tárolójában a `docs/agkezeles.md` ezt rögzíti, a beállítást pedig a tároló gazdája végzi el.
+A leggyakoribb hiba, hogy a csapat beírja a projektszabályokba: „a fő ágra közvetlenül soha”, és ezzel késznek tekinti. Az első két szint az ágens útját szabályozza, és azt is csak a parancs szövegén át; egy siető ember vagy egy másként megfogalmazott parancs megkerüli. Ezért kell a fő ág védelmét a GitHubon bekapcsolni: a 4. fejezet nyelvén a J4-et csak ez kényszeríti ki.
 :::
 
-**Párhuzamos munka worktree-vel.** Egy git-tárolóhoz több munkakönyvtár tartozhat, mindegyikben más ág; a csatolt munkakönyvtárak mindent közösen használnak a tárolóból, kivéve a saját `HEAD`-jüket és indexüket, és ugyanaz az ág alapból nem lehet egyszerre két munkakönyvtárban [@git2026worktree]. A Claude Code `claude --worktree <név>` parancsa ilyen munkakönyvtárat készít a `.claude/worktrees/<név>/` mappában, `worktree-<név>` nevű új ágon, és abban indítja a munkamenetet; egy második terminálban más névvel egy második, elszigetelt munkamenet indul [@anthropic2026worktrees; @anthropic2026workflows]. A worktree friss másolat, ezért a függőségeket benne is telepíteni kell, a git által figyelmen kívül hagyott fájlokat (például `.env`) pedig a `.worktreeinclude` fájl másolja át. Kilépéskor a Claude Code ellenőrzi, maradt-e benne munka (módosított vagy új fájl, új commit), és ha igen, megkérdezi, megtartsa-e; a `.gitignore` által kizárt fájlok nem számítanak munkának, így ezek elveszhetnek [@anthropic2026worktrees]. Az alágensek is futhatnak saját worktree-ben (`isolation: worktree`). A mintaprojekt `.gitignore` fájlja már tartalmazza a `.claude/worktrees/` sort, hogy ezek a mappák ne jelenjenek meg követetlen fájlként.
+**Párhuzamos munka worktree-vel.** Egy git-tárolóhoz több munkakönyvtár tartozhat, mindegyikben más ág. Ez a **worktree** (csatolt munkakönyvtár): mindent közösen használ a tárolóból, kivéve a saját `HEAD`-jét és indexét, és ugyanaz az ág alapból nem lehet egyszerre két munkakönyvtárban [@git2026worktree]. A Claude Code `claude --worktree <név>` parancsa ilyen munkakönyvtárat készít a `.claude/worktrees/<név>/` mappában, `worktree-<név>` nevű új ágon, és abban indítja a munkamenetet; egy második terminálban más névvel egy második, elszigetelt munkamenet indul [@anthropic2026worktrees; @anthropic2026workflows]. A worktree friss másolat, ezért a függőségeket benne is telepíteni kell, a git által figyelmen kívül hagyott fájlokat (például `.env`) pedig a `.worktreeinclude` fájl másolja át. Kilépéskor a Claude Code ellenőrzi, maradt-e benne munka (módosított vagy új fájl, új commit), és ha igen, megkérdezi, megtartsa-e; a `.gitignore` által kizárt fájlok nem számítanak munkának, így ezek elveszhetnek [@anthropic2026worktrees]. Érdemes a `.claude/worktrees/` sort a `.gitignore`-ba írni, hogy ezek a mappák ne jelenjenek meg követetlen fájlként. [Állapot: 2026. december]{.allapot}
+
+**A párhuzamosság határa.** A worktree a gépi oldalon oldja meg a párhuzamos munkát: két munkamenet szerkesztései nem keverednek. Az emberi oldalon nem: minden worktree-ből egy újabb pull request lesz, amelyet valakinek át kell néznie. A 4. fejezet Little-törvénye itt is érvényes – a worktree-k számát az átnézési kapacitás korlátozza.
 
 ::: {.prompt title="Két feladat párhuzamosan, két worktree-ben"}
 ```text
 # 1. terminál
-claude --worktree req-212-export
-> A specs/…/SPEC.md REQ-212 követelményét valósítsd meg. Kis commitok, Conventional
-> Commits, a követelmény a láblécben (Refs: REQ-212). A main ágra ne tölts fel;
+claude --worktree export-csv
+> A #61-es hibajegyben leírt CSV-exportot valósítsd meg. Kis commitok, Conventional
+> Commits, a hibajegy a láblécben (Refs: #61). A main ágra ne tölts fel;
 > a végén nyiss pull requestet a .github/pull_request_template.md szerint kitöltve.
 
 # 2. terminál
 claude --worktree fix-ical-idozona
-> Reprodukáld teszttel az iCal-export időzóna-hibáját, javítsd, és nyiss pull requestet.
-> Ha ugyanahhoz a fájlhoz nyúlnál, mint a req-212-export ág, jelezd, és várj.
+> Reprodukáld teszttel a #57-es hibajegy időzóna-hibáját, javítsd, és nyiss pull requestet.
+> Ha ugyanahhoz a fájlhoz nyúlnál, mint az export-csv ág, jelezd, és várj.
 ```
 :::
 
-**A Claude Code GitHub-integrációja.** A Claude Code GitHub Action a tároló munkafolyamataiban futtatja az ágenst: egy pull requestben vagy hibajegyben `@claude` említésre válaszol, de egy eseményre automatikusan is indítható [@anthropic2026githubactions]. A gyors beállítás a Claude Code-ból indított `/install-github-app` parancs; ehhez rendszergazdai jog kell a tárolón. Elindítani csak írási joggal rendelkező felhasználó tudja, robot csak külön engedéllyel [@anthropic2026githubactions]. A mintaprojekt ezt a 14. fejezetben tájékoztató átnézésre használja; az ágens ott sem fésül össze és nem hagy jóvá.
+**A Claude Code a GitHubon.** A Claude Code a GitHub automatikus munkafolyamataiban is futhat ([-@sec-cicd]. fejezet): egy pull requestben vagy hibajegyben `@claude` említésre válaszol, de egy eseményre automatikusan is indítható [@anthropic2026githubactions]. A gyors beállítás a Claude Code-ból indított `/install-github-app` parancs; ehhez rendszergazdai jog kell a tárolón. Elindítani csak írási joggal rendelkező felhasználó tudja, robot csak külön engedéllyel [@anthropic2026githubactions]. Az ágens ott is tájékoztató átnéző: nem fésül össze és nem hagy jóvá.
+
+::: {.ellenorizd szakasz="sec-git-4"}
+:::
+
+::: {.probald feladat="4"}
+Elemeztesd egy tároló commitüzeneteit a Conventional Commits szerint, majd futtass két Claude Code-munkamenetet két worktree-ben, két külön pull requesttel.
+:::
 
 ## Hibából vissza {#sec-git-5}
 
-Ebben a szakaszban azt nézzük meg, melyik paranccsal lehet egy rossz lépést visszacsinálni – és melyikkel lehet közben valódi kárt okozni.
+::: {.egysegcel}
+E szakasz után képes leszel visszaállni hibás állapotból adatvesztés nélkül.
+:::
 
-Az első kérdés mindig az, hogy a hibás állapot **feltöltött-e már**. Amit mások már láthattak, azt nem írjuk át, hanem új committal ellensúlyozzuk; ami csak nálunk van, azt átrendezhetjük.
+A verziókezelés egyik ígérete, hogy minden visszavonható. Ez igaz – ha tudjuk, melyik paranccsal. Ebben a szakaszban azt nézzük meg, melyik eszköz mire való, és melyikkel lehet közben valódi kárt okozni.
+
+**Az első kérdés: feltöltött-e már?** Amit mások már láthattak, azt nem írjuk át, hanem új committal ellensúlyozzuk; ami csak nálunk van, azt átrendezhetjük.
 
 | Helyzet | Megoldás | Kockázat |
 |---|---|---|
@@ -168,13 +258,17 @@ Az első kérdés mindig az, hogy a hibás állapot **feltöltött-e már**. Ami
 | melyik commit rontotta el? | `git bisect` | nincs |
 | elveszett egy commit vagy ág | `git reflog`, majd `git branch mentes <kivonat>` | a reflog csak helyi |
 
-A `reset` három lépésben írja felül a három helyet: előbb az ágat állítja át (`--soft` itt megáll), aztán az indexet (az alapértelmezett `--mixed` itt áll meg), végül a munkakönyvtárat (`--hard`). A Pro Git szerint a `--hard` a `reset` egyetlen veszélyes alakja, és azon kevés eset egyike, amikor a git valóban adatot semmisít meg: amit nem commitoltunk, az utána nem hozható vissza [@chacon2014progit]. A `git revert` ezzel szemben új commitot ír, amely egy korábbi hatását fordítja meg [@git2026revert]. Összefésülő commitnál meg kell adni, melyik szülő a fő vonal (`-m 1`), és tudni kell, hogy ezzel kijelentjük: az összefésült ág változásait nem akarjuk – ha később mégis összefésülnénk, a git a már visszavont commitokat nem hozza be újra [@git2026revert].
+: Visszaállítás helyzet szerint {#tbl-visszaallitas}
 
-A **reflog** a mentőöv. A git minden alkalommal feljegyzi, hová mutatott a HEAD és az ágak csúcsa, így egy `reset --hard` után is megtalálható az elveszettnek hitt commit, és egy új ággal újra elérhetővé tehető [@chacon2014progit]. Két korlátja van: csak a helyi tárolóban él, és a bejegyzései alapbeállítás szerint 90 nap, az elérhetetlenné vált commitokéi 30 nap után lejárnak [@git2026reflog].
+**Reset és revert.** A `reset` három lépésben írja felül a három munkaterületet: előbb az ágat állítja át (`--soft` itt megáll), aztán az indexet (az alapértelmezett `--mixed` itt áll meg), végül a munkakönyvtárat (`--hard`). A Pro Git szerint a `--hard` a `reset` egyetlen veszélyes alakja, és azon kevés eset egyike, amikor a git valóban adatot semmisít meg: amit nem commitoltunk, az utána nem hozható vissza [@chacon2014progit]. A `git revert` ezzel szemben új commitot ír, amely egy korábbi hatását fordítja meg [@git2026revert]. Összefésülő commitnál meg kell adni, melyik szülő a fő vonal (`-m 1`), és tudni kell, hogy ezzel kijelentjük: az összefésült ág változásait nem akarjuk – ha később mégis összefésülnénk, a git a már visszavont commitokat nem hozza be újra [@git2026revert].
+
+**A reflog a mentőöv.** A **reflog** a git naplója: minden alkalommal feljegyzi, hová mutatott a HEAD és az ágak csúcsa, így egy `reset --hard` után is megtalálható az elveszettnek hitt commit, és egy új ággal újra elérhetővé tehető [@chacon2014progit]. Két korlátja van: csak a helyi tárolóban él, és a bejegyzései alapbeállítás szerint 90 nap, az elérhetetlenné vált commitokéi 30 nap után lejárnak [@git2026reflog].
+
+**Ágenssel: előbb nézz, aztán nyúlj.** Egy hibás állapotban az ágens hajlamos gyorsan „rendbe tenni” a dolgokat, akár egy `reset --hard`-dal is. A biztonságos sorrend fordított: előbb csak olvasó parancsokkal (`git status`, `git log`, `git reflog`) feltárja, mi történt; utána mentő ágat készít a megtalált állapotra; és csak ezután, jóváhagyással, módosít bármit.
 
 ::: {.prompt title="Visszaállás ágenssel – előbb nézz, aztán nyúlj"}
 ```text
-Elrontottam valamit: a feature/REQ-212-export ágon a reset után eltűnt a tegnapi munkám.
+Elrontottam valamit: a feature/61-export-csv ágon a reset után eltűnt a tegnapi munkám.
 1. Ne módosíts semmit. Futtasd a git status, a git log --oneline -10 és a git reflog -20
    parancsot, és magyarázd el, mi történt.
 2. Javasolj visszaállítást úgy, hogy semmi ne vesszen el: először egy mentő ág
@@ -184,27 +278,37 @@ Elrontottam valamit: a feature/REQ-212-export ágon a reset után eltűnt a tegn
 :::
 
 ::: {.hiba title="Titkos kulcs a tárolóban"}
-Ha jelszó, API-kulcs vagy token került egy feltöltött commitba, az első lépés nem a git, hanem a titok visszavonása és cseréje: tekintsük kiszivárgottnak. Az előzmény átírása (`git-filter-repo`) ezután is szóba jöhet, de egyeztetést kíván a többiekkel, minden commit kivonata megváltozik, és az elágaztatott másolatokból és a mások gépén lévő klónokból a titkot nem tudjuk eltávolítani [@github2026sensitive]. A megelőzés olcsóbb: a mintaprojekt `.gitignore`-ja kizárja a `.env` fájlokat, a `titokvedelem.py` hook megtagadja, hogy az ágens ismert formátumú titkot írjon egy fájlba, a CI pedig a teljes előzményben keres titkot (gitleaks).
+Ha jelszó, API-kulcs vagy token került egy feltöltött commitba, az első lépés nem a git, hanem a titok visszavonása és cseréje: tekintsük kiszivárgottnak. Az előzmény átírása (`git-filter-repo`) ezután is szóba jöhet, de egyeztetést kíván a többiekkel, minden commit kivonata megváltozik, és az elágaztatott másolatokból és a mások gépén lévő klónokból a titkot nem tudjuk eltávolítani [@github2026sensitive]. A megelőzés olcsóbb: a `.gitignore` kizárja a `.env` fájlokat, egy hook megtagadja, hogy az ágens ismert formátumú titkot írjon egy fájlba, a CI pedig a teljes előzményben keres titkot ([-@sec-minoseg]. fejezet).
+:::
+
+::: {.ellenorizd szakasz="sec-git-5"}
+:::
+
+::: {.probald feladat="5"}
+Veszíts el szándékosan három commitot egy `reset --hard`-dal, hozd vissza őket a reflogból, majd vonj vissza egy feltöltött hibát reverttel.
 :::
 
 ::: {.osszefoglalo}
 **A módszer lépésekben.**
 
 1. **Egy változás, egy ág.** Rövid életű, beszédes nevű ág a fő ágból; naponta vissza.
-2. **Egy commit, egy logikai lépés.** `git add -p`, Conventional Commits, a nem visszafelé kompatibilis változás `!`-lel jelölve, a követelmény a láblécben.
-3. **Pull request a sablon szerint.** Mit és miért, követelmény–teszt tábla, MI-közreműködés, kockázat.
-4. **A kapu a kiszolgálón.** Védett fő ág: zöld CI, emberi jóváhagyás, kényszerített feltöltés nélkül. A helyi tiltás és a `CLAUDE.md` csak kiegészítés.
-5. **Párhuzamos ágens, külön worktree.** Saját ág, saját munkakönyvtár, saját függőségek.
+2. **Egy commit, egy logikai lépés (J3).** `git add -p`, Conventional Commits, a nem visszafelé kompatibilis változás `!`-lel jelölve, a hibajegy vagy a követelmény a láblécben.
+3. **Pull request a sablon szerint.** Mit és miért, követelmény–teszt megfeleltetés, ellenőrzések kimenete, kockázat, MI-közreműködés.
+4. **A kapu a kiszolgálón (J4).** Védett fő ág: zöld CI, emberi jóváhagyás, kényszerített feltöltés nélkül. A projektszabály és a helyi tiltás csak kiegészítés.
+5. **Párhuzamos ágens, külön worktree.** Saját ág, saját munkakönyvtár, saját függőségek – és annyi, amennyit át tudunk nézni.
 6. **Visszaállás előbb nézéssel.** Feltöltött-e? Ha igen, `revert`; ha nem, `reset` a lehető legkíméletesebb alakban. Előtte mentő ág a reflogból; titoknál előbb a csere.
+:::
+
+::: {.ismetles szakaszok="sec-cc-beallitasok sec-cc-kornyezet sec-modszertanok-5 sec-modszertanok-6"}
 :::
 
 ::: {.onell}
 1. Miért olcsó egy ág létrehozása a gitben?
 2. Mi a különbség a gyors előretolás és a háromutas összefésülés között?
 3. Mikor nem szabad átbázisolni?
-4. Miért nem jelzett ütközést a git a `modul-11` és a K-11 ág összefésülésénél, és milyen ütközést nem vesz észre soha?
-5. Miért nem elég a fő ág védelméhez a `CLAUDE.md` szabálya és a `.claude/settings.json` tiltása?
-6. Mit nyerünk azzal, ha két ágensmunkamenet két külön worktree-ben fut?
+4. Két ág más-más sorokat módosított, a git ütközés nélkül összefésülte őket. Lehet-e mégis hibás az eredmény? Mi veszi észre?
+5. Miért nem elég a fő ág védelméhez a projektszabály és a `.claude/settings.json` tiltása?
+6. Mit nyerünk azzal, ha két ágensmunkamenet két külön worktree-ben fut, és mi marad a párhuzamosság korlátja?
 7. Feltöltött hibás commitot `reset` vagy `revert` paranccsal vonjunk vissza? Miért?
 8. Mi az első teendő, ha titkos kulcs került egy feltöltött commitba?
 
@@ -212,18 +316,18 @@ Ha jelszó, API-kulcs vagy token került egy feltöltött commitba, az első lé
 1. Mert az ág csak egy mutató: egy fájl, benne egy commit 40 karakteres kivonatával.
 2. Gyors előretolásnál a fő ág nem mozdult, a git csak a mutatót viszi előre; háromutas összefésülésnél mindkét oldalon van munka, és egy kétszülős commit egyesíti őket a közös ős alapján.
 3. Ha a commitok már a saját tárolónkon kívül is léteznek, és mások építhettek rájuk.
-4. Mert a két ág más-más sorokat módosított. A szemantikus ütközést – például két azonos sorszámú migrációt – a git nem látja; azt a teszt és a CI fogja meg.
-5. Mert ezek kérések és a parancs szövegére illeszkedő szabályok: a fejlesztőt nem kötik, és egy másként írt parancs megkerülheti őket. A kiszolgáló oldali védelem minden feltöltésre érvényes.
-6. Saját ágat és saját munkakönyvtárat: a két munkamenet szerkesztései nem ütköznek, és mindkettő külön pull requestként nézhető át.
+4. Igen: a git sorokat fésül, nem jelentést. A szemantikus ütközést – például két azonos sorszámú adatbázis-módosító lépést – a teszt és a CI fogja meg.
+5. Mert ezek kérések és a parancs szövegére illeszkedő szabályok: a fejlesztőt nem kötik, és egy másként írt parancs megkerülheti őket. A kiszolgálóoldali védelem minden feltöltésre érvényes.
+6. Saját ágat és saját munkakönyvtárat: a két munkamenet szerkesztései nem ütköznek, és mindkettő külön pull requestként nézhető át. A korlát az átnézési kapacitás.
 7. `revert`, mert új commitot ír, és nem írja át a már megosztott előzményt.
 8. A titok visszavonása és cseréje; az előzmény átírása csak ezután, és nem pótolja.
 :::
 :::
 
 ::: {.forras}
-A git adatmodelljéhez, az ágakhoz, az átbázisoláshoz, a `reset`-hez és a reflog-hoz Chacon és Straub Pro Git könyve [@chacon2014progit], a parancsok részleteihez a git dokumentációja [@git2026worktree; @git2026revert; @git2026reflog]. Az ágkezelési stratégiákhoz a GitHub flow leírása [@github2026flow], a trunk-alapú fejlesztés honlapja [@hammant2026tbd] és a DORA összefoglalója [@dora2026tbd]; a commitüzenetekhez a Conventional Commits 1.0.0 [@conventionalcommits100]. A pull requesthez, az összefésülési módokhoz, a védett ágakhoz, a szabálykészletekhez, a CODEOWNERS-hez, a hibajegy-űrlapokhoz, a társszerzőséghez és a titkok eltávolításához a GitHub dokumentációja [@github2026mergemethods; @github2026protected; @github2026rulesets; @github2026codeowners; @github2026issueforms; @github2026coauthor; @github2026sensitive]. A Claude Code worktree-használatához, engedélyszabályaihoz és GitHub-integrációjához a Claude Code dokumentációja [@anthropic2026worktrees; @anthropic2026workflows; @anthropic2026permrules; @anthropic2026settingsref; @anthropic2026githubactions].
+A git adatmodelljéhez, az ágakhoz, az átbázisoláshoz, a `reset`-hez és a reflog-hoz Chacon és Straub Pro Git könyve [@chacon2014progit], a parancsok részleteihez a git dokumentációja [@git2026worktree; @git2026revert; @git2026reflog]. Az ágkezelési stratégiákhoz a GitHub flow leírása [@github2026flow], a trunk-alapú fejlesztés honlapja [@hammant2026tbd] és a DORA összefoglalója [@dora2026tbd]; a commitüzenetekhez a Conventional Commits 1.0.0 [@conventionalcommits100]. A pull requesthez, az összefésülési módokhoz, a védett ágakhoz, a szabálykészletekhez, a CODEOWNERS-hez, a hibajegy-űrlapokhoz, a társszerzőséghez és a titkok eltávolításához a GitHub dokumentációja [@github2026mergemethods; @github2026protected; @github2026rulesets; @github2026codeowners; @github2026issueforms; @github2026coauthor; @github2026sensitive]. A Claude Code worktree-használatához, engedélyszabályaihoz, hookjaihoz és GitHub-integrációjához a Claude Code dokumentációja [@anthropic2026worktrees; @anthropic2026workflows; @anthropic2026permrules; @anthropic2026hooks; @anthropic2026settingsref; @anthropic2026githubactions].
 :::
 
 ::: {.labor}
-Az [5. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/05-git.html) a rendezvénynaptár előzményét olvassuk, ágkezelési szabályt és sablonokat írunk, bekapcsoljuk a fő ág védelmét, szándékosan ütközést okozunk és feloldjuk, két Claude Code-munkamenetet futtatunk két worktree-ben, végül egy elrontott állapotot a reflog segítségével állítunk vissza.
+Az [5. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/05-git.html) egy valódi tároló előzményét olvassuk, szándékosan ütközést okozunk és feloldjuk, ágkezelési szabályt és sablonokat írunk, bekapcsoljuk a fő ág védelmét, két Claude Code-munkamenetet futtatunk két worktree-ben, végül egy elrontott állapotot a reflog segítségével állítunk vissza.
 :::

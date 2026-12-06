@@ -1,0 +1,28 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  l/.style={font=\scriptsize, text=peSzurke, fill=white, inner sep=1pt, align=center}]
+  % kiváltó esemény
+  \node[sotetdoboz=27mm, font=\scriptsize, minimum height=13mm] (ev) at (0,0) {\textbf{Esemény}\\változtatási kérelem,\\push vagy ütemezés};
+  % determinisztikus ág (kapu)
+  \node[doboz=31mm, font=\scriptsize, minimum height=13mm] (teszt) at (4.6,-2.2) {\textbf{Determinisztikus lépések}\\építés, tesztek, elemzők};
+  \node[kiemeltdoboz=31mm, font=\scriptsize, minimum height=13mm] (kapu) at (9.4,-2.2) {\textbf{Kapu}\\zöld vagy piros\\(nem függ a modelltől)};
+  % ágens ág (tanács)
+  \node[doboz=31mm, font=\scriptsize, minimum height=13mm] (elo) at (4.6,1.9) {\textbf{Előkészítés}\\a változás fájlba,\\napló, specifikáció};
+  \node[liladoboz=33mm, font=\scriptsize, minimum height=15mm] (cl) at (9.4,1.9) {\textbf{Nem interaktív futás}\\\texttt{claude -{}-bare -p}\\szűk eszközlista, lépés-\\és időkorlát};
+  \node[liladoboz=31mm, font=\scriptsize, minimum height=15mm] (json) at (14.2,1.9) {\textbf{Géppel olvasható}\\\textbf{kimenet}\\JSON, sémához kötött\\mezők, becsült költség};
+  \node[doboz=31mm, font=\scriptsize, minimum height=13mm] (megj) at (14.2,-0.4) {\textbf{A szkript dolga}\\megjegyzés a kérelemre\\vagy jelentés fájlba};
+  % emberi döntés
+  \node[zolddoboz=31mm, font=\scriptsize, minimum height=13mm] (ember) at (14.2,-2.7) {\textbf{Emberi jóváhagyás}\\összefésülés, kiadás};
+  \draw[nyil] (ev.south) |- (teszt.west);
+  \draw[nyil] (ev.north) |- (elo.west);
+  \draw[nyil] (teszt) -- (kapu);
+  \draw[nyil] (elo) -- (cl);
+  \draw[nyil] (cl) -- (json);
+  \draw[nyil] (json) -- (megj);
+  \draw[nyil, szaggatott] (megj) -- node[l, right=2pt, fill=none] {ember olvassa} (ember);
+  \draw[nyil] (kapu.east) -- ++(1.2,0) |- (ember.west);
+  \node[felirat, align=left, anchor=north west] at (-1.4,-3.75) {A lila ág tanácsot ad: ha elbukik vagy kimarad, a kapu ugyanúgy dönt. Az ágens titkot és írási jogot csak akkor kap, ha a feladat valóban megkívánja.};
+\end{tikzpicture}
+\end{document}

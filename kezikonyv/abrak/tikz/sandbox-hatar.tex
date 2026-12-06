@@ -1,0 +1,32 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  l/.style={font=\scriptsize, text=peSzurke, fill=white, inner sep=1pt, align=center},
+  keret/.style={rounded corners=3pt, line width=0.9pt}]
+  % külső határ
+  \draw[keret, draw=peLila, fill=peLilaH!40, dash pattern=on 4pt off 2pt] (-0.4,-3.3) rectangle (12.8,3.4);
+  \node[font=\scriptsize\bfseries, text=peLila, anchor=north west] at (-0.3,3.35) {Külső határ (választható): fejlesztői konténer, virtuális gép vagy sandbox-futtatókörnyezet -- a teljes munkamenet};
+  % modell és szabályok
+  \node[sotetdoboz=26mm, font=\scriptsize, minimum height=12mm] (m) at (1.3,0) {\textbf{A modell}\\eszközhívást kér};
+  \node[kiemeltdoboz=30mm, font=\scriptsize, minimum height=16mm] (sz) at (5.0,0) {\textbf{Engedélyezési}\\\textbf{szabályok és mód}\\lefuthat-e? (engedi,\\rákérdez, tiltja)};
+  \draw[nyil] (m) -- (sz);
+  % sandbox ág
+  \draw[keret, draw=peZold, fill=peZoldH] (7.5,0.55) rectangle (12.5,2.75);
+  \node[font=\scriptsize\bfseries, text=peZold, anchor=north west] at (7.6,2.72) {Beépített sandbox: az operációs rendszer határa};
+  \node[doboz=42mm, font=\scriptsize, minimum height=13mm] (b) at (9.9,1.35) {\textbf{Parancssori utasítások}\\és az általuk indított folyamatok\\írás: munkakönyvtár; hálózat: proxy};
+  % kívül ág
+  \node[szurkedoboz=46mm, font=\scriptsize, minimum height=17mm] (k) at (9.9,-1.45) {\textbf{A sandboxon kívül}\\az ágens fájl- és webes eszközei,\\MCP-szerverek, hookok:\\csak az engedélyezési szabályok};
+  \draw[nyil] (sz.east) -- ++(0.5,0) |- (b.west);
+  \draw[nyil] (sz.east) -- ++(0.5,0) |- (k.west);
+  % külvilág
+  \node[zolddoboz=30mm, font=\scriptsize, minimum height=11mm] (ok) at (16.0,2.2) {\textbf{Engedélyezett}\\\textbf{tartomány}};
+  \node[pirosdoboz=30mm, font=\scriptsize, minimum height=11mm] (no) at (16.0,0.45) {\textbf{Ismeretlen gép,}\\\textbf{fájl a projekten kívül}};
+  \draw[nyil] (b.east) -- (ok.west);
+  \draw[nyil, draw=pePiros, szaggatott] (b.east) -- node[l, sloped, above=1pt, pos=0.6, fill=none, text=pePiros] {megállítja} (no.west);
+  \node[szurkedoboz=30mm, font=\scriptsize, minimum height=11mm] (gep) at (16.0,-1.45) {\textbf{A gép többi része}\\(olvasás alapból tág)};
+  \draw[nyil, szaggatott] (k.east) -- (gep.west);
+  \node[felirat, align=left, anchor=north west] at (-0.4,-3.45) {A szabály azt dönti el, lefuthat-e egy művelet; a sandbox azt, mit érhet el, ha lefutott. Felügyelet nélküli futáshoz külső határ kell.};
+  \node[felirat, align=left, anchor=north west, text width=60mm] at (0.0,-1.4) {Az olvasott szöveg (hibajegy, weboldal, napló) a modell döntését befolyásolhatja -- a határt nem.};
+\end{tikzpicture}
+\end{document}

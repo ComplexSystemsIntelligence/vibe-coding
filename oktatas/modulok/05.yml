@@ -1,0 +1,76 @@
+modul: 5
+cim: "Verziókezelés és együttműködés gittel"
+fejezet: 05-git
+kiindulas: m05-start
+mintamegoldas: m05-kesz
+elofeltetelek:
+  - "a 3. fejezet: Claude Code, engedélyezési módok, tiltó szabályok, hook, fejlesztői konténer"
+  - "a 4. fejezet: a fázisok és a jóváhagyási pontok (J3 commit, J4 átnézés és beolvasztás), kockázati osztályok"
+  - "működő fejlesztői konténer (0. gyakorlat) vagy telepített git"
+  - "saját GitHub-tároló rendszergazdai joggal (a 3. feladattól)"
+nyito: "Egy kutatócsoport közös mappájában egy MI-asszisztenssel végzett pénteki „gyors javítás” húsz fájlt alakít át; hétfőn senki sem tudja, mi változott és miért, és a jó állapot sem hozható vissza."
+egysegek:
+  - szakasz: sec-git-1
+    cim: "A git adatmodellje"
+    eredmeny: "elmagyarázni a git alapfogalmait (commit, ág, címke, távoli tároló) és a mögöttük álló adatmodellt"
+    feladat: 1
+    diak: [4, 5, 6, 7]
+    magyarazat: "Pillanatképek, nem különbségek; blob, tree, commit; az ág egy kivonatot tartalmazó fájl, ezért olcsó; HEAD és címke; munkakönyvtár, index, HEAD."
+    bemutato: "git cat-file -p 231243c, majd git ls-tree 231243c és egy blob kibontása."
+    elakadasok:
+      - "Windows PowerShellben nincs head: Select-Object -First 60 (a fejlesztői konténerben bash fut)."
+      - "Tévképzet: a git változásokat tárol – a tree-k ugyanarra a blobra mutatnak, ha a fájl nem változott."
+  - szakasz: sec-git-2
+    cim: "Ágak, összefésülés, ütközések"
+    eredmeny: "ágakkal dolgozni, összefésülni, ütközést feloldani, és egyszerű ágkezelési stratégiát választani (GitHub flow, trunk-alapú fejlesztés)"
+    feladat: 2
+    diak: [8, 9, 10, 11]
+    magyarazat: "Gyors előretolás és háromutas összefésülés; átbázisolás csak fel nem töltött munkán; ütközés feloldása ember döntésével; szemantikus ütközés; rövid ágak, napi visszafésülés."
+    bemutato: "Két ág ugyanazzal a sorral, az első összefésülés gyors előretolás, a második ütközés; feloldás az ütközés-prompttal („Javasolj feloldást, de még ne írd be.”)."
+    elakadasok:
+      - "Az ágens azonnal beírja a feloldást: a prompt szerint előbb javasol, és vár."
+      - "Valaki átbázisolással oldaná meg feltöltött ágon: az aranyszabály tiltja."
+  - szakasz: sec-git-3
+    cim: "Együttműködés GitHubon"
+    eredmeny: "pull requestet nyitni, átnézni és összefésülni, és a fő ágat a kiszolgálón védeni"
+    feladat: 3
+    diak: [12, 13, 14, 15, 16]
+    magyarazat: "Távoli tároló, fork, pull request (a J4 tárgya); CI alapfogalom; három összefésülési mód; ágvédelem és szabálykészlet a kiszolgálón; CODEOWNERS; sablonok. A projektszabály kérés, kapu csak a kiszolgálóból lesz."
+    bemutato: "A main védelmének bekapcsolása egy próbatárolón, majd egy közvetlen git push – a kiszolgáló elutasító üzenete."
+    elakadasok:
+      - "Nincs rendszergazdai jog a tárolón: saját elágaztatott másolat vagy új tároló kell."
+      - "Az állapotellenőrzés nem választható ki, mert a CI még nem futott: előbb egy pull requesten fusson le egyszer."
+  - szakasz: sec-git-4
+    cim: "Git ágenssel"
+    eredmeny: "biztonságosan dolgozni ágenssel gitben: kis konvencionális commitok, worktree a párhuzamos munkához, kiszolgálóoldali kapu"
+    feladat: 4
+    diak: [17, 18, 19, 20, 21]
+    magyarazat: "Kis commit (J3), Conventional Commits, Co-authored-by; a védelem három szintje: projektszabály, helyi tiltás és hook (a parancs szövegére illeszkedik), kiszolgálóoldali kapu. Worktree: saját HEAD és index, egy ág egy helyen; a korlát az átnézési kapacitás."
+    bemutato: "claude --worktree proba-a és proba-b két terminálban, git worktree list a harmadikban, majd git switch kísérlet a másik ágra."
+    elakadasok:
+      - "A worktree-ben nem futnak a tesztek: a függőségeket ott is telepíteni kell."
+      - "A .env hiányzik a worktree-ből: .worktreeinclude kell hozzá."
+      - "A PowerShell nem ismeri a grep-et: Select-String -NotMatch a gyakorlat szerint."
+  - szakasz: sec-git-5
+    cim: "Hibából vissza"
+    eredmeny: "visszaállni hibás állapotból (revert, reset, reflog) adatvesztés nélkül"
+    feladat: 5
+    diak: [22, 23, 24, 25]
+    magyarazat: "Az első kérdés: fel van-e töltve. Revert a megosztott, reset a helyi munkára; a --hard az egyetlen veszélyes alak; a reflog helyi mentőöv. Ágenssel: csak olvasó parancsok, mentő ág, majd jóváhagyással módosítás. Titoknál előbb a csere."
+    bemutato: "Három commit után git reset --hard HEAD~3, majd a visszaállítás a „Visszaállás – előbb nézz” prompttal."
+    elakadasok:
+      - "Az ágens azonnal reset-et vagy push --force-ot javasol: a prompt tiltja, ez jó vitaindító."
+      - "A revert -m 1 nélkül hibát ad összefésülő commitnál: meg kell adni a fő vonal szülőjét."
+osszegzo: "Egy kis változtatás a teljes úton a saját védett tárolóban: hibajegy, ág, kis konvencionális commitok, pull request a sablon szerint, zöld CI és jóváhagyás, összefésülés, címke, végül egy reverttel visszavont hiba."
+hibakereso: "Egy ágens „rendbetétele” (--theirs, git add -A, rebase, push --force a fő ágra, a CI kikapcsolása, bizonyíték nélküli „kész”) hibáinak felismerése és a jó kérés megfogalmazása."
+tartalek: "git diff m05-start m05-kesz -- docs/agkezeles.md .github/"
+valtozatok:
+  jelenleti: "Az ütközést és a védett ágat közösen, kivetítve próbálják ki egy közös gyakorlótárolón; utána mindenki a sajátján."
+  online: "Párokban dolgoznak egy közös tárolón: az egyik nyitja a pull requestet, a másik átnézi; a kiszolgáló elutasító üzenetéről képernyőképet osztanak meg."
+  forditott: "Előre: a fejezet 1–2. szakasza és az 1–2. feladat (helyben, GitHub nélkül). Az órára marad a GitHub-együttműködés, a worktree és a visszaállítás."
+bizonyitekok:
+  - "kérdéssor: az 5. fejezetteszt legalább 80%"
+  - "a saját tároló: docs/agkezeles.md, pull request-sablon, hibajegy-űrlap, bekapcsolt ágvédelem"
+  - "két worktree-ben készült, külön pull request"
+  - "a reflogból visszaállított commitok és egy revert-commit"
+  - "az összegző feladat ellenőrző szempontjai teljesülnek"

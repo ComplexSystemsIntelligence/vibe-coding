@@ -1,0 +1,43 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  f/.style={doboz=19mm, font=\scriptsize, minimum height=11mm, inner sep=2pt},
+  fz/.style={font=\scriptsize\bfseries, text=peKek},
+  j/.style={circle, fill=peZold, text=white, font=\tiny\bfseries, minimum size=6mm, inner sep=0},
+  sav/.style={rounded corners=3pt, minimum height=11mm, font=\scriptsize, align=center, inner sep=2pt},
+  oszt/.style={font=\scriptsize, align=left, text width=24mm, anchor=west}]
+  % --- fázisok ---------------------------------------------------------------
+  \foreach \i/\n/\fa/\t in {
+    0/a/F0/{\textbf{Alapozás}},
+    1/b/F1/{\textbf{Specifikáció}},
+    2/c/F2/{\textbf{Terv}},
+    3/d/F3/{\textbf{Megvalósítás}\\tesztekkel},
+    4/e/F4/{\textbf{Független}\\\textbf{átnézés}},
+    5/g/F5/{\textbf{CI-kapu,}\\\textbf{beolvasztás}},
+    6/h/F6/{\textbf{Kiadás}},
+    7/k/F7/{\textbf{Üzemeltetés,}\\\textbf{tanulás}}} {
+    \node[f] (\n) at ({\i*2.3},0) {\t};
+    \node[fz, anchor=south] at ($(\n.north)+(0,0.06)$) {\fa};
+  }
+  \foreach \a/\b in {a/b,b/c,c/d,d/e,e/g,g/h,h/k} \draw[nyil] (\a) -- (\b);
+  \node[j] at ($(b.east)+(0.16,-0.95)$) {J1};
+  \node[j] at ($(c.east)+(0.16,-0.95)$) {J2};
+  \node[j] at ($(d.south)+(0,-0.42)$) {J3};
+  \node[j] at ($(g.west)+(-0.16,-0.95)$) {J4};
+  \node[j] at ($(h.east)+(0.16,-0.95)$) {J5};
+  % --- osztályok -------------------------------------------------------------
+  \node[oszt] at (-3.85,-2.2) {\textbf{\textcolor{peSzurke}{R0 -- felfedező}}\\tanulás, ötletpróba,\\prototípus};
+  \node[oszt] at (-3.85,-3.6) {\textbf{\textcolor{peKek}{R1 -- standard}}\\átlagos funkció,\\hibajavítás};
+  \node[oszt] at (-3.85,-5.0) {\textbf{\textcolor{pePiros}{R2 -- kritikus}}\\jogosultság,\\személyes adat};
+  % R0: csak célleírás és megvalósítás külön ágon
+  \node[sav, draw=peSzurke, fill=peSzurkeH, minimum width=20mm] at (0,-2.2) {rövid\\célleírás};
+  \node[sav, draw=peSzurke, fill=peSzurkeH, minimum width=20mm] at (6.9,-2.2) {külön ágon,\\kísérletként};
+  \node[sav, draw=pePiros, fill=white, text=pePiros, minimum width=64mm] at (13.8,-2.2) {nem kerül a fő ágra; termékbe csak átsorolva,\\az F1-től végigjárva};
+  % R1
+  \node[sav, draw=peKek, fill=peHalvany, minimum width=134mm, text width=130mm] at (8.05,-3.6) {F1--F6: rövid specifikáció (kis tételnél elfogadási kritérium a hibajegyben), rövid terv,\\tesztvezérelt lépések, friss ágens és \textbf{egy} emberi átnéző, zöld CI, kiadás emberi döntéssel};
+  % R2
+  \node[sav, draw=pePiros, fill=peKiemelH, minimum width=180mm, text width=176mm] at (8.05,-5.0) {F0--F7 teljesen: teljes specifikáció adatvédelmi és biztonsági követelményekkel, rögzített tervezési döntések,\\friss ágens és \textbf{két} emberi átnéző, biztonsági jóváhagyás (J1, J2, J4), kipróbált visszaállítás, utólagos elemzés};
+  \node[felirat, anchor=north west, align=left] at (-3.85,-6.0) {Zöld kör: emberi jóváhagyási pont. J1 specifikáció (termékgazda) $\cdot$ J2 terv (vezető fejlesztő) $\cdot$ J3 commit, lépésenként (fejlesztő) $\cdot$\\J4 átnézés és beolvasztás (átnéző; az F4--F5 határán) $\cdot$ J5 kiadás (kiadásért felelős). Bizonytalanság esetén a magasabb osztály érvényes.};
+\end{tikzpicture}
+\end{document}

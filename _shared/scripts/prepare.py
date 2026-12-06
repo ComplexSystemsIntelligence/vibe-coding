@@ -28,6 +28,9 @@ for f in (gyoker / "_shared" / "logo").iterdir():
         if not t.exists() or t.stat().st_mtime < f.stat().st_mtime:
             shutil.copy2(f, t)
 
+# a szűrők adatállománya (kérdésbankok, modulleírók)
+subprocess.run([sys.executable, str(gyoker / "_shared" / "scripts" / "adatok.py")], check=True)
+
 # a böngészős alkalmazások összeállítása (ha a könyvnek vannak ilyenek)
 epit = konyv / "alkalmazasok" / "epit.py"
 if epit.exists():

@@ -1,0 +1,73 @@
+modul: 15
+cim: "Felhőbe telepítés és üzemeltetés"
+fejezet: 15-felho
+kiindulas: m15-start
+mintamegoldas: m15-dontesek
+elofeltetelek:
+  - "a 14. fejezet: konténerképek, kiadás és visszaállítás"
+  - "a 8. fejezet: adatbázis és migráció"
+  - "a 10. fejezet: háttérfolyamat és kimenő sor"
+  - "működő fejlesztői konténer vagy Dockert futtató gép (0. gyakorlat)"
+nyito: "Egy minden ellenőrzésen átment alkalmazás az élesítés előtti próbán négy hibán akadt fenn – mind a kód és a környezet határán, köztük egy e-mail-cím a naplóban."
+egysegek:
+  - szakasz: sec-felho-1
+    cim: "Felhőmodellek"
+    eredmeny: "kiválasztani a megfelelő felhőmodellt egy webes alkalmazáshoz, megindokolni a választást, és felismerni, mi a termékgazda döntése"
+    feladat: 1
+    diak: [4, 5, 6, 7]
+    magyarazat: "Négy modell, négy kérdés (folyamatos rész, összetevők száma, üzemeltető, kritikusság). A platform költséget, adatkezelést és szolgáltatási szintet dönt el, ezért a termékgazdáé; a fejlesztő javasol és következményt mutat."
+    bemutato: "SPEC-interjú az üzemeltetésről a mintapromptal („Szolgáltatási szintet, riasztási küszöböt, megőrzési időt és a platform kiválasztását NE találd ki…”)."
+    elakadasok:
+      - "Az ágens kitalálja a szolgáltatási szintet: a prompt tiltja; a hallgató vegye fel nyitott kérdésként, felelőssel."
+  - szakasz: sec-felho-2
+    cim: "Telepítés kódként"
+    eredmeny: "leírni egy alkalmazás telepítését kódként, és biztonságos telepítési sorrendet tervezni migrációval és készenléti ellenőrzéssel"
+    feladat: 2
+    diak: [8, 9, 10, 11, 12]
+    magyarazat: "12 faktor; titok csak névvel; migráció a telepítés előtt; élő és készenléti ellenőrzés különbsége; ugyanaz a sorrend platformon és virtuális gépen."
+    bemutato: "alembic downgrade -1, majd a /api/ready lekérése: 503 a várt és a tényleges sémával, kapcsolati adat nélkül."
+    elakadasok:
+      - "A config a kitöltetlen mintafájllal bukik: ez szándékos, hiányzó titokkal a leírás el sem indul; próbaértékekkel lefut."
+      - "Az ágens a Render-mezőket emlékezetből írja: a dokumentációból kell venni."
+  - szakasz: sec-felho-3
+    cim: "Megfigyelhetőség"
+    eredmeny: "strukturált naplót, metrikákat és riasztási szabályokat kialakítani úgy, hogy a riasztásokhoz emberi teendő tartozzon, és a naplóba ne kerüljön személyes adat"
+    feladat: 3
+    diak: [13, 14, 15, 16, 17]
+    magyarazat: "Napló kérésazonosítóval és útvonalmintával; a teljes naplót vizsgáló teszt; négy aranyjel, a telítettség a valódi szűk keresztmetszet; riasztás tünetre, időtartammal, teendővel."
+    bemutato: "A személyes adatot kereső teszt futtatása – elsőre egy idegen könyvtár naplósorában találja meg az e-mail-címet."
+    elakadasok:
+      - "A teszt csak a saját naplózók sorait nézi, ezért zöld: a Találd meg a hibát feladat erről szól."
+      - "A metrikavégpont 404-et ad: nincs beállítva METRIKA_TOKEN – ez a kívánt viselkedés."
+  - szakasz: sec-felho-4
+    cim: "Üzemeltetés ágenssel"
+    eredmeny: "megnevezni, mit végezhet egy ágens az üzemeltetésben és egy incidensben, és mit nem"
+    feladat: 4
+    diak: [18, 19, 20, 21]
+    magyarazat: "Az ágens átnézett naplórészletet kap, éles jogot nem – felelősség és kívülről alakított bemenet miatt. Incidens: irányítás, enyhítés, ok, hibáztatás nélküli elemzés; személyes adatnál adatvédelmi tisztviselő."
+    bemutato: "make megfigyeles, a levélfogó leállítása, a riasztás állapotváltása a Prometheus felületén; utána az átnézett napló átadása az ágensnek a mintapromptal."
+    elakadasok:
+      - "A riasztás nem vált „firing” állapotba: a helyi küszöböt és a for időt csökkenteni kell (és nem commitolni)."
+      - "A napló személyes adatot tartalmaz: átadás előtt átnézni és kitakarni."
+  - szakasz: sec-felho-5
+    cim: "Mentés, költség és megfelelés"
+    eredmeny: "mentési és visszaállítási tervet készíteni, a visszaállítást kipróbálni, és figyelembe venni a költséget és az adatvédelmi követelményeket"
+    feladat: 5
+    diak: [22, 23, 24, 25]
+    magyarazat: "RPO és RTO; a mentés értékét a visszaállítás bizonyítja (GDPR 32. cikk); költségszokások; korlátozott tárolhatóság (GDPR 5. cikk) és a K-18."
+    bemutato: "make visszaallitas-proba; ha a helyi pg_dump régebbi, PG_ESZKOZ=\"docker compose exec -T db\"."
+    elakadasok:
+      - "A próba a pg_dump változata miatt bukik: a kiszolgáló konténerének eszközével kell futtatni (bash és PowerShell változat a gyakorlatban)."
+osszegzo: "Egyoldalas üzemeltetési kézikönyv-részlet egy kitalált új funkcióhoz: élesítés, napló, aranyjel, riasztás, az ágens szerepe, mentés – a döntések nyitott kérdésként, felelőssel."
+hibakereso: "Egy személyes adatot kereső naplóteszt zöld, mert csak a saját naplózók sorait vizsgálja – fel kell ismerni, hogy a könyvtárak is naplóznak, és a teljes naplót kell nézni."
+tartalek: "git diff m15-start m15-dontesek -- compose.eles.yaml uzemeltetes docs/uzemeltetes.md specs/004-uzemeltetes"
+valtozatok:
+  jelenleti: "A szimulált incidens közösen, kivetítve fut; a csoport egy része a riasztást figyeli, a másik az ágens elemzését nézi át."
+  online: "Az incidenst párokban futtatják; a Prometheus riasztási oldaláról és az elemzés vázlatáról képernyőképet osztanak meg."
+  forditott: "Előre: a fejezet 1–2. szakasza és az 1. feladat (SPEC és javaslat). Az órára marad a megfigyelhetőség, az incidens és a visszaállítási próba."
+bizonyitekok:
+  - "kérdéssor: a 15. fejezetteszt legalább 80%"
+  - "a saját üzemeltetési SPEC a nyitott kérdésekkel"
+  - "a kitöltött incidenselemzés „Az ágens szerepe” szakasszal"
+  - "a visszaállítási próba eredménye a próbanaplóban"
+  - "az összegző feladat ellenőrző szempontjai teljesülnek"

@@ -1,15 +1,15 @@
 # 7. Tervezés és architektúra
 
 @ sec-arch-mi
+I+: Architekturális az a döntés, amelyet később drága megváltoztatni.
+= Ilyen a felbontás, az adatbázis, a hitelesítés, a kliensszerződés és a telepítési modell.
+
 E: Miért nem jele a jó architekturális döntésnek, hogy az ágens meggyőzően indokolja?
 + mert a modell bármelyik lehetőség mellett meggyőzően tud érvelni, és nem ismeri a csapat valós korlátait
 - mert az ágens soha nem indokol
 - mert az indoklás mindig hibás
 - mert az architektúra nem fontos
 = A döntés az emberé; a korlátokat nekünk kell kimondanunk.
-
-I+: Architekturális az a döntés, amelyet később drága megváltoztatni.
-= Ilyen a felbontás, az adatbázis, a hitelesítés, a szerződés és a telepítési modell.
 
 T: Mit érdemes megadni egy tervezési kérésben, hogy elkerüljük a túltervezést?
 + a csapat méretét
@@ -18,21 +18,14 @@ T: Mit érdemes megadni egy tervezési kérésben, hogy elkerüljük a túlterve
 - a kedvenc programozási nyelvünk logóját
 = Kérjük a legegyszerűbb megoldást, amely minden követelményt teljesít.
 
+E: Ki hagyja jóvá a tervet a könyv munkarendjében?
++ a vezető fejlesztő (J2), az indoklás pedig írásban a tárolóba kerül
+- az ágens, ha minden teszt zöld
+- a termékgazda a specifikációval együtt
+- senki, a terv csak javaslat
+= Az ágens javasol, az ember dönt és vállalja a következményeket.
+
 @ sec-arch-stilusok
-P: Párosítsd az architektúrastílust a fő árával!
-~ monolit :: nagy méretnél összefonódó kód
-~ moduláris monolit :: a modulhatárokat fegyelemmel és ellenőrzéssel kell őrizni
-~ mikroszolgáltatások :: hálózati hívások, elosztott tranzakciók, nagy üzemeltetési teher
-~ szerver nélküli függvények :: szolgáltatóhoz kötöttség, nehezebb helyi tesztelés
-= A választás a csapattól és a problémától függ.
-
-E: Miért indul a rendezvénynaptár moduláris monolitként?
-+ kis csapat, alacsony terhelés, egy üzleti terület; a modulok később a szétbontás vágási pontjai lehetnek
-- mert a mikroszolgáltatások elavultak
-- mert a FastAPI csak monolitot támogat
-- mert így nem kell adatbázis
-= Fowler érvelése szerint a jó szolgáltatáshatárokat akkor lehet meghúzni, amikor a terület ismert.
-
 E: Hol a helye az üzleti szabálynak a rétegzett webes alkalmazásban?
 + a szolgáltatásrétegben
 - az útvonalkezelőben (API-réteg)
@@ -40,28 +33,51 @@ E: Hol a helye az üzleti szabálynak a rétegzett webes alkalmazásban?
 - az adatbázis-lekérdezés szövegében
 = Így tesztelhető, és az ágens nem kettőzi meg a következő módosításnál.
 
-@ sec-arch-szerzodes
-P: Párosítsd a HTTP-állapotkódot a jelentésével!
-~ 201 :: létrehozva
-~ 401 :: nincs bejelentkezve
-~ 403 :: nincs jogosultság
-~ 409 :: ütközés az erőforrás állapotával
-~ 422 :: érvénytelen adat
-= Az állapotkódok jelentése szabványos (RFC 9110).
+P: Párosítsd az architektúrastílust a fő árával!
+~ monolit :: nagy méretnél összefonódó kód
+~ moduláris monolit :: a modulhatárokat fegyelemmel és ellenőrzéssel kell őrizni
+~ mikroszolgáltatások :: hálózati hívások, elosztott tranzakciók, nagy üzemeltetési teher
+~ szerver nélküli függvények :: szolgáltatóhoz kötöttség, nehezebb helyi tesztelés
+= A választás a csapattól és a problémától függ.
 
-E: Melyik állapotkódot adja a rendszer, ha egy beküldött rendezvény időpontját próbálják módosítani?
+E: Miért jó kiindulópont egy kis csapatnak és új területnek a moduláris monolit?
++ megtartja a monolit egyszerűségét, a modulhatárok pedig később a szétbontás természetes vágási pontjai
+- mert a mikroszolgáltatások elavultak
+- mert így nem kell adatbázis
+- mert így nem kell tesztelni
+= Fowler érvelése szerint a jó szolgáltatáshatárokat akkor lehet meghúzni, amikor a terület már ismert.
+
+I-: Ha egy rendszer egyszer mikroszolgáltatásokra épül, az mindig jobban skálázódik és könnyebben üzemeltethető, mint egy monolit.
+= A független skálázás ára a hálózati hívások, az elosztott tranzakciók és a nagy üzemeltetési teher.
+
+@ sec-arch-szerzodes
+E: Mit rögzít az API-szerződés?
++ milyen végpontok vannak, mit fogadnak és mit adnak vissza – a kliensek és a szerver közötti megállapodásként
+- a szerver forráskódját
+- az adatbázis tábláit
+- a felhasználói felület színeit
+= Ennek szabványos, gépileg olvasható leírási formája az OpenAPI.
+
+T: Mik a „szerződés előbb” megközelítés előnyei ágenses munkában?
++ a kliensek a háttérrendszer előtt, hamis szerverrel is fejleszthetők
++ az ágens nem alakíthatja át csendben a végpontokat, mert az eltérés bukó szerződéstesztként jelenik meg
+- nem kell tesztet írni
+- a szerződést az ágens jóváhagyás nélkül módosíthatja
+= A szerződés jóváhagyott dokumentum; a megvalósítás igazodik hozzá.
+
+E: Melyik állapotkódot adja a rendszer, ha egy objektumon olyan műveletet próbálnak végrehajtani, amelyet az aktuális állapota nem enged?
 + 409 Conflict
 - 200 OK
 - 404 Not Found
 - 500 Internal Server Error
-= A kérés formailag helyes, de ütközik az erőforrás állapotával (REQ-022).
+= A kérés formailag helyes, de ütközik az erőforrás állapotával; az állapotgép a tiltott átmenetet így jelzi.
 
-T: Mik a „szerződés előbb” megközelítés előnyei ágenses munkában?
-+ a kliensek a backend előtt, hamis szerverrel is fejleszthetők
-+ az ágens nem alakíthatja át csendben a végpontokat, mert az eltérés bukó szerződéstesztként jelenik meg
-- nem kell tesztet írni
-- a szerződést az ágens jóváhagyás nélkül módosíthatja
-= ADR-0004 a mintaprojektben.
+P: Párosítsd a HTTP-állapotkódot a jelentésével!
+~ 201 :: létrehozva
+~ 401 :: nincs bejelentkezve
+~ 403 :: nincs jogosultság
+~ 422 :: érvénytelen adat
+= Az állapotkódok jelentése szabványos (RFC 9110).
 
 E: Melyik szabvány írja le a HTTP API-k egységes hibaformátumát?
 + RFC 9457 (Problem Details for HTTP APIs)
@@ -70,23 +86,33 @@ E: Melyik szabvány írja le a HTTP API-k egységes hibaformátumát?
 - ISO 29148
 = Az RFC 9457 az RFC 7807 utódja.
 
-I+: Az állapotgép miatt a jóváhagyási folyamat teljes tesztelése egyszerű: minden állapot × minden művelet kombinációra egy teszt.
-= A megengedett átmeneteket egyetlen táblázat írja le.
+I+: Az állapotgép miatt egy munkafolyamat teljes tesztelése egyszerű: minden állapot és minden művelet kombinációjára egy teszt.
+= A megengedett átmeneteket egyetlen táblázat írja le, a kód ebből dönt.
 
 @ sec-arch-adat
-E: Miért timestamptz típusúak az időpontok?
-+ mert a REQ-004 egyértelmű időzónájú tárolást kér
+E: Mi az adatmodell levezetésének kiindulópontja?
++ a specifikáció főnevei; a kapcsolatokat és a számosságot a követelmények adják
+- a felhasználói felület képernyőképei
+- egy korábbi projekt adatbázisa
+- az ágens alapértelmezett sémája
+= A minőségi követelmények (napló, adatvédelem, időzóna) a szerkezetbe is beépülnek.
+
+E: Miért érdemes az időpontokat egyértelmű időzónával (például timestamptz típussal) tárolni?
++ mert különben az időszámítás-váltás napján csúszik a tárolt és a megjelenített idő
 - mert gyorsabb
 - mert a PostgreSQL csak ezt ismeri
 - mert így kevesebb helyet foglal
-= Az időszámítás-váltás napjára külön elfogadási kritérium vonatkozik.
+= Az időszámítás-váltás napjára érdemes külön elfogadási kritériumot írni.
 
-E: Hogyan teljesül szerkezetileg az NFR-03 (személyes adat nem jelenik meg a nyilvános API-ban)?
-+ a felelősök adatai külön táblában vannak, amelyet a nyilvános végpont nem olvas
+E: Hogyan érdemes biztosítani, hogy a személyes adat ne jelenjen meg a nyilvános API-ban?
++ szerkezetileg: a személyes adat külön táblában van, amelyet a nyilvános végpont nem olvas
 - a nyilvános API titkosítja az e-mail-címeket
-- a felelősöket nem tároljuk
 - a böngésző elrejti az e-mail-címet
-= A szerkezeti megoldás erősebb, mint a megjelenítésnél végzett szűrés.
+- a felhasználóknak megmondjuk, hogy ne nézzék
+= A szerkezeti megoldás erősebb, mint a megjelenítésnél végzett szűrés: egy későbbi módosítás sem tudja véletlenül kiadni.
+
+I+: Ha a szerepkör egy felhasználó és egy szervezeti egység kapcsolata, az adatmodellben kapcsolótábla jelenik meg.
+= A szerepkör ekkor nem a felhasználó tulajdonsága, hanem a kettő kapcsolatának jellemzője.
 
 @ sec-arch-dontes
 P: Párosítsd a C4-modell szintjét a tartalmával!
@@ -105,9 +131,23 @@ T: Mit tartalmaz Nygard eredeti ADR-formája?
 = Az MI-közreműködés mezőt a könyv sablonja teszi hozzá, a megfontolt alternatívákkal együtt.
 
 I+: Az ágenses munkában a diagramokat érdemes szövegként (például Mermaid-jelöléssel) verziókezelni.
-= Így az ágens ugyanúgy olvassa és frissíti őket, mint a kódot.
+= Így az ágens ugyanúgy olvassa és frissíti őket, mint a kódot, és a változás is átnézhető.
+
+E: Mi történik egy ADR-rel, ha a feltételek megváltoznak, és más döntés kell?
++ új ADR készül, amely a régit „felváltva” állapotba teszi
+- a régi ADR-t töröljük
+- a régi ADR szövegét átírjuk
+- semmi, az ADR-ek nem változnak
+= Így a döntések története megmarad, és később is kiderül, miért volt olyan a rendszer.
 
 @ sec-arch-terv
+E: Melyik dokumentum felel a „hogyan” kérdésére, és ki hagyja jóvá?
++ a PLAN.md, a vezető fejlesztő (J2)
+- a SPEC.md, a termékgazda (J1)
+- a TASKS.md, az ágens
+- a CLAUDE.md, a csapat
+= A SPEC.md a mit és miért, a PLAN.md a hogyan, a TASKS.md a kis, kipipálható lépések.
+
 E: Mi a legfontosabb kérés egy architektúra-alternatívákat kérő promptban?
 + ne válasszon helyettünk, hanem mondja meg, milyen információ döntené el a kérdést
 - válassza ki a legmodernebb technológiát
@@ -115,17 +155,20 @@ E: Mi a legfontosabb kérés egy architektúra-alternatívákat kérő promptban
 - kerülje a táblázatokat
 = A döntés és a felelősség az emberé.
 
-T: Mely szempontok szerint nézzük át a PLAN.md-t?
+T: Mely szempontok szerint nézzük át a tervet és a feladatlistát?
 + lefedettség: minden követelményhez lépés és teszt
 + lépésméret: legfeljebb kb. egyórás, önállóan tesztelhető lépések
 + kockázat és visszaállítás
-+ hatókör: nincs nem-célt megvalósító lépés
++ hatókör: nincs nem-célt megvalósító lépés vagy indokolatlan új függőség
 - a betűtípus egységessége
 = A szempontok a specifikáció átnézésének logikáját követik.
 
-E: Mit tesz a terv a technikai alapértékekkel (pl. a nyilvános lista időablaka)?
+E: Mit tesz egy jó terv a technikai alapértékekkel (például egy lista alapértelmezett időablakával)?
 + kifejezetten technikai döntésként jelöli őket, hogy ne keveredjenek az üzleti szabályokkal
 - üzleti szabálynak tekinti őket
 - elhallgatja őket
-- a SPEC-be írja jóváhagyás nélkül
+- a specifikációba írja jóváhagyás nélkül
 = Így az átnézésnél egyértelmű, mi a vezető fejlesztő és mi a termékgazda döntése.
+
+I+: Plan módban az ágens olvas, feltárhat és tervet ír, de a forrásfájlokat a terv jóváhagyásáig nem módosítja.
+= A javasolt terv jóváhagyás előtt a saját szövegszerkesztőnkben is átírható.

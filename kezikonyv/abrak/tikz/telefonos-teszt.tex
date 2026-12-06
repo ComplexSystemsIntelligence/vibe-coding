@@ -1,0 +1,22 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  l/.style={font=\scriptsize, text=peSzurke, fill=white, inner sep=1pt, align=center}]
+  % a fejlesztő gépe
+  \draw[peKek, line width=0.9pt, rounded corners=4pt] (-0.2,-2.3) rectangle (6.2,2.0);
+  \node[font=\scriptsize\bfseries, text=peKek, anchor=north west] at (-0.1,1.95) {a fejlesztő gépe (például 192.168.1.23)};
+  \node[doboz=50mm, font=\scriptsize, minimum height=11mm] (m) at (3.0,0.75) {\textbf{Expo fejlesztői szerver}\\a kódot szolgálja ki (8081-es port)};
+  \node[doboz=50mm, font=\scriptsize, minimum height=11mm] (a) at (3.0,-1.15) {\textbf{API}\\a rendezvények adatai (8000-es port)};
+  % telefon
+  \node[sotetdoboz=34mm, font=\scriptsize, minimum height=30mm] (t) at (13.2,-0.2) {\textbf{Telefon}\\az alkalmazás\\(Expo Go vagy\\fejlesztői build)};
+  % közös hálózat
+  \draw[nyil] (t.west |- m) -- node[l, above=1pt] {QR-kód: exp://192.168.1.23:8081} (m.east);
+  \draw[nyil] (t.west |- a) -- node[l, above=1pt] {http://192.168.1.23:8000 -- nem localhost} (a.east);
+  \node[felirat] at (8.3,1.55) {ugyanaz a Wi-Fi-hálózat};
+  % hibák és kerülőutak
+  \node[pirosdoboz=48mm, font=\scriptsize, minimum height=12mm] (lh) at (2.6,-3.6) {\textbf{localhost a telefonon}\\magát a telefont jelenti:\\a kérés sehová sem jut el};
+  \node[kiemeltdoboz=52mm, font=\scriptsize, minimum height=12mm] (eli) at (8.4,-3.6) {\textbf{Elszigetelt (egyetemi) Wi-Fi}\\az eszközök nem látják egymást:\\\texttt{--tunnel} a kódhoz; az API-hoz\\közös hálózat, például a telefon hotspotja};
+  \node[liladoboz=40mm, font=\scriptsize, minimum height=12mm] (kon) at (14.0,-3.6) {\textbf{Fejlesztői konténer}\\a konténer belső címe\\kívülről nem érhető el};
+\end{tikzpicture}
+\end{document}

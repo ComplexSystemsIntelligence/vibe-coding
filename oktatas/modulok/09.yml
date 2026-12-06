@@ -1,0 +1,73 @@
+modul: 9
+cim: "Frontend: felhasználói felület React-tel és TypeScripttel"
+fejezet: 09-frontend
+kiindulas: m09-start
+mintamegoldas: m09-kesz
+elofeltetelek:
+  - "a 7. fejezet: API-szerződés (OpenAPI)"
+  - "a 8. fejezet: a kész backend, egységes hibaválaszok, jogosultság a szolgáltatásrétegben"
+  - "működő fejlesztői konténer (0. és 3. gyakorlat); Node.js és pnpm"
+nyito: "A „szép felület” a bemutatón tökéletes, de a valódi felhasználóknak nem működik: a hibát senki nem jeleníti meg, lassú hálózaton üres a képernyő, a képernyőolvasó nem talál mezőneveket, külföldön eltolva jelenik meg az idő."
+egysegek:
+  - szakasz: sec-frontend-komponens
+    cim: "Komponensek és állapot"
+    eredmeny: "React- és TypeScript-alapú felületet komponensekből felépíteni, és a szerveroldali, a felületi és a címben tárolt állapotot szétválasztani"
+    feladat: 1
+    diak: [4, 5, 6, 7]
+    magyarazat: "A háromféle állapot és a helyük; ami kiszámítható, azt nem tároljuk. A komponensfát és az állapottervet kód előtt kérjük az ágenstől."
+    bemutato: "Plan módban: „Tervezd meg a nyilvános naptár oldalát, de még ne írj kódot. Sorold fel a komponenseket…”"
+    elakadasok:
+      - "A m09-start Makefile-jában még nincs make web – a feladat 3. lépése veszi fel; addig pnpm dev a web/ mappában."
+      - "Tévképzet: minden legyen állapot, és egy useEffect szinkronizál."
+  - szakasz: sec-frontend-adat
+    cim: "Adat a szerverről: a szerződéstől a felületig"
+    eredmeny: "az API-szerződésből típusos klienst generálni, a szerver hibáit mezőnként megjeleníteni, és a betöltési, az üres és a hibaállapotot, valamint az időzónát tudatosan kezelni"
+    feladat: 2
+    diak: [8, 9, 10, 11, 12]
+    magyarazat: "Egy dokumentum, két oldal: a típusok a szerződésből; a három nem boldog állapot; az időpont egyetlen modulon, kötött zónában."
+    bemutato: "A backend leállítása élőben: mit mutat a naptár? Utána a „Kliens és időkezelés” prompt első sora: „Készítsd el a src/api/kliens.ts-t az openapi-fetch-csel…”"
+    elakadasok:
+      - "A típusgenerátor nem indul a TypeScript 7 miatt – a legkisebb beavatkozás a saját környezetben futó generátor (pnpm api-tipusok)."
+      - "Tévképzet: ha a kliens ellenőriz, a szerver hibáit nem kell megjeleníteni."
+  - szakasz: sec-frontend-design
+    cim: "Felület ágenssel: követelmények, korlátok, visszajelzés"
+    eredmeny: "felületet kérni az ágenstől követelményekkel, a meglévő design system korlátaival és vizuális visszajelzéssel"
+    feladat: 3
+    diak: [13, 14, 15, 16, 17]
+    magyarazat: "A jó felületkérés három eleme: követelmények, nem boldog állapotok, korlátok; a design system mint közös szókincs; képernyőkép mint visszajelzés."
+    bemutato: "A „Nézet kérése a nem boldog utakkal együtt” prompt: „Készítsd el a rendezvény adatlapját (src/oldalak/Rendezveny.tsx) a meglévő komponensekből…”"
+    elakadasok:
+      - "Az ágens új színeket és ikonokat vezet be – a CLAUDE.md felületi szabályai és a prompt korlátai hiányoznak."
+      - "A bejelentkezés nem működik a felületről: a Vite-proxy nincs beállítva, így a munkamenet-süti más címhez tartozik."
+  - szakasz: sec-frontend-a11y
+    cim: "Akadálymentesség a gyakorlatban"
+    eredmeny: "akadálymentes felületet készíteni a WCAG 2.2 AA szintjén: szemantikus HTML, címkék, fókuszkezelés, szöveges hibák"
+    feladat: 4
+    diak: [18, 19, 20, 21]
+    magyarazat: "Hat szabály (szemantika, címke, fókusz, nem csak szín, értesítés, célterület); az automatikus és a kézi ellenőrzés együtt."
+    bemutato: "Egy résztvevő egér nélkül próbálja elérni a naptár szűrőjét, kivetítve."
+    elakadasok:
+      - "Tévképzet: az ARIA mindent megold – előbb a natív elem."
+      - "Nincs képernyőolvasó a gépen: macOS VoiceOver (Cmd+F5), Windows Narrátor (Ctrl+Win+Enter); ha egyik sem, a billentyűzetes bejárás."
+  - szakasz: sec-frontend-ellenorzes
+    cim: "Ellenőrzés: felhasználói szemmel írt tesztek"
+    eredmeny: "a felületet felhasználói szemmel írt tesztekkel, hamis API-val és automatikus akadálymentességi ellenőrzéssel ellenőrizni"
+    feladat: 5
+    diak: [22, 23, 24, 25]
+    magyarazat: "Szerepkör és felirat szerinti keresés; hamis API a szerződés típusaival; a kezeletlen kérés legyen hiba."
+    bemutato: "A „Felületi tesztek hamis API-val” prompt, majd egy htmlFor törlése kivetítve: melyik teszt jelez?"
+    elakadasok:
+      - "Minden teszt kapcsolódási hibával bukik egy nem létező szerverhez: a kliens betöltéskor elmentette a fetch-et – hívásonként kell feloldani."
+      - "A kezeletlen kérés csak figyelmeztetés: az MSW beállításának nevét ellenőrizni kell az aktuális főváltozat dokumentációjában."
+osszegzo: "Playwright-szkripttel végigjátszani a fő forgatókönyvet a valódi backenddel, lisszaboni időzónájú böngészőben, képernyőképekkel és pull requesttel."
+hibakereso: "Egy szűrőkomponensben fel kell ismerni az effekttel szinkronizált származtatott állapotot, a nem URL-ben tárolt szűrőt, a címke nélküli select-et és a billentyűzettel elérhetetlen, kattintható div-et."
+tartalek: "ha az élő bemutató elakad: git diff m09-start m09-kesz -- web/src"
+valtozatok:
+  jelenleti: "Rövid magyarázat a diákkal, élő bemutató, majd párban gyakorlás; az akadálymentességi egységben közös billentyűzetes bejárás."
+  online: "Képernyőmegosztással; a billentyűzetes bejárást egy résztvevő osztja meg; az ellenőrző kérdésekre online szavazás."
+  forditott: "Előre: a fejezet 1–2. szakasza és az 1–2. feladat (váz, állapotterv, kliens). Az órán: felületkérés, akadálymentesség és a tesztek közös átnézése."
+bizonyitekok:
+  - "kérdéssor: a 9. fejezet tesztje legalább 80%"
+  - "a pull request: zöld make ellenorzes, képernyőkép a valódi backenddel, a kézi akadálymentességi ellenőrzés eredménye"
+  - "az axe-teszt a fő nézeteken nem jelez súlyos vagy kritikus hibát"
+  - "tanulási napló a gyakorlat végén"

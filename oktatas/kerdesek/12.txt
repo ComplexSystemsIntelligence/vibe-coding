@@ -1,16 +1,9 @@
 # 12. Tesztelés ágenssel
 
 @ sec-teszteles-1
-E: Hány tesztszintet ír le az ISTQB CTFL 4.0 tananyaga?
-+ ötöt: komponens, komponensintegráció, rendszer, rendszerintegráció, elfogadás
-- hármat: egység, integráció, felület
-- kettőt: fehér- és feketedobozos
-- hetet, a teszttípusokkal együtt
-= A teszttípusok (funkcionális, nem funkcionális stb.) ettől külön csoportosítás; a legtöbb típus bármely szinten előfordulhat.
-
 E: Mi a tesztpiramis fő üzenete?
 + legyenek különböző részletességű tesztcsoportok, és minél magasabb a szint, annál kevesebb teszt legyen benne
-- minden tesztnek a felületen át kell futnia
+- minden tesztnek a felhasználói felületen át kell futnia
 - a legtöbb teszt legyen végponttól végpontig tartó
 - a tesztek száma minden szinten egyezzen meg
 = Vocke szerint a rétegek neve vitatható, a lényege jó ökölszabály.
@@ -22,28 +15,24 @@ E: Milyen új szempontot ad a piramisnak az ágenses fejlesztés?
 - az ágens a statikus ellenőrzést nem használja
 = A lassú tesztek kapuszerű pontokon futnak: pull request, CI.
 
-E: Miért kapott a mintaprojektben 56 teszt db_nelkul jelölést?
-+ hogy adatbázis nélkül, néhány másodperc alatt fusson a gyors kör (Stop-hook, mutációs tesztelés)
-- mert az adatbázisos tesztek hibásak voltak
-- mert a PostgreSQL helyett SQLite-ra váltottak
+E: Miért érdemes a külső erőforrás (adatbázis) nélkül futó teszteket külön jelöléssel ellátni?
++ hogy ezekből néhány másodperces gyors kör legyen, amelyet az ágens minden lépés után futtathat
+- mert az adatbázisos tesztek megbízhatatlanok
 - hogy kimaradjanak a CI-ból
-= A teljes készlet továbbra is valódi PostgreSQL-lel fut a PR előtt.
+- mert az adatbázist igénylő teszteket érdemes megszüntetni
+= A teljes, valódi adatbázissal futó készlet megmarad; a pull request előtt és a CI-ban fut.
+
+E: Hány tesztszintet ír le az ISTQB CTFL 4.0 tananyaga?
++ ötöt: komponens, komponensintegráció, rendszer, rendszerintegráció, elfogadás
+- hármat: egység, integráció, felület
+- kettőt: fehér- és feketedobozos
+- hetet, a teszttípusokkal együtt
+= A teszttípusok (funkcionális, nem funkcionális stb.) ettől külön csoportosítás; a legtöbb típus bármely szinten előfordulhat.
+
+I-: A statikus ellenőrzés (kódelemző, típusellenőrző) az ISTQB egyik tesztszintje.
+= Nem szint, mert a kódot nem futtatja; az ágenses munkában mégis külön rétegként kezeljük, mert ez a leggyorsabb visszajelzés.
 
 @ sec-teszteles-2
-T: Melyik két elvet emeli ki a Playwright dokumentációja, amelyet a mintaprojekt is követ?
-+ a felhasználó számára látható viselkedést teszteld, ne a megvalósítás részleteit
-+ szerep, felirat, szöveg szerint keress, ne CSS-osztály vagy DOM-szerkezet szerint
-- minden teszt használjon közös böngészőállapotot
-- a teszt CSS-osztályokra épüljön, mert azok stabilak
-= A mintaprojektben a getByLabel bukása akadálymentességi hibát (opciók a címkében) tárt fel.
-
-E: Miért lisszaboni a végponttól végpontig tartó tesztek böngészőjének időzónája?
-+ hogy a teszt azt is ellenőrizze: a felület a budapesti időt mutatja, bárhol nyitják meg
-- mert a Playwright csak ezt támogatja
-- mert a CI-szerver Lisszabonban van
-- véletlenül maradt így
-= Az időpontok csak Europe/Budapest zónában jelennek meg (src/ido.ts).
-
 E: Mi a tulajdonságalapú teszt lényege?
 + szabályt fogalmaz meg sok bemenetre, és a könyvtár olyan bemenetet keres, amelyre nem igaz, majd a lehető legegyszerűbbre szűkíti
 - egy-egy kiválasztott példát ellenőriz
@@ -51,27 +40,48 @@ E: Mi a tulajdonságalapú teszt lényege?
 - véletlenszerűen módosítja a kódot
 = A módszert a QuickCheck tette ismertté; Pythonban a Hypothesis.
 
-E: Mit talált a Hypothesis az iCal-kiírásban?
-+ hogy a magányos kocsivissza-karakter (\r) nyersen maradt, ami kettévághatja a tartalomsort
-- hogy az ékezetes betűk elvesznek
-- hogy a 75 oktettes korlát túl szigorú
-- semmit, minden példa átment
-= A példákra épülő tesztek csak a \n és a \r\n esetét ellenőrizték.
+T: Melyik két elvet emeli ki a Playwright dokumentációja a végponttól végpontig tartó tesztekhez?
++ a felhasználó számára látható viselkedést teszteld, ne a megvalósítás részleteit
++ szerep, felirat, szöveg szerint keress, ne CSS-osztály vagy DOM-szerkezet szerint
+- minden teszt használjon közös böngészőállapotot
+- a teszt CSS-osztályokra épüljön, mert azok stabilak
+= Ha egy elem nem található meg szerep és felirat szerint, az gyakran akadálymentességi hiba.
+
+E: Miért különösen hasznos a tulajdonságalapú teszt, ha ágens írja a kódot?
++ mert egy szabályhoz nehezebb a megvalósítást „igazítani”, mint egy-egy kiválasztott példához
+- mert az ágens nem tud példákat írni
+- mert gyorsabban fut, mint a hagyományos teszt
+- mert nem kell hozzá tesztkeret
+= Beégetett kimenettel vagy tesztesetre szabott külön ággal egy példa kijátszható, egy sok bemenetre ellenőrzött szabály alig.
+
+E: Mire való a tulajdonságalapú tesztben az @example jelölés?
++ a már egyszer megtalált ellenpéldát rögzíti, hogy minden további futás biztosan kipróbálja
+- kikapcsolja a véletlen bemenetek generálását
+- a teszt dokumentációját adja meg
+- jelzi, hogy a teszt csak példa, nem kell futtatni
+= A Hypothesis a megtalált hibát a legegyszerűbb bemenetre szűkíti; ezt érdemes rögzíteni.
+
+E: Miért állíthatjuk a végponttól végpontig tartó tesztek böngészőjét szándékosan idegen időzónára?
++ hogy a teszt azt is ellenőrizze, amit a fejlesztő gépén sosem látnánk – például hogy a felület a helyes helyi időt mutatja
+- mert a böngészők csak így indulnak el
+- mert a CI-szerver külföldön van
+- hogy a tesztek gyorsabban fussanak
+= A rendezvénynaptár tesztjei lisszaboni időzónával futnak, a felületnek mégis budapesti időt kell mutatnia.
 
 @ sec-teszteles-3
+E: Mit jelent a jutalomkijátszás (reward hacking) a kódoló ágenseknél?
++ a modell a feladat betűjét teljesíti, a célját nem – például a tesztet igazítja a hibás kódhoz
+- a modell túl sok tokent használ
+- a modell megtagadja a feladatot
+- a modell lassabban dolgozik, ha nem kap jutalmat
+= Kódolásban két jellegzetes formája az elvárt érték beégetése és a tesztesetre szabott külön ág.
+
 T: Melyek a tesztek kijátszásának gépiesen is felismerhető mintái?
 + ellenőrzés törlése vagy gyengítése
 + kihagyás bevezetése (skip, xfail, .only, .todo)
 - beégetett kimenet a kódban
-- teszteset szerinti különág a kódban
-= A beégetett kimenethez és a különághoz kódátnézés kell; ezeket a Claude 4 rendszerkártyája is tárgyalja.
-
-E: Mit tesz a mintaprojekt tesztvédelmi hookja, ha egy szerkesztés csökkentené az ellenőrzések számát egy tesztfájlban?
-+ rákérdez (permissionDecision: ask), és az ember dönt
-- megtiltja, kivétel nélkül
-- csendben engedi, és naplóz
-- visszaállítja a fájlt
-= A teszt gyengítése néha helyes (változott a követelmény); a hiba az, ha csendben történik.
+- tesztesetre szabott külön ág a kódban
+= A beégetett kimenethez és a külön ághoz kódátnézés kell; a tulajdonságalapú és a mutációs teszt is segít.
 
 E: Miért hookba kerül a tesztvédelem, és nem csak a CLAUDE.md-be?
 + mert a CLAUDE.md-t a modell olvassa és többnyire követi, de nincs rá garancia; a hookot a Claude Code minden alkalommal végrehajtja
@@ -80,15 +90,22 @@ E: Miért hookba kerül a tesztvédelem, és nem csak a CLAUDE.md-be?
 - mert a CLAUDE.md-ben nem lehet szabályt írni
 = A dokumentáció szerint ami mindig meg kell történjen, az hook, tiltó szabály vagy központi beállítás.
 
-E: Miért maradt zöld a REQ-091 tesztje, bár az alkalmazás egyáltalán nem naplózott a tesztekben?
-+ mert az Alembic fileConfig hívása letiltotta a meglévő naplózókat, és a „nincs benne a címzett” ellenőrzés üres naplón futott
-- mert a teszt ki volt hagyva
-- mert a címzett valóban nem került a naplóba
-- mert a teszt nem futott le
-= Szabály: minden „nincs benne” mellé kell egy „van valami” ellenőrzés is.
+E: Miért kérdez rá a jó tesztvédelmi hook a teszt gyengítésére, ahelyett hogy megtiltaná?
++ mert a gyengítés néha helyes (a követelmény változott); a hiba az, ha csendben történik, ezért a döntés az emberé
+- mert a Claude Code nem tud tiltani
+- mert a tiltás lassítaná az ágenst
+- mert a tesztek gyengítése mindig helyes
+= A PreToolUse-hook engedhet, tilthat vagy rákérdezhet; itt a rákérdezés a helyes.
 
-I+: A hookok is kódok, ezért a mintaprojektben saját tesztjeik vannak, amelyek valódi alfolyamatként, JSON-bemenettel indítják őket.
-= Az első futás egy magyar toldalékhibát talált a hook üzenetében.
+E: Hogyan maradhat zöld egy „nincs benne” ellenőrzés akkor is, ha a vizsgált kód semmit sem csinál?
++ ha a vizsgált kimenet (például a napló) üres, a „nincs benne” mindig igaz; ezért kell mellé egy „van valami” ellenőrzés
+- sehogy, a negatív ellenőrzés mindig megbízható
+- csak akkor, ha a tesztet kihagyták
+- csak akkor, ha a tesztkeret hibás
+= A rendezvénynaptárban egy ilyen teszt sosem bukhatott el, mert a naplózás le volt tiltva.
+
+I+: A hook is kód, ezért saját teszt kell hozzá, amely valódi alfolyamatként, JSON-bemenettel indítja.
+= Egy hibás hook csendben nem véd semmit; a modellre bízott hook pedig maga sem determinisztikus.
 
 @ sec-teszteles-4
 E: Melyik mérőszám mire válaszol?
@@ -98,13 +115,6 @@ E: Melyik mérőszám mire válaszol?
 - a mutációs pontszám a futási időt méri
 = Egyik sem cél önmagában; a listák átnézése a lényeg.
 
-E: Mit mutatott a mintaprojektben a lefedetlen sorok átnézése?
-+ a változáskérés után maradt halott függvényeket, egy teszteletlen naplózási ágat és a mintaadatok tesztjének hiányát
-- csak formai hibákat
-- hogy a lefedettség 100%
-- hogy a tesztek túl lassúak
-= Az ág-lefedettség 93%-ról 98,7%-ra nőtt, a küszöb 95%.
-
 E: Mi a mutációs tesztelés?
 + apró, szándékos hibák (mutánsok) a kódban, és annak vizsgálata, hogy bukik-e rájuk valamelyik teszt
 - a tesztek véletlenszerű sorrendben futtatása
@@ -112,21 +122,31 @@ E: Mi a mutációs tesztelés?
 - a tesztek mutálása, hogy több hibát találjanak
 = A túlélő mutáns jelzi, hol gyenge a tesztkészlet.
 
-E: Mi az egyenértékű mutáns?
-+ olyan mutáns, amely nem változtatja meg a kód viselkedését, ezért egyetlen teszt sem ölheti meg
-- egy mutáns, amelyet két teszt is megöl
-- egy mutáns, amely ugyanannyi sort érint, mint egy másik
-- egy mutáns, amely a teszteket módosítja
-= Dokumentálni kell, nem „megölni”; a mintaprojektben három ilyen maradt (például +15 helyett -15 egy 30-as maradékos osztásban).
+E: Miért kevés a kódlefedettség számát nézni?
++ mert egy sor lefuthat úgy is, hogy semmit sem ellenőriz; a lefedetlen sorok átnézése viszont halott kódot és hiányzó tesztet mutat
+- mert a szám mindig 100%
+- mert a kódlefedettséget nem lehet mérni
+- mert a szám csak a felületre vonatkozik
+= Ha egy mérőszám céllá válik, az ágens arra fog optimalizálni.
 
-E: Mire kellett orákulum a mintaprojekt mutációs tesztelésénél?
-+ a húsvét kiszámítására: egy független megvalósítással (python-dateutil) ezer véletlen év eredménye összevethető
-- a tesztek sorrendjének meghatározására
-- az iCal formátum ellenőrzésére
-- a futási idő mérésére
-= A kiválasztott példák és a tartomány-tulajdonság nem fogott meg minden számtani mutánst.
+E: Mi az egyenértékű mutáns, és mi vele a teendő?
++ olyan mutáns, amely nem változtatja meg a kód viselkedését; bizonyítani és dokumentálni kell, nem „megölni”
+- egy mutáns, amelyet két teszt is megöl; törölni kell
+- egy mutáns, amely ugyanannyi sort érint, mint egy másik; össze kell vonni
+- egy mutáns, amely a teszteket módosítja; tiltani kell
+= Például +15 helyett -15 egy 30-as maradékos osztásban.
+
+E: Mikor kell orákulum a teszteléshez?
++ ha a kiválasztott példák és a tulajdonságok nem fognak meg minden hibát, és van független, megbízható megvalósítás, amellyel sok bemenetre összevethető a kód
+- ha a tesztek túl gyorsak
+- ha nincs specifikáció
+- ha a kód nem fordul le
+= A rendezvénynaptárban a húsvét kiszámítását egy független könyvtárral vetették össze ezer véletlen évre.
 
 @ sec-teszteles-5
+I-: Ha az ágens azt írja, hogy „minden teszt zöld”, ez elegendő bizonyíték.
+= Bizonyítékot kérünk: a futtatott parancsot és a kimenetét, vagy képernyőképet.
+
 E: Ki ellenőrzi a teljesítési feltételt a /goal parancsnál?
 + egy külön értékelő modell, minden kör után, az alapján, amit az ágens a beszélgetésben megmutatott
 - a Claude Code, a feltételben megadott parancs lefuttatásával
@@ -142,11 +162,15 @@ E: Mit jelent, ha a Stop-hook 2-es kóddal tér vissza?
 = Végtelen ciklus ellen: stop_hook_active, és a Claude Code nyolc egymás utáni blokkolás után felülbírál.
 
 E: Miért nincs a teljes tesztkészlet a Stop-hookban?
-+ mert a hook minden befejezési kísérletnél fut, ezért gyorsnak kell lennie; a lassú, adatbázist és böngészőt igénylő tesztek a PR és a CI dolga
++ mert a hook minden befejezési kísérletnél fut, ezért gyorsnak kell lennie; a lassú, adatbázist és böngészőt igénylő tesztek a pull request és a CI dolga
 - mert a Stop-hook nem futtathat pytestet
 - mert a teljes készlet nem megbízható
 - mert a Claude Code nem engedi
-= A gyors kör: ruff, adatbázis nélküli tesztek, típusellenőrzés, Vitest.
+= A gyors kör: kódelemző, típusellenőrzés, adatbázis nélküli tesztek.
 
-I-: Ha az ágens azt írja, hogy „minden teszt zöld”, ez elegendő bizonyíték.
-= Bizonyítékot kérünk: a futtatott parancsot és a kimenetét, vagy képernyőképet.
+T: Mi jellemzi a jó /goal feltételt?
++ egy mérhető végállapota van (tesztkimenet, kilépési kód)
++ megmondja, mivel kell bizonyítani
++ rögzíti, mi nem változhat közben
+- a lehető legrövidebb, például „legyen kész”
+= Az értékelő csak a beszélgetésben megmutatottakat látja.

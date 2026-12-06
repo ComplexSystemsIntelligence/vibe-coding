@@ -66,11 +66,12 @@ jobs:
       - name: Renderelés
         run: ./build.sh
 
-      - name: Órai anyagok (tesztek a main ágból, diasorok az oktatas-anyagok ágból)
+      - name: Órai anyagok (tesztek és óravázlatok a main ágból, diasorok az oktatas-anyagok ágból)
         run: |
           mkdir -p _site/oktatas/diasorok
           cp oktatas/index.html _site/oktatas/
           cp -r oktatas/tesztek _site/oktatas/
+          if [ -d oktatas/oravazlat ]; then cp -r oktatas/oravazlat _site/oktatas/; fi
           if git fetch -q --depth=1 origin oktatas-anyagok; then
             git archive FETCH_HEAD | tar -x -C _site/oktatas/diasorok
           else

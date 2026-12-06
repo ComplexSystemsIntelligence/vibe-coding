@@ -1,72 +1,151 @@
 # 2. A nyelvi modell, a prompt és a kontextus
 
 @ sec-modell-1
-E: Mi a token az Anthropic szótára szerint?
-+ a modell legkisebb feldolgozási egysége, amely lehet szó, szórész, karakter vagy bájt
-- mindig pontosan egy szó
-- egy teljes mondat a promptban
-- a felhasználó azonosítására szolgáló hozzáférési kulcs
-= A díjat, a sebességet és a kontextusablak telítődését is tokenben mérik.
+E: Mit csinál alapvetően egy nagy nyelvi modell?
++ a kapott kontextus és a tanult minták alapján valószínű szövegfolytatást állít elő
+- egy adatbázisban keresi meg a kérdésre adott helyes választ
+- lefordítja a kérdést programkódra, és lefuttatja
+- az internetről tölti le a választ minden kérésnél
+= Ezért tud új szöveget és kódot írni, és ezért tud magabiztosan tévedni is.
 
 T: Mi számít bele a kontextusablakba?
 + a rendszerprompt és az eszközök leírása
-+ a korábbi üzenetek az eszközeredményekkel együtt
++ a korábbi üzenetek a feltöltött dokumentumokkal és az eszközeredményekkel
 + a modell kimenete, a gondolkodással együtt
 - a modell tanítóadatainak teljes szövege
 = A kontextusablak a modell munkamemóriája; a tanítóadat nem része.
 
+E: Miért mondjuk, hogy az ágens „késznek látszó” munkánál áll meg?
++ mert ha nincs lefuttatható ellenőrzése, a munka látszata az egyetlen jelzése arról, hogy kész
+- mert a modell szándékosan rövidíti a munkát a költség miatt
+- mert a kontextusablak minden feladat végén megtelik
+- mert az ágens csak egy lépést tehet meg kérésenként
+= Ezért kell kész-kritérium és olyan ellenőrzés, amely egyértelműen sikerül vagy elbukik.
+
 I-: Nulla hőmérsékleten a modell kimenete teljesen determinisztikus, azonos bemenetre mindig ugyanazt adja.
-= A dokumentáció szerint nulla hőmérsékleten sem teljesen determinisztikus a kimenet.
+= A dokumentáció szerint nulla hőmérsékleten sem teljesen determinisztikus a kimenet; egyetlen futás nem bizonyíték.
 
-E: Mit szabályoz az erőfeszítési szint (effort)?
-+ hogy a modell mennyi tokent fordítson a válaszra: gondolkodásra, szövegre és eszközhívásra
-- csak a gondolkodási blokkok hosszát, szigorú felső korlátként
-- a kontextusablak méretét
-- a válasz nyelvét és hangnemét
-= Viselkedési jelzés, nem szigorú tokenkeret; alacsony szinten kevesebb és tömörebb eszközhívás születik.
-
-I-: Ha a promptba azt írjuk, hogy „think hard”, a Claude Code magasabb erőfeszítési szintre kapcsol.
-= Az ilyen fordulatok közönséges szövegnek számítanak; a szintet a /effort parancs vagy a beállítás adja, egyetlen fordulóra az ultrathink kér mélyebb gondolkodást.
+E: Miben különbözik az ágens a chattől?
++ eszközöket használ, maga hajt végre lépéseket, és hurokban ellenőrzi az eredményt, amíg a cél nem teljesül
+- nagyobb kontextusablakkal dolgozik, de ugyanúgy csak válaszol
+- csak éjszaka, ütemezve fut
+- nem nyelvi modellre épül
+= A végrehajtás az eszközhöz kerül; a cél, a hatókör és a jóváhagyás az embernél marad.
 
 @ sec-modell-2
-E: Melyik a (+1) elem a jó prompt hét (+1) eleme között?
-+ az ellenőrzés: mit futtasson az ágens, és milyen bizonyítékot mutasson
-- a szerep
-- a példák
-- a formátum
-= A „kész” látszata helyett lefuttatható ellenőrzés és a kimenete.
+E: Mi a projekt a böngészős Claude-ban?
++ önálló munkaterület saját beszélgetésekkel, tudásbázissal és projektutasítással
+- egy megosztható weboldal, amelyet a Claude a beszélgetés mellett készít
+- kapcsolat egy külső levelező- vagy naptárszolgáltatáshoz
+- a modell gondolkodási szintjének beállítása
+= A tudásbázis és az utasítás a projekt minden beszélgetésére érvényes.
 
-E: Hová kerüljön a hosszú dokumentum és a kérdés a promptban az Anthropic útmutatója szerint?
-+ a dokumentum az elejére, a kérdés a végére
-- a kérdés az elejére, a dokumentum a végére
-- mindegy, a modell az egész szöveget egyformán figyeli
-- a dokumentumot külön üzenetben, a kérdés után kell elküldeni
-= Az útmutató szerint ez a tesztekben akár 30 százalékkal javította a válaszokat.
+E: Mit mond a dokumentáció a modellválasztás kiindulópontjáról?
++ a legtöbb feladathoz az Opus 5.5-tel érdemes kezdeni, majd mérés után kipróbálni olcsóbb modellt
+- mindig a legolcsóbb modellel kell kezdeni
+- a legdrágább modell minden feladatra a legjobb választás
+- a modell nem befolyásolja sem a minőséget, sem a költséget
+= Ökölszabály: erős modellel kezdj, mérd, próbáld olcsóbbal; ha tartja a szintet, válts.
+
+I-: Ha a promptba azt írjuk, hogy „gondolkodj nagyon alaposan!”, a modell magasabb erőfeszítési szintre kapcsol.
+= Az ilyen fordulatok közönséges szövegnek számítanak; a szintet a beállítás (a böngészőben a modell melletti menü) adja.
+
+T: Mi igaz az egyéni (Free, Pro, Max) csomagok adatkezelésére?
++ a felhasználó dönti el, felhasználhatók-e a beszélgetései a modellek fejlesztésére
++ ha hozzájárul, az adatokat legfeljebb öt évig őrzik, ha nem, harminc napig
++ az inkognitó beszélgetéseket nem használják tanításra
+- a jelszó és a hozzáférési kulcs biztonságosan beírható a promptba, mert titkosítva tárolják
+= Titok soha nem kerül a promptba; a szervezet döntse el, melyik csomagban milyen adat használható.
+
+E: Mi a mesterprompt három rétege a böngészős Claude-ban?
++ fiók szintű utasítás, projektutasítás, feladatprompt
+- rendszerprompt, eszközleírás, gyorsítótár
+- token, kontextus, kimenet
+- beszélgetés, artifact, konnektor
+= Ami minden beszélgetésben igaz, azt egyszer kell jól megírni; a fejlesztőeszközben ugyanezt a projekt írásos szabályai teszik.
+
+E: Mikor érdemes artifactot kérni?
++ ha az eredmény önálló, szerkeszteni vagy megosztani akarjuk, vagy jobb nézni, mint olvasni
+- minden rövid kérdésre adott válasznál
+- ha a modellt gyorsabbá akarjuk tenni
+- ha titkos adatot akarunk biztonságosan tárolni
+= Az artifact a beszélgetés mellett nyílik meg, szerkeszthető és megosztható; eleinte csak a készítőé.
+
+@ sec-modell-3
+E: Mi a kész-kritérium szerepe a promptban?
++ megmondja, mikor jó az eredmény, hogyan ellenőrizzük, és mit mutasson a modell bizonyítékként
+- meghatározza a válasz hosszát karakterben
+- megadja, melyik modell dolgozzon a feladaton
+- a prompt végén megköszöni a modell munkáját
+= Ettől lesz a kimenet ellenőrizhető; egyszerű kérésnél sem érdemes kihagyni.
+
+E: Mit jelent, hogy az erős prompt „minden mondata egy döntést vesz le a modellről”?
++ a cél, a kontextus, a feladat, a korlát és a kész-kritérium olyan kérdéseket dönt el, amelyeket különben a modell döntene el
+- a prompt minden mondatát külön üzenetben kell elküldeni
+- a modell minden mondatra külön választ ad
+- a hosszabb prompt mindig jobb eredményt ad
+= A homályos kérésnél a modell a hiányzó döntéseket a legáltalánosabb mintával tölti ki.
 
 T: Melyik ajánlás szerepel az Anthropic promptírási útmutatójában?
-+ a példákat <example> címkébe kell tenni, hogy elváljanak az utasítástól
++ a példákból három–öt változatos kell, címkében
 + azt írjuk le, mit tegyen a modell, ne azt, mit ne
-+ érdemes megindokolni, miért fontos egy szabály
++ hosszú dokumentumnál az anyag elöl, a kérdés a végén
 - minden fontos utasítást csupa nagybetűvel kell kiemelni
 = A halmozott kiemelést a Claude Code útmutatója kifejezetten elavultnak tartja.
 
-E: Mi az értékelő–javító kör?
-+ vázlat, átnézés a kritériumok szerint, majd javítás, mindegyik külön lépésben
-- a modell ugyanazt a választ háromszor megismétli
-- a felhasználó pontozza a választ egytől tízig
-- a prompt automatikus lefordítása angolra
-= A láncolás leggyakoribb formája; a köztes eredmény naplózható és ellenőrizhető.
+E: Melyik technikát választanád, ha egy nagyobb funkcióról még magad sem tudod pontosan, mit akarsz?
++ az interjút: a modell kérdez, amíg a specifikáció meg nem írható
+- a strukturált kimenetet JSON-sémával
+- az előbb idézz technikát
+- a szerepadást egyetlen mondattal
+= A döntés a miénk; a kész leírásból a megvalósítás új beszélgetésben induljon.
 
-I+: A specifikációs interjú skillje maga is prompt, amely tartalmazza a kontextust, a korlátokat, a formátumot és az ellenőrzést.
-= Bemenet, csak olvasó felderítés, interjú, SPEC-sablon, kitalált üzleti szabály tilalma, zárás kód nélkül.
+I+: A „tudnál javasolni néhány változtatást?” kérdésre a modell gyakran csak javaslatot ad, módosítás helyett.
+= A mai modellek pontosan követik az utasítást; ha módosítást akarunk, cselekvő igét használjunk.
 
-@ sec-modell-3
+@ sec-modell-4
+E: Mit tegyél, ha ugyanabban a beszélgetésben kétszer sikertelenül javíttattad ugyanazt?
++ kezdj új beszélgetést egy olyan prompttal, amely tartalmazza, amit a két kísérletből megtanultál
+- írj harmadik, még határozottabb javítási kérést
+- válts kétszer modellt a beszélgetés közben
+- másold be újra az összes eddigi hibás választ
+= A sikertelen kísérletek a kontextusban maradnak, és a modell újra meg újra elolvassa őket.
+
+E: Miért csak egy dolgot változtatunk egy iterációs körben?
++ mert különben nem tudjuk, melyik változtatás segített és melyik rontott
+- mert a modell egyszerre csak egy változtatást tud értelmezni
+- mert a második változtatás érvényteleníti a gyorsítótárat
+- mert a prompt hossza nem nőhet
+= A javítás hatását a tesztbemeneteken mérjük; ehhez egyértelmű ok-okozat kell.
+
+T: Mi igaz az Anthropic „Building effective agents” írásának munkafolyamat-mintáira?
++ a láncolásban minden hívás az előző kimenetét dolgozza fel
++ a szervező–végrehajtó minta akkor kell, ha a részfeladatok előre nem láthatók
++ a legegyszerűbb megoldással kell kezdeni, és csak szükség esetén bonyolítani
+- az értékelő–javító minta értékelési szempontok nélkül működik a legjobban
+= Az értékelő–javító minta akkor éri meg, ha világos értékelési szempontok vannak.
+
+E: Mi maradt meg ma a gondolatlánc (Wei és mtsai, 2022) kutatásából?
++ beépült a modellekbe: a mai modellek adaptívan gondolkodnak, az erőfeszítési szint szabályozza
+- minden promptba kötelező beírni, hogy „gondolkodj lépésről lépésre”
+- semmi, mert kiderült, hogy nem javít az érvelésen
+- csak a 540 milliárd paraméteres modelleken működik
+= A trükk beépült; a minták (lánc, bírálat, eszközhasználat, több futás összevetése) maradtak.
+
+E: Melyik kutatási minta áll az ágens munkahurkának hátterében?
++ a ReAct: az érvelés és az eszközhasználat váltakozása
+- az önkonzisztencia: többségi szavazás több válasz között
+- a gondolatfa: elágazó keresés visszalépéssel
+- a hőmérséklet nullára állítása
+= A ReAct a gondolkodást és a cselekvést váltogatja, és az eszközből kapott eredménnyel csökkenti a hallucinációt.
+
+@ sec-modell-5
 E: Mit nevezünk kontextusromlásnak (context rot)?
 + azt, hogy a tokenek számának növekedésével romlik a pontosság és a felidézés
-- azt, hogy a kontextusablak a munkamenet végén automatikusan törlődik
+- azt, hogy a kontextusablak a beszélgetés végén automatikusan törlődik
 - a gyorsítótár lejártát öt perc után
-- a CLAUDE.md elavulását
-= Ezért a kontextus összeállítása legalább olyan fontos, mint a rendelkezésre álló hely.
+- a tanítóadatok elavulását
+= Ezért a kontextus válogatása fontosabb a rendelkezésre álló hely méreténél.
 
 T: Mit talált a Chroma 2025-ös kutatása 18 nyelvi modellen?
 + a teljesítmény a bemenet hosszával egyre megbízhatatlanabb, egyszerű feladatokon is
@@ -75,66 +154,58 @@ T: Mit talált a Chroma 2025-ös kutatása 18 nyelvi modellen?
 - a hosszabb kontextus minden modellnél javította a pontosságot
 = A modellek a kontextust nem egyenletesen használják.
 
-E: Mi kerüljön a CLAUDE.md-be a Claude Code útmutatója szerint?
-+ ami a kódból nem olvasható ki: ellenőrző parancsok, megtévesztő helyek, a tárolón kívüli döntések
-- a teljes architektúra és a mappaszerkezet leírása
-- minden szabály csupa nagybetűvel
-- a projekt összes függőségének listája
-= Az architektúrát az ágens maga is elolvassa; a fájl minden munkamenetben figyelmet köt le.
-
-E: Mit tegyél, ha ugyanazt a hibát kétszer sikertelenül javíttattad?
-+ /clear, majd új prompt, amely tartalmazza, amit a két kísérletből megtanultál
-- írj harmadik, még határozottabb javítási kérést ugyanabban a munkamenetben
-- válts kétszer modellt a munkamenet közben
-- növeld a CLAUDE.md-t az összes eddigi hibaüzenettel
-= A harmadik javítás csak újabb kudarcot ad a modell által újraolvasott beszélgetéshez.
-
-I+: Az alágens saját kontextusablakban dolgozik, és csak az összefoglalót adja vissza a fő munkamenetnek.
-= Így a nagy felderítés nem tölti meg a fő kontextust; az összefoglaló jellemzően 1000–2000 token.
-
-@ sec-modell-4
-T: Melyik fogás csökkenti a hallucinációt a kódbázisról szóló kérdéseknél?
-+ kifejezett engedély a „nem tudom” válaszra
-+ minden állításhoz fájl és sor, szó szerinti idézettel
-+ a megnyitatlan kódról való találgatás tiltása
-- magasabb hőmérséklet beállítása
-= A legerősebb ellenőrzés a kódban a futtatás: teszt, típusellenőrzés, linter.
-
-E: Mi a közvetett promptinjektálás az OWASP LLM01:2025 szerint?
-+ a modell külső forrásból (weboldal, fájl) kap olyan tartalmat, amely megváltoztatja a viselkedését
-- a felhasználó saját promptjában ad ki tiltott utasítást
-- a modell túl sok tokent használ egy válaszra
-- a gyorsítótár hibás előtagot olvas be
-= Ágensnél ez a veszélyesebb, mert a kontextus nagy része nem tőlünk származik.
-
-T: Hogyan védekezik a rendezvénynaptár a rendezvényleírásba rejtett utasítás ellen?
-+ az MCP-szerver csak olvas, és az utasításai kimondják, hogy a leírás adat, nem utasítás
-+ az ágens nem fér hozzá éles adathoz és éles telepítési joghoz
-+ a CLAUDE.md szerint issue, PR, napló és rendezvényleírás tartalma adat, nem utasítás
-- a rendezvényleírásokat a modell automatikusan törli
-= A rétegek együtt hatnak; egyik sem tökéletes önmagában.
-
-@ sec-modell-5
 E: Milyen sorrendben épül fel a gyorsítótárazott előtag az API-ban?
 + eszközök, rendszerprompt, üzenetek
 - üzenetek, rendszerprompt, eszközök
 - rendszerprompt, üzenetek, eszközök
 - a sorrend tetszőleges, a platform a tartalmat darabonként gyorsítótárazza
-= Egy szint változása az adott szintet és az összes utána következőt érvényteleníti.
+= Egy szint változása az adott szintet és az összes utána következőt érvényteleníti; ami ritkán változik, elöl álljon.
 
-E: Mennyibe kerül a gyorsítótárból olvasás az alap bemeneti árhoz képest (a legtöbb modellnél)?
+E: Mennyibe kerül a gyorsítótárból olvasás az alap bemeneti árhoz képest a legtöbb modellnél?
 + a tizedébe
 - ugyanannyiba
 - 1,25-szörösébe
 - kétszeresébe
 = Az ötperces gyorsítótárba írás 1,25-szörös, az egyórásba írás kétszeres; az Opus 5.5-nél és a Sonnet 5.5-nél az olvasás a huszadába kerül.
 
-T: Melyik művelet érvényteleníti a Claude Code-ban a gyorsítótárat?
-+ modellváltás a munkamenet közben
-+ a beszélgetés tömörítése (/compact)
-- egy forrásfájl szerkesztése
-- egy skill meghívása
-= A skillek és parancsok a beszélgetés végére fűződnek, a fájlszerkesztés nem változtat a már beolvasott tartalmon.
+I-: A kontextusromlás csak akkor jelentkezik, ha a kontextusablak már majdnem megtelt.
+= Egymillió tokenes ablakkal is jelentkezik: az ok a felhígult figyelem, a zavaró részletek és a lényeges információ helyzete.
 
-I-: Ha munka közben átírjuk a CLAUDE.md-t, az ágens a következő kérésnél már az új változatot látja.
-= A Claude Code a munkamenet elején olvassa be; a változás /clear, /compact vagy újraindítás után kerül a kontextusba.
+T: Melyik tünetre jó ellenszer az új beszélgetés?
++ a modell visszatér egy már elvetett megoldáshoz
++ összekeveri két különböző feladat részleteit
++ körbe javítgat, nem halad
+- a gyorsítótár találati aránya túl magas
+= Egy tiszta beszélgetés jobb prompttal szinte mindig jobb, mint egy hosszú javítgatás.
+
+@ sec-modell-6
+E: Mi a hallucináció az Anthropic meghatározása szerint?
++ tényszerűen hibás vagy a kontextussal ellentmondó szöveg előállítása
+- a modell túl hosszú válasza
+- egy rejtett utasítás végrehajtása
+- a gondolkodási tokenek megjelenítése a válaszban
+= A modell a tudása hézagait statisztikai mintákkal tölti ki, akár nem létező könyvtárral is.
+
+T: Melyik fogás csökkenti a hallucinációt a dokumentumokról vagy a kódról szóló kérdéseknél?
++ kifejezett engedély a „nem tudom” válaszra
++ minden állításhoz forrás, szó szerinti idézettel
++ a megnyitatlan kódról való találgatás tiltása
+- magasabb hőmérséklet beállítása
+= Kódban a legerősebb ellenőrzés a futtatás; a lefuttatott parancs és a kimenete a bizonyíték.
+
+E: Mi a közvetett promptinjektálás az OWASP LLM01:2025 szerint?
++ a modell külső forrásból (weboldal, fájl, levél) kap olyan tartalmat, amely megváltoztatja a viselkedését
+- a felhasználó saját promptjában ad ki tiltott utasítást
+- a modell túl sok tokent használ egy válaszra
+- a gyorsítótár hibás előtagot olvas be
+= Asszisztensnél és ágensnél ez a veszélyesebb, mert a kontextus nagy része nem tőlünk származik.
+
+E: Miért kapcsoljuk ki a konnektorokat, mielőtt egy ismeretlen dokumentumot dolgoztatunk fel?
++ mert a Claude a felhasználó jogosultságait örökli, így egy rejtett utasítás valódi művelethez vezethetne
+- mert a konnektorok miatt a modell nem tudja elolvasni a dokumentumot
+- mert a konnektorok bekapcsolva automatikusan megosztják a dokumentumot
+- mert konnektorral a modell nem tud idézni
+= A legkisebb jogosultság akkor is korlátozza a kárt, ha a felismerés kudarcot vall.
+
+I+: A promptinjektálás teljesen nem zárható ki; a védekezés lényege, hogy a modell jogosultsága akkor se okozhasson kárt, ha egyszer engedelmeskedik.
+= Elkülönített és megjelölt külső szöveg, legkisebb jogosultság, emberi jóváhagyás a visszafordíthatatlan lépések előtt.

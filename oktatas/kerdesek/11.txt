@@ -8,15 +8,25 @@ E: Mi különbözteti meg a progresszív webalkalmazást a reszponzív webhelyt�
 - az, hogy nincs szüksége HTTPS-re
 = A PWA ugyanaz a webhely, két kiegészítéssel.
 
-E: Miért készített a rendezvénynaptár natív alkalmazást is a PWA mellett?
-+ mert a megbízható értesítéshez az iOS-en a webes push csak a kezdőképernyőre tett webalkalmazásnak, felhasználói műveletre adható meg, ami a látogatók többségének túl sok lépés
-- mert a PWA nem tud listát megjeleníteni
-- mert a service worker nem működik Androidon
-- mert a nyilvános API csak natív alkalmazásból érhető el
-= A döntést az ADR-0009 rögzíti; a reszponzív web és a PWA is megmaradt.
+E: Melyik igényhez illik leginkább a natív alkalmazás?
++ megbízható értesítéshez és áruházi jelenléthez
+- egy-egy pillantásnyi, alkalmi használathoz
+- hálózat nélküli olvasáshoz, ha a webes kód már megvan
+- ahhoz, hogy minden kiadás azonnal mindenkihez eljusson
+= Egy pillantás: reszponzív web; rendszeres, hálózat nélküli olvasás: PWA; értesítés és áruház: natív alkalmazás.
+
+E: Miért nem mindig elég a webes push az értesítéshez?
++ mert az iOS-en csak a kezdőképernyőre tett webalkalmazás kérhet engedélyt, és csak a felhasználó kifejezett műveletére – ez sok felhasználónak túl sok lépés
+- mert a webes push csak Androidon létezik
+- mert a webes push HTTPS nélkül működik, ezért nem biztonságos
+- mert a böngészők 2024 óta nem támogatják
+= Ha az értesítés fontos, és a felhasználók többsége nem telepíti a webalkalmazást, natív alkalmazás kell.
 
 I+: A React Native React-komponensekből natív felületi elemeket rajzol, így a React- és TypeScript-tudás átvihető.
 = A felületi elemek és a stílusok mások, a logika és a gondolkodás ugyanaz.
+
+I+: Egy szolgáltatás egyszerre több mobilutat is bejárhat: reszponzív webet mindenkinek, PWA-t a rendszeres olvasóknak, natív alkalmazást az értesítéshez.
+= A három út nem zárja ki egymást.
 
 @ sec-mobil-2
 T: Mi kell ahhoz, hogy egy Chromium-alapú böngésző felajánlja a telepítést?
@@ -27,37 +37,44 @@ T: Mi kell ahhoz, hogy egy Chromium-alapú böngésző felajánlja a telepítés
 - push-értesítési engedély
 = Az iOS-en nincs telepítési felajánlás: a felhasználó a Safari menüjéből teszi a kezdőképernyőre.
 
-E: Melyik kérést NEM kezeli a rendezvénynaptár service workere?
-+ a bejelentkezett munkatárs rendezvénylistájának lekérését
-- a nyilvános rendezvénylista lekérését
+E: Melyik kérést NE kezelje gyorsítótárral a service worker?
++ a bejelentkezett felhasználó adatait lekérő kérést
+- a nyilvános, bejelentkezés nélküli lista lekérését
 - a hashelt JavaScript-fájl letöltését
 - az alkalmazás egy oldalára navigálást
-= Bejelentkezett és személyes adat nem kerülhet a böngésző gyorsítótárába (NFR-03).
+= Bejelentkezett és személyes adat nem kerülhet a böngésző gyorsítótárába.
 
-E: Miért tárolhatók nyugodtan gyorsítótárban a /assets/ fájlok?
-+ mert a nevük a tartalmukból képzett, így egy adott nevű fájl tartalma soha nem változik
+E: Miért tárolhatók nyugodtan gyorsítótárban a tartalomból képzett nevű (hashelt) fájlok?
++ mert egy adott nevű fájl tartalma soha nem változik; új tartalom új nevet kap
 - mert kicsik
 - mert nem tartalmaznak kódot
 - mert a böngésző úgyis mindig újratölti őket
-= Új tartalom új nevet kap; ezért lehet a stratégia „gyorsítótár előbb”.
+= Ezért lehet a stratégia „gyorsítótár előbb”.
 
-I-: A sw.js fájlt érdemes egy évre gyorsítótárba tenni, mert ritkán változik.
-= Épp ellenkezőleg: egy beragadt hibás service worker régi tartalmat szolgálna ki; ezért no-cache, és a gyorsítótár neve építésenként változik.
+I-: A service worker fájlját érdemes egy évre gyorsítótárba tenni, mert ritkán változik.
+= Épp ellenkezőleg: egy beragadt hibás service worker régi tartalmat szolgálna ki; ezért gyorsítótár nélkül adjuk, és a gyorsítótár neve építésenként változik.
 
-E: Miért tiszta függvényekben él a service worker stratégiája?
+E: Miért tiszta függvényekben éljen a service worker stratégiája?
 + hogy egységtesztekkel gyorsan és teljesen ellenőrizhető legyen; a bekötést a böngészős teszt nézi
 - mert a service worker nem tud függvényt hívni
 - mert így kisebb a letöltött fájl
-- mert a Vite csak így építi meg
+- mert az építőeszköz csak így működik
 = A service worker hibája nehezen észrevehető, ezért a döntéseit külön teszteljük.
 
+E: Hogyan jelezze a PWA, hogy hálózat nélkül a korábban betöltött tartalmat mutatja?
++ szövegesen, úgy, hogy a felolvasóprogram is bemondja
+- csak egy szürke háttérszínnel
+- sehogy, a felhasználó úgyis észreveszi
+- egy felugró ablakkal, amely bezárásig blokkolja az oldalt
+= Az állapot nem csak színnel jelenik meg.
+
 @ sec-mobil-3
-E: Miért csak a nyilvános API-t használja a rendezvénynaptár mobilalkalmazása?
-+ mert így nem kell a munkamenet-sütit és az egyetemi azonosítást mobilra átültetni; a munkatársak a reszponzív webes felületet használják
-- mert a nyilvános API gyorsabb
-- mert az Expo nem tud HTTPS-kérést küldeni
-- mert a bejelentkezés tilos mobilon
-= Tudatos szűkítés, a SPEC 005 hatóköre kimondja.
+E: Mit jelent a localhost egy telefonon futó alkalmazásban?
++ magát a telefont, ezért a fejlesztő gépét a hálózati címén kell megadni
+- a fejlesztő gépét
+- az Expo felhőszolgáltatását
+- a legközelebbi Wi-Fi-routert
+= Az API címe például http://192.168.1.23:8000, a gép saját címével.
 
 E: Hogyan kell egy Expo-projektben natív modult felvenni?
 + az SDK-hoz illő változattal: npx expo install, vagy ha az nem éri el a szervert, az SDK bundledNativeModules listája szerint
@@ -66,21 +83,44 @@ E: Hogyan kell egy Expo-projektben natív modult felvenni?
 - változat megadása nélkül, a csomagkezelőre bízva
 = A legfrissebb változat nem feltétlenül illik az SDK-hoz.
 
-T: Mit mutattak a rendezvénynaptár első mobil tesztjei?
-+ a React Native Testing Library 14-es változatában a render és a fireEvent aszinkron lett
-+ a jest.spyOn nem helyettesítette a modul függvényeit; jest.mock kellett
-+ a tároló tartalma egyik tesztből a másikba átöröklődött
-- hibás volt az alkalmazás üzleti logikája
-- a TypeScript-fordító nem ismerte a JSX-et
-= Egyik hiba sem a logikában volt: az eszközök gyorsabban változnak, mint a róluk szóló tudás.
+E: Egyetemi Wi-Fi-n a telefon nem éri el a fejlesztői szervert, pedig a gép címe helyes. Mi segít?
++ az npx expo start --tunnel, amely alagúton át teszi elérhetővé a kódot; az API-hoz közös hálózat kell, például a telefon hotspotja
+- a localhost használata a gép címe helyett
+- a tűzfal teljes kikapcsolása
+- a telefon újraindítása
+= Nyilvános és intézményi hálózatokon gyakori, hogy az eszközök nem látják egymást.
+
+E: Mi kerüljön át a webes felületről egy natív mobilalkalmazásba?
++ a gondolkodás: rögzített időzóna, szöveges állapotjelzés, hozzáférhetőség – a kód nem
+- a teljes React-kód változtatás nélkül
+- a HTML-elemek és az ARIA-attribútumok
+- a webes munkamenet-süti
+= A felületi elemek mások (View, Text, Pressable), a hozzáférhetőség eszközei is (accessibilityRole).
+
+I+: Egy első mobilalkalmazásnál a bejelentkezés elhagyása tudatos szűkítés lehet, mert a webes munkamenet és az azonosítás átültetése sokszor a munka nagyobbik része.
+= A specifikáció hatókörének ezt ki kell mondania.
+
+E: Miért nem működik PowerShellben az EXPO_PUBLIC_API_CIM=http://… npx expo start parancs?
++ mert ez a bash szintaxisa; PowerShellben a változót előbb $env:EXPO_PUBLIC_API_CIM = "…" alakban kell beállítani
+- mert az Expo Windowson nem fut
+- mert a környezeti változó neve nem kezdődhet EXPO-val
+- mert a PowerShell nem ismeri az npx parancsot
+= A $env: beállítás az adott terminálablak bezárásáig érvényes.
 
 @ sec-mobil-4
+E: Ki juttatja el a push-értesítést a telefonra?
++ a platform szolgáltatása (Androidon FCM, iOS-en APNs); az Expo push szolgáltatása ezek előtt áll
+- közvetlenül a saját szerverünk
+- a telefon böngészője
+- az alkalmazásbolt
+= Az Expo egyetlen tokennel és egyetlen API-val fedi el a két platformot.
+
 E: Miért kerül a push-token a kérés törzsébe, és nem az URL-be?
 + mert az URL naplókba és proxykba is eljut
 - mert az URL-be nem fér el
 - mert a GET-kérés nem lehet nyilvános
 - mert az Expo így kéri
-= A rendezvénynaptár saját naplója nem rögzít lekérdezési paramétert, de a köztes eszközök igen.
+= A köztes eszközök a teljes URL-t rögzíthetik.
 
 E: Mit jelent az Expo push szolgáltatásának „ok” jegye?
 + hogy az Expo átvette az üzenetet; a kézbesítés eredményét a nyugta mutatja
@@ -89,22 +129,29 @@ E: Mit jelent az Expo push szolgáltatásának „ok” jegye?
 - hogy a token érvényes, és örökre az marad
 = Az Expo a nyugtát 15 perc után javasolja lekérdezni, és 24 óra után törli.
 
-E: Mit tesz a rendezvénynaptár „DeviceNotRegistered” hibánál?
-+ nem küld többet arra a tokenre, és törli a token összes feliratkozását
-- háromszor újra megpróbálja
-- e-mailt küld a felhasználónak
-- leállítja a munkást
+E: Mi a teendő „DeviceNotRegistered” hibánál?
++ nem küldeni többet arra a tokenre, és törölni a token feliratkozásait
+- háromszor újra megpróbálni
+- e-mailt küldeni a felhasználónak
+- leállítani a munkást
 = Az Expo dokumentációja szerint az ilyen tokenre a küldést abba kell hagyni.
 
 I+: Az Expo Go az SDK 53 óta nem támogatja a push-értesítést; a kipróbáláshoz fejlesztői build kell.
-= A rendezvénynaptár ezért a token lekérését hibatűrően írja meg, és szövegesen jelzi, ha nincs értesítés.
+= A token lekérését ezért hibatűrően kell megírni, és szövegesen jelezni, ha nincs értesítés.
 
 E: Mit követel meg a Google Play a 2023. november 13. után létrehozott magánszemélyes fejlesztői fiókoktól az éles közzététel előtt?
 + zárt tesztet legalább 12 tesztelővel, akik 14 napig folyamatosan benne vannak
 - egy évnyi fejlesztői tagságot
 - kódátvilágítást a Google mérnökeitől
 - semmit, ha az alkalmazás ingyenes
-= Egyetemi alkalmazásnál ezért érdemes intézményi fiókot használni.
+= Intézményi alkalmazásnál ezért érdemes intézményi fiókot használni.
+
+E: Miért kell a push-tokent is adatvédelmi szempontból kezelni, bár nem név és nem e-mail-cím?
++ mert egy eszközt azonosít; ezért csak addig tároljuk, amíg a célja megköveteli
+- mert jelszót tartalmaz
+- mert a token a felhasználó telefonszámát kódolja
+- nem kell, a token nem adat
+= Az érvénytelen tokenek és a véget ért események feliratkozásai törlődnek.
 
 @ sec-mobil-5
 E: Mit nem lát az ágens egy mobilfelületből?
@@ -114,5 +161,27 @@ E: Mit nem lát az ágens egy mobilfelületből?
 - a package.json változatait
 = Képernyőkép és ember kell, valódi eszközön.
 
+E: A mobil tesztek egy könyvtárfrissítés után bukni kezdtek, a kód nem változott. Mi az első lépés?
++ megnézni a telepített könyvtár változásnaplóját vagy típusait, változott-e az API
+- a bukó tesztek törlése
+- a könyvtár visszaállítása a legrégebbi változatra
+- az ágens első javaslatának ellenőrzés nélküli elfogadása
+= Elavult API gyanújánál a telepített változat dokumentációja dönt, nem az ágens emlékezete.
+
 I-: Ha az ágens magabiztosan javasol egy API-t, az a telepített változatban is biztosan létezik.
-= A telepített változat típusai és változásnaplója dönt, nem az ágens emlékezete.
+= Az ágens tudása elavulhat; a telepített változat típusai és változásnaplója dönt.
+
+E: Mit érdemes valódi eszközön, ember által ellenőrizni?
++ a pusht, az engedélykérést, az érintési felületek méretét és a felolvasóprogram működését
+- az API-kliens címeinek összeállítását
+- az időpont formázását
+- a service worker döntéseit
+= A tiszta logikát egységteszt, a felület viselkedését komponensteszt ellenőrzi.
+
+T: Mi okozhatja, hogy egy mobil komponensteszt egy könyvtárfrissítés után bukik, pedig a logika jó?
++ a render és az eseményszimuláció aszinkron lett, és await kell eléjük
++ a modul függvényeit a teszt olyan módon helyettesíti, amelyet a modulrendszer nem enged
++ a tesztek között a tároló tartalma átöröklődik
+- hibás az alkalmazás üzleti logikája
+- a TypeScript-fordító nem ismeri a JSX-et
+= Ezek az eszközök változásából fakadnak, nem a logikából.

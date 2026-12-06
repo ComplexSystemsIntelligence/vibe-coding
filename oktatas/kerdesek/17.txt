@@ -40,25 +40,32 @@ E: Hány A (jóváhagyó, elszámoltatható) szerepelhet egy RACI-táblázat egy
 - egy sem, ha van R
 = Ha kettő van, mindkettő a másikra hagyatkozik.
 
-E: Ki hagyja jóvá a rendezvénynaptárban a tervet és az ADR-t (J2)?
+E: Egy kis csapat jellemző RACI-kiosztásában ki hagyja jóvá a tervet és a döntésnaplót (J2)?
 + a vezető fejlesztő
 - a termékgazda
 - az átnéző ágens
 - a fejlesztő, aki a tervet írta
 = R2-es változásnál a biztonsági felelős jóváhagyása is kell.
 
-T: Mi teszi a rendezvénynaptárban a jóváhagyásokat technikailag kikényszeríthetővé?
+T: Mi teszi a jóváhagyásokat technikailag kikényszeríthetővé?
 + az ágvédelem és a kötelező CI a fő ágon
-+ a jóváhagyó neve és a dátum a SPEC fejlécében, pull requestben
++ a jóváhagyó neve és a dátum a specifikáció fejlécében, pull requestben
 + a tesztvédelmi hook, amely rákérdez a teszt gyengítésére
-- a Claude-átnézés megjegyzése a pull requesten
+- a CI-ban futó ágensátnézés megjegyzése a pull requesten
 - a fejlesztők jóindulata
-= A Claude-átnézés tanácsot ad, nem kapu.
+= Az ágensátnézés tanácsot ad, nem kapu.
 
 I+: A commit szerzője felel minden commitolt sorért, akkor is, ha azt az ágens írta.
 = Ha nem tudja elmagyarázni, nem commitolja (J3).
 
 @ sec-felelos-3
+E: Mi a jó szervezeti MI-fejlesztési szabályzat legfontosabb formai jellemzője?
++ rövid, egy oldal: kimondja, mit szabad, mit kell, mit tilos, és ki felel érte
+- teljes körű, minden lehetséges esetet felsoroló kézikönyv
+- jogi szakszöveg, amelyet csak a jogi terület ért
+- ütemterv a bevezetés lépéseivel
+= Csak a rövidet olvassák el és tartják be; a betartását a beállítások és a folyamat támogatják.
+
 E: Mi különbözteti meg a managed (szervezetileg kezelt) beállításokat a projekt .claude/settings.json fájljától?
 + a managed beállításokat semmilyen felhasználói, projekt- vagy parancssori beállítás nem írja felül
 - a managed beállítások csak a CI-ban érvényesek
@@ -74,12 +81,38 @@ T: Mely adatok nem kerülhetnek a szabályzat szerint egy ágenses munkamenetbe?
 - anonimizált mintaadat
 = Személyes adat csak mintaadatként vagy anonimizálva; titok soha.
 
+E: Mit kell a szabályzatban minden szabály mellé odaírni?
++ mi kényszeríti ki (szervezeti beállítás, projektbeállítás, hook, ágvédelem, CI), vagy hogy „csak megállapodás”
+- a szabály szerzőjének nevét
+- a bevezetés határidejét
+- a megsértés pénzbeli büntetését
+= Ami csak megállapodás, azt a képzés és az átnézés tartja életben; így látszik, hol hiányzik technikai támasz.
+
+I+: A Claude Code a munkamenet-átiratokat alapértelmezés szerint napokig titkosítatlanul tárolja a gépen, ezért a beillesztett személyes adat a beszélgetés után is ott marad.
+= A dokumentáció szerint az alapértelmezés 30 nap; a szervezeti beállítás (cleanupPeriodDays) rövidítheti.
+
+@ sec-felelos-4
 E: Mikor válik egy szervezet az MI-rendelet szerint szolgáltatóvá?
 + ha MI-rendszert fejleszt vagy fejlesztet, és a saját nevén forgalomba hozza vagy üzembe helyezi
 - ha a fejlesztői munkához kódoló ágenst használ
 - ha a fejlesztett szoftver adatbázist használ
 - ha a munkatársai MI-képzésen vesznek részt
 = A kódoló ágens használója alkalmazó; szolgáltató például az, aki saját csevegőt épít az alkalmazásába.
+
+E: Melyik GDPR-cikk írja elő a beépített és alapértelmezett adatvédelmet?
++ 25. cikk
+- 5. cikk
+- 32. cikk
+- 33. cikk
+= Az 5. cikk az alapelveket, a 32. a biztonságot, a 33. az incidens bejelentését szabályozza.
+
+T: Melyik állítás igaz az OWASP két kockázati listájára?
++ a nyelvi modelles alkalmazások 2025-ös listáján első a promptinjektálás
++ az ágensalapú alkalmazásokra külön lista szól, a 2026-os évre
++ a listák a fenyegetésmodellezés kiindulópontjai
+- a listák kötelező jogszabályi előírások az EU-ban
+- a kódoló ágensre egyik lista sem vonatkozik
+= A kódoló ágens maga is ágensalapú alkalmazás, ezért az ágenslista közvetlenül alkalmazható rá.
 
 E: Mikortól alkalmazandók a III. melléklet szerinti nagy kockázatú rendszerekre vonatkozó követelmények a 2026/1744 rendelettel módosított szöveg szerint?
 + 2027. december 2-ától
@@ -91,14 +124,28 @@ E: Mikortól alkalmazandók a III. melléklet szerinti nagy kockázatú rendszer
 I+: Az MI-jártasságra vonatkozó 4. cikk a szolgáltatókat és az alkalmazókat is kötelezi, de meghatározott jártassági szintet nem ír elő.
 = A módosított szöveg a jártasság támogatására irányuló intézkedéseket kéri.
 
-E: Melyik GDPR-cikk írja elő a beépített és alapértelmezett adatvédelmet?
-+ 25. cikk
-- 5. cikk
-- 32. cikk
-- 33. cikk
-= Az 5. cikk az alapelveket, a 32. a biztonságot, a 33. az incidens bejelentését szabályozza.
+E: Mire való a NIST SSDF (SP 800-218)?
++ a biztonságos szoftverfejlesztés magas szintű gyakorlatait adja, amelyek bármely életciklusba beépíthetők
+- az MI-rendszerek kockázati besorolását írja elő az EU-ban
+- a nyelvi modellek promptjainak formátumát szabványosítja
+- a személyes adatok kezelésének jogalapjait sorolja fel
+= A gyakorlatok négy csoportja: a szervezet felkészítése, a szoftver védelme, jól védett szoftver előállítása, válasz a sebezhetőségekre.
 
-@ sec-felelos-4
+E: Mit ad az ISO/IEC 42001:2023?
++ az MI-irányítási rendszer követelményeit bármely MI-t nyújtó vagy használó szervezet számára
+- a kódoló ágensek engedélyezési módjainak leírását
+- a nyelvi modellek kockázati toplistáját
+- a DORA-mérőszámok számítási módját
+= A szabályzat, a szerepek és a mérés egy ilyen irányítási rendszer elemeiként is működtethetők.
+
+E: Mi a „halálos hármas” egy ágensnél?
++ privát adathoz fér hozzá, nem megbízható tartalmat olvas, és kifelé is tud kommunikálni
+- három egymást követő hibás teszt
+- három párhuzamosan futó alágens
+- a modell, a prompt és a kontextus együttese
+= Ha mindhárom adott, egy injektált utasítás adatot szivárogtathat ki; egy munkamenet se kapja meg egyszerre mindhármat.
+
+@ sec-felelos-5
 T: Melyek a DORA szállítási teljesítményt leíró mérőszámai?
 + változtatás átfutási ideje
 + telepítési gyakoriság
@@ -122,10 +169,17 @@ E: Hány SPACE-dimenzió együttes mérését ajánlják a keretrendszer szerző
 - csak az aktivitást
 = Az aktivitási mérőszámok önmagukban soha nem használhatók.
 
+E: Egy vezető a fejlesztők havi rangsorát a commitolt kódsorok száma alapján akarja elkészíteni. Mi a gond?
++ a kódsorok száma az ágenssel szinte korlátlanul nő, nem mutatja a munka értékét, célként látszatmunkát jutalmaz
+- semmi, a kódsor a termelékenység legjobb mérőszáma
+- csak az, hogy a tesztkódot is beleszámolják
+- csak az, hogy havonta túl ritka
+= Egyéni rangsort semmilyen mérőszámból nem készítünk; a DORA öt mérőszáma együtt, csapatszinten, minőségi és elégedettségi mutatókkal.
+
 I-: A generált kód aránya jó célmutató az ágenses fejlesztés hasznának mérésére.
 = A használatot mutatja, nem a hasznot; célként Goodhart törvényének esik áldozatul.
 
-@ sec-felelos-5
+@ sec-felelos-6
 E: Mi határozza meg leginkább a Claude Code tokenhasználatát?
 + a kontextus mérete, mert minden kérés a teljes addigi beszélgetést elküldi
 - a gépelt prompt hossza egyedül
@@ -140,3 +194,17 @@ T: Melyik szokás csökkenti a költséget a minőség romlása nélkül?
 - a tesztfuttatások elhagyása
 - az átnézés kihagyása
 = A tesztek és az átnézés elhagyása a minőség rovására spórol.
+
+E: Miért nem szabad a tokenfogyasztásból egyéni teljesítménymutatót csinálni?
++ mert a fejlesztők vagy az ellenőrzésen spórolnak, vagy látszatmunkával növelik a használatot
+- mert a token nem mérhető
+- mert a token mindig ugyanannyiba kerül
+- mert a költség csak szervezeti szinten látszik
+= A költség jelzés, nem mérce: fajlagosan érdemes nézni, és egy hirtelen ugrásnál okot keresünk, nem bűnöst.
+
+E: Mi a legnagyobb szakmai kockázata az ágenses fejlesztésnek a csapat tudására nézve, és mi az ellenszere?
++ a fejlesztő nem érti a beolvasztott kódot; ellenszere a kis lépés, a szerző felelőssége és a „miért így?” kérdés az átnézésen
+- a modell elfelejti a projektet; ellenszere a hosszabb CLAUDE.md
+- túl sok teszt születik; ellenszere a tesztek ritkítása
+- a költség nő; ellenszere a legkisebb modell
+= Kezdőknél ehhez jön a mentorált használat és időnként egy-egy feladat MI nélkül.

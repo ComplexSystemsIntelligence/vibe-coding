@@ -186,13 +186,19 @@ def fo(argv=None):
         kesz = stem in cfg.get("kesz_diasorok", [])
         dl = f'<a href="diasorok/{stem}.pptx">PPTX</a> · <a href="diasorok/{stem}.pdf">PDF</a>' if kesz else 'diasor: készül'
         tt = f'<a href="{teszt[0]}">teszt ({teszt[1]} kérdés)</a>' if teszt else "–"
+        if (gy / "oktatas" / "modulok" / f"{n:02d}.yml").exists():
+            tt += f' · <a href="oravazlat/{n:02d}.html">óravázlat</a>'
         tabla.append(f'<tr><td class="sz">{n}.</td><td>{html.escape(cimsz)}</td><td>{dl}<br>{tt}</td></tr>')
-    torzs = (f"""<main><section><h2>Órai diasorok és önellenőrző tesztek</h2>
+    torzs = (f"""<main><section><h2>Órai diasorok, óravázlatok és önellenőrző tesztek</h2>
 <p>A <a href="{html.escape(cfg['web'])}">{html.escape(cfg['konyvcim'])}</a> című nyílt tankönyv minden fejezetéhez órai diasor és önellenőrző teszt tartozik; a még kidolgozás alatt álló fejezetek anyagai folyamatosan készülnek el.</p>
 <p><strong>Diasorok.</strong> Szerkeszthető PowerPoint-fájlok a Pannon Egyetem arculatában: nyitóhelyzet, tanulási eredmények, az óra menete,
 a tankönyv ábrái, natív (szerkeszthető) képletek, fogalmak, példák, buktatók, interaktív kísérletek QR-kóddal, szakaszonkénti ellenőrző kérdések,
 összefoglalás és önellenőrző kérdések. Az <em>előadói jegyzetek</em> a tankönyv megfelelő szövegrészét, tanítási javaslatokat és a kérdések
 megoldását tartalmazzák. A PDF-változat a diák képe, a jegyzetek nélkül.</p>
+<p><strong>Óravázlatok.</strong> Minden modulhoz nyilvános óravázlat tartozik önálló és vezetett tanuláshoz: a modul egységei
+(magyarázat, ellenőrző kérdések, gyakorlati feladat), élő bemutató, tipikus elakadások, változatok jelenléti, online és fordított osztálytermes
+órához, valamint a tanulási eredmények lefedettsége. Időkeretet nem adunk meg: a tempót a csoport határozza meg.
+A <a href="oravazlat/00.html">0. modul</a> a gép előkészítése, a <a href="oravazlat/18.html">18.</a> a vizsgaprojekt.</p>
 <p><strong>Tesztek.</strong> Fejezetenként egy kérdésbank; minden indításkor tizenkét kérdés kerül sorsolásra, a fejezet szakaszait arányosan lefedve.
 Minden válasz után magyarázat és a tankönyv megfelelő szakaszára mutató hivatkozás jelenik meg. Az eredmény csak a böngészőben tárolódik.</p>
 </section>
@@ -200,7 +206,7 @@ Minden válasz után magyarázat és a tankönyv megfelelő szakaszára mutató 
 {''.join(tabla)}
 </tbody></table></section></main>
 <footer>{html.escape(cfg['konyvcim'])} – {html.escape(cfg['szerzo'])}, Pannon Egyetem · A diasorok a tankönyvvel azonos licenc alatt használhatók.</footer>""")
-    (gy / "oktatas" / "index.html").write_text(oldal(f"{cfg['konyvcim']} – órai anyagok", "Diasorok és önellenőrző tesztek", torzs, logo), encoding="utf-8")
+    (gy / "oktatas" / "index.html").write_text(oldal(f"{cfg['konyvcim']} – órai anyagok", "Diasorok, óravázlatok és önellenőrző tesztek", torzs, logo), encoding="utf-8")
     for h in hibak:
         print("HIBA:", h, file=sys.stderr)
     print(f"tesztek: {sum(1 for s in sorok if s[4])} / {len(sorok)} fejezet, {sum(s[4][1] for s in sorok if s[4])} kérdés")

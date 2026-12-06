@@ -1,6 +1,13 @@
 # 5. Verziókezelés és együttműködés gittel
 
 @ sec-git-1
+E: Mire való elsősorban a verziókezelés egy közösen fejlesztett projektben?
++ minden változás visszakereshető, megindokolt és visszavonható lépésként rögzül, és látszik, ki mit változtatott
+- a program gyorsabban fut tőle
+- kiváltja az automatikus teszteket
+- megakadályozza, hogy hibás kód készüljön
+= A verziókezelés nem előzi meg a hibát, de megmutatja, mi változott, és lehetővé teszi a visszalépést.
+
 E: Mit tárol a git egy commitban?
 + a projekt teljes állapotának pillanatképét (egy gyökér-tree-t), a szülő commitokat, a szerzőt, az időt és az üzenetet
 - csak az előző commithoz képesti változásokat
@@ -34,6 +41,13 @@ T: Melyik állítás igaz a git három munkaterületére?
 = Munkakönyvtár, index, HEAD: a reset is ebben a sorrendben írja felül őket, visszafelé.
 
 @ sec-git-2
+E: Mire jó egy külön ág?
++ arra, hogy egy változtatás a közös változat zavarása nélkül készüljön el, és csak átnézés után kerüljön vissza
+- arra, hogy a projekt egy régi változatát véglegesen elmentsük kiadásként
+- arra, hogy a fájlokat tömörítve tároljuk
+- arra, hogy a távoli tárolóhoz ne kelljen hozzáférés
+= Az állandó név egy állapotra a címke; az ág mozgó mutató, amely a munkával együtt halad.
+
 E: Mikor végez a git gyors előretolást (fast-forward) összefésüléskor?
 + ha a cél ág az elágazás óta nem mozdult, így csak a mutatót kell előrevinni
 - ha az ágak között nincs ütközés
@@ -49,7 +63,7 @@ E: Mi a Pro Git aranyszabálya az átbázisolásról?
 = Az átbázisolás új commitokat hoz létre; ami már megosztott, azt nem írjuk át.
 
 I-: Ha a git ütközés nélkül fésül össze két ágat, az eredmény biztosan helyes.
-= A git sorokat fésül, nem jelentést: például két azonos sorszámú migráció ütközés nélkül összefésülhető, mégis hibás. Ezt a teszt és a CI fogja meg.
+= A git sorokat fésül, nem jelentést: például két azonos sorszámú adatbázis-módosító lépés (migráció) ütközés nélkül összefésülhető, mégis hibás. Ezt a teszt és a CI fogja meg.
 
 E: Mit kell tenni egy ütközés feloldása után a fájllal, hogy a git feloldottnak tekintse?
 + eltávolítani a jelölőket, és git add-dal az indexbe venni
@@ -67,6 +81,20 @@ T: Melyek a trunk-alapú fejlesztés DORA által leírt gyakorlatai?
 = A DORA szerint ezekkel a gyakorlatokkal magasabb a szállítási és üzemeltetési teljesítmény.
 
 @ sec-git-3
+E: Mi a pull request?
++ kérés arra, hogy egy ág változását átnézzék és összefésüljék a cél ágba
+- a távoli tároló letöltése a saját gépre
+- egy commit visszavonása
+- a git beállításainak exportja
+= Ahogy az ágra újabb commitok kerülnek, a pull request magától frissül; a könyv keretmodelljében a J4 tárgya.
+
+E: Hol érvényesülnek a védett ág szabályai?
++ a kiszolgálón (például a GitHubon), minden feltöltésre, bárki küldi
+- csak a fejlesztő gépén, a helyi git-beállításokban
+- csak az ágens munkameneteiben
+- csak a pull request leírásában, ajánlásként
+= Ezért erősebb a projektszabályban leírt kérésnél és a helyi tiltásnál.
+
 E: Mit tilt a GitHub alapból egy védett ágon?
 + a kényszerített feltöltést és az ág törlését
 - a pull requestek megnyitását
@@ -86,12 +114,19 @@ E: Mi történik squash összefésüléskor?
 - az ág commitjai változatlanul megmaradnak, és egy összefésülő commit köti őket a fő ághoz
 - a commitok egyenként újrajátszódnak összefésülő commit nélkül
 - az ág törlődik, a változások nem kerülnek át
-= A rendezvénynaptár összefésülő commitot használ, hogy a kis lépések megmaradjanak.
+= Ha a kis lépések az átnézésnél és a hibakeresésnél hasznosak, az összefésülő commit a jobb választás.
 
 I+: A CODEOWNERS fájlban megnevezett felelősöket a GitHub automatikusan felkéri átnézésre, ha egy pull request az általuk gondozott útvonalat módosítja.
 = A védett ág ezen felül meg is követelheti a jóváhagyásukat.
 
 @ sec-git-4
+E: Miért különösen fontos ágenssel a kis, atomikus commit?
++ mert az ágens egyetlen kérésre is nagy, sok témát érintő változást készít, a kis commit pedig átnézhető és egyenként visszavonható
+- mert a git nem tud nagy commitot tárolni
+- mert a kis commit gyorsabban fut
+- mert az ágens csak kis commitot tud készíteni
+= A commit szerzője (J3) a változást érti és meg tudja indokolni; ez kis lépésekben lehetséges.
+
 E: Melyik commitfejléc jelöl a Conventional Commits 1.0.0 szerint nem visszafelé kompatibilis változást?
 + feat(karbantartas)!: közös karbantartás, jóváhagyás nélkül
 - feat(karbantartas): közös karbantartás, jóváhagyás nélkül
@@ -111,7 +146,7 @@ E: Hová hozza létre a claude --worktree feature-auth parancs a munkakönyvtár
 - a felhasználó saját mappájába, a main ágon
 - egy ideiglenes mappába, ág nélkül
 - a tároló mellé, egy feature-auth nevű meglévő ágon
-= A mintaprojekt .gitignore-ja ezért tartalmazza a .claude/worktrees/ sort.
+= Érdemes a .claude/worktrees/ sort a .gitignore-ba írni, hogy ezek a mappák ne jelenjenek meg követetlen fájlként.
 
 T: Mit kell tudni egy Claude Code által létrehozott worktree-ről?
 + friss másolat, ezért a függőségeket benne is telepíteni kell
@@ -125,6 +160,13 @@ I+: A Claude Code GitHub Action @claude említésre egy pull requestben vagy hib
 = Robotot csak külön engedéllyel enged, hogy ne alakuljon ki önmagát indító kör.
 
 @ sec-git-5
+E: Mi az első kérdés, mielőtt egy hibás állapotot visszacsinálnánk?
++ fel van-e már töltve, vagyis láthatták-e mások
+- melyik ágens okozta
+- hány fájlt érint
+- mennyi ideje készült
+= Ami megosztott, azt új committal ellensúlyozzuk (revert); ami csak nálunk van, átrendezhetjük.
+
 E: Hogyan vonjunk vissza egy már feltöltött, hibás commitot?
 + git revert, mert új commitot ír, és nem írja át a megosztott előzményt
 - git reset --hard, majd git push --force

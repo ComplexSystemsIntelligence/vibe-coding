@@ -303,7 +303,7 @@ class Konyv:
         self.gyoker = gyoker
         self.konyvdir = gyoker / cfg["konyv_mappa"]
         fej, fug = quarto_fejezetek(self.konyvdir / "_quarto.yml")
-        self.fejezetfajlok = [(f, r) for f, r in fej if not f.endswith(("index.qmd", "irodalom.qmd", "references.qmd"))]
+        self.fejezetfajlok = [(f, r) for f, r in fej if not f.endswith(("index.qmd", "irodalom.qmd", "references.qmd", "zarszo.qmd"))]
         self.fuggelekfajlok = [f for f, _ in fug]
         self.cites = bib_cimkek(gyoker / cfg["bib"])
         self.refs = {}; self.refs_fej = {}

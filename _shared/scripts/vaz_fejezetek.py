@@ -16,7 +16,7 @@ U = "Útmutató v2.1"                  # Claude Code-dal támogatott szoftverfej
 D = "1. alkalom diasora (v9)"
 
 F = [
- dict(n=1, f="01-vibe-coding", id="sec-vibe", cim="Vibe codingtól a fegyelmezett fejlesztésig",
+ dict(n=1, f="01-vibe-coding", id="sec-vibe", cim="Mi a vibe coding, és mikor nem elég?",
   nyito="Egy kutató egy délután alatt elkészíti a mérési adatai feldolgozó webes felületét, anélkül hogy egyetlen sort elolvasna a kódból. Működik. Három hónappal később egy kolléga ugyanezt a felületet szeretné bővíteni, és kiderül, hogy senki nem tudja, hogyan épül fel. Ez a fejezet arról szól, mikor jó választás a vibe coding, mikor nem, és hogyan lehet átlépni belőle a fegyelmezett, ellenőrizhető munkába.",
   cel=["meghatározni a vibe coding, az ágenssel támogatott fejlesztés és a specifikáció-vezérelt fejlesztés fogalmát és egymáshoz való viszonyát;",
        "értelmezni a független kutatások (kontrollált kísérletek, DORA-jelentések) eredményeit az MI-eszközök termelékenységi hatásáról;",

@@ -4,7 +4,7 @@
 -- valamint minden más webhelyre mutató hivatkozás target="_blank" rel="noopener"
 -- attribútumot kap, így az olvasó kipróbálhatja a kódot, és közben az eredeti lapon
 -- tovább olvashatja a könyvet. A könyvön belüli és a sorozat többi kötetére mutató
--- hivatkozások ugyanazon a lapon maradnak. Csak HTML-kimenetre hat.
+-- hivatkozások ugyanazon a lapon maradnak; kivétel a könyv két kötete közötti hivatkozás. Csak HTML-kimenetre hat.
 
 local SOROZAT = "complexsystemsintelligence.github.io"
 
@@ -25,6 +25,9 @@ local function uj_lapon(href)
     if kis:find(minta) then return true end
   end
   local gazda = kis:match("^https?://([^/?#]+)")
+  -- a könyv két kötete (kézikönyv és gyakorlati útmutató) közötti abszolút hivatkozások
+  -- új lapon nyílnak, hogy az olvasó a két kötetet egymás mellett használhassa
+  if gazda == SOROZAT and kis:find("/vibe%-coding/") then return true end
   return gazda ~= nil and gazda ~= SOROZAT
 end
 

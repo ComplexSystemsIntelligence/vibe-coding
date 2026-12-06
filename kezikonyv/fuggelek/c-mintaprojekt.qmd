@@ -1,74 +1,125 @@
 # A mintaprojekt: rendezvénynaptár {#sec-mintaprojekt}
 
-A könyv minden modulja ugyanazt az alkalmazást fejleszti tovább. Ez a függelék a kiinduló elképzelést, a technológiai alapokat és a modulonkénti fejlődését írja le. A részletes követelményeket nem itt rögzítjük: azok a [-@sec-specifikacio]. fejezetben, interjúval születnek meg, és a mintaprojekt tárolójában, verziókezelve élnek.
+A könyv minden fejezete ugyanazt az alkalmazást fejleszti tovább. Ez a függelék összefoglalja, honnan indult a rendezvénynaptár, mi lett belőle a könyv végére, milyen technológiákra épül, és hogyan követhető a fejlődése a tároló címkéin. A részletes követelmények nem itt élnek, hanem a tároló `specs/` mappájában, verziókezelve; a döntések indoklását a `docs/adr/` mappa döntésnaplói rögzítik.
+
+A tároló: <https://github.com/ComplexSystemsIntelligence/rendezvenynaptar>. A projekt saját leírása (`docs/mintaprojekt.md`) és a `README.md` az indítás lépéseit is tartalmazza; a gép előkészítését a gyakorlati útmutató 0. gyakorlata írja le.
 
 ## A kiinduló elképzelés
 
 Egy egyetem több szervezeti egysége rendszeresen szervez rendezvényt. A cél egy közös rendezvénynaptár, amely
 
-- **közös szerkesztést** tesz lehetővé: több szervezeti egység több szerepkörű munkatársa dolgozik benne, és mindenki csak a saját jogosultsága szerinti rendezvényeket látja és módosítja;
-- **rendezvényenként rögzíti, mi kell hozzá:** helyszín, technika, ellátás, szervezési feladatok, és mindegyikhez felelős és határidő;
-- **kezeli a médiamegjelenést:** a szervező fotós-, videós-, sajtóközlemény- és közösségimédia-igényt rögzíthet, amelyet a kommunikációs munkatársak fogadnak be;
-- **jóváhagyási menetet** követ: a rendezvény csak az arra jogosult jóváhagyó döntése után válik nyilvánossá;
-- **megjelenik a honlapon és mobilon:** beágyazható naptár, nyilvános API, iCal-előfizetés, progresszív webalkalmazás és egyszerű natív alkalmazás.
+- **közös szerkesztést** tesz lehetővé: több szervezeti egység munkatársai dolgoznak benne;
+- **rendezvényenként rögzíti, mi kell hozzá:** helyszín, technika, ellátás, szervezési teendők, és mindegyikhez felelős és határidő;
+- **kezeli a médiamegjelenést:** fotós-, videós-, sajtóközlemény- és közösségimédia-igény rögzíthető, amelyet a kommunikációs munkatársak fogadnak be;
+- **megjelenik a honlapon és mobilon:** nyilvános API, beágyazható naptár, iCal-előfizetés, telepíthető webalkalmazás és egyszerű natív alkalmazás.
+
+Az első specifikáció (SPEC 001) még jóváhagyási menetet írt elő: a rendezvény csak a szervezeti egység jóváhagyójának döntése után vált nyilvánossá. A megvalósítás után a termékgazda úgy döntött, hogy a naptárat **közösen tartják karban**: bármely bejelentkezett munkatárs felvehet, szerkeszthet és közzétehet bármely rendezvényt, jóváhagyás nélkül, minden módosítás naplózásával. Ez a változáskérés (SPEC 003, ADR-0006) a könyv egyik legtanulságosabb esete, mert mindhárom rétegen átfutott: a backlogon, a specifikáción és a szállításon ([-@sec-modszertanok-5]. és [-@sec-middleware-valtozas]. szakasz).
 
 ## Szerepkörök
 
+A közös karbantartás óta a szerkesztéshez nem kell szerepkör; a szerepkör csak a kommunikációs feladatlistát és a szerepkörök kiosztását dönti el.
+
 | Szerepkör | Fő feladat |
 |:--|:--|
-| Látogató | a nyilvános naptár böngészése honlapon és mobilon, feliratkozás |
-| Munkatárs | az egyetemi belső rendezvények megtekintése bejelentkezés után |
-| Szervező | rendezvény rögzítése, igények és felelősök megadása, beküldés jóváhagyásra |
-| Jóváhagyó | a saját egysége rendezvényeinek jóváhagyása vagy visszaküldése |
-| Kommunikációs munkatárs | a médiaigények befogadása, ütemezése és lezárása |
-| Egységgazda | a szervezeti egység szerepköreinek és beállításainak kezelése |
-| Rendszergazda | szervezeti egységek, integrációk és rendszerbeállítások |
+| Látogató (bejelentkezés nélkül) | a nyilvános naptár böngészése honlapon és mobilon, szűrés egységre, témára és campusra, iCal-előfizetés, követés push-értesítéssel |
+| Munkatárs (bármely bejelentkezett) | rendezvény felvétele, szerkesztése, közzététele és lemondása; teendők, felelősök, médiaigények és háttérdokumentumok rögzítése |
+| Szervező | az egységtagságot jelöli; a szerkesztésnek nem feltétele |
+| Kommunikációs munkatárs | a médiaigények befogadása és lezárása a kommunikációs feladatlistán |
+| Egységgazda | a szervezeti egység szerepköreinek kiosztása |
+
+: A szerepkörök a mintaprojekt mai állapotában (SPEC 003). A korábbi *jóváhagyó* szerepkör megszűnt. {#tbl-mintaprojekt-szerepek}
+
+## A specifikációk
+
+| Specifikáció | Tárgya | Kockázati osztály | Fejezet |
+|:--|:--|:--|:--|
+| SPEC 001 | rendezvények rögzítése és közzététele (eredetileg jóváhagyással; részben felváltva) | R2 | 6–9. |
+| SPEC 002 | integrációk: értesítés, emlékeztető, iCal, beágyazható naptár, MCP-szerver, egyetemi bejelentkezés | R2 | 10. |
+| SPEC 003 | változáskérés: közös karbantartás, témák és campusok, háttérdokumentumok | R2 | 10. |
+| SPEC 004 | élesítés és üzemeltetés | R2 | 15. |
+| SPEC 005 | mobil: telepíthető webalkalmazás, Expo-alkalmazás, push-értesítés | R2 | 11. |
+| SPEC 006 | minőségi és biztonsági kontrollok | R2 | 13. |
+
+: A mintaprojekt specifikációi (`specs/`). Mind kritikus osztályú: szerepkört, személyes adatot, hitelesítést vagy nyilvános végpontot érintenek. {#tbl-mintaprojekt-specek}
 
 ## Technológiai alapok
 
-| Réteg | Választás | Indoklás röviden |
+| Réteg | Választás | Döntésnapló |
 |:--|:--|:--|
-| Backend | Python 3.12+, FastAPI, SQLAlchemy 2, Alembic | kutatói közegben ismerős nyelv; típusos, automatikus OpenAPI |
-| Adatbázis | PostgreSQL | tranzakciók, egyidejűség, felhőben felügyelt szolgáltatásként is elérhető |
-| Frontend | React, TypeScript, Vite, TanStack Query | elterjedt, jól tesztelhető; típusos kliens az OpenAPI-ból |
-| Mobil | PWA, majd React Native és Expo | a webes kód és típusok újrahasznosítása |
-| Hitelesítés | OpenID Connect (egyetemi SSO), fejlesztéshez helyi azonosító | szabványos, szerepkörök a saját adatbázisban |
-| Tesztelés | pytest, Vitest, Testing Library, Playwright | mindhárom tesztszint lefedése |
-| Szállítás | Docker, GitHub Actions, PaaS (pl. Render, Fly.io, Azure Container Apps) | ingyenes szinten is kipróbálható, egyszerű élesítés |
+| Backend | Python 3.12+, FastAPI, SQLAlchemy 2, Alembic; moduláris monolit | ADR-0001 |
+| Adatbázis | PostgreSQL | ADR-0002 |
+| Hitelesítés | OpenID Connect (egyetemi bejelentkezés), fejlesztéshez helyi azonosítási mód; szerepkörök a saját adatbázisban | ADR-0003 |
+| API | szerződés előbb: `docs/api/openapi.yaml`, hibák RFC 9457 szerint | ADR-0004 |
+| Háttérmunka | kimenő sor és munkás az értesítésekhez és emlékeztetőkhöz | ADR-0005 |
+| Frontend | React, TypeScript, Vite, React Router; típusok a szerződésből | – |
+| Mobil | telepíthető webalkalmazás a webes felületből; Expo-alkalmazás a nyilvános API-ra, push az Expo szolgáltatásán át | ADR-0009 |
+| Tesztelés | pytest, Hypothesis, mutmut; Vitest, Testing Library, MSW; Playwright | – |
+| CI/CD | GitHub Actions, konténerképek, emberi kiadás | ADR-0007 |
+| Üzemeltetés | egy virtuális gép Docker Compose-zal, automatikus TLS, napi mentés; helyben Prometheus a riasztási szabályokkal | ADR-0008 |
+| Biztonság | rétegzett kontrollok: hookok, titokkeresés, statikus elemzés, függőségvizsgálat, szoftverjegyzék | ADR-0010 |
 
-A választásokat a [-@sec-architektura]. fejezet architekturális döntésnaplói (ADR) indokolják részletesen; a döntések ott, a csapat és a feladat ismeretében, felülvizsgálhatók.
+: A mintaprojekt technológiái és a döntésnaplók {#tbl-mintaprojekt-technologia}
 
-## A projekt fejlődése modulonként
+A választásokat a döntésnaplók indokolják; a csapat és a feladat ismeretében ott felülvizsgálhatók. Az ADR-0006 nem technológiai, hanem termékdöntés (a jóváhagyási munkafolyamat kivezetése), ezért nem szerepel a táblázatban.
 
-| Modul | Címke | Amit a mintaprojekt kap |
+## A projekt fejlődése a címkéken
+
+Minden gyakorlat kiinduló állapotát az `mNN-start`, a mintamegoldást az `mNN-kesz` címke jelöli; a kettő különbsége (`git diff m08-start m08-kesz`) megmutatja, mit tett hozzá a gyakorlat. A fő ág (`main`) a legfrissebb, teljes állapot. A címkék oktatási állapotokat jelölnek, nem kiadásokat: a kiadások `vX.Y.Z` címkéi ettől függetlenek ([-@sec-cicd-5]. szakasz).
+
+| Gyakorlat | Címkék | Amit a mintaprojekt kap |
 |:--|:--|:--|
-| 3. Környezet | `m03-kesz` | indító tároló, dev container, CLAUDE.md, jogosultsági beállítások |
-| 4. Módszertanok | `m04-kesz` | történettérkép, backlog, Kanban-tábla, Definition of Done |
-| 5. Git | `m05-kesz` | ágkezelési szabály, PR- és issue-sablonok, védett fő ág |
-| 6. Specifikáció | `m06-kesz` | SPEC 001: rendezvények rögzítése, jóváhagyása és közzététele |
-| 7. Architektúra | `m07-kesz` | C4-diagramok, OpenAPI-szerződés, ER-modell, ADR-ek, PLAN.md |
-| 8. Backend | `m08-kesz` | API, adatbázis, migrációk, szerepkörök, jóváhagyási menet, szerződésteszt |
-| 9. Frontend | `m09-kesz` | nyilvános naptár, rendezvény-űrlap, jóváhagyói nézet |
-| 10. Middleware | `m10-kesz` | értesítések, emlékeztetők, iCal, beágyazható widget, MCP-szerver |
-| 11. Mobil | `m11-kesz` | PWA és Expo-alkalmazás push értesítéssel |
-| 12–13. Minőség | `m13-kesz` | tesztkészlet, minőségi kapuk, biztonsági átnézés |
-| 14–15. Szállítás | `m15-kesz` | CI/CD, konténerek, élesítés PaaS-en, megfigyelhetőség |
-| 16–17. Csapat | `m17-kesz` | saját skillek és plugin, szabályzat, mérési terv |
+| 2. | `m02-start`, `m02-kesz` | a csapat promptkönyvtára (`docs/promptkonyvtar.md`) |
+| 3. | `m03-start`, `m03-kesz` | fejlesztői konténer, PostgreSQL (Compose), közös Claude Code-beállítások |
+| 4. | `m04-start`, `m04-kesz` | történettérkép, backlog, Kanban-tábla, indíthatóság és készültség |
+| 5. | `m05-start`, `m05-kesz` | ágkezelési szabályok, pull request- és hibajegy-sablon |
+| 6. | `m06-start`, `m06-kesz` | indító tároló, majd SPEC 001 |
+| 7. | `m07-start`, `m07-kesz` | architektúra (C4), ADR-0001…0004, OpenAPI-szerződés, PLAN és TASKS |
+| 8. | `m08-start`, `m08-kesz` | backend a SPEC 001-hez: API, adatbázis, szerepkörök |
+| 9. | `m09-start`, `m09-kesz` | webes felület |
+| 10. | `m10-start`, `m10-kesz`, `m10-dontesek`, `m10-kozos-karbantartas` | integrációk (SPEC 002) és a nyitott kérdések döntései; a közös karbantartás változáskérése (SPEC 003, ADR-0006) |
+| 11. | `m11-start`, `m11-kesz` | mobil (SPEC 005): telepíthető webalkalmazás, Expo-alkalmazás, push |
+| 12. | `m12-start`, `m12-kesz` | tesztkészlet, követelmény–teszt tábla, tesztvédelem |
+| 13. | `m13-start`, `m13-kesz` | kódminőség és biztonság (SPEC 006) |
+| 14. | `m14-start`, `m14-kesz` | CI/CD: munkafolyamatok, konténerképek, kiadás |
+| 15. | `m15-start`, `m15-kesz`, `m15-dontesek` | élesítés és üzemeltetés (SPEC 004); a nyitott kérdések döntései |
+| 16. | `m16-start`, `m16-kesz` | saját skill, alágens, útvonalhoz kötött szabály, jóváhagyási hook |
+| 17. | `m17-start`, `m17-kesz` | MI-használati szabályzat, mérési terv, RACI |
+
+: A mintaprojekt címkéi gyakorlatonként {#tbl-mintaprojekt-cimkek}
 
 ## A tároló szerkezete
 
 ```text
 rendezvenynaptar/
-├── CLAUDE.md                 projektszabályok (rövid)
-├── .claude/settings.json     jogosultságok, hookok
+├── CLAUDE.md                    projektszabályok (rövid)
+├── .claude/
+│   ├── settings.json            engedélyek, tiltó szabályok, hookok, plugin
+│   ├── hooks/                   tesztvédelem, titokvédelem, jóváhagyás, „kész”-ellenőrzés
+│   ├── rules/                   útvonalhoz kötött szabályok (mobil)
+│   ├── skills/                  projektskill (spec-ellenorzes)
+│   └── agents/                  alágens (biztonsagi-atnezo)
+├── .mcp.json                    MCP-szerverek bekötése
+├── .devcontainer/               fejlesztői konténer
+├── .github/
+│   ├── workflows/               ellenőrzés, kiadás, CodeQL, függőségek, mutáció, éles ellenőrzés, átnézés
+│   ├── ISSUE_TEMPLATE/          új funkció, hibabejelentés
+│   └── pull_request_template.md
 ├── docs/
-│   ├── alapelvek.md          nem alku tárgyát képező döntések
-│   ├── architektura.md       C4-diagramok, rétegek
-│   ├── adr/                  architekturális döntésnapló
-│   └── templates/            SPEC, PLAN, TASKS, ADR sablon
-├── specs/001-rendezvenyek/   SPEC.md, PLAN.md, TASKS.md
-├── api/                      FastAPI backend
-├── web/                      React + TypeScript frontend
-├── mobile/                   Expo-alkalmazás
-└── .github/workflows/        CI/CD
+│   ├── mintaprojekt.md          a projekt leírása
+│   ├── alapelvek.md             nem alku tárgyát képező döntések
+│   ├── architektura.md          C4-diagramok, rétegek
+│   ├── api/openapi.yaml         az API-szerződés
+│   ├── adr/                     döntésnaplók (ADR-0001…0010)
+│   ├── templates/               SPEC, PLAN, TASKS, ADR, PR, incidens
+│   ├── tortenetterkep.md, backlog.md, kanban-tabla.md, definition-of-done.md
+│   ├── agkezeles.md, tesztstrategia.md, biztonsag.md, kiadas.md, uzemeltetes.md
+│   └── mi-szabalyzat.md, meresi-terv.md, promptkonyvtar.md
+├── specs/                       001–006: SPEC.md (az 001-nél PLAN.md, TASKS.md is)
+├── api/                         FastAPI backend, Alembic-migrációk, tesztek
+├── web/                         React + TypeScript felület, Playwright-tesztek
+├── mobile/                      Expo-alkalmazás
+├── uzemeltetes/                 Prometheus-beállítás és riasztási szabályok
+├── compose.yaml                 helyi futtatás (adatbázis, levélfogó, megfigyelés)
+├── compose.eles.yaml            éles futtatás egy virtuális gépen
+└── Makefile                     a projekt parancsai
 ```

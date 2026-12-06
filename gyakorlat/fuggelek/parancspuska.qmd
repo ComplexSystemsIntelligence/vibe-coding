@@ -1,0 +1,252 @@
+# Parancs- és fájlpuska {#sec-parancspuska}
+
+Ez a függelék gyors referencia: a Claude Code / parancsai témakörönként, a Claude Code fájljainak helye („mi hol él”), a mintaprojekt `make` parancsai és a leggyakoribb git-parancsok. A fogalmakat a kézikönyv 3. fejezete (Claude Code, beállítások, fejlesztői konténer) és 5. fejezete (git) vezeti be.
+
+## A / parancsok {#sec-parancspuska-perjel}
+
+**Hogyan működnek?** A parancsot csak az üzenet **elején** ismeri fel a Claude Code; az utána írt szöveg az argumentuma (például `/plan javítsd a bejelentkezési hibát`). A `/` beírása után a lista betűnként szűrhető. Ha válasz közben küldesz parancsot, a kör végén fut le; néhány – például a `/status`, a `/tasks` és a `/usage` – azonnal. Egy üzenet elején legfeljebb hat skill láncolható [@anthropic03commands]. A parancsok többsége a programba épített parancs; a táblázatokban *skill* jelöli a csomagolt skilleket (a modellnek átadott, kész utasításokat), *munkafolyamat* a sok alágenst indító csomagolt munkafolyamatot [@anthropic03commands]. A saját és a pluginokból érkező skillek ugyanígy, `/név` alakban jelennek meg. A jelölés: `<arg>` kötelező, `[arg]` elhagyható argumentum.
+
+Nem minden parancs látszik mindenkinek: az elérhetőség a platformtól, a csomagtól és a környezettől függ [@anthropic03commands]. A lista változatról változatra bővül; a telepített változat parancsait mindig a `/help` mutatja. [Állapot: 2026. december]{.allapot}
+
+A leggyakrabban használtak: `/clear`, `/compact`, `/context`, `/model`, `/plan`, `/rewind`, `/status`, `/usage`.
+
+### Munkamenet és kontextus {.unnumbered}
+
+| Parancs | Mit csinál? |
+|:--|:--|
+| `/clear [név]` | új beszélgetés üres kontextussal; az előző a `/resume`-mal visszahozható (más néven: `/reset`, `/new`) |
+| `/compact [utasítás]` | összefoglalja az eddigieket, hogy helyet szabadítson fel; az utasítás megmondja, mire figyeljen |
+| `/context [all]` | a kontextusablak foglaltsága színes rácson, javaslatokkal |
+| `/autocompact [auto\|méret]` | mennyire teljen meg a kontextusablak az automatikus tömörítés előtt |
+| `/rewind` | a beszélgetés és/vagy a kód visszaállítása egy korábbi pontra (más néven: `/checkpoint`, `/undo`) |
+| `/btw [kérdés]` | mellékkérdés, amely nem kerül a beszélgetés előzményeibe |
+| `/branch [név]` | elágazás a beszélgetésből; az eredeti megmarad |
+| `/fork [prompt]` | a beszélgetés másolata háttér-munkamenetként fut tovább |
+| `/resume [munkamenet]` | korábbi beszélgetés folytatása név vagy azonosító szerint, vagy választóból (más néven: `/continue`) |
+| `/rename [név]` | a munkamenet átnevezése |
+| `/recap` | egysoros összefoglaló a munkamenetről |
+| `/diff` | a munkakönyvtár változásai, a Claude szerkesztéseivel együtt |
+| `/focus` | csak az utolsó kérés, az eszközhívások összegzése és a végső válasz látszik |
+| `/copy [N]` | az utolsó (vagy az N-edik) válasz a vágólapra |
+| `/export [fájl]` | a beszélgetés exportálása szövegként |
+| `/cd <útvonal>` | a munkakönyvtár váltása a beszélgetés megtartásával |
+| `/add-dir <útvonal>` | további mappa elérése a munkamenetben |
+| `/exit` | kilépés; háttér-munkamenetből leválás (más néven: `/quit`) |
+
+: Munkamenet és kontextus [@anthropic03commands] {#tbl-pp-munkamenet}
+
+### Modell, mód, engedély, költség {.unnumbered}
+
+| Parancs | Mit csinál? |
+|:--|:--|
+| `/model [modell]` | modellváltás, és mentés alapértelmezettként; a nyilakkal a gondolkodási szint is állítható |
+| `/effort [szint\|auto\|status]` | a gondolkodási erőfeszítés szintje (`low`…`xhigh`, `max`, `auto`) |
+| `/fast [on\|off]` | gyors mód ki- és bekapcsolása |
+| `/advisor [modell\|off]` | tanácsadó: egy második modell kulcspontokon véleményt ad |
+| `/plan [leírás]` | plan mód közvetlenül: olvas és tervez, nem módosít |
+| `/goal [feltétel\|clear]` | addig dolgozik több körön át, amíg a feltétel nem teljesül |
+| `/output-style [stílus]` | a válaszok stílusának listázása vagy váltása |
+| `/permissions` | az engedélyező, kérdező és tiltó szabályok kezelése (más néven: `/allowed-tools`) |
+| `/sandbox` | a sandbox ki- és bekapcsolása (csak támogatott platformon) |
+| `/auto-mode-setup` | az automatikus mód környezeti leírásának vázlata a projekt alapján |
+| `/fewer-permission-prompts` | *skill:* a gyakori, csak olvasó hívásokból engedélylistát javasol a projekt beállításaiba |
+| `/config [kulcs=érték]` | a beállítások felülete, vagy egy beállítás közvetlen megadása (más néven: `/settings`) |
+| `/status` | verzió, modell, fiók, kapcsolat |
+| `/usage` | a munkamenet költsége, a csomag kerethasználata, statisztika (más néven: `/cost`, `/stats`) |
+| `/usage-credits` | használati kredit beállítása vagy kérése a szervezet adminisztrátorától |
+| `/rate-limit-options` | mit tehetsz, ha elérted a használati keretet |
+| `/privacy-settings` | adatvédelmi beállítások (Pro, Max, Ultra csomagban) |
+| `/upgrade` | váltás magasabb csomagra |
+
+: Modell, mód, engedély, költség [@anthropic03commands] {#tbl-pp-modell}
+
+### Projekt, memória, bővítés {.unnumbered}
+
+| Parancs | Mit csinál? |
+|:--|:--|
+| `/init` | kezdő CLAUDE.md a kódbázis alapján |
+| `/memory` | a CLAUDE.md fájlok szerkesztése; az automatikus memória ki- és bekapcsolása, bejegyzései |
+| `/agents` | emlékeztető: alágenst a Claude-dal vagy a `.claude/agents/` mappában hozhatsz létre |
+| `/skills` | a skillek listája, szűrés, tokenköltség, láthatóság |
+| `/reload-skills` | a skillek újraolvasása újraindítás nélkül |
+| `/skill-doctor` | mennyi kontextust visz és milyen gyakran fut egy-egy skill |
+| `/mcp` | az MCP-kiszolgálók kapcsolatai és hitelesítése |
+| `/hooks` | a beállított hookok megtekintése |
+| `/plugin [alparancs]` | pluginok: listázás, telepítés, be- és kikapcsolás |
+| `/reload-plugins` | a pluginok újratöltése újraindítás nélkül |
+| `/plugin-authoring` | *skill:* referencia a Claude Code saját felületbővítéseinek írásához |
+| `/update-config [kérés]` | *skill:* beállítás módosítása szöveges leírásból (például egy parancs engedélyezése) |
+| `/import [codex\|gemini\|cursor]` | beállítások átvétele más kódolóeszközökből |
+| `/statusline` | az állapotsor beállítása |
+| `/keybindings` | a billentyűparancsok fájlja |
+| `/terminal-setup` | Shift+Enter az új sorhoz a terminálban |
+| `/theme`, `/color` | színtéma; a beviteli sáv színe |
+| `/tui`, `/scroll-speed` | a terminálos megjelenítés módja; görgetési sebesség |
+
+: Projekt, memória, bővítés [@anthropic03commands] {#tbl-pp-projekt}
+
+### Kódolás és átnézés {.unnumbered}
+
+| Parancs | Mit csinál? |
+|:--|:--|
+| `/code-review [szint] [--fix] [--comment] [PR\|ág\|útvonal]` | *skill:* a változtatások vagy egy pull request átnézése; `--fix` javít is (más néven: `/review`) |
+| `/security-review` | az ág változásainak biztonsági átnézése a távtároló alapértelmezett ágához képest |
+| `/ultrareview [PR\|ág]` | mély, több ágenses átnézés felhős elszigetelt környezetben |
+| `/simplify [cél]` | *skill:* négy ágens keres egyszerűsítési lehetőséget a módosított kódban, majd javít |
+| `/batch <utasítás>` | *skill:* nagy változtatás 5–30 független egységre bontva, párhuzamos ágensekkel |
+| `/verify` | *skill:* felépíti, elindítja és megfigyeli az alkalmazást, hogy a változtatás valóban működik-e |
+| `/run` | *skill:* az alkalmazás indítása és vezérlése a változtatás kipróbálásához |
+| `/run-skill-generator` | *skill:* megtanítja a projektre a `/run` és a `/verify` lépéseit |
+| `/debug [leírás]` | *skill:* hibakeresési napló bekapcsolása és elemzése |
+| `/doctor` | *skill:* a telepítés, a beállítások és a CLAUDE.md ellenőrzése, javítási javaslattal (más néven: `/checkup`) |
+| `/ship [szint] [PR]` | *skill:* commit és feltöltés, pull request nyitása és felügyelete |
+| `/steward [PR]` | *skill:* egy nyitott pull request figyelése, javítás az átnézési megjegyzésekre és a bukó ellenőrzésekre |
+| `/autofix-pr [prompt]` | felhős munkamenet figyeli a pull requestet, és javít, ha az ellenőrzés elbukik |
+| `/install-github-app` | a Claude GitHub-alkalmazás és a GitHub Actions beállítása egy tárolóhoz |
+| `/claude-api [téma]` | *skill:* a Claude API referenciája (átállás, költség, kiértékelés) |
+| `/dataviz [kérés]` | *skill:* útmutató diagramok és irányítópultok tervezéséhez |
+| `/design`, `/design-sync`, `/design-login` | *skill:* felületvázlatok a Claude Design-ban; a projekt designrendszerének feltöltése; hozzáférés |
+| `/slides`, `/motion`, `/whiteboard` | *skill:* új prezentáció, animáció, illetve tábla artifactként |
+| `/artifacts` | az artifactok listája, csatolása, megnyitása |
+| `/artifact-capabilities`, `/artifact-diagramming` | *skill:* az artifactok futásidejű képességei; ábrakészítési útmutató artifactokhoz |
+| `/claude-approvals` | *skill:* a Claude Approvals jóváhagyási szabályfájl szerkesztése és magyarázata |
+
+: Kódolás és átnézés [@anthropic03commands] {#tbl-pp-kodolas}
+
+### Ágensek, háttér, ütemezés {.unnumbered}
+
+| Parancs | Mit csinál? |
+|:--|:--|
+| `/tasks` | a háttérben futó munka és az alágensek kezelése (más néven: `/bashes`) |
+| `/subtask <feladat>` | elágaztatott alágens a háttérben, a teljes beszélgetéssel; az eredmény visszatér |
+| `/background [prompt]` | a munkamenet háttérbe küldése, a terminál felszabadul (más néven: `/bg`) |
+| `/stop` | a csatolt háttér-munkamenet leállítása |
+| `/list-agents` | az üzenhető alágensek, csapattársak és munkamenetek |
+| `/workflows` | a munkafolyamatok követése: szünet, folytatás, mentés |
+| `/workflow-authoring` | *skill:* munkafolyamat-szkriptek írásának referenciája |
+| `/deep-research <kérdés>` | *munkafolyamat:* több forrásból keresztellenőrzött, hivatkozásokkal ellátott kutatás |
+| `/loop [időköz] [prompt]` | *skill:* egy kérés ismétlése, amíg a munkamenet nyitva van (más néven: `/proactive`) |
+| `/schedule [leírás]` | felhős ütemezett feladat létrehozása, listázása, módosítása, futtatása (más néven: `/routines`) |
+| `/remote-control` | a munkamenet irányíthatóvá tétele a claude.ai-ról (más néven: `/rc`) |
+| `/remote-env` | az alapértelmezett felhős környezet kiválasztása |
+| `/teleport` | felhős munkamenet áthozása a terminálba (más néven: `/tp`) |
+| `/desktop` | a munkamenet folytatása az asztali alkalmazásban (más néven: `/app`) |
+| `/web-setup` | GitHub-fiók összekötése a felhős munkamenetekhez |
+| `/ide` | szerkesztőintegrációk kezelése és állapota |
+| `/chrome`, `/claude-in-chrome [feladat]` | a Claude in Chrome beállítása; feladat a böngészőben (*skill*) |
+| `/install-slack-app` | a Claude Slack-alkalmazás telepítése |
+
+: Ágensek, háttér, ütemezés [@anthropic03commands] {#tbl-pp-agensek}
+
+### Fiók és súgó {.unnumbered}
+
+| Parancs | Mit csinál? |
+|:--|:--|
+| `/help` | súgó és az elérhető parancsok |
+| `/login`, `/logout` | bejelentkezés, kijelentkezés |
+| `/bug [leírás]` | hibajelentés; beleegyezés után küld (más néven: `/share`) |
+| `/feedback [leírás]` | termékvisszajelzés küldése |
+| `/release-notes` | változásnapló változatválasztóval |
+| `/powerup` | rövid, interaktív leckék a funkciókról |
+| `/insights` | HTML-jelentés a gépen futott munkamenetekről: mi megy jól, hol akad el |
+| `/team-onboarding` | betanító útmutató csapattársnak az elmúlt 30 nap használatából |
+| `/voice [hold\|tap\|off]` | hangdiktálás |
+| `/mobile` | QR-kód a mobilalkalmazáshoz (más néven: `/ios`, `/android`) |
+| `/restart` | újraindítás a munkamenet folytatásával, egy telepített frissítés alkalmazásához (más néven: `/update`) |
+| `/heapdump` | memóriakép hibakereséshez |
+| `/access` | a fiók ellenőrzési programjainak listája |
+| `/setup-bedrock`, `/setup-vertex` | felhőszolgáltatói hozzáférés beállítása (alapértelmezés szerint rejtett) |
+| `/passes`, `/radio`, `/stickers` | ingyenes hét megosztása (ha jogosult vagy); zenei adó; matricák |
+
+: Fiók és súgó [@anthropic03commands] {#tbl-pp-fiok}
+
+**Megszűnt parancsok:** `/pr-comments` (a 2.1.91-es változattól; helyette kérd közvetlenül a megjegyzések áttekintését), `/vim` (a 2.1.92-es változattól; helyette `/config` → Editor mode), `/ultraplan` (helyette plan mód) [@anthropic03commands].
+
+### Billentyűk {.unnumbered}
+
+| Billentyű | Mit csinál? |
+|:--|:--|
+| Shift+Tab | engedélyezési mód váltása (kézi → szerkesztések elfogadása → plan) [@anthropic2026permissions] |
+| Esc | a futó válasz megszakítása [@anthropic03terminalguide] |
+| Ctrl+D kétszer (üres sorban), `/exit` | kilépés a Claude Code-ból [@anthropic03terminalguide] |
+| Ctrl+C | a terminálban futó program (például fejlesztői kiszolgáló) leállítása |
+| Alt+K (macOS: Option+K) | VS Code: hivatkozás a kijelölt sortartományra [@anthropic2026vscode] |
+
+: Gyakori billentyűk {#tbl-pp-billentyuk}
+
+## Mi hol él? A fájlok helye {#sec-parancspuska-fajlok}
+
+| Fájl vagy mappa | Mire való? | A tároló része? |
+|:--|:--|:--|
+| `CLAUDE.md` (vagy `.claude/CLAUDE.md`) | a projekt írásos útmutatója; minden munkamenet elején betöltődik; javasolt méret 200 sor alatt [@anthropic16memory] | igen |
+| `CLAUDE.local.md` | saját, projektre szóló utasítások; a `.gitignore`-ba kell tenni [@anthropic16memory] | nem |
+| `~/.claude/CLAUDE.md` | saját utasítások minden projekthez [@anthropic16memory] | – (saját gép) |
+| `.claude/rules/*.md` | témánkénti szabályok; a `paths` mezővel csak az illeszkedő fájloknál töltődnek be [@anthropic16memory] | igen |
+| `.claude/settings.json` | a projekt közös beállításai: engedély- és tiltólista, hookok, pluginok [@anthropic2026settingsref] | igen |
+| `.claude/settings.local.json` | saját beállítások ebben a projektben [@anthropic2026settingsref] | nem |
+| `~/.claude/settings.json` | felhasználói beállítások minden projekthez; a terminál és a VS Code közös fájlja [@anthropic2026vscode] | – |
+| `~/.claude.json` | fiókadatok, saját MCP-kiszolgálók, projektenkénti megbízhatóság [@anthropic2026devcontainer] | – |
+| `~/.claude/projects/` | a munkamenetek átirata, alapértelmezés szerint 30 napig [@anthropic2026datausage] | – |
+| `.claude/skills/<név>/SKILL.md` | a projekt skilljei; a saját skillek helye: `~/.claude/skills/` [@anthropic2026skills] | igen |
+| `.claude/agents/<név>.md` | a projekt alágensei; a saját alágensek helye: `~/.claude/agents/` [@anthropic16subagents] | igen |
+| `.claude/hooks/` | a hookok szkriptjei (a mintaprojekt szokása); a hookokat a `settings.json` `hooks` kulcsa köti eseményekhez [@anthropic2026hooks] | igen |
+| `.mcp.json` | a projekt közös MCP-kiszolgálói [@anthropic2026devcontainer] | igen |
+| `.devcontainer/devcontainer.json` | a fejlesztői konténer leírása [@devcontainers2026spec] | igen |
+| `.gitattributes` | a sorvégek és a bináris fájlok kezelése [@vscode03tips] | igen |
+| `.env` | helyi titkok és beállítások; a `.env.example` a mintája | **soha** |
+
+: A Claude Code és a projekt fájljai {#tbl-pp-fajlok}
+
+## A mintaprojekt make-parancsai {#sec-parancspuska-make}
+
+A parancsokat a tároló gyökerében futtasd; a fejlesztői konténerben mindegyik működik (a `make db` ott csak jelzi, hogy az adatbázis már fut). A részletes leírás a `Makefile`-ban áll.
+
+| Parancs | Mit csinál? |
+|:--|:--|
+| `make db` | PostgreSQL és levélfogó Dockerben (helyi úton) |
+| `make api-telepites` | a backend függőségei a zárolt változatokkal (`uv sync`) |
+| `make migracio` | az adatbázisséma a legfrissebb migrációra |
+| `make mintaadatok` | próbafelhasználók és rendezvények egy üres adatbázisba |
+| `make api` | az API fejlesztői kiszolgálója: <http://localhost:8000/docs> |
+| `make munkas` | háttérfolyamat: értesítések, emlékeztetők; levelek: <http://localhost:8025> |
+| `make test-api` | a backend tesztjei a `rendezveny_teszt` adatbázison |
+| `make lint-api` | stílus- és típusellenőrzés (ruff, mypy) |
+| `make gyors` | adatbázis nélküli tesztek, lint és típusellenőrzés – ezt futtatja a Stop-hook is |
+| `make kodlefedettseg` | ág-lefedettség a teljes backend-tesztkészlettel |
+| `make mutacio` | mutációs tesztelés a szabálysűrű modulokra |
+| `make lefedettseg` | követelmény–teszt táblázat (a PR leírásába) |
+| `make web-telepites` | a felület függőségei (`pnpm install`) |
+| `make web` | a felület fejlesztői kiszolgálója: <http://localhost:5173> |
+| `make test-web` | a felület tesztjei (Vitest, akadálymentességi ellenőrzéssel) |
+| `make lint-web` | a felület típusellenőrzése és lint |
+| `make e2e` | végponttól végpontig tartó tesztek (Playwright) |
+| `make mobil-telepites`, `make mobil`, `make test-mobil` | a mobilalkalmazás függőségei, fejlesztői kiszolgálója (Expo) és tesztjei |
+| `make mcp` | a csak olvasó MCP-kiszolgáló kézi indítása |
+| `make megfigyeles` | a teljes rendszer konténerben, Prometheusszal: <http://localhost:9090> |
+| `make visszaallitas-proba` | mentés, visszaállítás ideiglenes adatbázisba, összevetés |
+| `make ellenorzes` | a pull request előtti teljes ellenőrzés (lint, lefedettség, felületi tesztek) |
+
+: A mintaprojekt make-parancsai {#tbl-pp-make}
+
+## Git-alapparancsok {#sec-parancspuska-git}
+
+A fogalmakat (commit, ág, címke, távtároló, pull request) az 5. fejezet vezeti be.
+
+| Parancs | Mit csinál? |
+|:--|:--|
+| `git clone <cím>` | a távtároló letöltése egy új mappába |
+| `git status` | mi változott, mi van kijelölve a következő commitra |
+| `git diff` | a még ki nem jelölt változtatások soronként |
+| `git add <fájl>` | a változtatás kijelölése a következő commitra |
+| `git commit -m "üzenet"` | pillanatkép a kijelölt változtatásokról |
+| `git log --oneline` | a commitok listája röviden |
+| `git switch -c <ág> [kiindulás]` | új ág létrehozása és átváltás rá (például `git switch -c sajat-08 m08-start`) |
+| `git switch <ág>` | átváltás egy meglévő ágra |
+| `git pull` | a távtároló változásainak letöltése és beolvasztása |
+| `git push -u origin <ág>` | az ág feltöltése a távtárolóba |
+| `git tag` | a címkék listája (a mintaprojektben: `mNN-start`, `mNN-kesz`) |
+| `git diff <címke1> <címke2> -- <útvonal>` | két állapot összevetése, például a kiinduló és a mintamegoldás között |
+| `git restore <fájl>` | egy fájl visszaállítása az utolsó commit állapotára |
+| `git config --global user.name "…"` | a commitokban megjelenő név (és `user.email` az e-mail-cím) |
+
+: Git-alapparancsok {#tbl-pp-git}

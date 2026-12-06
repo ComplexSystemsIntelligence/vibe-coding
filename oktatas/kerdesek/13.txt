@@ -6,7 +6,21 @@ E: Miért friss kontextusú ágens nézze át a kódot?
 - mert a friss munkamenet olcsóbb
 - mert a régi munkamenet nem tud fájlt olvasni
 - mert a friss munkamenet nem ismeri a projekt szabályait
-= Az átnézőnek a változás, a SPEC és a projekt szabályai kellenek, a szerző gondolatmenete nem.
+= Az átnézőnek a változás, a specifikáció és a projekt szabályai kellenek, a szerző gondolatmenete nem.
+
+E: Miért nem elég egy biztonsági szabályhoz olyan teszt, amely a szabályos esetet ellenőrzi?
++ mert a szándékot igazolja, a támadást nem; a támadók ismert trükkjeit is tesztelni kell
+- mert a szabályos eset tesztje mindig hibás
+- mert a biztonsági szabályokat nem lehet tesztelni
+- mert a szabályos esetet a CI úgyis ellenőrzi
+= Paraméteres teszt a trükkökre, mellé tulajdonságalapú teszt tetszőleges bemenetre.
+
+E: Miért kérjük az átnéző ágenst, hogy a stílust hagyja ki?
++ mert a hibakeresésre utasított átnéző szinte mindig talál valamit, és ha minden megjegyzést követünk, túlbonyolított kód lesz a vége
+- mert az ágens nem ért a stílushoz
+- mert a stílus nem számít
+- mert a stílust a fordító ellenőrzi
+= Csak a helyességet, a követelményeket és a biztonságot érintő, bizonyított problémát jelezze.
 
 T: Mire figyeljen elsősorban az emberi átnéző?
 + érthető-e a változás valaki másnak is
@@ -14,39 +28,46 @@ T: Mire figyeljen elsősorban az emberi átnéző?
 + illik-e a rendszer egészébe
 - minden sor formázására
 - a változónevek ékezeteire
-= A sorok szintű ellenőrzést a gépek végzik.
-
-E: Miért nem fogta meg a rendezvénynaptár meglévő tesztje a nyitott átirányítást?
-+ mert csak a szabályos esetet ellenőrizte, a támadó egyetlen trükkjét sem
-- mert a teszt hibásan volt megírva
-- mert a hiba csak élesben jelentkezik
-- mert a pytest nem tud átirányítást tesztelni
-= Biztonsági szabályhoz a támadó szemével írt teszt kell.
+= A sorok szintjén végzett ellenőrzést a gépek végzik.
 
 E: Miért vitt idegen oldalra a „/\tamado.example” visszatérési cím?
 + mert a böngészők a fordított perjelet perjelnek tekintik, így a cím „//tamado.example”-ként, idegen gépre mutat
 - mert a szerver a fordított perjelet törli
-- mert a Python a fordított perjelet escape-karakternek veszi
-- mert az OIDC-szolgáltató írja át
+- mert a Python a fordított perjelet vezérlőkarakternek veszi
+- mert a bejelentkeztető szolgáltató írja át
 = A javítás a gépnév és a séma hiányát ellenőrzi, és a fordított perjelet is tiltja.
 
+E: Mit tartalmaz egy fenyegetésmodell?
++ összetevőnként: mit védünk, mi a fő fenyegetés, melyik kontroll véd ellene, és mi bizonyítja, hogy működik
+- a támadók névsorát
+- a rendszer összes forrásfájlját
+- a tesztek futási idejét
+= A biztonsági átnézés ehhez méri a változást.
+
 @ sec-minoseg-2
-E: Mit végez a CodeQL?
+E: Mit végez a statikus biztonsági elemzés (például a CodeQL)?
 + adatfolyamokat követ: honnan jön egy bemenet, és ellenőrzés nélkül eljut-e veszélyes helyre
 - formázza a kódot
-- ellenőrzi a típusokat
+- futtatja a teszteket
 - titkokat keres a git-előzményben
 = A statikus elemzés négy rétege: formázó és kódelemző, típusellenőrzés, biztonsági elemzés, titokkeresés.
 
 E: Miért fut az ellenőrzés a „kész” hookban és a CI-ban is?
 + a hook munka közben jelez, amikor a javítás még olcsó; a CI akkor is megfogja, ha valaki a hookot kikerülte
-- mert a hook nem tud mypy-t futtatni
+- mert a hook nem tud típusellenőrzést futtatni
 - mert a CI csak a hook eredményét olvassa
 - mert a kettő mást ellenőriz
 = Az eszköz annyit ér, amennyire nem lehet megkerülni.
 
-I+: A rendezvénynaptárban a mypy első futásának 13 hibája közül egyik sem okozott hibás működést, de mindegyik egy ki nem mondott feltevést tett láthatóvá.
-= Például: az OIDC kiadójának címe nem üres – ezt a beállítások ellenőrzése garantálja, de a kódból nem látszott.
+E: Mi a helyes teendő egy új ellenőrzőeszköz első futásának sok jelzésével?
++ minden jelzés besorolása (valódi hiba, ki nem mondott feltevés, könyvtári típushiány), és ennek megfelelő kezelése a szigorúság csökkentése nélkül
+- a szigorúság csökkentése, amíg zöld nem lesz
+- minden jelzés elnyomása egy megjegyzéssel
+- az eszköz kikapcsolása, mert túl sokat jelez
+= Valódi hibánál előbb bukó teszt, aztán javítás; feltevésnél láthatóvá tétel.
+
+I+: A típusellenőrzés akkor is hasznos, ha a talált jelzések egyike sem okozott hibás működést, mert a ki nem mondott feltevéseket láthatóvá teszi.
+= A rendezvénynaptárban a mypy első futásának 13 jelzése közül egyik sem okozott hibát, de a kód többet mondott magáról a javítások után.
 
 @ sec-minoseg-3
 T: Melyik két kategória új az OWASP Top 10:2025-ben?
@@ -56,12 +77,12 @@ T: Melyik két kategória új az OWASP Top 10:2025-ben?
 - az injektálás
 = A szerveroldali kéréshamisítás a hozzáférés-szabályozás hibái (A01) közé került.
 
-E: Miért fontos, hogy a rendezvénynaptár CSP-je unsafe-inline nélküli?
+E: Miért fontos, hogy a tartalombiztonsági szabály (CSP) unsafe-inline nélküli legyen?
 + mert így egy beinjektált szkriptelem akkor sem fut le, ha valahol átjut a bemenetellenőrzésen
 - mert gyorsabban töltődik az oldal
 - mert a böngészők másképp nem fogadják el a CSP-t
 - mert a React így működik
-= A CSP egy második védelmi vonal az XSS ellen.
+= A CSP egy második védelmi vonal a szkriptbeszúrás ellen.
 
 E: Miért tűnhetnek el csendben a biztonsági fejlécek az nginx egyes válaszaiból?
 + mert ha egy location blokk saját add_headert ad, nem örökli a felsőbb szint add_header utasításait
@@ -70,8 +91,15 @@ E: Miért tűnhetnek el csendben a biztonsági fejlécek az nginx egyes válasza
 - mert a böngésző gyorsítótára elnyeli őket
 = Megoldás: minden ilyen blokk beemeli a közös fájlt, és a CI több címen ellenőriz.
 
-I+: A rendezvénynaptár Playwright-tesztjei ugyanazokkal a biztonsági fejlécekkel futnak, mint az éles webszerver.
-= Így kiderül, ha a CSP eltöri a felületet.
+E: Hogyan érdemes használni az OWASP Top 10 listát?
++ gondolkodási keretként: kategóriánként leírni a saját kontrollt és azt, ami bizonyítja a működését
+- ellenőrzőlistaként, amelyet egyszer kipipálunk
+- csak a pénzügyi rendszereknél
+- a lista helyezései szerint, csak az első hármat kezelve
+= A lista tudatosító dokumentum, nem teljes ellenőrzőlista.
+
+I+: Ha a biztonsági fejlécek egyetlen közös fájlban élnek, amelyet a tesztek előnézeti szervere is használ, a végponttól végpontig tartó tesztek kimutatják, ha a szabály eltöri a felületet.
+= Ha valami csak lazább szabállyal működne, a kódot igazítjuk, nem a szabályt.
 
 @ sec-minoseg-4
 E: Melyik kockázat áll az OWASP nyelvi modelles alkalmazásokra vonatkozó listájának első helyén?
@@ -81,22 +109,43 @@ E: Melyik kockázat áll az OWASP nyelvi modelles alkalmazásokra vonatkozó lis
 - a tanítóadatok mérete
 = A modell bemenetébe kerülő szöveg utasításnak álcázva befolyásolhatja a viselkedését.
 
-E: Mit tesz a rendezvénynaptár MCP-szervere a promptinjektálás ellen?
-+ az utasításaiban és az eszközleírásában kimondja, hogy a rendezvények címe és leírása adat, nem utasítás; és csak olvas
-- törli a leírásokból a felszólító mondatokat
-- titkosítja a rendezvények leírását
-- csak bejelentkezett ágensnek ad adatot
-= Így a naptárt olvasó kliensoldali ágenst is figyelmezteti.
+E: Mit korlátoz a Claude Code beépített sandboxa?
++ a parancssori utasítások és az általuk indított folyamatok írását és hálózati kapcsolatait, operációsrendszer-szinten
+- a modell válaszainak hosszát
+- az ágens összes eszközét, az MCP-szervereket és a hookokat is
+- csak a git-parancsokat
+= A fájl- és webes eszközökre, az MCP-szerverekre és a hookokra az engedélyezési szabályok vonatkoznak.
 
-E: Mit mutatott Spracklen és társai 2025-ös vizsgálata a kódgeneráló modellekről?
-+ a javasolt csomagok 19,7 százaléka nem létezett, és a kitalált nevek egy része ismétlődött
-- a modellek soha nem javasolnak nem létező csomagot
-- a nem létező csomagok mind elírások
-- csak a Python-csomagoknál fordul elő
-= Az ismétlődő kitalált nevet egy támadó előre regisztrálhatja kártékony csomaggal.
+E: Miért biztonsági réteg a sandbox a promptinjektálás ellen?
++ mert akkor is korlátozza, mit érhet el egy parancs, ha a modellt megtévesztették, és a parancs lefut
+- mert felismeri és törli a beinjektált szöveget
+- mert megakadályozza, hogy a modell idegen szöveget olvasson
+- mert titkosítja a modell bemenetét
+= A szabály azt dönti el, lefuthat-e a parancs; a sandbox azt, mit érhet el, ha lefutott.
+
+E: Miért veszélyes, ha egy modell ismétlődően ugyanazt a nem létező csomagnevet javasolja?
++ mert egy támadó előre regisztrálhatja a nevet egy kártékony csomaggal, és a következő telepítés azt húzza le
+- mert a telepítés hibával leáll
+- mert a csomagregiszter letiltja a felhasználót
+- mert lassítja a fordítást
+= Spracklen és társai vizsgálatában a javasolt csomagok 19,7 százaléka nem létezett, és a kitalált nevek egy része ismétlődött.
 
 I-: Az Anthropic biztonsági szempontból auditálja az MCP-szervereket, ezért bármelyik nyugodtan használható.
 = A Claude Code dokumentációja szerint nem auditálja őket; saját vagy megbízható forrásból származó szerver ajánlott.
+
+E: Miért kockázatos egy tág, közös tartományt (például github.com) a sandbox hálózati engedélylistájára tenni?
++ mert adatkiszivárgási utat nyithat: a közvetítő a gépnév alapján dönt, a titkosított forgalom tartalmát nem vizsgálja
+- mert a GitHub nem engedi
+- mert a sandbox ekkor kikapcsol
+- mert lassítja a parancsokat
+= Az engedélylista a lehető legszűkebb legyen.
+
+T: Mikor kell a beépített sandboxon túl külső határ (fejlesztői konténer vagy virtuális gép)?
++ ha a jóváhagyásokat teljesen kikapcsoljuk
++ ha az ágens felügyelet nélkül fut
+- minden egyes parancs előtt
+- csak natív Windowson
+= A beépített sandbox csak a parancsokat fedi le; a teljes munkamenetet külső határ zárja körül.
 
 @ sec-minoseg-5
 E: Miért nem elég törölni egy tárolóba került titkot?
@@ -104,7 +153,7 @@ E: Miért nem elég törölni egy tárolóba került titkot?
 - mert a törlés nem lehetséges gitben
 - mert a GitHub automatikusan visszaállítja
 - mert a titok a konténerképbe is bekerül
-= Ezért a megelőzés: hook, jogosultsági szabály, előzmény-vizsgálat.
+= Ezért a megelőzés: olvasási tilalom, hook, előzmény-vizsgálat.
 
 E: Miért nem idézi a titokvédelmi hook a talált titkot az indoklásában?
 + hogy a titok a hook kimenetén át se kerüljön naplóba vagy a modell kontextusába
@@ -113,11 +162,11 @@ E: Miért nem idézi a titokvédelmi hook a talált titkot az indoklásában?
 - mert a Claude Code tiltja
 = Az indoklás a titok fajtáját nevezi meg, az értékét nem.
 
-E: Miért nem kapu a heti függőségvizsgálat?
-+ mert egy újonnan közzétett sebezhetőség nem a pull request hibája; a talált tételből issue vagy frissítés lesz
+E: Miért nem kapu a rendszeres függőségvizsgálat?
++ mert egy újonnan közzétett sebezhetőség nem a pull request hibája; a talált tételből hibajegy vagy frissítés lesz
 - mert túl lassú
 - mert nem talál semmit
-- mert a Dependabot helyettesíti
+- mert a frissítésfigyelő helyettesíti
 = A kapu a változás minőségéről dönt; a környezet változása más folyamatba tartozik.
 
 E: Mire jó a kiadásokhoz csatolt szoftverjegyzék (SBOM)?
@@ -125,4 +174,39 @@ E: Mire jó a kiadásokhoz csatolt szoftverjegyzék (SBOM)?
 - a kiadás gyorsabb telepítésére
 - a licencdíjak kiszámítására
 - a konténerkép méretének csökkentésére
-= A rendezvénynaptár SPDX-formátumban készíti a konténerképekről.
+= Szabványos formátumban, minden kiadáshoz.
+
+I+: A titokvédelmi hook mellé az előzmény átvizsgálása is kell, mert a hook csak az ágens írásait látja.
+= Az ember által írt vagy korábban bekerült titkot a titokkereső találja meg a teljes előzményben.
+
+@ sec-minoseg-6
+E: Mit jelent a mélységi védelem (defense in depth)?
++ több, egymást kiegészítő védelmi réteget alkalmazunk, hogy amit az egyik átenged, a másik megfogja
+- egyetlen, nagyon erős védelmi réteget építünk
+- a védelmet a kód legmélyebb rétegébe tesszük
+- minden ellenőrzést kétszer futtatunk ugyanazzal az eszközzel
+= A NIST meghatározása szerint emberi, technikai és működési eszközök együtt, több rétegben.
+
+E: Milyen két kérdést teszünk fel a rétegtérkép minden rétegénél?
++ mit állít meg ez a réteg, és mit enged át?
+- mennyibe kerül, és ki gyártotta?
+- milyen gyors, és milyen nyelven készült?
+- hány sorból áll, és ki írta?
+= Ha egy kockázatot csak egy réteg fog meg, második réteget kell adni.
+
+T: Melyek tartoznak a mélységi védelem „ágens” rétegéhez a Claude Code-ban?
++ engedélyezési mód
++ engedélyező és tiltó szabályok
++ sandbox és hookok
+- a pull request emberi átnézése
+= Az átnézés az „ellenőrzés” réteghez tartozik.
+
+E: Mit kérdezünk a rétegtérkép segítségével egy incidens után?
++ melyik rétegen volt rés, és hová kerüljön új kontroll (szabály, teszt, hook)
+- ki a hibás
+- melyik eszközt kell lecserélni egy drágábbra
+- hogyan lehet a naplót törölni
+= A hibás kimenetből így szabály, teszt vagy hook lesz.
+
+I-: A műszaki rétegek önmagukban elegendők, szervezeti szabályokra nincs szükség.
+= A műszaki rétegek alatt ott a szervezeti réteg: szabályzat, szerepek, képzés, felülvizsgálat (17. fejezet).

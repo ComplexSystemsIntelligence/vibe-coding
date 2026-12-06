@@ -1,0 +1,75 @@
+modul: 16
+cim: "Haladó Claude Code: skillek, alágensek, MCP, workflow, pluginok"
+fejezet: 16-halado
+kiindulas: m16-start
+mintamegoldas: m16-kesz
+elofeltetelek:
+  - "a 3. fejezet: engedélyezési módok, beállítások, kérés és kikényszerítés különbsége"
+  - "a 10. fejezet: az MCP-szerver szerepe"
+  - "a 12. fejezet: a „kész” hook és a tesztvédelem"
+  - "működő fejlesztői konténer és Claude Code (0. és 3. gyakorlat)"
+nyito: "Egy csapat ágensének utasításfájlja 81 sorosra hízott, ugyanazt a kérést hetente újragépelik, a legfontosabb szabályt pedig semmi sem kényszeríti ki – melyik tudás hová való?"
+egysegek:
+  - szakasz: sec-halado-1
+    cim: "Az építőelemek térképe"
+    eredmeny: "megkülönböztetni a Claude Code építőelemeit, és a jelek alapján eldönteni, melyiket mikor kell használni"
+    feladat: 1
+    diak: [4, 5, 6, 7, 8]
+    magyarazat: "Két tengely: kérés vagy kikényszerítés, és mikor kerül az elem a modell elé. Mutasd a jeltáblázatot, és kérdezd meg, ki melyik jelet tapasztalta már."
+    bemutato: "Élőben a CLAUDE.md átvilágítása: „Nézd át a CLAUDE.md-t soronként, de semmit ne módosíts. Minden sorhoz írd oda: marad / szabályfájlba / skillbe / hookba / törölhető.”"
+    elakadasok:
+      - "A paths mező mintája rossz (nincs idézőjel, rossz mappa), ezért a szabály sosem töltődik be: a /memory paranccsal ellenőrizni."
+      - "Tévképzet: „ha nagybetűvel írom a CLAUDE.md-be, betartja” – ami kivétel nélküli, az hook."
+  - szakasz: sec-halado-2
+    cim: "Skillek"
+    eredmeny: "skillt írni és tesztelni: fejléc, argumentumok, meghívás, mérés a skillel és nélküle"
+    feladat: 2
+    diak: [9, 10, 11, 12, 13]
+    magyarazat: "A leírás dönt a betöltésről, az allowed-tools jogot ad, a !`parancs` valódi adatot tesz a szövegbe. A tesztelés két külön mérés: betöltődés és eredmény, friss munkamenetben."
+    bemutato: "A spec-ellenorzes skill megíratása: „Az utóbbi három pull request előtt ugyanazt kértem tőled: vesd össze az ágat a specifikációval …”"
+    elakadasok:
+      - "Minden kérést egy munkamenetben próbálnak ki, ezért a mérés torz: minden kéréshez friss munkamenet kell."
+      - "A skill nem töltődik be: a leírásból hiányoznak a felhasználók szavai."
+  - szakasz: sec-halado-3
+    cim: "Alágensek és orchestrálás"
+    eredmeny: "alágenst definiálni, független átnézésre használni, és a munkát több ágens között összehangolni"
+    feladat: 3
+    diak: [14, 15, 16, 17]
+    magyarazat: "Az alágens nem látja az előzményeket: ettől független, és ezért kell önálló delegáló prompt. Az összehangolásnál a kérdés: ki tartja a tervet."
+    bemutato: "@agent-biztonsagi-atnezo egy próbaágon, amelyben egy naplósor e-mail-címet ír ki."
+    elakadasok:
+      - "Az alágens írási eszközt kap, és „kijavítja” a hibát: az átnéző eszközköre csak olvasás legyen."
+      - "A delegáló prompt a beszélgetésre hivatkozik („amit megbeszéltünk”): az alágens találgat."
+  - szakasz: sec-halado-4
+    cim: "Hookok és ütemezés"
+    eredmeny: "hookokkal kikényszeríteni a kötelező lépéseket, és feladatot ütemezni"
+    feladat: 4
+    diak: [18, 19, 20, 21, 22]
+    magyarazat: "Esemény, szűrő, kezelő; a 2-es kód blokkol, az 1-es nem; deny a tilalomhoz, ask az emberi döntéshez. Ütemezésnél a jogosultság dönt."
+    bemutato: "Egy exit 1-gyel tiltó hook élőben: a szerkesztés lefut. Utána ugyanez exit 2-vel: megáll."
+    elakadasok:
+      - "exit 1-gyel tiltanak: nem blokkol."
+      - "Az ágens Bash-paranccsal (sed -i) írja át a fájlt, amit az Edit|Write szűrő nem lát."
+      - "PowerShellben a kilépési kód a $LASTEXITCODE, nem a $?."
+  - szakasz: sec-halado-5
+    cim: "Pluginok és marketplace"
+    eredmeny: "plugint és marketplace-t készíteni, és a csapatban terjeszteni"
+    feladat: 5
+    diak: [23, 24, 25, 26]
+    magyarazat: "Rögzített szerkezet, névtér, marketplace mint katalógus, három hatókör. A plugin a telepítő jogaival fut: telepítés előtt átnézni."
+    bemutato: "claude plugin details fejlesztoi-keszlet, majd egy csapat-marketplace claude plugin validate ellenőrzéssel."
+    elakadasok:
+      - "A marketplace-bejegyzés neve nem egyezik a plugin.json nevével, vagy a forrás nem relatív útvonal."
+      - "Tévképzet: a projektbeállításban bekapcsolt plugin mindenkinél magától települ."
+osszegzo: "A tanulási naplóból választott visszatérő gondra a jel alapján építőelemet választ, megvalósítja, friss munkamenetben teszteli, és a docs/epitoelemek.md-ben leírja az árát."
+hibakereso: "Egy exit 1-gyel tiltó hook és egy allowed-tools: Bash fejlécű átnéző skill hibáinak felismerése és javítása."
+tartalek: "Ha az élő bemutató elakad: git diff m16-start m16-kesz -- .claude/ api/tests/test_jovahagyas_hook.py CLAUDE.md"
+valtozatok:
+  jelenleti: "Rövid magyarázat egységenként a diákkal, utána párban gyakorlás; a hook kilépési kódjait mindenképp élőben mutasd meg."
+  online: "A bemutatókat képernyőmegosztással, a gyakorlást kiscsoportos szobákban; az ellenőrző kérdésekre szavazással válaszoljanak."
+  forditott: "Előre: a fejezet első két szakaszának elolvasása és az 1. feladat. Az órán: a skill mérése, a hook és a marketplace, közös hibakereséssel."
+bizonyitekok:
+  - "kérdéssor: a fejezetteszt legalább 80%"
+  - "a skill mérési táblázata (betöltődés és eredmény, a skillel és nélküle)"
+  - "zöld hooktesztek és a jóváhagyás rákérdezésének bemutatása"
+  - "az összegző feladat ellenőrző szempontjai teljesülnek"

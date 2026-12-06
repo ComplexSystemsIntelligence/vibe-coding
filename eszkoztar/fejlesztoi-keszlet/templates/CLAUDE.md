@@ -21,8 +21,3 @@ Részletek: @README.md · Architektúra: @docs/architektura.md · Alapelvek: @do
 ## Buktatók
 - A web/src/api/gen/ generált kód, ne szerkeszd (`make api-client`)
 - Időpontok: tárolás UTC-ben, megjelenítés Europe/Budapest zónában
-
-## SPEC.md {#sec-sablon-spec}
-
-A specifikáció a *mit és miért* kérdésére felel ([-@sec-spec-dokumentum]. szakasz). A szögletes zárójeles betű a MoSCoW-prioritás: M (must), S (should), C (could); a *won't* tételek a Nem cél szakaszba kerülnek.
-
