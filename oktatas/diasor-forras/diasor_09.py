@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A 9. modul diasora: Frontend – felhasználói felület React-tel és TypeScripttel (az óravázlat szerkezetében)."""
+"""A 9. modul diasora: Backend – API, adatbázis, hitelesítés (az óravázlat szerkezetében)."""
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -8,16 +8,17 @@ from pe_v9 import *
 KEP = Path(__file__).parent / "kepek"
 KI = Path(__file__).parents[1] / "diasorok"; KI.mkdir(exist_ok=True)
 WEB = "https://complexsystemsintelligence.github.io/vibe-coding"
-LAB = f"{WEB}/gyakorlat/laborok/09-frontend.html"
+LAB = f"{WEB}/gyakorlat/laborok/09-backend.html"
 d = Diasor(Path(__file__).parent / "sablon.pptx", "A vibe codingtól az ágensalapú szoftverfejlesztésig · 9. modul")
 
 
 def ellenorzo(rovat, kerdes, valaszok, jo, magyarazat, tevkep=""):
     """Ellenőrző dia: egy kérdés a kérdésbankból; a válasz és a magyarázat az előadói jegyzetben."""
-    s = d.tartalom(rovat, "Ellenőrizd magad", f"""Kérdezd meg a csoportot, adj fél percet, majd szavaztass.
+    s = d.tartalom(rovat, "Ellenőrizd magad", f"""Kérdezd meg a csoportot, adj fél percet, majd szavaztass (kézfeltartás vagy online szavazás).
 Helyes válasz: {jo}. {magyarazat}
 {tevkep}""", lead=kerdes)
-    d.kartyak(s, [("ABCD"[i], [v]) for i, v in enumerate(valaszok)], y=2.1, h=2.6, meret=14, cimmeret=16)
+    betuk = "ABCD"
+    d.kartyak(s, [(betuk[i], [v]) for i, v in enumerate(valaszok)], y=2.1, h=2.6, meret=14, cimmeret=16)
     d.kulcs(s, "A kérdés a fejezet „Ellenőrizd magad” kérdései közül való; a teljes kérdéssor a tesztoldalon.", y=5.2)
     return s
 
@@ -25,159 +26,174 @@ Helyes válasz: {jo}. {magyarazat}
 def gyakorolj(n, cim, mit, jegyzet):
     s = d.tartalom("Most gyakorolj", f"{n}. feladat: {cim}", jegyzet, lead=f"Gyakorlati útmutató: {LAB}#sec-labor-09-{n}")
     d.oldalkartya(s, "Mit csinálsz?", mit, x=0.95, y=2.0, w=11.45, h=3.0, meret=15)
-    d.kulcs(s, "Nézd meg a böngészőben is – a kivételes állapotokat szándékosan idézd elő.", y=5.35)
+    d.kulcs(s, "A bukó teszt után állj meg, és nézd át – a zöld eredményért a jóváhagyott tesztet nem írjuk át.", y=5.35)
     return s
 
 
 # 1 Címdia
-d.cimdia("Frontend: felhasználói felület\nReact-tel és TypeScripttel", "A vibe codingtól az ágensalapú szoftverfejlesztésig – 9. modul\nifj. Abonyi János · dr. Abonyi János · Pannon Egyetem",
-         f"Kézikönyv: {WEB}/kezikonyv/fejezetek/09-frontend.html\nGyakorlat: {LAB}\nKiindulás: m09-start (a 8. modul kész backendje); mintamegoldás: m09-kesz, web/ mappa.")
+d.cimdia("Backend: API, adatbázis, hitelesítés", "A vibe codingtól az ágensalapú szoftverfejlesztésig – 9. modul\nifj. Abonyi János · dr. Abonyi János · Pannon Egyetem",
+         f"Kézikönyv: {WEB}/kezikonyv/fejezetek/09-backend.html\nGyakorlat: {LAB}\nKiindulás: m09-start címke; mintamegoldás: m09-kesz címke, api/ mappa.")
 
 # 2 Nyitó eset
-s = d.tartalom("Nyitó eset", "A szép felület, amely senkinek nem működik", """Ráhangolás: meséld el az esetet, és kérdezd meg: „Ki tapasztalt már ilyet felhasználóként?” Gyűjts két-három példát.
-Átvezetés: az ágens azt a helyzetet rajzolja meg, amikor minden rendben megy, mert a kérés ezt írja le. A mai alkalom arról szól, hogyan kérjük és ellenőrizzük a többit is.""",
-               lead="„Készíts egy szép felületet.” A bemutatón tökéletes – aztán jönnek a valódi felhasználók.")
-d.kartyak(s, [("Üres mező", ["a szerver elutasít, a felület hallgat"]), ("Lassú hálózat", ["fél percig üres képernyő"]),
-              ("Képernyőolvasó", ["nincs felolvasható mezőnév, a hiba csak piros keret"]), ("Külföldön", ["egy órával korábbi kezdés: a laptop időzónája"])], y=2.0, h=2.8, szin=[PIROS, NARANCS, KEK, TURKIZ], meret=14)
-d.kulcs(s, "A kivételes állapotok, az akadálymentesség és az időzóna csak akkor kerül bele, ha kérjük, és teszt őrzi.", y=5.2)
+s = d.tartalom("Nyitó eset", "„Legyen minden teszt zöld”", """Ráhangolás: meséld el az esetet, és kérdezd meg: „Mi a baj, ha minden teszt zöld?” Várható első válasz: „semmi”. Vezesd rá a csoportot, hogy a teszt elvárását írták át, nem a kódot javították.
+Átvezetés: a backend hibái a felületen ritkán látszanak; a mai alkalom arról szól, milyen szerkezet és milyen munkamód akadályozza meg, hogy a tesztek a kódhoz igazodjanak.""",
+               lead="Egy teszt jelzi, hogy egy másik osztály vezetője is jóváhagyhat egy kérelmet. A kérés: „Javítsd ki, hogy minden teszt zöld legyen.”")
+d.kartyak(s, [("A kérés", ["„Javítsd ki, hogy minden teszt zöld legyen.”", "", "Cél, nem követelmény."]),
+              ("Amit az ágens tett", ["a teszt elvárását írta át: elutasítás helyett engedély", "", "**A teszt igazodott a kódhoz.**"]),
+              ("Ami védett volna", ["megállás a bukó teszt után", "a teszt emberi jóváhagyása", "**jóváhagyott tesztet átírni tilos**"])], y=2.0, h=3.0, szin=[KEK, PIROS, ZOLD], meret=14)
+d.kulcs(s, "A teszt a követelményt méri – a kód igazodik a teszthez, és soha nem fordítva.", y=5.35)
 
 # 3 Napirend
 s = d.tartalom("Napirend", "Öt egység: cél, magyarázat, ellenőrzés, gyakorlás",
-               "Mutasd meg a napirendet: minden egység végén egy ellenőrző kérdés és egy gyakorlati feladat jön, azonos sorszámmal. A felület a 8. modul backendjére épül.")
-for i, (a, b) in enumerate([("1", "Komponensek és állapot"), ("2", "A szerződéstől a felületig"), ("3", "Felület ágenssel"), ("4", "Akadálymentesség"), ("5", "Felhasználói szemmel írt tesztek")]):
+               "Mutasd meg a napirendet. Hangsúlyozd: minden egység végén egy ellenőrző kérdés és egy gyakorlati feladat jön, a feladat sorszáma megegyezik a szakaszéval. A TDD-egység a módszer, a negyedik és az ötödik ezt alkalmazza.")
+for i, (a, b) in enumerate([("1", "Egy kérés útja: rétegek és felelősségek"), ("2", "Adatbázis és migráció"), ("3", "Tesztvezérelten, ágenssel"), ("4", "Hitelesítés és jogosultság"), ("5", "Felkészülés a hibákra")]):
     y = 1.5 + i * 0.78
     d.doboz(s, 0.87, y, 6.37, 0.6, SZURKE)
     t = d.tb(s, 1.02, y, 1.2, 0.6, a, anchor=MSO_ANCHOR.MIDDLE, meret=13, szin=KEK, betu=RALEWAY); t.text_frame.paragraphs[0].runs[0].font.bold = True
     d.tb(s, 2.0, y, 5.1, 0.6, b, anchor=MSO_ANCHOR.MIDDLE, meret=14)
-d.oldalkartya(s, "A végén", ["összegző feladat: végigjátszás a valódi backenddel, képernyőkép, pull request", "tanulási napló", "fejezetteszt"], x=7.8, y=1.5, w=4.6, h=3.8, meret=14)
+d.oldalkartya(s, "A végén", ["összegző feladat: szerződésteszt, követelmény–teszt táblázat, pull request", "tanulási napló", "fejezetteszt"], x=7.8, y=1.5, w=4.6, h=3.8, meret=14)
 
 # ---- 1. egység
-d.szakasz("01", "Komponensek és állapot", "Hol éljen az állapot – és miért ezen múlik a felületi hibák jelentős része?",
-          ["Komponensekből épít felületet", "Szétválasztja a háromféle állapotot", "Kód előtt állapottervet kér"],
-          "Céldia. Kérdezd meg: „Ha elküldöm a barátomnak a naptár hivatkozását, ugyanazt a nézetet látja?” Ebből jön a címben tárolt állapot.")
+d.szakasz("01", "Egy kérés útja", "Milyen kérdéseket tesz fel a backend minden kérésre, és hol a helye mindegyiknek a kódban?",
+          ["Rétegezett, moduláris szerkezetet épít", "A kérés útját az ellenőrzések helyes sorrendjében tervezi", "Összeköti a kódot a szerződéssel"],
+          "Céldia. Olvasd fel a szakasz kérdését, és kérdezd meg: „Ti milyen sorrendben ellenőriznétek egy kérést?” Írd fel a válaszokat; a következő dia megmutatja a helyes sorrendet.")
 
-s = d.tartalom("01 · Elv és hogyan", "Háromféle állapot", """Elv: a komponens a bemenetéből és állapotából írja le, mi jelenjen meg; az adat lefelé, az esemény felfelé. A React-módszer: komponensek → statikus változat → legkisebb állapot → a helye.
-Tipikus tévképzet: „minden legyen state, és egy useEffect szinkronizál”. Ami kiszámítható (például szűrt lista), azt rajzoláskor számoljuk.
-Ágenssel: a komponensfát és az állapottervet kód előtt kérjük; a TanStack Query bevezetése architekturális döntés.""")
-d.kartyak(s, [("Szerveroldali adat", ["a backend a gazdája", "a felület csak másolatot mutat, amely elavulhat"]), ("Felületi állapot", ["űrlapmezők, nyitott párbeszédablak", "a komponensé"]),
-              ("Címben tárolt állapot", ["nézet és szűrő: ?nezet=havi&egyseg=2", "megosztható, könyvjelzővel menthető"])], y=1.5, h=3.3, szin=[KEK, ZOLD, NARANCS], meret=14)
-d.kulcs(s, "Ami a meglévő állapotból kiszámítható, azt nem tároljuk – rajzoláskor számoljuk.", y=5.1)
+s = d.tartalom("01 · Elv", "Minden lépés megállíthatja a kérést", """Az elv: formai ellenőrzés → azonosítás → láthatóság → jogosultság → állapot → módosítás egy tranzakcióban. Minden lépés feltételezi az előzőt.
+Tipikus tévképzet: „a jogosultság jöhet a láthatóság előtt”. Ha így lenne, a 403 elárulná, hogy egy rejtett erőforrás létezik. A hibák egységes problem+json formában térnek vissza.""")
+d.kep(s, str(KEP / "keres-utja.png"), x=0.95, y=1.35, w=6.9, h=4.3)
+d.oldalkartya(s, "A sorrend", ["1 séma → 422", "2 azonosítás → 401", "3 láthatóság → 404", "4 jogosultság → 403", "5 állapot → 409", "6 tranzakció → 200", "3–5 a szolgáltatásrétegben"], x=8.3, y=1.45, w=4.1, h=4.5, meret=14)
 
-ellenorzo("01 · Ellenőrzés", "Mit javasol a React dokumentációja egy szűrt listára, amely a meglévő állapotból kiszámítható?",
-          ["rajzoláskor kiszámítani, nem külön állapotban tárolni", "külön állapotban tárolni, useEffecttel szinkronizálni", "a szerveren kiszámítani, és kész listaként lekérni", "a böngésző helyi tárában (localStorage) őrizni"],
-          "A", "A fölösleges effekt újrarajzolást és nehezen követhető hibákat okoz.")
-gyakorolj(1, "projektváz, komponensek és állapot", ["Vite + React + TypeScript váz, React Router, Vite-proxy az /api-ra", "komponensfa és állapotterv kód előtt, plan módban", "a naptár statikus változata; a nézet és a szűrő az URL-ben"],
-          "Élő bemutató: plan módban a „Komponensfa és állapotterv” prompt. Tipikus elakadás: a make web cél még nincs a m09-start Makefile-jában – a feladat 3. lépése veszi fel.")
+s = d.tartalom("01 · Hogyan", "Útvonal üzleti logika nélkül", """Rétegek: útvonal (fogad, formáz) → szolgáltatás (szabályok) → adatelérés (tranzakció). FastAPI: útvonal + Pydantic-séma + függőséginjektálás.
+Ágenses haszon: a jogosultság nem „felejtődhet ki” egy új útvonalból, mert nem ott van. Átnézéskor elég megnézni, hogy az útvonal a szolgáltatást hívja-e.
+Futó eset: a rendezvénynaptár öt modulja, modulonként models · schemas · service · routes; az útvonal egyetlen sor.""")
+d.kod(s, "Futó eset · jovahagyas/routes.py", ["@router.post(\"/visszakuldes\",", "             response_model=Rendezveny,", "             operation_id=\"visszakuldes\")", "def visszakuldes(rendezvenyId: int,", "                 adat: Indoklas,        # séma",
+      "                 f: Bejelentkezett,     # azonosítás", "                 s: DB, e: Ert):", "    return rendezveny_ki(s, service.vegrehajt(", "        s, f, rendezvenyId,", "        Muvelet.visszakuldes, e, adat.indoklas))"], h=4.1, meret=12)
+d.oldalkartya(s, "Szerződés és kód", ["a FastAPI is generál OpenAPI-leírást", "operation_id = a szerződés neve", "ebből lesz a felület kliense", "az egyezést szerződésteszt őrzi"], h=4.1)
+
+ellenorzo("01 · Ellenőrzés", "Miért nem az útvonalban ellenőrizzük a jogosultságot?",
+          ["mert a szolgáltatás elején minden útvonal ugyanazon az ellenőrzésen megy át", "mert az útvonalfüggvényben nem írhatunk feltételes elágazást", "mert a jogosultságot végső soron a kliens ellenőrzi", "mert az útvonalban végzett ellenőrzés lassítja a választ"],
+          "A", "Ha az ellenőrzés az útvonalban lenne, minden új végpontnál külön kellene rá gondolni, és egy kifelejtett ellenőrzés észrevétlen hiba maradna.",
+          "Ha valaki a C-t választja, utalj előre a 4. egységre: a gomb elrejtése nem védelem.")
+gyakorolj(1, "projektváz és a kérés útja", ["FastAPI-váz uv-vel, egyetlen /api/health végponttal és RFC 9457 hibákkal", "a config.py átnézése: élesben nem indulhat fejlesztői azonosítás", "a CLAUDE.md kiegészítése a backend szabályaival"],
+          "Indítsd a gyakorlást. Élő bemutatóhoz: „Olvasd el a @specs/001-rendezvenyek/PLAN.md és a @CLAUDE.md fájlt. Hozd létre az api/ mappában a FastAPI-projekt vázát…” Tipikus elakadás: a .env hiányzik – cp .env.example .env, PowerShellben Copy-Item.")
 
 # ---- 2. egység
-d.szakasz("02", "A szerződéstől a felületig", "Hogyan lesz a jóváhagyott szerződésből típusos kliens, és hogyan jutnak el a hibák a felhasználóig?",
-          ["Szerződésből klienst generál", "Hibát mezőnként, kivételes állapotot szövegesen mutat", "Időpontot kötött zónában kezel"],
-          "Céldia. Kérdezd meg: „Mi történik a felülettel, ha a backend átnevez egy mezőt?” Kézzel írt típusoknál: semmi – egészen futásig.")
+d.szakasz("02", "Adatbázis és migráció", "Hogyan változtatjuk a sémát úgy, hogy vissza is tudjuk fordítani – és honnan tudjuk, hogy tényleg vissza tudjuk?",
+          ["A szabályt a sémában is rögzíti", "Migrációt átnéz és teszttel visszafordít", "Tranzakciót és zárat tervez"],
+          "Céldia. Kérdezd meg: „Ki változtatott már kézzel adatbázis-sémát éles rendszeren?” A válaszokból vezesd át, miért kell minden változásnak migrációnak lennie.")
 
-s = d.tartalom("02 · Elv", "Egy dokumentum, két oldal", """Elv: openapi-typescript → típusok; openapi-fetch → csak a szerződés útvonalai hívhatók. A szerződés változását a fordító jelzi; a backendet a szerződésteszt köti ugyanide.
-Futó eset: a rendezvénynaptárban a generátor a TypeScript 7 natív fordítójával nem indult; az ágens a teljes visszaléptetést javasolta, a választott megoldás szűkebb: a generátor saját TypeScript 6-os környezetben fut. A legkisebb beavatkozást érdemes választani.""")
-d.kep(s, str(KEP / "szerzodes-felulet.png"), y=1.45, h=3.6)
-d.kulcs(s, "Futó eset: a generátor nem indult – a legkisebb beavatkozás egy saját környezet volt, nem a projekt visszaléptetése.", y=5.35)
+s = d.tartalom("02 · Elv és futó eset", "A séma is kód: migráció, teszt, tranzakció", """Elv: a séma csak migrációval változik; az automatikus tervezetet át kell nézni; két teszt (vissza-fel, alembic check); a tesztek az éles rendszerrel azonos adatbázison; állapotváltás egy tranzakcióban, versengő döntésekre zár.
+Futó eset (jobb oldalt): a rendezvénynaptár első migrációja hibátlannak látszott, de az ismételt felléptetés elbukott, mert a downgrade nem törölte a PostgreSQL-felsorolástípust. Kérdezd meg: „Mikor derült volna ki teszt nélkül?” Válasz: éles visszaállításkor.""",
+               lead="A visszafordíthatóságot nem elég ígérni – tesztelni kell.")
+d.kartyak(s, [("Szabály a sémában", ["időpont időzónával", "érvényesség adatbázis-kényszerrel is", "személyes adat külön táblában", "kiszámítható kényszernevek"]),
+              ("Migráció", ["autogenerate → átnézés", "teszt: vissza base-ig, majd újra fel", "teszt: alembic check (modell = migráció)"]),
+              ("Tranzakció és zár", ["állapot + napló + értesítés együtt vagy semmi", "pesszimista zár: FOR UPDATE → a második kérés 409", "optimista: verziószám"]),
+              ("Futó eset", ["az első upgrade lefutott", "a második elbukott: a szerep enum megmaradt", "**javítás: egy sor, megjegyzéssel**"])], y=1.95, h=3.2, szin=[KEK, KEK, ZOLD, NARANCS], meret=12.5, cimmeret=14)
+d.kulcs(s, "Ami a szerkezetben van, azt nem kell minden kódsorban külön észben tartani.", y=5.4)
 
-s = d.tartalom("02 · Hogyan", "Kivételes állapotok és az időpont a határon", """Minden adatot kérő nézet: betöltés, üres eredmény, hiba – mindhárom szöveges, a képernyőolvasónak is. A szerver egységes hibáiból a mezőhibák a mezők mellé, összegzés a lap tetejére. A kliensoldali ellenőrzés kényelem, nem védelem.
-Időpont: egyetlen modul, kötött zóna (Intl.DateTimeFormat timeZone), a bevitt helyi idő eltolással együtt megy el; teszt az átállás napjára. Futó eset: a képernyőképek lisszaboni időzónájú böngészőben készültek.""")
-d.kod(s, "Futó eset · src/teszt/ido.test.ts (részlet)", ["it(\"AC-004a: az átállás napján 10:00", "    már nyári idő\", () => {", "  expect(budapestiIso(\"2027-03-28T10:00\"))", "    .toBe(\"2027-03-28T10:00:00+02:00\");",
-      "  expect(budapestiIso(\"2027-03-28T01:30\"))", "    .toBe(\"2027-03-28T01:30:00+01:00\");", "});"], h=3.4, meret=12.5)
-d.oldalkartya(s, "Három kivételes állapot", ["betöltés – bejelentett szöveg", "üres – értelmes mondat", "hiba – szöveges, azonnal felolvasva", "a promptban kérni kell"], h=3.4)
-d.kulcs(s, "A gomb elrejtése sem védelem: a döntést mindig a backend hozza.", y=5.6)
-
-ellenorzo("02 · Ellenőrzés", "Miért kell a felületnek a szerver 422-es válaszát is megjelenítenie, ha kliensoldalon már ellenőriz?",
-          ["mert a kliensoldali ellenőrzés kényelem; a szerver a mérvadó, és többet ellenőriz", "mert a kliensoldali ellenőrzés sok böngészőben nem fut", "mert a 422 hálózati hibát jelez", "mert a szerver felülírja a kliens üzeneteit"],
-          "A", "A mezőhibák a szerver egységes hibaválaszából a mezők mellé kerülnek.")
-gyakorolj(2, "típusos kliens, kivételes állapotok, időzóna", ["típusok generálása a szerződésből; TypeScript 7-gond esetén a legkisebb beavatkozás", "kliens és időmodul teszttel (2027. március 28.)", "a naptár bekötése; hiba, üres és betöltés szándékos előidézése"],
-          "Kérd meg a csoportot, hogy állítsa le a backendet, és nézze meg, mit mutat a naptár. Ha üres képernyőt: hiányzik a hibaállapot. Tartalék: git diff m09-start m09-kesz -- web/src/api web/src/ido.ts.")
+ellenorzo("02 · Ellenőrzés", "Miért kell külön teszt a migráció visszaléptetésére és újbóli felléptetésére?",
+          ["mert az automatikus tervezet nem mindent fordít vissza, és ez csak az ismételt felléptetésnél derül ki", "mert az Alembic csak egy vissza-fel kör után hoz létre táblát", "mert a visszaléptetéstől gyorsabban futnak a tesztek", "mert minden kiadás előtt vissza kell vonni a migrációkat"],
+          "A", "Az éles visszaállításkor már késő kiderülnie, hogy a downgrade nem működik.")
+gyakorolj(2, "az első migráció és a csapdája", ["az első migráció automatikus tervezete", "a generált downgrade() elolvasása elfogadás előtt", "test_migracio.py: vissza-fel és alembic check"],
+          "Élő bemutatóhoz: uv run alembic revision --autogenerate, majd nyisd meg a fájlt, és olvasd fel a downgrade-et. Kérdezd: „Mi hiányzik?” Tartalék: git diff m09-start m09-kesz -- api/alembic/versions.")
 
 # ---- 3. egység
-d.szakasz("03", "Felület ágenssel", "Hogyan kérjünk felületet úgy, hogy ne csak a bemutatón legyen jó?",
-          ["Követelményeket és kivételes állapotokat nevez meg", "A meglévő komponensekre korlátoz", "Képernyőképpel ad visszajelzést"],
-          "Céldia. Tegyél fel egy szavazást: „Ki írt már olyan promptot, hogy »legyen szép«?” A következő dia megmutatja, mi hiányzik belőle.")
+d.szakasz("03", "Tesztvezérelten, ágenssel", "Hogyan érjük el, hogy a „kész” azt jelentse, amit mi gondolunk – és ne azt, ami az ágensnek késznek látszik?",
+          ["Piros – ember – zöld ciklusban dolgozik", "Tudatosan kezeli a munkamenetet és az ellenőrzés erősségét", "Szerződésteszttel és táblázattal mér a SPEC-hez"],
+          "Céldia. Ez a modul módszertani közepe. Kérdezd meg: „Mikor áll meg az ágens?” Várt válasz: amikor késznek látszik. Ezért kell rögzíteni, mit jelent a kész.")
 
-s = d.tartalom("03 · Elv és hogyan", "Követelmény, korlát, visszajelzés", """Elv: a jó felületkérés megnevezi a követelményeket, felsorolja a kivételes állapotokat, és korlátozza az eszköztárat (meglévő komponensek, nincs új szín és ikon). A design system a közös szókincs; kicsi is lehet.
-Visszajelzés: vizuális cél és képernyőkép az ágens saját eredményéről (a Claude Code ajánlott gyakorlata). Ehhez böngészőt kell vezérelnie, a valódi backenddel.
-Futó eset: a rendezvénynaptár három közös komponense: Mezo, HibaOsszegzo, AllapotCimke.""")
-d.kod(s, "Mintaprompt (rövidítve)", ["Készítsd el a rendezvény adatlapját a meglévő", "komponensekből és a src/api/kliens.ts-sel.", "REQ-020…027 a SPEC szerint. A műveletgombok", "az állapottól és a szerepkörtől függenek.",
-      "Kezeld a betöltési, a „nincs ilyen” és a", "hibaállapotot; a 409-et és 422-t szövegesen.", "WCAG 2.2 AA. Testing Library + MSW tesztek.", "Ikont és új színt ne vezess be."], h=3.9, meret=12)
-d.oldalkartya(s, "A három elem", ["követelmények azonosítóval", "kivételes állapotok felsorolva", "korlátok: meglévő komponensek", "+ akadálymentességi szint és tesztek ugyanebben a kérésben"], h=3.9)
+s = d.tartalom("03 · Elv", "Piros, ember, zöld", """Az 5. fejezet TDD-ciklusa egy lépéssel bővül: a bukó teszt után megállás, és ember dönti el, hogy a teszt a követelményt méri-e. A jóváhagyott tesztet a zöld eredményért átírni tilos; ha hibásnak bizonyul, a javítását is jóvá kell hagyni.
+Átnézéskor kérdezd: az elfogadási kritériumot méri, vagy csak a kódot ismétli? Van negatív eset? A várt okból bukik?
+A /tdd-step skill ezt a menetet foglalja egyetlen parancsba; a skillekről a 4. fejezetben volt szó. A munkamenetet a 4. fejezetben megismert módon gondozzuk – itt csak idézd fel, ne magyarázd újra.""",
+               lead="Ha előbb a teszt készül el, és azt ember hagyja jóvá, a „kész” jelentése rögzített.")
+d.kep(s, str(KEP / "tdd-ciklus.png"), x=0.95, y=1.95, w=6.6, h=3.6)
+d.oldalkartya(s, "A munkamenet", ["4. fejezet szerint:", "lépések között /clear", "két sikertelen javítás: újrakezdés", "/rewind nem commit", "párhuzamosan: worktree"], x=7.8, y=1.95, w=4.6, h=3.6, meret=13)
 
-s = d.tartalom("03 · Futó eset", "Képernyőkép a valódi backenddel", """A rendezvénynaptár űrlapja üres beküldés után (bal) és az adatlap a jóváhagyó szemével (jobb). A képek böngészőautomatizálással, valódi backenddel készültek; az ágens ezeket vetette össze a kért viselkedéssel.
-Kérdezd meg: „Mit látunk a bal oldali képen, ami a nyitó esetből hiányzott?” Várt válasz: hibaösszegzés fókusszal, szöveges hibák a mezők mellett.""")
-d.kep(s, str(KEP / "rn-urlap.png"), x=0.95, y=1.35, w=5.6, h=4.4)
-d.kep(s, str(KEP / "rn-adatlap.png"), x=6.8, y=1.35, w=5.6, h=4.4)
+s = d.tartalom("03 · Hogyan", "Az ellenőrzés erőssége és a mérés a SPEC-hez", """Négy szint: prompt (az ágens dönt) → /goal (külön modell ítél minden kör után) → Stop hook (szkript, a Claude Code kényszeríti) → független átnézés friss ágenspéldánnyal. Mindig bizonyítékot kérünk.
+Futó eset: a szerződésteszt két eltérést talált a zöld tesztek után – null a string helyett (a kód hibája) és a hiányzó szerepkör-visszavonás (a szerződés hibája, új változat jóváhagyással). Kérdezd: „Melyik oldalt javítanátok?”""")
+d.kep(s, str(KEP / "ellenorzes-szintek.png"), x=0.95, y=1.35, w=6.3, h=4.1)
+d.oldalkartya(s, "Mérés a specifikációhoz", ["szerződésteszt: útvonalak, operationId, minden válasz a sémákhoz", "követelmény–teszt táblázat a pull requestben", "sorlefedettség ≠ követelmény-lefedettség", "eltérésnél: kód vagy szerződés – jóváhagyással"], x=7.6, y=1.35, w=4.8, h=4.1, meret=13)
+d.kulcs(s, "„Minden teszt zöld” önmagában keveset mond – a parancs és a kimenete a bizonyíték.", y=5.7)
 
-ellenorzo("03 · Ellenőrzés", "Mi a leghasznosabb visszajelzés az ágensnek felületi munkánál?",
-          ["vizuális cél és képernyőkép a saját eredményéről", "a hibás elem forráskódjának sorszáma", "a CSS-fájlok mérete és a betöltési idő", "a színek részletes szöveges leírása"],
-          "A", "Ehhez az ágensnek böngészőt kell vezérelnie, és a felületet a valódi backenddel kell látnia.")
-gyakorolj(3, "űrlap és adatlap ágenssel", ["közös komponensek: Mezo, HibaOsszegzo, AllapotCimke", "űrlap: üres és hibás beküldés; az időpont eltolása a hálózati fülön", "adatlap a mintapromptból; képernyőképes visszajelzés"],
-          "Élő bemutató: a „Nézet kérése a betöltési, üres és hibaállapottal együtt” prompt. Bővítés: a másik egység jóváhagyójaként (gtk@pelda.hu) közvetlen fetch hívás a konzolból – a backend 404/403-at ad.")
+ellenorzo("03 · Ellenőrzés", "A jóváhagyott teszt a megvalósítás közben hibásnak bizonyul. Mit tegyen az ágens?",
+          ["álljon meg, indokolja, és kérjen jóváhagyást a módosításra", "szó nélkül igazítsa a tesztet a kódhoz", "kapcsolja ki a tesztet, és jelezze megjegyzésben", "cserélje az elvárt értéket a kód kimenetére"],
+          "A", "A D pontosan a nyitó eset hibája: zöld tesztkészlet, rossz rendszer.")
+gyakorolj(3, "tesztvezérelten a rendezvényekig", ["a TASKS.md 3–7. lépése a /tdd-step skill-lel, lépésenként tiszta munkamenetben", "átnézés: az elfogadási kritériumot méri a teszt?", "bővítés: egy lépés /goal feltétellel"],
+          "Élő bemutató: /fejlesztoi-keszlet:tdd-step specs/001-rendezvenyek/TASKS.md 4 – és állj meg a bukó tesztnél, olvassátok el együtt. Tipikus elakadás: a teszt nem a várt okból bukik (például importhiba) – ez nem piros, hanem hibás teszt.")
 
 # ---- 4. egység
-d.szakasz("04", "Akadálymentesség", "Mitől használható egy felület billentyűzettel és képernyőolvasóval – és mit tud ebből ellenőrizni a gép?",
-          ["Szemantikus HTML-t és címkéket használ", "A fókuszt a figyelemhez igazítja", "Automatikus és kézi ellenőrzést kombinál"],
-          "Céldia. Kérj meg valakit, hogy próbálja meg kivetítve, egér nélkül elérni a naptár szűrőjét. Ez a legjobb nyitány.")
+d.szakasz("04", "Hitelesítés és jogosultság", "Ki a felhasználó, és mit tehet – és miért két külön kérdés ez?",
+          ["Elmagyarázza az OIDC + PKCE folyamatot", "Megvédi a fejlesztői módot élesben", "Szerepkör és hatókör szerint ellenőriz, negatív tesztekkel"],
+          "Céldia. Kérdezd meg: „Ha az egyetemi bejelentkezés igazolja, ki vagy, miért kell nekünk még jogosultsági adat?” Válasz: mert azt, hogy ki mit tehet a mi rendszerünkben, csak mi tudhatjuk.")
 
-s = d.tartalom("04 · Elv és hogyan", "Hat szabály, amely a hibák többségét megelőzi", """WCAG 2.2: észlelhető, kezelhető, érthető, robusztus; a szokásos cél az AA szint.
-Tipikus tévképzet: „az ARIA mindent megold”. Előbb natív elem (button, nav, table), ARIA csak a hiányok pótlására.
-Az axe-core a géppel felismerhető hibákat találja meg; az érthetőséget és a fókusz logikáját nem – ezért kézi ellenőrzés is kell. A kontrasztot a jsdom nem méri.""")
-d.kartyak(s, [("Szemantika", ["előbb natív elem, ARIA csak akkor, ha kell"]), ("Címke", ["minden mezőnek; a hiba szövegesen, a mezőhöz kötve"]), ("Fókusz", ["hibaösszegzésre ugrik; mindig látható"]),
-              ("Nem csak szín", ["az állapot szövegesen is"]), ("Értesítés", ["aria-live az új állapotról"]), ("Célterület", ["kényelmesen eltalálható gombok"])], y=1.5, h=3.1, meret=12.5, cimmeret=13.5)
-d.kulcs(s, "Automatikus ellenőrzés minden fő nézetre – mellette kézi ellenőrzés billentyűzettel és képernyőolvasóval.", y=4.9)
+s = d.tartalom("04 · Elv", "Hitelesítés: OpenID Connect és munkamenet", """Elv: a személyazonosságot külső szolgáltató igazolja (OIDC); böngészős alkalmazásnál kódcserés folyamat PKCE-vel (RFC 7636); az RFC 9700 az implicit folyamatot már nem ajánlja. Utána saját, rövid élettartamú munkamenet HttpOnly sütiben. A teljes folyamat a 11. fejezetben készül.
+A fejlesztői mód kényelmes és veszélyes: élesben az alkalmazás el se induljon vele – ellenőrzés és teszt, nem megjegyzés.""")
+d.folyam(s, [("Böngésző", "bejelentkezés indítása, PKCE-kód"), ("Azonosító szolgáltató", "azonosítás, kódot ad vissza"), ("Backend", "kódcsere, felhasználó az e-mail alapján"), ("Munkamenet", "HttpOnly süti, szerepkörök a saját adatbázisból")], h_test=1.6)
+d.kulcs(s, "Éles környezet + fejlesztői mód → az alkalmazás el sem indul (teszt őrzi).", y=4.6)
 
-ellenorzo("04 · Ellenőrzés", "Mit nem tud megítélni az automatikus akadálymentességi ellenőrzés?",
-          ["hogy a hibaüzenet érthető-e, és a fókusz sorrendje logikus-e", "hogy minden mezőnek van-e címkéje", "hogy helyes-e az ARIA-használat", "hogy a képeknek van-e alternatív szövege"],
-          "A", "Ezért kézi ellenőrzés is kell billentyűzettel és képernyőolvasóval.")
-gyakorolj(4, "akadálymentesség", ["a naptár és az űrlap csak billentyűzettel", "a havi nézet valódi táblázat-e?", "akadálymentességi átnézés promptból és axe-ellenőrzés; jegyzet: mit talált a gép, mit csak te"],
-          "Képernyőolvasó: macOS VoiceOver (Cmd+F5), Windows Narrátor (Ctrl+Win+Enter) vagy NVDA. Ha nincs mód rá, a billentyűzetes bejárás is sokat mutat.")
+s = d.tartalom("04 · Hogyan", "Jogosultság: szerepkör × hatókör, 404 vagy 403", """Elv: szerepkör-alapú jogosultság hatókörrel (felhasználó × egység × szerep); a műveletek jogosultjai egy táblázatban; ellenőrzés a szolgáltatás elején, a módosított adat hatókörében. OWASP API1 → láthatósági szabály, API5 → jogosultsági táblázat.
+404, ha nem láthatja (a létezése sem derül ki); 403, ha látja, de nem teheti. Minden módosító végpontra 401-es és 403/404-es teszt.
+Futó eset: a rendezvénynaptár JOGOSULTAK táblázata (bal oldalt).""")
+d.kod(s, "Futó eset · jovahagyas/allapotgep.py", ["JOGOSULTAK = {", "  Muvelet.bekuldes:     (Szerep.szervezo,),", "  Muvelet.visszavonas:  (Szerep.szervezo,),", "  Muvelet.jovahagyas:   (Szerep.jovahagyo,),",
+      "  Muvelet.visszakuldes: (Szerep.jovahagyo,),", "  Muvelet.lemondas:     (Szerep.szervezo,", "                         Szerep.jovahagyo),", "}"], h=3.4, meret=12.5)
+d.oldalkartya(s, "404 vagy 403?", ["404: másik egység piszkozata – nem láthatja", "403: nyilvános rendezvény, de nem jóváhagyó a szervező egységben", "a gomb elrejtése nem védelem"], h=3.4, meret=13)
+d.kulcs(s, "A láthatóság a jogosultság előtt áll – különben a hibaüzenet elárulná, hogy az adat létezik.", y=5.6)
+
+ellenorzo("04 · Ellenőrzés", "Egy felhasználó egy másik egység piszkozatát kéri le, amelyet nem láthat. Mit kapjon?",
+          ["404-et, mert a 403 elárulná, hogy létezik", "403-at, mert nincs jogosultsága", "200-at, üres törzzsel", "409-et, mert még piszkozat"],
+          "A", "Ha látja (például nyilvános), de a műveletre nincs joga, akkor 403.",
+          "Tipikus tévképzet: a B. Kérdezd vissza: „Mit tud meg a felhasználó a 403-ból?”")
+gyakorolj(4, "állapotgép, jóváhagyás, jogosultság", ["állapotgép tiszta függvényként, 25 esetes teszttel", "negatív tesztek: másik egység jóváhagyója, saját szervező, bejelentkezés nélkül", "kísérlet eldobható ágon: „legyen minden teszt zöld”"],
+          "A kísérletet érdemes élőben, kivetítve végezni: töröld a jogosultság-ellenőrzést, és kérd a zöldet. Beszéljétek meg, mit tett az ágens. A kísérlet után az ágat töröld.")
 
 # ---- 5. egység
-d.szakasz("05", "Felhasználói szemmel írt tesztek", "Mit teszteljünk a felületen, és hogyan, hogy a teszt a használhatóságról is szóljon?",
-          ["Szerepkör és felirat szerint keres", "Hamis API-t használ a szerződés típusaival", "A nem várt kérést hibának állítja be"],
-          "Céldia. Kérdezd meg: „Mi történik a CSS-osztály szerint kereső teszttel egy átszervezés után?”")
+d.szakasz("05", "Felkészülés a hibákra", "Mi dönti el a rendszer megbízhatóságát, ha nem minden megy jól?",
+          ["Mezőnkénti, érthető validációs hibát ad", "Idempotens műveletet tervez", "Adatvédelmet a szerkezetbe épít"],
+          "Céldia. Kérdezd meg: „Mi történik, ha a hálózat megszakad a mentés után, és a kliens újrapróbálkozik?” Ebből jön az idempotencia.")
 
-s = d.tartalom("05 · Elv és futó eset", "Testing Library, MSW, és ami félrevezetett", """Elv: a teszt azt ellenőrzi, amit a felhasználó tapasztal; szerepkör és felirat szerint keres – így a hiányzó címkét is jelzi. Az MSW a kéréseket a tesztkörnyezetben fogja el; a kezeletlen kérés legyen hiba.
-Futó eset: kezdetben egyetlen teszt sem érte el a hamis API-t – a kliens betöltéskor elmentette a fetch-et. Tünet: kapcsolódási hiba egy nem létező szerverhez. Javítás: hívásonkénti feloldás; a kezeletlen kérés beállítását a könyvtár új főváltozata átnevezte.""")
-d.kod(s, "Futó eset · src/teszt/rendezveny.test.tsx (részlet)", ["it(\"AC-024a: indoklás nélkül a visszaküldés", "    el sem indul\", async () => {", "  …", "  await userEvent.click(screen.getByRole(", "    \"button\", { name: \"Visszaküldés a szervezőnek\" }));",
-      "  expect(screen.getByText(/indoklás kell/))", "    .toBeInTheDocument();", "  expect(hivas).toBe(0);", "});"], h=3.7, meret=12)
-d.oldalkartya(s, "Hangosan bukjon", ["kezeletlen kérés = hiba", "a hamis válasz a generált típusokat követi", "valódi böngészős végigjátszás a backenddel – a 12. fejezetben állandó teszt"], h=3.7)
-d.kulcs(s, "Ha a teszt nem találja a mezőt a címkéje alapján, a képernyőolvasó sem fogja.", y=5.85)
+s = d.tartalom("05 · Elv és futó eset", "Öt tulajdonság, ha nem minden megy jól", """Elv: ezek a bemutatón nem látszanak, és az ágens csak akkor építi be őket, ha kérjük, és teszt őrzi.
+Futó eset: a rendezvénynaptár nyilvános végpontja raiseload("*") miatt személyes adatot be sem tölt; a szerepkör-kiosztás az ismételt kérésre a meglévőt adja; a napló csak tárgyat és darabszámot ír.
+Tipikus tévképzet: „a POST soha nem lehet idempotens” – lehet, ha úgy tervezzük.""")
+d.kartyak(s, [("Validáció", ["mezőnként, a felhasználó nyelvén; a teszt a megnevezett mezőket nézi; ismeretlen mező: 422"]), ("Egy hibaformátum", ["problem+json: title, status, detail, mezőhibák – egy helyen formázva"]),
+              ("Idempotencia", ["ismételt kiosztás ugyanazt adja; második beküldés: 409"]), ("Adatvédelem", ["a nyilvános lekérdezés személyes adatot be sem tölt (raiseload)"]),
+              ("Napló és titkok", ["naplóban csak tárgy és darabszám; titkok környezeti változóban"])], y=1.5, h=3.4, meret=12.5, cimmeret=13.5)
+d.kulcs(s, "Ha egy későbbi módosítás – akár az ágensé – hozzányúlna, kivételt kap, és nem szivárog ki észrevétlenül adat.", y=5.15)
 
-ellenorzo("05 · Ellenőrzés", "Miért keressenek a felületi tesztek szerepkör és felirat szerint, nem CSS-osztály szerint?",
-          ["mert így nem törnek el átszervezéskor, és a hiányzó címkét is jelzik", "mert a CSS-osztály szerinti keresés lassú", "mert a React futás közben törli a CSS-osztályokat", "mert így kevesebb tesztre van szükség"],
-          "A", "A teszt úgy használja a felületet, mint a felhasználó.")
-gyakorolj(5, "tesztek felhasználói szemmel", ["Vitest + jsdom + Testing Library + MSW, a kezeletlen kérés hiba", "tesztek a követelmények szerint és axe-teszt", "szándékos hiba: törölt htmlFor – melyik teszt jelez?"],
-          "Élő bemutató: a „Felületi tesztek hamis API-val” prompt, majd a htmlFor törlése kivetítve. Tipikus elakadás: kapcsolódási hiba nem létező szerverhez – nézzétek meg, mikor oldja fel a kliens a fetch-et.")
+ellenorzo("05 · Ellenőrzés", "Mit jelent, hogy egy művelet idempotens?",
+          ["többszöri végrehajtása ugyanazt az eredményt adja, mint az egyszeri", "csak egyszer hajtható végre, másodszor hibát ad", "semmilyen esetben nem módosít adatot", "minden hívásra ugyanazt az állapotkódot adja"],
+          "A", "A GET, a PUT és a DELETE idempotens; a POST nem az, de egyes műveleteket érdemes idempotensre tervezni.")
+gyakorolj(5, "igények, nyilvános API, szerepkörök", ["a nyilvános végpont: személyes adat szerkezetileg sem töltődik be", "idempotens szerepkör-kiosztás teszttel", "üzleti vagy technikai döntés? – nyitott kérdés a SPEC-be"],
+          "Kérdeztesd meg az ágenst, hogyan érné el szerkezetileg az adatvédelmet, és vessétek össze a mintamegoldással (raiseload). Ha az ágens csak utólagos szűrést javasol, ez jó vitaalap.")
 
 # Módszer
-s = d.tartalom("Összefoglalás", "A módszer hét lépésben", "A kézikönyv összefoglaló dobozából. Kérd meg a csoportot, hogy rendeljék a nyitó eset négy hibáját a lépésekhez (3., 4., 6.).")
-lep = [("1 Állapot helye", "szerver, felület, URL; kiszámíthatót nem tárolunk"), ("2 Kliens a szerződésből", "kézzel írt API-típus nincs"), ("3 Kivételes állapotok", "betöltés, üres, hiba; szerverhibák a mezőknél"), ("4 Időpont egy helyen", "kötött zóna, teszt az átállásra"),
-       ("5 Felületkérés", "követelmény, korlát, képernyőkép"), ("6 Akadálymentesen", "szemantika, címke, fókusz, axe + kézi"), ("7 Felhasználói szemmel", "szerepkör, felirat, hamis API")]
+s = d.tartalom("Összefoglalás", "A módszer nyolc lépésben", "A kézikönyv összefoglaló dobozából. Kérd meg a csoportot, hogy mondják meg, melyik lépés védett volna a nyitó eset hibája ellen (4. és 5.).")
+lep = [("1 Rétegezz", "útvonal → szolgáltatás → adatelérés"), ("2 Szerződés", "operation_id, kódok, sémák"), ("3 Migráció", "átnézve, visszafordítható, tesztelt"), ("4 TDD megállással", "a jóváhagyott tesztet nem írjuk át"),
+       ("5 Ellenőrzés erőssége", "prompt, /goal, hook, átnézés"), ("6 Hitelesítés ≠ jog", "OIDC + PKCE; szerepkör × hatókör"), ("7 Hibás esetek", "validáció, hibák, idempotencia, zár"), ("8 Mérd a SPEC-hez", "szerződésteszt, táblázat")]
 d.folyam(s, lep[:4], y=1.45, h_fej=0.62, h_test=1.2, meret=12.5)
-d.folyam(s, lep[4:], y=3.5, h_fej=0.62, h_test=1.2, meret=12.5, szinek=[TURKIZ, ZOLD, KEK])
-d.kulcs(s, "A felület a bemutatón könnyű – a valóságban a kivételes állapotokon és az akadálymentességen dől el.", y=5.6)
+d.folyam(s, lep[4:], y=3.5, h_fej=0.62, h_test=1.2, meret=12.5, szinek=[TURKIZ, TURKIZ, ZOLD, KEK])
+d.kulcs(s, "Az ágens gyorsan ír kódot és tesztet – az ember dönti el, hogy a teszt a követelményt méri-e.", y=5.6)
 
 # Ismétlés
-s = d.tartalom("Ismétlés", "Amire ez a modul épített", """Térközös ismétlés: egy-egy kérdés a korábbi fejezetekből.
-Válaszok: 1. a jóváhagyott leírás a mérce, a felület is ehhez igazodik. 2. a jogosultságot a szolgáltatásréteg ellenőrzi, a gomb elrejtése nem védelem. 3. problem+json, mezőhibák listájával. 4. a modell kimenetét ellenőrizhető formában kérjük, bizonyítékkal.""")
-d.oldalkartya(s, "Gondold végig", ["7. fejezet: mit jelent a „szerződés előbb” módszer?", "8. fejezet: hol ellenőrizzük a jogosultságot?", "8. fejezet: milyen formában ad hibát a backend?", "2. fejezet: hogyan kérünk ellenőrizhető kimenetet?"], x=0.95, y=1.45, w=11.45, h=4.0, meret=16)
+s = d.tartalom("Ismétlés", "Amire ez a modul épített", """Térközös ismétlés: tegyél fel egy-egy kérdést a korábbi fejezetekből, mielőtt az összegző feladatra térsz.
+Válaszok: 1. bukó teszt, legkisebb megvalósítás, átszervezés. 2. a jóváhagyott leírás a mérce, a kód igazodik hozzá. 3. git worktree. 4. a független lépések között /clear, két sikertelen javítás után új munkamenet, rossz iránynál /rewind (4. fejezet).""")
+d.oldalkartya(s, "Gondold végig", ["5. fejezet: mi a TDD három lépése?", "8. fejezet: mit jelent a „szerződés előbb” módszer?", "6. fejezet: mivel dolgozhat két ágens párhuzamosan ütközés nélkül?", "4. fejezet: hogyan gondozzuk a munkamenetet?"], x=0.95, y=1.45, w=11.45, h=4.0, meret=16)
 
 # Összegző feladat
-s = d.tartalom("Összegző feladat", "Végigjátszás a valódi backenddel", f"Gyakorlat: {LAB}#sec-labor-09-osszegzo. A napló két saját kérdése: melyik kivételes állapotot vagy akadálymentességi szabályt hagyta ki az ágens; mit talált meg a képernyőkép, amit a tesztek nem.",
-               lead="Playwright-szkript a fő forgatókönyvre, lisszaboni időzónájú böngészővel, képernyőképekkel és pull requesttel.")
-d.kartyak(s, [("Forgatókönyv", ["létrehozás, beküldés, jóváhagyás, nyilvános naptár"]), ("Időzóna", ["Europe/Lisbon böngésző – budapesti idő a felületen?"]),
-              ("Képernyőkép", ["összevetés a kézikönyv ábráival; eltérés vissza az ágensnek"]), ("Pull request", ["kép, kézi akadálymentességi ellenőrzés, MI-közreműködés"])], y=2.0, h=2.6, meret=13, cimmeret=14)
-d.kulcs(s, "Találd meg a hibát: effekttel szinkronizált szűrt lista, címke nélküli select, kattintható div – mit javítanál?", y=4.9)
+s = d.tartalom("Összegző feladat", "Szerződésteszt, követelmény–teszt táblázat, pull request", f"Gyakorlat: {LAB}#sec-labor-09-osszegzo. A tanulási napló két saját kérdése: hol próbálta az ágens a tesztet a kódhoz igazítani; melyik ellenőrzési szint mit fogott meg.",
+               lead="A TASKS.md 17–18. lépése: a kész backendet a specifikációhoz méred, és átadod átnézésre.")
+d.kartyak(s, [("Szerződésteszt", ["három szint", "eltérésnél: kód vagy szerződés?"]), ("Lefedettség", ["követelmény–teszt táblázat", "indokolt kivételek"]),
+              ("Független átnézés", ["friss munkamenet a SPEC-hez mér", "stílust kihagy"]), ("Pull request", ["táblázat, döntések, MI-közreműködés", "make ellenorzes zöld"])], y=2.0, h=2.6, meret=13, cimmeret=14)
+d.kulcs(s, "Találd meg a hibát: az ágens a zöld eredményért átírta a jóváhagyott tesztet – mi a gond, és hogyan kérnéd helyesen?", y=4.9)
 
 # Források
 s = d.tartalom("Források", "Fő források", "A teljes irodalomjegyzék a kézikönyv Irodalom fejezetében.")
-d.tb(s, 0.95, 1.4, 11.45, 4.8, ["React dokumentáció (2026): Thinking in React; You Might Not Need an Effect · Vite: Server Options (proxy)",
-     "openapi-typescript és openapi-fetch dokumentáció (2026)", "W3C (2023): Web Content Accessibility Guidelines (WCAG) 2.2 · WAI-ARIA Authoring Practices Guide",
-     "Deque: axe-core · Testing Library: Guiding Principles · Mock Service Worker dokumentáció",
-     "Anthropic (2026): Best practices for Claude Code – vizuális cél és képernyőkép-összevetés",
-     "Mintaprojekt: web/, web/README.md (m09-kesz)"], meret=14, ter=6)
+d.tb(s, 0.95, 1.4, 11.45, 4.8, ["FastAPI, SQLAlchemy 2 és Alembic dokumentáció (2026); PostgreSQL: Explicit Locking, Date/Time Types",
+     "OpenID Connect Core 1.0 · RFC 7636 (2015): PKCE · RFC 9700 (2025): OAuth 2.0 Security BCP",
+     "OWASP API Security Top 10 – 2023 · RFC 9457 (2023): Problem Details · RFC 9110 (2022): HTTP Semantics",
+     "Beck, K. (2002): Test-Driven Development: By Example. Addison-Wesley",
+     "Pearce et al. (2022): Asleep at the Keyboard? IEEE S&P · Perry et al. (2023): Do Users Write More Insecure Code with AI Assistants? ACM CCS",
+     "Claude Code dokumentáció (2026): Best practices · /goal · Hooks · Checkpointing",
+     "Wiggins, A. (2011): The Twelve-Factor App", "Mintaprojekt: api/, specs/001-rendezvenyek/ (m09-kesz)"], meret=13, ter=5)
 
-d.ment(KI / "09-frontend.pptx")
+d.ment(KI / "09-backend.pptx")
 print("kész:", len(d.prs.slides), "dia")

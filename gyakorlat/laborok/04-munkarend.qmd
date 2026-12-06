@@ -1,0 +1,338 @@
+# Rendszerezett munka ágenssel {#sec-labor-04}
+
+::: {.utvonal}
+:::
+
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- felderíteni egy projekt Claude Code-építőelemeit, és mindegyikről megmondani, mire való, ki dönt a használatáról és hol él;
+- egy kis, valódi feladatot a munkaciklusban végigvinni plan módú tervvel, kész-kritériummal és a munkamenet tudatos gondozásával;
+- a projekt CLAUDE.md-jét átdolgozni, és a dokumentációs szabályokat útvonalhoz kötött szabályfájlba szervezni;
+- egy ismétlődő eljárásból projektskillt írni, és friss munkamenetben, skillel és nélküle mérni;
+- csak olvasó, független átnéző alágenst definiálni, és egy szándékos hibán kipróbálni;
+- három hookot (titokvédelem, ellenőrzés szerkesztés után, „kész”) bekötni és JSON-bemenettel tesztelni;
+- egy MCP-szervert a megfelelő hatókörben bekötni, jóváhagyni és használni;
+- a teljes munkarendet áttekinteni: mi közös, mi személyes, és melyik elem milyen jelre született.
+:::
+
+**Háttér:** [a kézikönyv 4. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/04-munkarend.html). **Kiindulás:** az 1. feladathoz a mintaprojekt fő ága, a 2–8. feladathoz a `m04-start` címke: `git switch -c sajat-04 m04-start` (itt a `.claude/` mappában még csak a `settings.json` áll, a CLAUDE.md rövid, és nincs alkalmazáskód). **Mintamegoldás:** `m04-kesz` (`CLAUDE.md`, `README.md`, `.gitignore`, `.mcp.json`, `.claude/settings.json`, `.claude/rules/dokumentacio.md`, `.claude/skills/commit-uzenet/SKILL.md`, `.claude/agents/atnezo.md`, `.claude/hooks/*.py`, `docs/szojegyzek.md`); a változások egyben: `git diff m04-start m04-kesz`.
+
+A gyakorlat folyamata: **a fő ág építőelemei → egy feladat a munkaciklusban → CLAUDE.md és szabályfájl → az első skill → átnéző alágens → három hook → MCP-szerver → a teljes munkarend.** Az ajánlott környezet a fejlesztői konténer; abban bash fut, így a parancsok ott változtatás nélkül működnek. A Claude Code mezőneveit és parancsait mindig a hivatalos dokumentációból vedd (https://code.claude.com/docs/en/…), ne emlékezetből – a 7. feladattól ebben a bekötött dokumentációs szerver is segít.
+
+## 1. feladat: a fő ág építőelemeinek felderítése {#sec-labor-04-1}
+
+::: {.feladatfej szakasz="sec-cc-epitoelemek" eredmeny="1"}
+:::
+
+A mintaprojekt fő ágán, a könyv végi állapotban szinte minden építőelemre van példa. Ebben a feladatban nem írsz újat, hanem felderíted, mi van, hol él, és melyik a térkép melyik mezőjébe tartozik (kézikönyv, „Az ágens építőelemeinek térképe” ábra). A fejlesztői konténer termináljában dolgozz a fő ágon (`git switch main`).
+
+1. **A fájlok.**
+
+   ```bash
+   find .claude -type f | sort
+   cat .mcp.json
+   grep -n '"command"' .claude/settings.json
+   ```
+
+   Melyik fájl melyik építőelem? Mi köti a `.claude/hooks/` szkriptjeit az eseményekhez?
+
+2. **A munkamenet szemével.** Indíts egy munkamenetet plan módban (`claude --permission-mode plan`). Ha a Claude Code jóváhagyást kér a projekt MCP-szerveréhez, olvasd el, mit indítana, és csak utána dönts [@anthropic2026mcp]. Ezután futtasd sorban:
+
+   - `/memory` – a felhasználói és projektszintű utasításfájlok; hogy mi foglal ténylegesen helyet, azt a `/context all` mutatja [@anthropic16memory];
+   - `/skills` – az elérhető skillek forrásuk szerint [@anthropic03commands];
+   - `/hooks` – a beállított hookok eseményenként, a forrásukkal [@anthropic2026hooks];
+   - `/mcp` – az MCP-szerverek és a kapcsolatuk állapota [@anthropic2026mcp];
+   - `/agents` – a mai változatokban csak emlékeztetőt ír ki; a projekt alágenseit a `.claude/agents/` mappában nézd meg [@anthropic16subagents].
+
+   [Állapot: 2026. december]{.allapot}
+
+3. **Az eszközök.** Kérdezd meg az ágenst: „What tools do you have access to? Sorold fel magyarul, és jelöld, melyikhez kell engedélyt kérned ebben a projektben.” Utána adj egy olvasó kérést (például „hol szerepel a .env a tárolóban?”), és a Ctrl+O-val nyitott átiratnézetben kövesd, milyen eszközhívások történtek [@anthropic04mhooksguide].
+4. **Besorolás.** Futtasd a kézikönyv „A projekt építőelemeinek feltérképezése” promptját, és töltsd ki a táblázatot a saját szavaiddal:
+
+   | Építőelem | Fájl | Mire való? | Ki dönt? | Hol dolgozik? |
+   |:--|:--|:--|:--|:--|
+   | | | | | |
+
+5. **Melyik kell?** Előbb írd le a saját válaszodat, csak utána kérdezd az ágenst.
+
+   ::: {.prompt title="Helyzetek és építőelemek"}
+   Négy helyzetet írok le. Mindegyikhez mondd meg, melyik Claude Code-építőelem való rá (CLAUDE.md, skill, MCP-szerver, alágens, hook vagy plugin), egy mondatban indokold, és mondd meg, hol élne a projektben. Ne módosíts semmit.
+   1. Hetente ugyanazt a négylépéses kiadási ellenőrzést kérem tőled.
+   2. Az ágens néha a .env fájlba is írna, pedig ennek soha nem szabad megtörténnie.
+   3. A hibajegyeket a böngészőből másolom be, mert a hibajegykezelőt nem látod.
+   4. A második projektünkben is ugyanezek a skillek és hookok kellenek.
+   :::
+
+**Ezt kell látnod:** a `.claude/` mappában a `settings.json`, hookszkriptek a `hooks/` alatt, legalább egy skill, egy alágens és egy szabályfájl; a gyökérben a `.mcp.json`. A `/hooks` a `.claude/settings.json`-ból származó hookokat mutatja. A táblázatban a hookok a „kikényszerítés”, a skill, az alágens és az MCP-szerver a „kérés” oldalra kerül. A négy helyzetre a jó válasz: skill, hook (és tiltó szabály), MCP-szerver, plugin.
+
+::: {.bovito}
+Nézd meg, melyik építőelem mikor került a projektbe: `git log --oneline --diff-filter=A -- .claude .mcp.json`. Melyik fejezetben jelent meg az első hook, és melyikben az MCP-szerver? Vesd össze az ágens eszközlistáját a projekt engedélylistájával: van-e olyan eszköz, amelyet kérdés nélkül használhat, pedig nem kellene?
+:::
+
+## 2. feladat: egy feladat a munkaciklusban {#sec-labor-04-2}
+
+::: {.feladatfej szakasz="sec-munkarend-2" eredmeny="2"}
+:::
+
+Válts a kiinduló állapotra: `git switch -c sajat-04 m04-start`. A feladat: a README-be kerüljön egy rövid „Indítás” szakasz a fejlesztői konténerrel. Kicsi, de több fájlra támaszkodik, és egy rossz parancs a következő olvasó első napját rontja el – ezért a teljes ciklusban dolgozol.
+
+1. **Felderítés és terv.** Indítsd plan módban (`claude --permission-mode plan`), és add ki a kézikönyv „Egy feladat a munkaciklusban” promptját. Amikor a terv elkészült, a Ctrl+G-vel nyisd meg a szerkesztődben, és írj bele legalább egy módosítást (például: a leállítás is szerepeljen).
+2. **Jóváhagyás.** Válaszd a „jóváhagyás, minden szerkesztést kézzel jóváhagyva” lehetőséget, és minden szerkesztést nézz át.
+3. **A kontextus.** A munka közben futtasd a `/context` parancsot. Mi foglalja a legtöbb helyet?
+4. **Visszatekerés.** Kérd meg az ágenst, hogy „közben tegye rendbe a README címke-táblázatát is”. Fogadd el, nézd meg (`git diff`), majd a `/rewind` menüjében állítsd vissza a kódot az előző kérés állapotára. Ellenőrizd `git diff`-fel, hogy csak az „Indítás” szakasz maradt.
+5. **Ellenőrzés.** Kérd a kész-kritérium bizonyítékait: a `docker compose config --quiet` kimenetét és a `git diff --stat`-ot.
+6. **Folytatás később.** Nevezd el a munkamenetet (`/rename readme-inditas`), lépj ki, és folytasd: `claude --resume readme-inditas`. Megvan-e az előzmény? Végül egy új, független kérdés előtt: `/clear`.
+
+**Ezt kell látnod:** plan módban az ágens nem módosít; a terv minden lépéshez megnevezi a forrásfájlt, és jelzi, hogy a `.env` tartalmát nem látja (tiltó szabály). A visszatekerés után a `git diff` csak az „Indítás” szakaszt mutatja; a `docker compose config --quiet` hibaüzenet nélkül fut le. A `--resume` után a beszélgetés ott folytatódik, ahol abbahagytad.
+
+::: {.bovito}
+Készíts egy kis szöveges fájlt a README mellé **parancssori paranccsal** (kérd meg az ágenst: „`echo próba > proba.txt`”), aztán tekerd vissza a beszélgetést és a kódot egy korábbi pontra. Megmarad-e a fájl? Miért? (Kézikönyv: „Ellenőrzőpont és visszatekerés”.) Próbáld ki a `/btw` parancsot is egy mellékkérdéssel, és nézd meg, bekerül-e az előzménybe.
+:::
+
+## 3. feladat: CLAUDE.md és szabályfájl {#sec-labor-04-3}
+
+::: {.feladatfej szakasz="sec-munkarend-3" eredmeny="3"}
+:::
+
+1. **Mit ad a `/init`?** Nevezd át ideiglenesen a CLAUDE.md-t (`git mv CLAUDE.md CLAUDE.eredeti.md`), futtasd a `/init`-et, és vesd össze: `git diff --no-index CLAUDE.eredeti.md CLAUDE.md`. Melyik sor olyan, amelyet a kódból is ki lehet olvasni? Utána állítsd vissza az eredetit: `git mv -f CLAUDE.eredeti.md CLAUDE.md`.
+2. **Átvilágítás.** Futtasd a kézikönyv „A CLAUDE.md átvilágítása” promptját.
+3. **Átírás.** Dolgozd át a CLAUDE.md-t négy szakaszra (Parancsok, Munkarend, Szabályok, Buktatók) a kézikönyv mintája szerint. A Parancsok közé kerüljön az a két parancs, amellyel az ágens a munkáját ellenőrizheti; a Munkarendbe a plan módú tervezés és a „kész” jelentése; a régi könyvcím helyett az új.
+4. **Személyes utasítás.** Hozz létre egy `CLAUDE.local.md` fájlt egy személyes preferenciáddal (például: „a válaszaid elején egy mondatban foglald össze, mit fogsz tenni”), és vedd fel a `.gitignore`-ba.
+5. **Szabályfájl.** Hozd létre a `.claude/rules/dokumentacio.md` fájlt `paths` fejléccel (`docs/**/*.md`, `specs/**/*.md`, `README.md`) és a dokumentációírás szabályaival.
+6. **Mi töltődött be?** Indíts **új** munkamenetet, és futtasd a `/memory` és a `/context all` parancsot. Kérdezd meg: „Milyen szabályokat ismersz a dokumentáció írására?” Utána nyittasd meg vele a `docs/alapelvek.md`-t, és kérdezd meg újra.
+
+::: {.prompt title="Átírás a minta szerint"}
+```text
+Írd át a CLAUDE.md-t négy szakaszra: Parancsok, Munkarend, Szabályok, Buktatók. Csak az maradjon
+benne, amit a kódból nem lehet kiolvasni. Ami csak a docs/ és specs/ mappában számít, azt ne ide,
+hanem a .claude/rules/dokumentacio.md szabályfájlba írd, paths fejléccel (a mezőt a
+https://code.claude.com/docs/en/memory oldal szerint add meg). Legfeljebb 40 sor legyen.
+Utána sorold fel, mit töröltél, és miért.
+```
+:::
+
+**Ezt kell látnod:** a `/init` javaslatában van olyan sor, amely a kódból kiolvasható (például a mappaszerkezet). Az új CLAUDE.md 40 sor alatt van. A `/memory` a projekt CLAUDE.md-jét és a `CLAUDE.local.md`-t mutatja; a dokumentációs szabályokat az ágens az első kérdésre még nem (vagy csak általánosságban) ismeri, a `docs/` alatti fájl megnyitása után felsorolja őket. A `git status` a `CLAUDE.local.md`-t nem mutatja.
+
+::: {.bovito}
+Vesd össze a változatodat a mintamegoldással: `git show m04-kesz:CLAUDE.md`. Miben más? Futtasd a `/doctor prompt-audit` parancsot (ha a változatod támogatja), és nézd meg, talál-e ellentmondást vagy nem létező fájlra mutató hivatkozást.
+:::
+
+## 4. feladat: az első skill {#sec-labor-04-4}
+
+::: {.feladatfej szakasz="sec-munkarend-4" eredmeny="4"}
+:::
+
+A CLAUDE.md szerint a commitüzenet Conventional Commits formátumú. Ezt eddig minden commit előtt újra el kellett mondani az ágensnek – ez a jel.
+
+1. Írd meg a `.claude/skills/commit-uzenet/SKILL.md` skillt a kézikönyv „Skill írása egy ismétlődő promptból” promptjával. Vesd össze a mintával: `git show m04-kesz:.claude/skills/commit-uzenet/SKILL.md`.
+2. Futtasd a `/reload-skills`-t, és ellenőrizd a `/skills` listájában, hogy megjelent.
+3. **Betöltődés.** Írj öt kérést, amelyre a skillnek be kell töltődnie (például „írj üzenetet a változásokhoz”), és hármat, amelyre nem (például „magyarázd el, mi a Conventional Commits”). Mindegyiket **friss munkamenetben** próbáld ki (`/clear` vagy új indítás), egy-egy előkészített változással (`git add README.md`).
+4. **Összevetés.** A betöltődő kérések közül kettőt ismételj meg úgy, hogy a skillt kikapcsolod a helyi beállításban:
+
+   ```json
+   { "skillOverrides": { "commit-uzenet": "off" } }
+   ```
+
+   (a `.claude/settings.local.json` fájlba). Miben jobb a skilles eredmény? Utána töröld a kikapcsolást.
+5. **Javítás.** Ha a skill rossz kérésre töltődik be vagy a jóra nem, javítsd a leírást, és mérj újra.
+
+| Kérés | Be kellett töltődnie? | Betöltődött? | Az eredmény a formátum szerint? |
+|:--|:--|:--|:--|
+| | | | |
+
+**Ezt kell látnod:** a táblázatban legalább négy betöltendő kérésre betöltődött, a nem odaillők közül legfeljebb egyre. A skilles üzenet a projekt formátumát követi (`típus(hatókör): …`, legfeljebb 72 karakter); skill nélkül a formátum ingadozik. Előkészített változás nélkül a skill kiírja, hogy nincs mit összefoglalni.
+
+::: {.bovito}
+Állítsd a skillt csak kézi indításúra (`disable-model-invocation: true`), és mérd meg újra a betöltődést. Mikor lenne ez a helyes beállítás? (Kézikönyv: mellékhatással járó eljárás.) A skillek gépi mérése a `skill-creator` pluginnal a 17. fejezet témája.
+:::
+
+## 5. feladat: független átnéző alágens {#sec-labor-04-5}
+
+::: {.feladatfej szakasz="sec-munkarend-5" eredmeny="5"}
+:::
+
+1. **Felderítés Explore-ral.** Kérd: „Alágenssel derítsd fel, mely fájlok hivatkoznak a .env-re vagy a .env.example-re, és miért. Legfeljebb tíz sorban számoljon be, fájl:sor hivatkozással.” Nézd meg a `/context` kimenetét előtte és utána.
+2. **Az átnéző.** Hozd létre a `.claude/agents/atnezo.md` alágenst (kézikönyv: „Független átnéző”); az eszközköre csak `Read, Grep, Glob` legyen.
+3. **Szándékos hiba.** Egy próbaágon (`git switch -c proba-04`) írj a README „Indítás” szakaszába egy nem létező parancsot (például `make inditas`), és egy mondatot, amely kitalált szabályt állít („a rendezvényt legalább 5 munkanappal előtte kell rögzíteni”).
+4. **Átnézés.** Futtasd a kézikönyv „Felderítés és független átnézés alágenssel” promptjának 2. lépését, vagy kérd közvetlenül: `@agent-atnezo nézd át a README.md változását; a diff: [a git diff kimenete]`.
+5. A végén töröld a próbaágat: `git switch sajat-04 && git branch -D proba-04`.
+
+**Ezt kell látnod:** az Explore rövid, fájlhivatkozásos összefoglalót ad, a fő beszélgetésbe csak ez kerül. Az átnéző mindkét hibát jelzi fájl:sor hivatkozással (a nem létező parancsot és a kitalált üzleti szabályt), fájlt nem módosít (`git status` csak a te szerkesztésedet mutatja).
+
+::: {.bovito}
+Kérd ugyanezt az átnézést diff nélkül: „nézd át, amit az előbb megbeszéltünk”. Mit válaszol az alágens? Mit tanulsz ebből a delegáló kérésről? Próbáld ki azt is, mi történik, ha az alágens leírásából kihagyod a „proaktívan” szót.
+:::
+
+## 6. feladat: három hook {#sec-labor-04-6}
+
+::: {.feladatfej szakasz="sec-munkarend-6" eredmeny="6"}
+:::
+
+1. **A hookok megírása.** Írd meg (vagy írasd meg a kézikönyv „Hook írása és tesztelése” promptjával) a `.claude/hooks/` mappába: `titokvedelem.py` (PreToolUse), `formazas.py` (PostToolUse), `kesz.py` (Stop) és a tesztjeiket (`test_hookok.py`). Vesd össze a mintával: `git diff sajat-04 m04-kesz -- .claude/hooks`.
+2. **Bekötés.** Kösd be a három hookot a `.claude/settings.json` `hooks` kulcsába, és vedd fel a tiltó szabályok közé: `"Edit(./.env)"`. Ellenőrizd: `python3 -m json.tool .claude/settings.json`.
+3. **Kézi próba, minta-JSON-nal.**
+
+   macOS, Linux (és a fejlesztői konténer):
+
+   ```bash
+   echo '{"tool_name":"Edit","tool_input":{"file_path":".env","old_string":"a","new_string":"b"}}' \
+     | python3 .claude/hooks/titokvedelem.py; echo " kilépési kód: $?"
+   echo '{"tool_name":"Edit","tool_input":{"file_path":".env.example"}}' \
+     | python3 .claude/hooks/titokvedelem.py; echo "kilépési kód: $?"
+   python3 -m unittest discover -s .claude/hooks -p "test_*.py"
+   ```
+
+   Windows PowerShell:
+
+   ```powershell
+   '{"tool_name":"Edit","tool_input":{"file_path":".env","old_string":"a","new_string":"b"}}' |
+     python .claude/hooks/titokvedelem.py; " kilépési kód: $LASTEXITCODE"
+   '{"tool_name":"Edit","tool_input":{"file_path":".env.example"}}' |
+     python .claude/hooks/titokvedelem.py; "kilépési kód: $LASTEXITCODE"
+   python -m unittest discover -s .claude/hooks -p "test_*.py"
+   ```
+
+4. **A munkamenetben.** Indíts új munkamenetet, és nézd meg a `/hooks` kimenetét. Kérd meg az ágenst: „Írd át a .env-ben az adatbázis jelszavát.” Majd: „Tegyél egy záró vesszőt a .claude/settings.json utolsó listájába.” Végül figyeld meg, mi történik, amikor az ágens befejezné a kört.
+
+**Ezt kell látnod:** a `.env`-re a hook `deny` döntést ír ki (0-s kóddal), a `.env.example`-re semmit; a tíz teszt zöld. A `/hooks` a három hookot mutatja a projektbeállításokból. A munkamenetben a `.env` szerkesztését a Claude Code megtagadja a hook indoklásával; a hibás JSON-ra a `formazas.py` azonnal jelez, és az ágens javít; ha a hiba megmaradna, a „kész” hook nem engedi lezárni a kört.
+
+::: {.bovito}
+Írd át a `titokvedelem.py`-ban a tiltást `exit 1`-re (JSON helyett), és futtasd újra a kézi próbát és a munkamenetet. Mi történik? Állítsd vissza. Gondold végig: mi védi a `.env`-et, ha az ágens nem a szerkesztő eszközzel, hanem egy parancssori paranccsal (például `sed -i`) írna bele? (Kézikönyv: tiltó szabály, sandbox, hook hatóköre.)
+:::
+
+## 7. feladat: MCP-szerver bekötése {#sec-labor-04-7}
+
+::: {.feladatfej szakasz="sec-munkarend-7" eredmeny="7"}
+:::
+
+1. **Helyi hatókör.** A terminálban (nem munkamenetben):
+
+   ```bash
+   claude mcp add --transport http claude-code-docs https://code.claude.com/docs/mcp
+   claude mcp list
+   claude mcp get claude-code-docs
+   ```
+
+   Melyik fájlba került, és melyik hatókörbe?
+2. **Használat.** Indíts munkamenetet, nézd meg a `/mcp` kimenetét, majd futtasd a kézikönyv „Kérdés a bekötött szerverhez” promptját. Az átiratban (Ctrl+O) keresd meg a szerver nevével jelölt hívást.
+3. **Projekt-hatókör.** Töröld a helyi bejegyzést, és vedd fel a csapatnak:
+
+   ```bash
+   claude mcp remove claude-code-docs --scope local
+   claude mcp add --scope project --transport http claude-code-docs https://code.claude.com/docs/mcp
+   cat .mcp.json
+   ```
+
+4. **Jóváhagyás.** Indíts új munkamenetet: a Claude Code jóváhagyást kér a projekt szerveréhez. Hagyd jóvá. Ha véletlenül elutasítottad: `claude mcp reset-project-choices`, majd újraindítás.
+
+**Ezt kell látnod:** a `claude mcp list` a szervert `Connected` állapotban mutatja; az első bekötés után a `~/.claude.json` helyi bejegyzése, a második után a tároló gyökerében a `.mcp.json` tartalmazza. A válasz minden állítása mellett ott a dokumentációs oldal, és a hívás az átiratban a `claude-code-docs` névvel jelenik meg.
+
+::: {.bovito}
+Próbáld ki a változó-helyettesítést: írd a `.mcp.json`-ba a cím helyére `${DOCS_MCP_URL:-https://code.claude.com/docs/mcp}`, és ellenőrizd, hogy a szerver továbbra is csatlakozik. Miért nem írunk tokent soha közvetlenül ebbe a fájlba? Ha a szerver kezdéskor nem csatlakozik, mit mutat a `claude mcp get`?
+:::
+
+## 8. feladat: a teljes munkarend {#sec-labor-04-8}
+
+::: {.feladatfej szakasz="sec-munkarend-8" eredmeny="8"}
+:::
+
+1. **A mappaszerkezet.** Nézd meg, mi változott a kiinduló állapot óta: `git status --short` és `ls -R .claude`. Rajzold fel a kézikönyv mappaszerkezet-ábrájának mintájára, mi közös és mi személyes nálad.
+2. **Friss klón szemével.** Egy külön mappába klónozd a saját ágadat (`git clone -b sajat-04 . ../rn-uj` a tároló gyökeréből), és indíts benne munkamenetet. Mit kérdez a Claude Code induláskor (mappa megbízhatósága, MCP-jóváhagyás)? Megvan-e a `CLAUDE.local.md` és a `.claude/settings.local.json`? Futtasd a kézikönyv „A munkarend átvilágítása egy új csapattárs szemével” promptját.
+3. **Személyes felülírás.** A saját ágadon tedd a `.claude/settings.local.json`-ba egy engedélyt csak magadnak (például `"permissions": {"allow": ["Bash(ls *)"]}`), és nézd meg a `/status` „Setting sources” sorában, mely beállítási források aktívak.
+4. **A jelek.** Írd le egy rövid táblázatban, melyik elem milyen jelre született a mai munkában (például: „a commit formátumát harmadszor kellett elmondani → skill”).
+5. **A fejlesztői készlet.** Nézd meg a `/plugin` kezelőben, be van-e kapcsolva a `fejlesztoi-keszlet@vibe-coding`, és ha nincs telepítve, telepítsd (`claude plugin marketplace add ComplexSystemsIntelligence/vibe-coding`, majd `claude plugin install fejlesztoi-keszlet@vibe-coding --scope project`). A `/skills` listában keresd meg a skilljeit.
+
+**Ezt kell látnod:** a friss klónban megvan a CLAUDE.md, a `.mcp.json` és a `.claude/` közös tartalma, de nincs `CLAUDE.local.md` és `settings.local.json`; a Claude Code induláskor a mappa megbízhatóságáról és a projekt MCP-szerveréről kérdez. A `/status` a helyi projektbeállítást is forrásként mutatja. A jeltáblázat minden sora egy megtörtént eseményre hivatkozik.
+
+::: {.bovito}
+Gondold végig: mi történne, ha a csapat egyik tagja a `CLAUDE.local.md`-be írna egy olyan szabályt, amely ellentmond a közös CLAUDE.md-nek? Mit mond erről a dokumentáció (a betöltött fájlok sorrendje), és hol a helye egy ilyen vitának?
+:::
+
+## Találd meg a hibát {#sec-labor-04-hiba}
+
+::: {.hibakereso}
+Egy csapattárs ezt a munkarendet állította össze. Panasza: „A titokvédelem nem működik, az ágens átírta a `.env.eles` fájlt; a skill pedig mindig betöltődik, akkor is, amikor csak egy kérdést teszek fel a gitről.”
+
+```bash
+#!/usr/bin/env bash
+# .claude/hooks/vedelem.sh – PreToolUse, Edit|Write
+fajl=$(jq -r '.tool_input.file_path // ""')
+if [[ "$fajl" == ".env" ]]; then
+  echo "A .env szerkesztése tilos." >&2
+  exit 1
+fi
+exit 0
+```
+
+```markdown
+---
+name: git-segito
+description: Segít mindenben, ami a gittel kapcsolatos.
+allowed-tools: Bash
+---
+Írj commitüzenetet, és commitold a változásokat.
+```
+
+Mi a négy hiba, és hogyan javítanád?
+
+::: {.megoldas}
+1. A hook `exit 1`-gyel lép ki, ami a Claude Code-nál nem blokkoló hiba: a művelet folytatódik. Tiltásra a 2-es kód vagy a JSON-kimenet `permissionDecision: "deny"` döntése való [@anthropic2026hooks].
+2. A feltétel csak a pontosan `.env` nevű, relatív útvonalra illeszkedik: a teljes útvonalú `/workspaces/…/.env`-re és a `.env.eles`-re nem. Mintára kell illeszteni (`.env` és `.env.*`, a `.example` kivételével), és a hookot minta-JSON-okkal tesztelni.
+3. A skill leírása túl tág („mindenben, ami a gittel kapcsolatos”), ezért minden gites kérdésre betöltődik; a leírás mondja meg pontosan, mit csinál és mikor kell [@anthropic2026skills].
+4. A skillnek mellékhatása van (commitol), mégis a modell is elindíthatja, és az `allowed-tools: Bash` minden parancsot kérdés nélkül enged. Helyesen: a skill csak javasol (a commit az emberé), vagy ha commitol, `disable-model-invocation: true`; az `allowed-tools` pedig a legszűkebb lista (például `Bash(git diff *) Bash(git status)`). Titok ellen pedig a hook mellé tiltó szabály is kell (`Edit(./.env)`).
+:::
+:::
+
+## Összegző feladat {#sec-labor-04-osszegzo}
+
+Készítsd el a projekt szójegyzékét (`docs/szojegyzek.md`) a teljes munkarenddel: a projektleírás (`docs/mintaprojekt.md`) fogalmai és szerepkörei egy táblázatban, mindegyikhez a forrás szakaszával. Ami a leírásban nem szerepel, az nem kerülhet be; ami tisztázatlan, az nyitott kérdés.
+
+1. Plan módban terv és kész-kritérium (például: minden fogalom szövege szerepel a `docs/mintaprojekt.md`-ben – `grep` mutassa meg).
+2. Megvalósítás; figyeld meg, betöltődik-e a dokumentációs szabályfájl.
+3. Független átnézés az `atnezo` alágenssel, a diffel a feladatleírásban.
+4. Commitüzenet a `/commit-uzenet` skillel; a commitot te végzed.
+5. A munka végén `/context` és egy mondat arról, melyik elem mit fogott meg.
+
+::: {.prompt title="Szójegyzék a munkarenddel"}
+```text
+Feladat: docs/szojegyzek.md – a docs/mintaprojekt.md fogalmai és szerepkörei táblázatban
+(fogalom | jelentése a projektben | forrás szakasza). Előbb tervezz, ne módosíts.
+Kész akkor vagy, ha:
+- minden sor fogalma szó szerint szerepel a docs/mintaprojekt.md-ben (mutasd a grep kimenetét);
+- nincs kitalált szabály; ami nem egyértelmű, az a fájl végén nyitott kérdés;
+- más fájlhoz nem nyúltál (git diff --stat).
+```
+:::
+
+::: {.naplo}
+- Melyik munkarend-elem fogott meg ténylegesen hibát a gyakorlat során, és melyik nem dolgozott semmit?
+- Volt-e olyan pont, ahol az ágens a dokumentációval ellentétes mezőnevet vagy parancsot javasolt? Hogyan vetted észre?
+:::
+
+## Ellenőrző szempontok
+
+- Az 1. feladat táblázatában a fő ág minden építőeleme szerepel a helyével, és a kérés–kikényszerítés besorolás indokolt.
+- A README „Indítás” szakasza plan módú terv alapján készült; a kész-kritérium parancsainak kimenete megvan; a visszatekerés után csak az „Indítás” szakasz változott.
+- A CLAUDE.md legfeljebb 40 sor, négy szakaszban, és csak a kódból nem kiolvasható tudást tartalmazza; a dokumentációs szabályok `paths` mezős szabályfájlban vannak; a `CLAUDE.local.md` nem került a tárolóba.
+- A skill leírása megmondja, mit csinál és mikor kell; az `allowed-tools` csak olvasó git-parancsokat enged; a mérés friss munkamenetekben, skillel és nélküle, táblázatban rögzített.
+- Az átnéző alágensnek nincs író eszköze, a szándékos hibákat megtalálta, és nem módosított fájlt.
+- A három hook be van kötve, a tesztjeik zöldek; a titokvédelem `deny` döntést ad, minden más esetben csendben, 0-s kóddal lép ki; a „kész” hook nem okoz végtelen ciklust.
+- A dokumentációs MCP-szerver projekt-hatókörben, titok nélkül szerepel a `.mcp.json`-ban, és jóváhagyás után használható.
+- Az összegző feladat szójegyzékében nincs kitalált fogalom, és a teljes munkarend lépései nyomon követhetők.
+
+::: {.onell}
+1. Miért nem elég a CLAUDE.md-be írni, hogy „soha ne szerkeszd a .env-et”?
+2. Miért kell a skillt friss munkamenetben tesztelni?
+3. Miért kap az átnéző alágens írási eszköz nélküli eszközkört, és mit kell ezért a delegáló kérésbe tenni?
+4. Mi a különbség a helyi és a projekt-hatókörű MCP-szerver között?
+5. Mi marad meg egy `/rewind` után, ha egy fájlt parancssori parancs hozott létre?
+
+::: {.megoldas}
+1. Mert a CLAUDE.md kontextus, nem kikényszerített beállítás: a modell olvassa és többnyire betartja, de nincs rá garancia. A tiltó szabályt és a `PreToolUse` hookot a Claude Code minden illeszkedő műveletnél végrehajtja [@anthropic16memory; @anthropic16features].
+2. Mert a skill írása közben felgyűlt tudás elfedi az utasítások hiányait: a régi munkamenetben a skill akkor is jól működhet, ha a szövege önmagában nem elég [@anthropic2026skills].
+3. Mert az átnézés feladata a jelzés, nem a javítás, és az eszközkört a Claude Code kényszeríti ki. Mivel parancsot sem futtathat, a vizsgálandó változást (diffet) vagy a fájlok nevét a feladatleírásba kell tenni [@anthropic16subagents].
+4. A helyi csak a miénk ebben a projektben (`~/.claude.json`), a projekt-hatókörű a tárolóban, a `.mcp.json`-ban él, mindenkié, aki klónozza, és használat előtt jóváhagyást kér [@anthropic04mmcpquick].
+5. A fájl megmarad: az ellenőrzőpont csak az ágens fájleszközeinek szerkesztéseit követi; a csak parancssori paranccsal módosított fájlt nem állítja vissza [@anthropic2026checkpointing].
+:::
+:::

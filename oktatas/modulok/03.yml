@@ -13,17 +13,18 @@ egysegek:
     cim: "Egy ágens, több felület"
     eredmeny: "megnevezni a Claude Code felületeit és közös elemeiket, és megindokolni, melyik feladathoz melyik illik"
     feladat: 1
-    diak: [4, 5, 6, 7]
-    magyarazat: "Röviden: a Claude Code a gépen futó keret, a modell pedig a szolgáltatónál fut; a felületek ugyanazt az ágenst, utasításfájlt és beállításokat használják. Hangsúlyozd, hogy a felhős munkamenet a távtároló ágát klónozza."
+    diak: [4, 5, 6, 7, 8]
+    magyarazat: "Röviden: a Claude Code a gépen futó keret, a modell pedig a szolgáltatónál fut; a felületek ugyanazt az ágenst, utasításfájlt és beállításokat használják. Hangsúlyozd, hogy a felhős munkamenet a távtároló ágát klónozza. Az eredmény megosztására a munkamenetből közzétett artifact való: privát claude.ai-cím, ugyanott frissül, Ctrl+] és /artifacts; háttérszolgáltatás nélküli oldal, API-kulccsal és -p futásban nem érhető el."
     bemutato: "Ugyanaz a kérés a terminálban és a VS Code Claude-paneljében, kézi módban: »Írj egy api/scripts/kornyezet_ellenor.py szkriptet…«"
     elakadasok:
       - "Tévképzet: a VS Code-os Claude más modell, mint a terminálos – ugyanaz az ágens és a modell."
       - "A git restore előtt a hallgatók elfelejtik a git status-t: mutasd meg, mit törölne."
+      - "Tévképzet: az artifactot mindenki azonnal látja – kezdetben csak a készítője; a megosztás a lap fejlécéből, a csomagtól függően."
   - szakasz: sec-cc-telepites
     cim: "A terminál és a telepítés"
     eredmeny: "terminálban tájékozódni és parancsot futtatni, valamint telepíteni, ellenőrizni és bejelentkezéssel használatba venni a Claude Code-ot"
     feladat: 2
-    diak: [8, 9, 10, 11, 12]
+    diak: [9, 10, 11, 12, 13]
     magyarazat: "Kezdőknek lassan haladj: munkakönyvtár, útvonal, cd, Ctrl+C, több terminál; a PATH-hiba oka a régi terminálablak. bash és PowerShell eltérése a környezeti változóknál. A konténerben a Claude Code már telepítve van."
     bemutato: "Élőben: pwd, ls, cd api; make api az első terminálban, curl a másodikban, majd Ctrl+C; claude doctor és /status."
     elakadasok:
@@ -33,43 +34,35 @@ egysegek:
     cim: "A VS Code és az asztali alkalmazás kezdőknek"
     eredmeny: "kezdőként használni a Visual Studio Code-ot és a Claude asztali alkalmazását, és a Claude Code-dal ezekben dolgozni"
     feladat: 3
-    diak: [13, 14, 15, 16, 17]
+    diak: [14, 15, 16, 17, 18]
     magyarazat: "A VS Code részei (tevékenységsáv, fájlkezelő, panel a terminállal és a Portok nézettel, állapotsor), a parancspaletta és a Claude-panel fogásai. Az asztali alkalmazás három része; a Code fül mire elég önmagában, és mihez kell Git vagy konténer."
     bemutato: "A Portok nézet a futó API-val és felülettel; kérdés kijelölt sorokról: »@api/app/main.py#1-40 Mit csinálnak ezek a sorok…«"
     elakadasok:
       - "A bővítmény nem adja a claude parancsot a terminálnak; a konténerben mindkettő megvan."
       - "Foglalt helyi port esetén a VS Code másik számot választ: a Portok nézetben kell megnézni a valódi címet."
   - szakasz: sec-cc-beallitasok
-    cim: "Engedélyek, szabályok, beállítások"
-    eredmeny: "megválasztani az engedélyezési módot, elkészíteni egy projekt első CLAUDE.md fájlját, és tiltó szabállyal rögzíteni, amit az ágens soha nem tehet meg"
+    cim: "Engedélyezési módok, szabályok"
+    eredmeny: "a feladathoz és a kockázathoz illő engedélyezési módot választani és beállítani, megmondani, mire való a projekt CLAUDE.md fájlja, és tiltó szabállyal rögzíteni, amit az ágens soha nem tehet meg"
     feladat: 4
-    diak: [18, 19, 20, 21, 22]
-    magyarazat: "Az engedélyezési módok és a plan mód; a CLAUDE.md csak a kódból nem kiolvasható tudást tartalmazza; nem determinisztikus és determinisztikus utasítás; tiltó szabály minden módban; mi hagyja el a gépet."
-    bemutato: "Plan módban: »Térképezd fel ezt a projektet…«, majd a .env olvasásának kérése, és a tiltó szabály válasza."
+    diak: [19, 20, 21, 22, 23]
+    magyarazat: "A hat mód rendszerezetten (kézi, acceptEdits, plan, auto, dontAsk, bypassPermissions): mit tehet kérdés nélkül, mikor való, mi a kockázata; a váltás három útja (Shift+Tab, --permission-mode, permissions.defaultMode), és hogy a projekt beállítása nem kapcsolhatja be az automatikus és az ellenőrzés nélküli kezdő módot. A CLAUDE.md csak a kódból nem kiolvasható tudást tartalmazza (az elkészítése a 4. modulban); nem determinisztikus és determinisztikus utasítás; tiltó szabály minden módban; mi hagyja el a gépet."
+    bemutato: "A Shift+Tab köre élőben, majd claude --permission-mode plan és »Térképezd fel ezt a projektet…«; végül a .env olvasásának kérése és a tiltó szabály válasza; zárásként claude --tools \"Read,Grep,Glob\" csak olvasó munkamenet, és egy szerkesztési kérés, amelyre nincs eszköz."
     elakadasok:
-      - "Tévképzet: amit a CLAUDE.md-be írok, azt az ágens biztosan betartja – a kivétel nélküli szabály tiltó szabály vagy hook."
-      - "A hallgatók a /init javaslatát változatlanul elfogadják: kérd a 40 sor alatti változatot."
+      - "Tévképzet: az automatikus mód osztályozója garantálja a biztonságot – a dokumentáció szerint nem garancia, és csak megbízható irányú munkára való."
+      - "Tévképzet: amit a CLAUDE.md-be írok, azt az ágens biztosan betartja – a kivétel nélküli szabály tiltó szabályba kerül."
+      - "A dontAsk nincs a Shift+Tab körében: csak kapcsolóval vagy beállítással érhető el."
+      - "Tévképzet: a munkakönyvtár határa fal – a fájleszközöknél csak engedélykérés; egy jóváhagyott parancs a felhasználó jogaival mindenhová írhat, és a verziókezelő is a felhasználó hitelesítő adataival fut."
+      - "Tévképzet: a plan mód ugyanaz, mint a csak olvasó munkamenet – plan módban a terv jóváhagyása után jöhet szerkesztés; a --tools kapcsolóval szűkített munkamenetben a hiányzó eszköz végig hiányzik."
   - szakasz: sec-cc-kornyezet
     cim: "Reprodukálható és elszigetelt környezet"
     eredmeny: "reprodukálható és elszigetelt fejlesztői környezetet használni fejlesztői konténerrel és sandboxszal, és elmagyarázni, milyen részekből áll és hogyan indul egy futó webalkalmazás"
     feladat: 5
-    diak: [23, 24, 25, 26, 27]
+    diak: [24, 25, 26, 27, 28]
     magyarazat: "Fejlesztői konténer (kötet a bejelentkezéshez, a gazdagép titkai nélkül), sandbox és határai, az elszigetelés rétegei; a program részei, portjai és indítási sorrendje az ábrán."
     bemutato: "Fejlesztői konténer készítése plan módban: »Készíts fejlesztői konténert ehhez a projekthez…«, összevetés a mintamegoldással."
     elakadasok:
       - "A konténerből a localhost nem éri el a külön hálózaton futó adatbázist: közös hálózati névtér vagy host.docker.internal."
       - "Az első konténerépítés percekig tart: indítsák el korán, közben rajzolják a program térképét."
-  - szakasz: sec-cc-epitoelemek
-    cim: "Az ágens építőelemei"
-    eredmeny: "megnevezni a Claude Code építőelemeit, megmondani, melyik milyen gondot old meg és hol él a projektben, és egy adott helyzethez kiválasztani a megfelelőt"
-    feladat: 6
-    diak: [28, 29, 30, 31, 32]
-    magyarazat: "Áttekintés, nem kidolgozás: a térkép két kérdése (ki dönt: a modell vagy szabály, szkript, időzítés; hol dolgozik: a munkamenetben, külön kontextusban vagy azon kívül), majd a jelek táblázata. Kösd vissza a 4. egységhez (nem determinisztikus és determinisztikus utasítás), és a 2. modul szervező–végrehajtó mintájához. A részletes elkészítés a 16. modulban következik."
-    bemutato: "A mintaprojekt fő ágán: find .claude -type f, majd a munkamenetben /skills, /hooks és /mcp; végül »Sorold fel, milyen építőelemek vannak ebben a projektben…«"
-    elakadasok:
-      - "Tévképzet: minél több építőelem, annál jobb ágens – minden elem foglal a kontextusból; csak akkor vezessük be, amikor a jele megjelenik."
-      - "Tévképzet: a CLAUDE.md-be írt tiltás garancia – a kivétel nélküli szabály hookba vagy tiltó szabályba való."
-      - "A /agents a mai változatokban csak emlékeztetőt ír ki: a projekt alágenseit a .claude/agents/ mappában kell megnézni."
 osszegzo: "Egyoldalas »Első nap a projektben« útmutató egy új csapattársnak a saját tapasztalatok alapján, az ágens fájlhivatkozásos átnézésével."
 hibakereso: "Egy docker-outside-of-docker beállítású fejlesztői konténerből a localhost:5432 nem éri el az adatbázist, és az ágens a jelszót írta át: mi az ok, és mit kellett volna kérni?"
 tartalek: "Ha az élő bemutató elakad: git diff m03-start m03-kesz -- .devcontainer compose.yaml, illetve git show main:.devcontainer/devcontainer.json"

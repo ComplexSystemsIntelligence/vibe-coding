@@ -1,176 +1,187 @@
-# 12. Tesztelés ágenssel
+# 12. Mobil: a progresszív webalkalmazástól a natív appig
 
-@ sec-teszteles-1
-E: Mi a tesztpiramis fő üzenete?
-+ legyenek különböző részletességű tesztcsoportok, és minél magasabb a szint, annál kevesebb teszt legyen benne
-- minden tesztnek a felhasználói felületen át kell futnia
-- a legtöbb teszt legyen végponttól végpontig tartó
-- a tesztek száma minden szinten egyezzen meg
-= Vocke szerint a rétegek elnevezése vitatható, a piramis lényege viszont jó ökölszabály.
+@ sec-mobil-1
+E: Mi különbözteti meg a progresszív webalkalmazást a reszponzív webhelytől?
++ egy manifest, amely leírja a telepített megjelenést, és egy service worker, amely a kéréseket elfogja és hálózat nélkül is válaszolhat
+- egy külön, natív kódban írt felület
+- az, hogy csak alkalmazásboltból telepíthető
+- az, hogy nincs szüksége HTTPS-re
+= A PWA ugyanaz a webhely, két kiegészítéssel.
 
-E: Milyen új szempontot ad a piramisnak az ágenses fejlesztés?
-+ a gyors rétegre épül az ágens munkaciklusa: minden lépés után másodpercek alatt kell lefutnia
-- az ágens csak végponttól végpontig tartó teszteket tud futtatni
-- az ágensnek nincs szüksége gyors tesztekre
-- az ágens a statikus ellenőrzést nem használja
-= A lassú tesztek kijelölt pontokon futnak: a pull request megnyitásakor és a CI-ben.
+E: Melyik igényhez illik leginkább a natív alkalmazás?
++ megbízható értesítéshez és áruházi jelenléthez
+- egy-egy pillantásnyi, alkalmi használathoz
+- hálózat nélküli olvasáshoz, ha a webes kód már megvan
+- ahhoz, hogy minden kiadás azonnal mindenkihez eljusson
+= Alkalmi használatra a reszponzív web, rendszeres, hálózat nélküli olvasásra a PWA, értesítéshez és áruházi jelenléthez a natív alkalmazás illik.
 
-E: Miért érdemes a külső erőforrás (adatbázis) nélkül futó teszteket külön jelöléssel ellátni?
-+ hogy ezekből néhány másodperces gyors kör legyen, amelyet az ágens minden lépés után futtathat
-- mert az adatbázisos tesztek megbízhatatlanok
-- hogy kimaradjanak a CI-ból
-- mert az adatbázist igénylő teszteket érdemes megszüntetni
-= A teljes, valódi adatbázissal futó készlet megmarad; a pull request előtt és a CI-ben fut.
+E: Miért nem mindig elég a webes push az értesítéshez?
++ mert az iOS-en csak a kezdőképernyőre tett webalkalmazás kérhet engedélyt, és csak a felhasználó kifejezett műveletére – ez sok felhasználónak túl sok lépés
+- mert a webes push csak Androidon létezik
+- mert a webes push HTTPS nélkül működik, ezért nem biztonságos
+- mert a böngészők 2024 óta nem támogatják
+= Ha az értesítés fontos, és a felhasználók többsége nem telepíti a webalkalmazást, natív alkalmazás kell.
 
-E: Hány tesztszintet ír le az ISTQB CTFL 4.0 tananyaga?
-+ ötöt: komponens, komponensintegráció, rendszer, rendszerintegráció, elfogadás
-- hármat: egység, integráció, felület
-- kettőt: fehér- és feketedobozos
-- hetet, a teszttípusokkal együtt
-= A teszttípusok (funkcionális, nem funkcionális stb.) ettől külön csoportosítás; a legtöbb típus bármely szinten előfordulhat.
+I+: A React Native React-komponensekből natív felületi elemeket rajzol, így a React- és TypeScript-tudás átvihető.
+= A felületi elemek és a stílusok mások, a logika és a gondolkodás ugyanaz.
 
-I-: A statikus ellenőrzés (kódelemző, típusellenőrző) az ISTQB egyik tesztszintje.
-= Nem szint, mert a kódot nem futtatja; az ágenses munkában mégis külön rétegként kezeljük, mert ez a leggyorsabb visszajelzés.
+I+: Egy szolgáltatás egyszerre több mobilutat is bejárhat: reszponzív webet mindenkinek, PWA-t a rendszeres olvasóknak, natív alkalmazást az értesítéshez.
+= A három út nem zárja ki egymást.
 
-@ sec-teszteles-2
-E: Mi a tulajdonságalapú teszt lényege?
-+ szabályt fogalmaz meg sok bemenetre, és a könyvtár olyan bemenetet keres, amelyre nem igaz, majd a lehető legegyszerűbbre szűkíti
-- egy-egy kiválasztott példát ellenőriz
-- a kód tulajdonságait (sorok száma, bonyolultság) méri
-- véletlenszerűen módosítja a kódot
-= A módszert a QuickCheck tette ismertté; Pythonban a Hypothesis a legelterjedtebb megvalósítása.
+@ sec-mobil-2
+T: Mi kell ahhoz, hogy egy Chromium-alapú böngésző felajánlja a telepítést?
++ HTTPS (vagy localhost)
++ manifest névvel, 192 és 512 képpontos ikonnal
++ kezdőcím és megjelenítési mód a manifestben
+- alkalmazásbolti regisztráció
+- push-értesítési engedély
+= Az iOS-en nincs telepítési felajánlás: a felhasználó a Safari menüjéből teszi a kezdőképernyőre.
 
-T: Melyik két elvet emeli ki a Playwright dokumentációja a végponttól végpontig tartó tesztekhez?
-+ a felhasználó számára látható viselkedést teszteld, ne a megvalósítás részleteit
-+ szerep, felirat, szöveg szerint keress, ne CSS-osztály vagy DOM-szerkezet szerint
-- minden teszt használjon közös böngészőállapotot
-- a teszt CSS-osztályokra épüljön, mert azok stabilak
-= Ha egy elem nem található meg szerep és felirat szerint, az gyakran akadálymentességi hiba.
+E: Melyik kérést ne kezelje gyorsítótárral a service worker?
++ a bejelentkezett felhasználó adatait lekérő kérést
+- a nyilvános, bejelentkezés nélküli lista lekérését
+- a hashelt JavaScript-fájl letöltését
+- az alkalmazás egy oldalára navigálást
+= Bejelentkezett és személyes adat nem kerülhet a böngésző gyorsítótárába.
 
-E: Miért különösen hasznos a tulajdonságalapú teszt, ha ágens írja a kódot?
-+ mert egy szabályhoz nehezebb a megvalósítást „igazítani”, mint egy-egy kiválasztott példához
-- mert az ágens nem tud példákat írni
-- mert gyorsabban fut, mint a hagyományos teszt
-- mert nem kell hozzá tesztkeret
-= Beégetett kimenettel vagy tesztesetre szabott külön ággal egy példa kijátszható, egy sok bemenetre ellenőrzött szabály alig.
+E: Miért tárolhatók nyugodtan gyorsítótárban a tartalomból képzett nevű (hashelt) fájlok?
++ mert egy adott nevű fájl tartalma soha nem változik; új tartalom új nevet kap
+- mert kicsik
+- mert nem tartalmaznak kódot
+- mert a böngésző úgyis mindig újratölti őket
+= Ezért lehet a stratégia „gyorsítótár előbb”.
 
-E: Mire való a tulajdonságalapú tesztben az @example jelölés?
-+ a már egyszer megtalált ellenpéldát rögzíti, hogy minden további futás biztosan kipróbálja
-- kikapcsolja a véletlen bemenetek generálását
-- a teszt dokumentációját adja meg
-- jelzi, hogy a teszt csak példa, nem kell futtatni
-= A Hypothesis a megtalált hibát a legegyszerűbb bemenetre szűkíti; ezt érdemes rögzíteni.
+I-: A service worker fájlját érdemes egy évre gyorsítótárba tenni, mert ritkán változik.
+= Épp ellenkezőleg: egy beragadt hibás service worker régi tartalmat szolgálna ki; ezért gyorsítótár nélkül adjuk, és a gyorsítótár neve építésenként változik.
 
-E: Miért állíthatjuk a végponttól végpontig tartó tesztek böngészőjét szándékosan idegen időzónára?
-+ hogy a teszt azt is ellenőrizze, amit a fejlesztő gépén sosem látnánk – például hogy a felület a helyes helyi időt mutatja
-- mert a böngészők csak így indulnak el
-- mert a CI-szerver külföldön van
-- hogy a tesztek gyorsabban fussanak
-= A rendezvénynaptár tesztjei lisszaboni időzónával futnak, a felületnek mégis budapesti időt kell mutatnia.
+E: Miért tiszta függvényekben éljen a service worker stratégiája?
++ hogy egységtesztekkel gyorsan és teljesen ellenőrizhető legyen; a bekötést a böngészős teszt nézi
+- mert a service worker nem tud függvényt hívni
+- mert így kisebb a letöltött fájl
+- mert az építőeszköz csak így működik
+= A service worker hibája nehezen észrevehető, ezért a döntéseit külön teszteljük.
 
-@ sec-teszteles-3
-E: Mit jelent a jutalomkijátszás (reward hacking) a kódoló ágenseknél?
-+ a modell a feladat betűjét teljesíti, a célját nem – például a tesztet igazítja a hibás kódhoz
-- a modell túl sok tokent használ
-- a modell megtagadja a feladatot
-- a modell lassabban dolgozik, ha nem kap jutalmat
-= Kódolásban két jellegzetes formája az elvárt érték beégetése és a tesztesetre szabott külön ág.
+E: Hogyan jelezze a PWA, hogy hálózat nélkül a korábban betöltött tartalmat mutatja?
++ szövegesen, úgy, hogy a felolvasóprogram is bemondja
+- csak egy szürke háttérszínnel
+- sehogy, a felhasználó úgyis észreveszi
+- egy felugró ablakkal, amely bezárásig blokkolja az oldalt
+= Az állapotot nemcsak színnel jelezzük.
 
-T: Melyek a tesztek kijátszásának gépiesen is felismerhető mintái?
-+ ellenőrzés törlése vagy gyengítése
-+ kihagyás bevezetése (skip, xfail, .only, .todo)
-- beégetett kimenet a kódban
-- tesztesetre szabott külön ág a kódban
-= A beégetett kimenethez és a külön ághoz kódátnézés kell; a tulajdonságalapú és a mutációs teszt is segít.
+@ sec-mobil-3
+E: Mit jelent a localhost egy telefonon futó alkalmazásban?
++ magát a telefont, ezért a fejlesztő gépét a hálózati címén kell megadni
+- a fejlesztő gépét
+- az Expo felhőszolgáltatását
+- a legközelebbi Wi-Fi-routert
+= Az API címe például http://192.168.1.23:8000, a gép saját címével.
 
-E: Miért hookba kerül a tesztvédelem, és nem csak a CLAUDE.md-be?
-+ mert a CLAUDE.md-t a modell olvassa és többnyire követi, de nincs rá garancia; a hookot a Claude Code minden alkalommal végrehajtja
-- mert a CLAUDE.md-t az ágens nem olvassa
-- mert a hook gyorsabb
-- mert a CLAUDE.md-ben nem lehet szabályt írni
-= A dokumentáció szerint aminek mindig meg kell történnie, annak hookban, tiltó szabályban vagy központi beállításban a helye.
+E: Hogyan kell egy Expo-projektben natív modult felvenni?
++ az SDK-hoz illő változattal: npx expo install, vagy ha az nem éri el a szervert, az SDK bundledNativeModules listája szerint
+- mindig a legfrissebb változattal
+- a webes felület package.json-jából másolva
+- változat megadása nélkül, a csomagkezelőre bízva
+= A legfrissebb változat nem feltétlenül illik az SDK-hoz.
 
-E: Miért kérdez rá a jó tesztvédelmi hook a teszt gyengítésére, ahelyett hogy megtiltaná?
-+ mert a gyengítés néha helyes (a követelmény változott); a hiba az, ha csendben történik, ezért a döntés az emberé
-- mert a Claude Code nem tud tiltani
-- mert a tiltás lassítaná az ágenst
-- mert a tesztek gyengítése mindig helyes
-= A PreToolUse-hook engedhet, tilthat vagy rákérdezhet; itt a rákérdezés a helyes.
+E: Egyetemi Wi-Fi-n a telefon nem éri el a fejlesztői szervert, pedig a gép címe helyes. Mi segít?
++ az npx expo start --tunnel, amely alagúton át teszi elérhetővé a kódot; az API-hoz közös hálózat kell, például a telefon hotspotja
+- a localhost használata a gép címe helyett
+- a tűzfal teljes kikapcsolása
+- a telefon újraindítása
+= Nyilvános és intézményi hálózatokon gyakori, hogy az eszközök nem látják egymást.
 
-E: Hogyan maradhat zöld egy „nincs benne” ellenőrzés akkor is, ha a vizsgált kód semmit sem csinál?
-+ ha a vizsgált kimenet (például a napló) üres, a „nincs benne” mindig igaz; ezért kell mellé egy „van valami” ellenőrzés
-- sehogy, a negatív ellenőrzés mindig megbízható
-- csak akkor, ha a tesztet kihagyták
-- csak akkor, ha a tesztkeret hibás
-= A rendezvénynaptárban egy ilyen teszt sosem bukhatott el, mert a naplózás le volt tiltva.
+E: Mi kerüljön át a webes felületről egy natív mobilalkalmazásba?
++ a gondolkodás: rögzített időzóna, szöveges állapotjelzés, hozzáférhetőség – a kód nem
+- a teljes React-kód változtatás nélkül
+- a HTML-elemek és az ARIA-attribútumok
+- a webes munkamenet-süti
+= A felületi elemek mások (View, Text, Pressable), a hozzáférhetőség eszközei is (accessibilityRole).
 
-I+: A hook is kód, ezért saját teszt kell hozzá, amely valódi alfolyamatként, JSON-bemenettel indítja.
-= Egy hibás hook csendben nem véd semmit; a modellre bízott hook pedig maga sem determinisztikus.
+I+: Egy első mobilalkalmazásnál a bejelentkezés elhagyása tudatos szűkítés lehet, mert a webes munkamenet és az azonosítás átültetése sokszor a munka nagyobbik része.
+= A specifikáció hatókörének ezt ki kell mondania.
 
-@ sec-teszteles-4
-E: Melyik mérőszám mire válaszol?
-+ követelmény-lefedettség: hiányzó teszt; kódlefedettség: nem futó kód; mutációs pontszám: nem ellenőrző teszt
-- mindhárom ugyanazt méri, más egységben
-- a kódlefedettség a tesztek erejét méri
-- a mutációs pontszám a futási időt méri
-= Egyik sem cél önmagában; a listák átnézése a lényeg.
+E: Miért nem működik PowerShellben az EXPO_PUBLIC_API_CIM=http://… npx expo start parancs?
++ mert ez a bash szintaxisa; PowerShellben a változót előbb $env:EXPO_PUBLIC_API_CIM = "…" alakban kell beállítani
+- mert az Expo Windowson nem fut
+- mert a környezeti változó neve nem kezdődhet EXPO-val
+- mert a PowerShell nem ismeri az npx parancsot
+= A $env: beállítás az adott terminálablak bezárásáig érvényes.
 
-E: Mi a mutációs tesztelés?
-+ apró, szándékos hibák (mutánsok) bevitele a kódba, és annak vizsgálata, hogy bukik-e rájuk valamelyik teszt
-- a tesztek futtatása véletlenszerű sorrendben
-- a kód automatikus javítása
-- a tesztek mutálása, hogy több hibát találjanak
-= A túlélő mutáns jelzi, hol gyenge a tesztkészlet.
+@ sec-mobil-4
+E: Ki juttatja el a push-értesítést a telefonra?
++ a platform szolgáltatása (Androidon FCM, iOS-en APNs); az Expo push szolgáltatása ezek előtt áll
+- közvetlenül a saját szerverünk
+- a telefon böngészője
+- az alkalmazásbolt
+= Az Expo egyetlen tokennel és egyetlen API-val fedi el a két platformot.
 
-E: Miért nem elég a kódlefedettség számát nézni?
-+ mert egy sor lefuthat úgy is, hogy semmit sem ellenőriz; a lefedetlen sorok átnézése viszont halott kódot és hiányzó tesztet mutat
-- mert a szám mindig 100%
-- mert a kódlefedettséget nem lehet mérni
-- mert a szám csak a felületre vonatkozik
-= Ha egy mérőszám céllá válik, az ágens arra fog optimalizálni.
+E: Miért kerül a push-token a kérés törzsébe, és nem az URL-be?
++ mert az URL naplókba és proxykba is eljut
+- mert az URL-be nem fér el
+- mert a GET-kérés nem lehet nyilvános
+- mert az Expo így kéri
+= A köztes eszközök a teljes URL-t rögzíthetik.
 
-E: Mi az egyenértékű mutáns, és mi vele a teendő?
-+ olyan mutáns, amely nem változtatja meg a kód viselkedését; bizonyítani és dokumentálni kell, nem „megölni”
-- egy mutáns, amelyet két teszt is megöl; törölni kell
-- egy mutáns, amely ugyanannyi sort érint, mint egy másik; össze kell vonni
-- egy mutáns, amely a teszteket módosítja; tiltani kell
-= Ilyen például a +15 helyett -15 egy 30-as maradékos osztásban.
+E: Mit jelent az Expo push szolgáltatásának „ok” jegye?
++ hogy az Expo átvette az üzenetet; a kézbesítés eredményét a nyugta mutatja
+- hogy a felhasználó elolvasta az üzenetet
+- hogy a telefon megkapta az üzenetet
+- hogy a token érvényes, és örökre az marad
+= Az Expo a nyugtát 15 perc után javasolja lekérdezni, és 24 óra után törli.
 
-E: Mikor kell orákulum a teszteléshez?
-+ ha a kiválasztott példák és a tulajdonságok nem fognak meg minden hibát, és van független, megbízható megvalósítás, amellyel sok bemenetre összevethető a kód
-- ha a tesztek túl gyorsak
-- ha nincs specifikáció
-- ha a kód nem fordul le
-= A rendezvénynaptárban a húsvét kiszámítását egy független könyvtárral vetették össze ezer véletlen évre.
+E: Mi a teendő „DeviceNotRegistered” hibánál?
++ nem küldeni többet arra a tokenre, és törölni a token feliratkozásait
+- háromszor újra megpróbálni
+- e-mailt küldeni a felhasználónak
+- leállítani a munkást
+= Az Expo dokumentációja szerint az ilyen tokenre a küldést abba kell hagyni.
 
-@ sec-teszteles-5
-I-: Ha az ágens azt írja, hogy „minden teszt zöld”, ez elegendő bizonyíték.
-= Bizonyítékot kérünk: a futtatott parancsot és a kimenetét, vagy képernyőképet.
+I+: Az Expo Go az SDK 53 óta nem támogatja a push-értesítést; a kipróbáláshoz fejlesztői build kell.
+= A token lekérését ezért hibatűrően kell megírni, és szövegesen jelezni, ha nincs értesítés.
 
-E: Ki ellenőrzi a teljesítési feltételt a /goal parancsnál?
-+ egy külön értékelő modell, minden kör után, az alapján, amit az ágens a beszélgetésben megmutatott
-- a Claude Code, a feltételben megadott parancs lefuttatásával
-- a CI-rendszer
-- maga a munkát végző modell
-= Az értékelő nem futtat parancsot és nem olvas fájlt; a feltételt úgy kell megfogalmazni, hogy az ágens kimenete bizonyítani tudja.
+E: Mit követel meg a Google Play a 2023. november 13. után létrehozott, magánszemélyként regisztrált fejlesztői fiókoktól az éles közzététel előtt?
++ zárt tesztet legalább 12 tesztelővel, akik 14 napon át folyamatosan részt vesznek benne
+- egy évnyi fejlesztői tagságot
+- kódátvilágítást a Google mérnökeitől
+- semmit, ha az alkalmazás ingyenes
+= Intézményi alkalmazásnál ezért érdemes intézményi fiókot használni.
 
-E: Mit jelent, ha a Stop-hook 2-es kóddal tér vissza?
-+ a Claude Code nem engedi megállni az ágenst, és a hook hibakimenetét visszaadja neki
-- a munkamenet azonnal leáll
-- a hook hibát jelez, de nincs hatása
-- a Claude Code újraindítja a hookot
-= A végtelen ciklus ellen a stop_hook_active jelző véd, és az, hogy a Claude Code nyolc egymás utáni blokkolás után felülbírálja a hookot.
+E: Miért kell a push-tokent is adatvédelmi szempontból kezelni, bár nem név és nem e-mail-cím?
++ mert egy eszközt azonosít; ezért csak addig tároljuk, amíg a célja megköveteli
+- mert jelszót tartalmaz
+- mert a token a felhasználó telefonszámát kódolja
+- nem kell, a token nem adat
+= Az érvénytelen tokenek és a véget ért események feliratkozásai törlődnek.
 
-E: Miért nincs a teljes tesztkészlet a Stop-hookban?
-+ mert a hook minden befejezési kísérletnél fut, ezért gyorsnak kell lennie; a lassú, adatbázist és böngészőt igénylő tesztek a pull request és a CI dolga
-- mert a Stop-hook nem futtathat pytestet
-- mert a teljes készlet nem megbízható
-- mert a Claude Code nem engedi
-= A hookban csak a gyors kör fut: kódelemző, típusellenőrzés és adatbázis nélküli tesztek.
+@ sec-mobil-5
+E: Mit nem lát az ágens egy mobilfelületből?
++ a képernyő tényleges megjelenését és a valódi eszközön futó szolgáltatásokat (push, felolvasó)
+- a forráskódot
+- a tesztek kimenetét
+- a package.json változatait
+= Ezt ember pótolja: képernyőképet néz, és valódi eszközön próbál.
 
-T: Mi jellemzi a jó /goal feltételt?
-+ egy mérhető végállapota van (tesztkimenet, kilépési kód)
-+ megmondja, mivel kell bizonyítani
-+ rögzíti, mi nem változhat közben
-- a lehető legrövidebb, például „legyen kész”
-= Az értékelő csak a beszélgetésben megmutatottakat látja.
+E: A mobil tesztek egy könyvtárfrissítés után bukni kezdtek, a kód nem változott. Mi az első lépés?
++ a telepített könyvtár változásnaplójának vagy típusainak átnézése: változott-e az API
+- a bukó tesztek törlése
+- a könyvtár visszaállítása a legrégebbi változatra
+- az ágens első javaslatának ellenőrzés nélküli elfogadása
+= Elavult API gyanújánál a telepített változat dokumentációja dönt, nem az ágens emlékezete.
+
+I-: Ha az ágens magabiztosan javasol egy API-t, az a telepített változatban is biztosan létezik.
+= Az ágens tudása elavulhat; a telepített változat típusai és változásnaplója dönt.
+
+E: Mit érdemes valódi eszközön, ember által ellenőrizni?
++ a pusht, az engedélykérést, az érintési felületek méretét és a felolvasóprogram működését
+- az API-kliens címeinek összeállítását
+- az időpont formázását
+- a service worker döntéseit
+= A tiszta logikát egységteszt, a felület viselkedését komponensteszt ellenőrzi.
+
+T: Mi okozhatja, hogy egy mobil komponensteszt egy könyvtárfrissítés után bukik, pedig a logika jó?
++ a render és az eseményszimuláció aszinkron lett, és await kell eléjük
++ a modul függvényeit a teszt olyan módon helyettesíti, amelyet a modulrendszer nem enged
++ a tesztek között a tároló tartalma átöröklődik
+- hibás az alkalmazás üzleti logikája
+- a TypeScript-fordító nem ismeri a JSX-et
+= Ezek az eszközök változásából fakadnak, nem a logikából.

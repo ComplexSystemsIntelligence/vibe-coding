@@ -1,0 +1,228 @@
+# A rendezvénynaptár architektúrája {#sec-labor-08}
+
+::: {.utvonal}
+:::
+
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- plan módban, a korlátok kimondásával architektúra-alternatívákat kérni, és indokoltan választani;
+- a specifikáció követelményeit modulokhoz és rétegekhez rendelni;
+- OpenAPI-szerződést és állapotgépet készíteni és ellenőrizni, a követelményeket végpontokhoz rendelve;
+- a specifikációból adatmodellt levezetni szövegként (Mermaid);
+- C4-diagramot és ADR-t írni az MI-közreműködés jelölésével;
+- a `/plan-from-spec` paranccsal PLAN.md-t és TASKS.md-t készíttetni, és ezeket a szempontok szerint átnézni.
+:::
+
+**Háttér:** [a kézikönyv 8. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/08-architektura.html). **Kiindulás:** a mintaprojekt `m08-start` címkéje (a jóváhagyott SPEC 001 és a fejlesztői környezet). **Mintamegoldás:** `m08-kesz` (`docs/architektura.md`, `docs/api/openapi.yaml`, `docs/adr/0001–0004`, `specs/001-rendezvenyek/PLAN.md`, `TASKS.md`).
+
+A gyakorlat a korlátoktól a jóváhagyott tervig halad; a feladatok sorszáma megegyezik a kézikönyv fejezetének szakaszaival.
+
+**Előkészítés.** Az ajánlott út a fejlesztői konténer: nyisd meg a tárolót VS Code-ban, és válaszd a „Reopen in Container” parancsot; a konténerben bash fut. Saját ágon dolgozz:
+
+```bash
+git switch -c sajat-08 m08-start
+```
+
+A konténer saját Claude Code-beállításokkal indul: ha a `/fejlesztoi-keszlet:` parancsok nem jelennek meg a `/` menüben, telepítsd a készletet a konténer termináljában a 7. gyakorlat előkészítésének utolsó két parancsával.
+
+## 1. feladat: alternatívák a korlátokkal {#sec-labor-08-1}
+
+::: {.feladatfej szakasz="sec-arch-mi" eredmeny="1"}
+:::
+
+1. Indíts **új munkamenetet plan módban**, és kérj architektúrát korlátok nélkül: „Tervezd meg a rendezvénynaptár architektúráját a \@specs/001-rendezvenyek/SPEC.md alapján.”
+2. Indíts egy újabb munkamenetet, és kérd ugyanezt a korlátok kimondásával:
+
+   ::: {.prompt title="Architektúra-alternatívák a korlátokkal"}
+   ```text
+   [plan mód] Olvasd el a @specs/001-rendezvenyek/SPEC.md fájlt. Vázolj két-három
+   architektúrát a megvalósításra. Korlátok: 3–4 fős csapat, részben oktatási céllal;
+   egyetemi léptékű terhelés (NFR-01); felhős szolgáltatás, felügyelt PostgreSQL;
+   a csapat Pythonban és TypeScriptben jártas. Mindegyik változatnál: telepítési
+   egységek, adattárolás, hitelesítés, a SPEC mely követelményeit teszi könnyűvé vagy
+   nehézzé, üzemeltetési teher, visszafordíthatóság. Ne válassz helyettem; a végén mondd
+   meg, milyen információ döntené el a kérdést. Ne módosíts semmit.
+   ```
+   :::
+
+3. Hasonlítsd össze a két választ: hány telepítési egységet, milyen infrastruktúrát javasol a két változat? Mit árul el ez az ágens alapértelmezett viselkedéséről?
+
+**Ezt kell látnod:** a korlát nélküli válasz több telepítési egységet és több infrastruktúra-elemet javasol, mint a korlátos; a korlátos válasz végén pedig ott van, milyen információ döntené el a kérdést.
+
+::: {.bovito}
+Kérdezd meg az ágenst a korlát nélküli javaslatáról: „Melyik elem milyen konkrét problémára válasz, és jelentkezik-e ez a probléma a SPEC 001 terhelése mellett?” Jelöld meg azokat az elemeket, amelyekre a válasz „még nem”.
+:::
+
+## 2. feladat: rétegek, modulok, stílus {#sec-labor-08-2}
+
+::: {.feladatfej szakasz="sec-arch-stilusok" eredmeny="2"}
+:::
+
+1. Dönts a stílusról, és írd le a döntés indoklását három mondatban, a korlátokra hivatkozva. Ez lesz az első ADR kontextusa (5. feladat).
+2. Rendeltesd hozzá a követelményeket a modulokhoz:
+
+   ::: {.prompt title="Modulok és felelősségek"}
+   ```text
+   [plan mód] A döntésünk: moduláris monolit FastAPI-val, PostgreSQL, háttérfeladatok
+   ugyanabból a kódbázisból. Javasolj belső modulokat a @specs/001-rendezvenyek/SPEC.md
+   alapján. Táblázat: modul, felelősség, REQ-azonosítók, mely más modul
+   szolgáltatásrétegét hívja. Jelöld, ha egy követelmény több modulhoz is tartozhatna,
+   és ne dönts helyettem. Ne módosíts semmit.
+   ```
+   :::
+
+3. Ellenőrizd: minden követelmény pontosan egy modulhoz tartozik? Van-e olyan modul, amelynek nincs követelménye?
+
+**Ezt kell látnod:** egy táblázatot, amelyben minden REQ-azonosító szerepel, és egy hárommondatos indoklást, amely a korlátokból vezeti le a stílust.
+
+::: {.bovito}
+Fogalmazz meg egy rétegszabályt a CLAUDE.md számára (például „az útvonalkezelőben nincs üzleti logika”), és vesd össze a mintamegoldás `CLAUDE.md` Backend-szabályaival: `git show m09-kesz:CLAUDE.md`.
+:::
+
+## 3. feladat: OpenAPI-szerződés és állapotgép {#sec-labor-08-3}
+
+::: {.feladatfej szakasz="sec-arch-szerzodes" eredmeny="3"}
+:::
+
+1. Készíttesd el a `docs/api/openapi.yaml` fájlt (OpenAPI 3.1), a hibákhoz RFC 9457 formátummal, minden művelet leírásában REQ-hivatkozással.
+2. Ellenőrizd a fájlt validátorral (a konténerben vagy bármely gépen, ahol az `uv` telepítve van; a parancs bashben és PowerShellben is így fut):
+
+   ```bash
+   uv run --with openapi-spec-validator python -c "from openapi_spec_validator import validate; from openapi_spec_validator.readers import read_from_filename as r; validate(r('docs/api/openapi.yaml')[0]); print('rendben')"
+   ```
+
+3. Készíts követelmény–végpont táblázatot (a kézikönyv 8. fejezetének „Szerződés előbb” szakaszában látható táblázat a minta). Melyik követelménynek nincs végpontja? Indokolt-e ez (például REQ-026, REQ-028)?
+4. Írasd le az állapotgépet Mermaid-jelöléssel a `docs/architektura.md` fájlba, minden átmeneten REQ-hivatkozással, és ellenőrizd: van-e olyan átmenet, amelyhez nincs követelmény? Lemondható-e a rendezvény piszkozat állapotban?
+
+::: {.prompt title="A szerződés átnézése"}
+```text
+Egy alágenssel vettesd össze a docs/api/openapi.yaml fájlt a
+specs/001-rendezvenyek/SPEC.md specifikációval. Ellenőrizze: minden funkcionális követelményhez van-e végpont; minden módosító
+végpont jelez-e 401-et és 403-at; az állapotfüggő műveletek jelzik-e a 409-et; a nyilvános
+végpont sémájában van-e személyes adat (NFR-03). Csak a helyességet érintő hiányokat jelezze.
+```
+:::
+
+**Ezt kell látnod:** a validátor kimenete `rendben`; a táblázatban minden követelmény mellett végpont vagy indoklás áll.
+
+::: {.bovito}
+Vesd össze a szerződésedet a mintamegoldással: `git diff m08-start m08-kesz -- docs/api/openapi.yaml`. Keress egy olyan döntést a mintamegoldásban, amelyet te másképp hoztál meg, és döntsd el, melyik felel meg jobban a SPEC-nek.
+:::
+
+## 4. feladat: adatmodell {#sec-labor-08-4}
+
+::: {.feladatfej szakasz="sec-arch-adat" eredmeny="4"}
+:::
+
+1. Kérd az adatmodellt a kézikönyv „Adatmodell a specifikációból” mintapromptjával (plan módban), és tedd a `docs/architektura.md` fájlba Mermaid `erDiagram` formában.
+2. Ellenőrizd három kérdéssel: (a) hol teljesül szerkezetileg az NFR-03 (a felelősök adatai nem jutnak a nyilvános API-ba)? (b) milyen típussal tároljuk az időpontokat, és miért (REQ-004)? (c) hol rögzül minden állapotváltás (NFR-05)?
+3. Nézd meg a diagramot a VS Code Markdown-előnézetében vagy a GitHubon.
+
+**Ezt kell látnod:** megjelenik az ER-diagram, és mindhárom kérdésre egy konkrét táblával vagy típussal tudsz felelni.
+
+::: {.bovito}
+Kérd meg az ágenst, hogy sorolja fel, melyik követelmény változása (például a K-05 eldöntése) milyen sémamódosítást vonna maga után, és melyiket nem lehetne adatvesztés nélkül visszafordítani.
+:::
+
+## 5. feladat: C4-diagramok és döntésnaplók {#sec-labor-08-5}
+
+::: {.feladatfej szakasz="sec-arch-dontes" eredmeny="5"}
+:::
+
+::: {.prompt title="C4-diagramok Mermaid-jelöléssel"}
+```text
+A döntésünk: moduláris monolit FastAPI-val, PostgreSQL, háttérfeladatok ugyanabból a
+kódbázisból, három kliens (web, mobil, honlapi beágyazott naptár), egyetemi SSO.
+Egészítsd ki a docs/architektura.md fájlt két Mermaid-diagrammal: (1) rendszerkontextus
+a szereplőkkel és a külső rendszerekkel, (2) konténerek. Ahol a SPEC nem egyértelmű,
+ne dönts: jelöld kérdésként.
+```
+:::
+
+1. Ellenőrizd, hogy a kontextusdiagram szereplői megegyeznek-e a SPEC 4. szakaszának szerepköreivel.
+2. Írj két ADR-t a `docs/adr/` mappába a sablon szerint (a fejlesztői készlet `/fejlesztoi-keszlet:adr-new` parancsa segít): az architektúrastílusról (a 2. feladat indoklásával) és a hitelesítésről. Mindkettőben szerepeljenek a megfontolt alternatívák és az MI-közreműködés.
+3. Vesd össze a mintamegoldással: `git diff m08-start m08-kesz -- docs/architektura.md docs/adr/`.
+
+**Ezt kell látnod:** két megjelenő diagramot és két ADR-t, mindkettőben legalább két megfontolt alternatívával és kitöltött MI-közreműködés mezővel.
+
+::: {.bovito}
+Írj egy harmadik ADR-t a „szerződés előbb” döntésről, majd kérd meg az ágenst, hogy egy friss munkamenetben, csak az ADR-ek alapján magyarázza el egy új csapattagnak, miért ilyen a rendszer. Mi hiányzott a magyarázatból?
+:::
+
+## 6. feladat: terv és feladatlista {#sec-labor-08-6}
+
+::: {.feladatfej szakasz="sec-arch-terv" eredmeny="6"}
+:::
+
+1. Új munkamenetben futtasd: `/fejlesztoi-keszlet:plan-from-spec specs/001-rendezvenyek/SPEC.md`. A javasolt tervet a `Ctrl+G` billentyűkombinációval a szövegszerkesztődben is átírhatod, mielőtt jóváhagyod.
+2. Nézesd át a tervet friss kontextusban a kézikönyv „A terv független átnézése” mintapromptjával.
+3. Nézd át magad is az öt szempont szerint (lefedettség, lépésméret, kockázat, visszaállítás, hatókör), és jegyezd fel a javításokat. Jelöld külön a technikai alapértékeket.
+4. Hagyd jóvá (J2), commitold, és nyiss pull requestet:
+
+   ```bash
+   git add docs specs/001-rendezvenyek/PLAN.md specs/001-rendezvenyek/TASKS.md
+   git commit -m "docs(plan): PLAN 001, architektúra, szerződés és ADR-ek"
+   git push -u origin sajat-08
+   gh pr create --fill
+   ```
+
+**Ezt kell látnod:** a TASKS.md minden lépése legfeljebb kb. egyórás, és mindegyik hivatkozik egy REQ-azonosítóra és egy tesztfájlra; a PLAN.md-ben szerepel a kockázatkezelés és a visszaállítás.
+
+::: {.bovito}
+Kérd meg az ágenst, hogy vizsgálja meg a TASKS.md lépésbontását: „Van-e olyan lépés, amely egy óránál nagyobb, több dolgot változtat egyszerre, vagy nem tesztelhető önállóan? Javasolj finomabb bontást a REQ-hivatkozások megtartásával.” Vesd össze a mintamegoldás 18 lépésével (`git show m08-kesz:specs/001-rendezvenyek/TASKS.md`).
+:::
+
+## Találd meg a hibát {#sec-labor-08-hiba}
+
+::: {.hibakereso}
+Egy ágens ezt a tervrészletet adta:
+
+```markdown
+## Megközelítés
+Mikroszolgáltatások (rendezvények, értesítések, közzététel), üzenetsor, Kubernetes.
+
+## Lépések
+1. A teljes backend elkészítése (REQ-001…051).
+2. Hírlevél-küldés a jóváhagyott rendezvényekről.
+3. A nyilvános lista a következő 92 nap rendezvényeit mutatja.
+
+## Kockázatok
+Nincsenek.
+```
+
+Mi a gond a tervvel? Melyik átnézési szempontot sérti az egyes pont?
+
+::: {.megoldas}
+1. **Túltervezés:** három szolgáltatás, üzenetsor és konténerfürt egy 3–4 fős csapatnak és egyetemi terhelésnek; a korlátok nincsenek kimondva, és hiányoznak az alternatívák és az ADR.
+2. **Lépésméret:** az 1. lépés az egész backend – nem egyórás, nem tesztelhető önállóan, és nem hagy működő köztes állapotot.
+3. **Hatókör:** a hírlevél a specifikáció nem-céljai között van (K-06); a lépést ki kell venni, vagy a termékgazdának kell a specifikációt módosítania.
+4. **Technikai alapérték jelölés nélkül:** a 92 nap üzleti szabálynak tűnik; jelölni kell, hogy technikai alapérték (vezető fejlesztő döntése), vagy nyitott kérdéssé tenni.
+5. **Kockázat és visszaállítás:** a jogosultság, a migráció és az időzóna kockázatos; „nincsenek” helyett ellenintézkedés és visszaállítási terv kell.
+:::
+:::
+
+## Összegző feladat {#sec-labor-08-osszegzo}
+
+Válassz egy R1-es funkciót a 7. gyakorlat összegző feladatából (vagy a naptárexportot), és készíts hozzá teljes, de arányos tervet: kell-e új ADR (indokold), mely végpontok és táblák változnak, PLAN.md és TASKS.md legfeljebb egyórás lépésekkel, független átnézés és jóváhagyás. Egy bekezdésben indokold, miért elég ehhez rövidebb terv, mint a SPEC 001-hez.
+
+::: {.naplo}
+- Az ágens melyik javaslatát fogadtad el a korlátok kimondása után, amelyet korlátok nélkül elvetettél volna?
+- Mit jelölt a terved technikai alapértéknek, és ki hagyta jóvá?
+:::
+
+## Ellenőrző szempontok
+
+A jó megoldásban a választott architektúra a kimondott korlátokból következik; minden követelmény egy modulhoz tartozik; minden diagram szöveges, verziókezelt fájlban van; az állapotgép minden átmenetéhez követelmény tartozik; az OpenAPI-leírás érvényes, és minden funkcionális követelménynek van végpontja (vagy indokolt, miért nincs); az adatmodellben szerkezetileg teljesül az adatvédelmi követelmény; az ADR-ekben szerepelnek az alternatívák és az MI-közreműködés; a TASKS.md lépései legfeljebb egyórásak, és mindegyik REQ-re és tesztfájlra hivatkozik; a terv jóváhagyása (J2) nyomon követhető.
+
+::: {.onell}
+1. Miért kérjük a tervet új munkamenetben, és nem az interjú folytatásaként?
+2. Mit tegyél, ha az ágens a terv átnézésekor egy olyan lépést javasol, amely egy nem-célt valósítana meg?
+3. Miért jó mérce a követelmény–végpont táblázat a terv átnézésénél?
+
+::: {.megoldas}
+1. Az interjú kontextusa tele van elvetett változatokkal; az új munkamenet a jóváhagyott specifikációból, tiszta kontextussal indul.
+2. A lépést kivesszük a tervből; ha a termékgazda mégis akarja, az a specifikáció módosítása (új követelmény, jóváhagyással), nem a terv része.
+3. Ha egy követelménynek nincs végpontja, valami hiányzik; ha egy végpontnak nincs követelménye, valami fölösleges vagy a specifikációból hiányzik – mindkettő látható, mielőtt kód születne.
+:::
+:::

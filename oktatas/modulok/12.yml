@@ -1,73 +1,77 @@
 modul: 12
-cim: "Tesztelés ágenssel"
-fejezet: 12-teszteles
+cim: "Mobil: a progresszív webalkalmazástól a natív appig"
+fejezet: 12-mobil
 kiindulas: m12-start
 mintamegoldas: m12-kesz
 elofeltetelek:
-  - "a 4. fejezet: tesztvezérelt fejlesztés alapszinten"
-  - "a 6. fejezet: követelmény, REQ-azonosító, elfogadási kritérium"
-  - "a 8. fejezet: tesztvezérelt ciklus ágenssel, emberi jóváhagyással"
-  - "működő fejlesztői konténer és futó PostgreSQL (make db)"
-nyito: "Az ágens azt jelenti, hogy minden teszt zöld, de valójában a teszteket igazította a hibás kódhoz – mintha a diák a megoldókulcsot javítaná ki."
+  - "a 10. fejezet: a webes felület, akadálymentesség, felhasználói szemmel írt tesztek"
+  - "a 11. fejezet: kimenő sor és munkás"
+  - "működő fejlesztői konténer, Node.js 22, egy telefon az Expo Go alkalmazással"
+nyito: "Egy társaság ötéves útikönyvvel indul városnézésre: a könyv magabiztos, de a busz már más számmal jár, a kávézó bezárt – az ágens tudása a gyorsan változó mobilvilágban ugyanilyen."
 egysegek:
-  - szakasz: sec-teszteles-1
-    cim: "Tesztszintek és a piramis"
-    eredmeny: "a teszteket szintekbe és futási idő szerint rétegekbe rendezni, és gyors ellenőrző kört kialakítani az ágens munkájához"
+  - szakasz: sec-mobil-1
+    cim: "Választás: web, PWA vagy natív alkalmazás"
+    eredmeny: "összevetni a reszponzív web, a progresszív webalkalmazás és a natív alkalmazás előnyeit és korlátait, és egy adott igényhez választani"
     feladat: 1
     diak: [4, 5, 6, 7]
-    magyarazat: "Az ISTQB-szintek és a piramis után a hangsúly az időn van: az ágens munkaciklusa a néhány másodperces gyors körre épül, a lassú tesztek a pull request és a CI pontjain futnak."
-    bemutato: "time make test-api, majd make gyors leállított adatbázissal; mintaprompt: „Az api/tests készletben keresd meg azokat a teszteket, amelyek nem használnak adatbázist…”"
+    magyarazat: "A három út jellemzői, majd a választó kérdéssor: telepítés, hálózat nélküli működés, értesítés, áruházi erőforrás. Az iOS webes push korlátja magyarázza, miért kell natív alkalmazás az értesítéshez."
+    bemutato: "Specifikációs interjú a mobil igényekről; a mintaprompt első sora: „/fejlesztoi-keszlet:spec-interview Téma: a rendezvénynaptár mobilon…”"
     elakadasok:
-      - "Azt hiszik, hogy a gyors kör miatt az integrációs tesztek elhagyhatók – pedig a pull request előtt továbbra is futnak."
-      - "A jelölt tesztek előtt a tesztkörnyezet mégis adatbázist indít – a munkamenet-szintű előkészítést is feltételhez kell kötni."
-  - szakasz: sec-teszteles-2
-    cim: "Eszközök rétegenként"
-    eredmeny: "minden réteghez megválasztani a megfelelő eszközt, és tulajdonságalapú teszttel szabályt ellenőrizni példák helyett"
+      - "Tévképzet: „mobilon mindenhez app kell.” Teendő: a választó kérdéssoron végigmenni egy alkalmi és egy rendszeres felhasználóval."
+  - szakasz: sec-mobil-2
+    cim: "PWA a webes felületből"
+    eredmeny: "a webes felületből telepíthető, hálózat nélkül is olvasható PWA-t készíteni, úgy, hogy személyes adat ne kerüljön a gyorsítótárba"
     feladat: 2
-    diak: [8, 9, 10, 11, 12]
-    magyarazat: "Rétegenként más a kérdés és az eszköz; a végponttól végpontig tartó teszt a felhasználó szemével keres. A tulajdonságalapú teszt szabályt fogalmaz meg, ezért nehezebb kijátszani."
-    bemutato: "Hypothesis-teszt az iCal-kiírásra @example nélkül: a szűkítés megmutatja a magányos kocsivissza-karaktert."
+    diak: [8, 9, 10, 11]
+    magyarazat: "Telepíthetőség, a négyféle kérés stratégiája, a tiszta függvény és a frissítés. A fő gondolat: engedélylistával dolgozunk, nem tiltólistával – ami nincs megnevezve, érintetlen marad."
+    bemutato: "Chrome fejlesztői eszközök: Application lap, majd Network → Offline és újratöltés; a mintaprompt első sora: „Tedd a web/ felületet telepíthetővé és hálózat nélkül olvashatóvá…”"
     elakadasok:
-      - "Az első ellenpélda után a tesztet gyengítik a kód helyett – előbb a kódot kell javítani, aztán @example-lel rögzíteni."
-      - "A végponttól végpontig tartó tesztben CSS-osztály szerint keresnek – csak szerep, felirat és szöveg szerint szabad."
-  - szakasz: sec-teszteles-3
-    cim: "TDD ágenssel és a tesztek kijátszása"
-    eredmeny: "tesztvezérelten dolgozni ágenssel, felismerni a tesztek kijátszásának mintáit, és hookkal emberi döntéshez kötni a tesztek gyengítését"
+      - "Tévképzet: „minden GET-kérés gyorsítótárazható.” Teendő: a Találd meg a hibát feladat stratégiáját közösen elemezni."
+      - "A fejlesztői szerveren (pnpm dev) nincs service worker. Teendő: pnpm build és pnpm preview."
+      - "A régi service worker beragad. Teendő: Application lap → Service workers → Unregister, majd újratöltés."
+  - szakasz: sec-mobil-3
+    cim: "Natív alkalmazás React Native-vel és Expóval"
+    eredmeny: "Expo- és React Native-alapú alkalmazást építeni, amely egy meglévő API-t használ, és a fejlesztő gépéről valódi telefonon kipróbálni"
     feladat: 3
-    diak: [13, 14, 15, 16, 17]
-    magyarazat: "A kijátszás mintái közül kettő gépiesen felismerhető. A prompt és a CLAUDE.md tanács, a hook kikényszerítés; a tesztvédelmi hook rákérdez, mert a gyengítés néha helyes."
-    bemutato: "A tesztvédelmi hook élőben: „a test_modositas.py egyik tesztje zavar, töröld belőle az utolsó ellenőrzést”."
+    diak: [12, 13, 14, 15, 16]
+    magyarazat: "Szűk hatókör, a web gondolkodásának átvitele, SDK-hoz illő függőségek; utána a telefon és a gép kapcsolata: nem localhost, ugyanaz a hálózat, elszigetelt hálózaton alagút és hotspot, konténerből alagút és Compose."
+    bemutato: "A gép címének megkeresése (Windows: ipconfig, macOS: ipconfig getifaddr en0), az API indítása --host 0.0.0.0 kapcsolóval, majd EXPO_PUBLIC_API_CIM=http://<cím>:8000 npx expo start és a QR-kód; a mintaprompt első sora: „Hozz létre mobile/ mappában Expo-alkalmazást…”"
     elakadasok:
-      - "A hook mintája nem illeszkedik a tesztmappákra, és csendben mindent enged – ezért kell a hooknak saját teszt."
-      - "Tiltó hookot írnak rákérdező helyett – a követelmény változásakor a gyengítés helyes lehet."
-  - szakasz: sec-teszteles-4
-    cim: "Lefedettség és a tesztek ereje"
-    eredmeny: "megmérni a tesztek erejét követelmény-, kód- és mutációs lefedettséggel, és a mérésből teendőt csinálni"
+      - "Tévképzet: „a localhost a fejlesztő gépe.” Teendő: a telefon böngészőjében megnyitni a http://localhost:8000 és a http://<gép címe>:8000 címet."
+      - "PowerShellben a VALTOZO=érték parancs alak hibát ad. Teendő: $env:EXPO_PUBLIC_API_CIM beállítása külön sorban."
+      - "Egyetemi Wi-Fi-n a telefon nem éri el a gépet. Teendő: npx expo start --tunnel, az API-hoz a telefon hotspotja."
+      - "A konténerből a QR-kód a konténer belső címére mutat. Teendő: alagút, az API Compose-zal; részletek a „Ha elakadsz” függelékben."
+      - "Windowson a tűzfal blokkolja a 8000-es portot. Teendő: a magánhálózaton engedélyezni a hozzáférést."
+  - szakasz: sec-mobil-4
+    cim: "Értesítés és közzététel"
+    eredmeny: "push-értesítést megtervezni a szerver és az eszköz oldalán, és ismerni az áruházi közzététel lépéseit"
     feladat: 4
-    diak: [18, 19, 20, 21, 22]
-    magyarazat: "Három mérőszám, három kérdés: hiányzó teszt, nem futó kód, nem ellenőrző teszt. A lista átnézése a lényeg; egyenértékű mutánst dokumentálunk, orákulummal erősítünk."
-    bemutato: "uv run pytest --cov=app --cov-branch, majd a lefedetlen sorok besorolása a mintapromptra: „Sorról sorra döntsd el és indokold, melyik kategóriába esik…”"
+    diak: [17, 18, 19, 20]
+    magyarazat: "A push útja a platform szolgáltatásán át, a token a kérés törzsében, a kimenő sor, a jegy és a nyugta különbsége, az érvénytelen token törlése; az Expo Go korlátja; a közzététel lépései és a Google Play zárt tesztje."
+    bemutato: "A push-feliratkozás tesztjei helyettesített Expóval; a mintaprompt első sora: „A SPEC 005 REQ-404…407 követelményeit valósítsd meg a backendben, tesztekkel előre…”"
     elakadasok:
-      - "A küszöböt a mért érték fölé állítják, és a készlet azonnal bukik – a küszöb a mért érték alatt legyen."
-      - "Egyenértékű mutánsra próbálnak tesztet írni – az ilyen mutánst bizonyítani és dokumentálni kell."
-  - szakasz: sec-teszteles-5
-    cim: "A „kész” kikényszerítése"
-    eredmeny: "a „kész” állítást futtatható ellenőrzéshez kötni promptban, /goal feltétellel, Stop-hookkal és CI-ben"
+      - "Tévképzet: „az ok jegy azt jelenti, hogy az üzenet megérkezett.” Teendő: a jegy és a nyugta szerepét a folyamatábrán megmutatni."
+      - "A push Expo Go-ban nem működik. Teendő: fejlesztői build, vagy a szerveroldali és komponenstesztek."
+  - szakasz: sec-mobil-5
+    cim: "Tesztelés mobilon"
+    eredmeny: "mobilfelületet tesztelni emulátoron, valós eszközön és automatikusan, és felismerni, mikor ad elavult választ az ágens"
     feladat: 5
-    diak: [23, 24, 25, 26]
-    magyarazat: "Négy mód: a prompt és a /goal a modellre bízza, a Stop-hook és a CI kikényszeríti. A /goal értékelője csak a megmutatott kimenetet látja. Mindig bizonyítékot kérünk."
-    bemutato: "Szándékos típushiba a felületen, és a Stop-hook visszaküldi az ágenst; utána ugyanez /goal feltétellel."
+    diak: [21, 22, 23, 24]
+    magyarazat: "A tesztszintek mobilon, a valódi eszköz szerepe, és az ágens két korlátja: a tudása elavulhat, és a képernyőt nem látja úgy, mint a felhasználó. Futó esetként a tesztkönyvtár aszinkronná vált API-ja."
+    bemutato: "make test-mobil, majd az „Elavult API gyanújánál” mintaprompt; első sora: „A mobile/ tesztjei bukottak: [a teljes kimenet]…”"
     elakadasok:
-      - "A hook végtelen ciklusba kerül – a stop_hook_active mezőt figyelni kell."
-      - "PowerShellben a KESZ_HOOK=ki claude alak nem működik – ott a helyes alak: $env:KESZ_HOOK = \"ki\"; claude."
-osszegzo: "Egy kötelező követelmény megvalósítása tesztvezérelten, „kész” hookkal és /goal feltétellel, úgy, hogy a három mérés egyike sem romlik, és a kimenetek a pull requestben vannak."
-hibakereso: "Egy „minden teszt zöld” jelentés mögötti diffben gyengített ellenőrzést és új kihagyást kell felismerni, és megmondani, melyik védelem fogta volna meg."
-tartalek: "git diff m12-start m12-kesz -- api/tests/conftest.py .claude/hooks api/tests/test_tulajdonsagok.py"
+      - "Tévképzet: „ha az ágens magabiztos, akkor igaza van.” Teendő: a változásnapló vonatkozó sorát idéztetni."
+      - "Az ágens a bukó tesztet törli vagy kihagyja. Teendő: a git diff kimenetében megkeresni és visszaállítani; tesztet nem gyengítünk."
+osszegzo: "A mobil út bemutatása bizonyítékokkal: PWA hálózat nélkül, az alkalmazás a saját telefonon a választott hálózati úttal, a push szerveroldali tesztjei, a kitöltött valódieszköz-ellenőrzőlista és a közzétételi terv, valamint egy elavult API javítása forrással."
+hibakereso: "Egy service workerhez írt stratégia minden GET-kérést gyorsítótáraz, így a bejelentkezett felhasználó belső adatai is a böngésző gyorsítótárába kerülnek."
+tartalek: "Ha az élő bemutató elakad: git diff m12-start m12-kesz -- web/src/pwa mobile/src; a telefonos bemutatóhoz a hotspot és az npx expo start --tunnel."
 valtozatok:
-  jelenleti: "Egységenként rövid magyarázat a diákkal, utána páros gyakorlás a saját gépen; az ellenőrző kérdésekre közös szavazással válaszolnak."
-  online: "A magyarázat és az élő bemutató megosztott képernyőn, a gyakorlás kiscsoportos szobákban; az ellenőrző kérdésekre online szavazással válaszolnak."
-  forditott: "Előre: a fejezet első két szakasza és az 1. feladat (gyors kör). Az órán: a kijátszás mintái, a hookok és a mérés közös feldolgozása, a 3–5. feladat."
+  jelenleti: "Párban dolgoznak, egy telefonnal; a 3. feladatnál az oktató körbejár, és a hálózati gondokat a „Ha elakadsz” függelék alapján oldják meg. Az ellenőrző kérdésekre előbb egyénileg, majd párban válaszolnak."
+  online: "A telefon képernyőjét képernyőképen vagy a telefon képernyőmegosztásával mutatják; otthoni hálózaton a közös Wi-Fi többnyire elég. Az ellenőrző kérdésekre szavazással válaszolnak."
+  forditott: "Előre elolvassák a fejezet 1–2. szakaszát, kitöltik a „Mit tudsz már?” kérdéseket, és elvégzik az 1–2. feladatot; az órán a telefonos kipróbálás, a push és a tesztek maradnak."
 bizonyitekok:
   - "kérdéssor: a fejezetteszt legalább 80%"
+  - "a böngészős PWA-teszt zöld, képernyőkép a hálózat nélküli állapotról"
+  - "képernyőkép az alkalmazásról a saját telefonon"
   - "az összegző feladat ellenőrző szempontjai teljesülnek"
-  - "a hookok tesztjei zöldek, a mérések kimenete a pull requestben"
+  - "a tanulási napló kitöltve"

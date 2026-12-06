@@ -1,0 +1,195 @@
+# A rendezvénynaptár webes felülete {#sec-labor-10}
+
+::: {.utvonal}
+:::
+
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- Vite + React + TypeScript projektet indítani, és kód előtt megtervezni a komponenseket és az állapotot;
+- a szerződésből típusos API-klienst generálni, és a nézetekben a betöltési, az üres és a hibaállapotot, valamint a kötött időzónát kezelni;
+- nézeteket kérni az ágenstől követelményekkel, a meglévő komponensek korlátaival és képernyőképes visszajelzéssel;
+- akadálymentes űrlapot építeni, billentyűzettel ellenőrizni, és axe-alapú ellenőrzést futtatni;
+- felhasználói szemmel írt teszteket írni hamis API-val (Testing Library, MSW), és a felületet a valódi backenddel képernyőképen ellenőrizni.
+:::
+
+**Háttér:** [a kézikönyv 10. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/10-frontend.html). **Kiindulás:** `git switch -c sajat-10 m10-start` (a 9. modul kész backendje). **Mintamegoldás:** `m10-kesz`.
+
+A gyakorlat menete: projektváz és állapotterv → típusos kliens és kivételes állapotok → űrlap és adatlap ágenssel → akadálymentesség → felhasználói szemmel írt tesztek → összegzésként végigjátszás a valódi backenddel és pull request. A feladatok a fejezet szakaszait követik.
+
+Az ajánlott környezet a fejlesztői konténer; abban bash fut. Kezdés előtt indítsd el a backendet a mintaadatokkal egy külön terminálban:
+
+```bash
+make db migracio mintaadatok api
+```
+
+Ha a `make` nem érhető el (Windows PowerShell, konténer nélkül), a lépéseket egyenként a `Makefile`-ból olvasd ki, vagy dolgozz a fejlesztői konténerben.
+
+## 1. feladat: projektváz, komponensek és állapot {#sec-labor-10-1}
+
+::: {.feladatfej szakasz="sec-frontend-komponens" eredmeny="1"}
+:::
+
+1. Hozd létre a felületet: `pnpm create vite web --template react-ts`, majd a `web/` mappában `pnpm add react-router openapi-fetch`.
+2. Állítsd be a Vite proxyját: az `/api` kérések menjenek a `http://localhost:8000` címre. Gondold végig: miért fontos ez a munkamenet-süti szempontjából (ADR-0003)?
+3. Vedd fel a `Makefile`-ba a felület céljait (`web-telepites`, `web`, `test-web`, `lint-web`), bővítsd velük az `ellenorzes` célt, és írd be őket a `CLAUDE.md`-be.
+4. Kérd az ágenstől a nyilvános naptár komponensfáját és állapottervét **kód előtt** (plan módban):
+
+::: {.prompt title="Komponensfa és állapotterv"}
+Olvasd el a \@specs/001-rendezvenyek/SPEC.md REQ-040…043 követelményeit. Tervezd meg a nyilvános naptár oldalát, de még ne írj kódot. Sorold fel a komponenseket (melyik mit jelenít meg, milyen bemenetet kap), és minden állapotnál mondd meg, melyik fajta: szerveroldali adat, felületi állapot vagy az URL része. A nézet (lista vagy havi) és az egységszűrő legyen megosztható hivatkozással. Jelöld, mi számítható ki a meglévő állapotból, és ezt ne tárold külön.
+:::
+
+5. A jóváhagyott terv alapján készíttesd el a naptár **statikus változatát** néhány beégetett mintarendezvénnyel; az adatok lekérése a következő feladat.
+
+**Ezt kell látnod:** a `make web` után a `http://localhost:5173` címen megjelenik a naptár a mintarendezvényekkel; a nézetváltó és a szűrő az URL-t módosítja (`?nezet=havi&egyseg=2`), és a hivatkozást új lapon megnyitva ugyanaz a nézet jelenik meg.
+
+::: {.bovito}
+Keresd meg a kódban azokat a helyeket, ahol egy `useEffect` csak egy másik állapotból számol ki értéket. Kérd meg az ágenst, hogy indokolja meg mindegyiket a React „You Might Not Need an Effect” oldala alapján, és ahol nem indokolt, alakítsa át rajzoláskori számítássá.
+:::
+
+## 2. feladat: típusos kliens, kivételes állapotok, időzóna {#sec-labor-10-2}
+
+::: {.feladatfej szakasz="sec-frontend-adat" eredmeny="2"}
+:::
+
+1. Generáld a típusokat a szerződésből (`openapi-typescript`). Ha a generátor a TypeScript 7 miatt nem indul, kérdezd meg az ágenst, milyen megoldásokat lát, és válaszd a legkisebb beavatkozást (a mintaprojekt megoldása a `web/package.json` `api-tipusok` parancsa).
+2. Készíttesd el a klienst és az időmodult:
+
+::: {.prompt title="Kliens és időkezelés"}
+Készítsd el a src/api/kliens.ts-t az openapi-fetch-csel a src/api/schema.d.ts típusaira: egy `api` kliens, egy `adat()` segédfüggvény, amely hibánál az RFC 9457 Problema objektumot hordozó kivételt dob, és egy `mezoHibak()`, amely a `hibak` tömböt mezőnkénti szótárrá alakítja. Készítsd el a src/ido.ts-t is: megjelenítés és `datetime-local` bevitel kizárólag Europe/Budapest zónában, a böngésző időzónájától függetlenül. Az ido.ts-hez írj Vitest-tesztet a téli és a nyári időre, valamint a 2027. március 28-i átállásra (AC-004a). Új függőséget ne vegyél fel.
+:::
+
+3. Kösd be a naptárat a nyilvános API-ba (REQ-040…043), a betöltési, az üres és a hibaállapottal együtt. Próbáld ki mindhármat: állítsd le a backendet (hiba), szűrj egy rendezvény nélküli egységre (üres), és lassítsd a hálózatot a böngésző fejlesztői eszközeiben (betöltés).
+
+**Ezt kell látnod:** a `src/api/schema.d.ts` generált fájl, kézzel írt API-típus nincs; az időmodul tesztje zöld; a három kivételes állapot mindegyike szöveges üzenetet mutat, nem üres képernyőt.
+
+::: {.bovito}
+Módosíts egy mezőnevet ideiglenesen a `docs/api/openapi.yaml`-ben, és generáld újra a típusokat. Hol jelez a fordító (`pnpm tipusok`)? Utána állítsd vissza a szerződést.
+:::
+
+## 3. feladat: űrlap és adatlap ágenssel {#sec-labor-10-3}
+
+::: {.feladatfej szakasz="sec-frontend-design" eredmeny="3"}
+:::
+
+1. Készíttesd el a közös komponenseket: `Mezo` (címke, súgó, hiba, `aria-invalid`, `aria-describedby`), `HibaOsszegzo` (mentéskor fókuszt kap) és `AllapotCimke` (szöveges állapot). Írd be a `CLAUDE.md` felületi szabályai közé, hogy új nézet ezekből épüljön, ikon és új szín nélkül.
+2. Készíttesd el a rendezvény-űrlapot a közös komponensekből. Próbáld ki üresen, majd egy hibás e-mail-címmel: a kliens vagy a szerver jelzi a hibát? Hogyan jut el a szerver `422`-es válaszának mezőhibája a mező mellé?
+3. Hozz létre egy rendezvényt 2027. március 28-án 10:00-ra, és nézd meg a böngésző hálózati fülén, milyen eltolással küldte el a felület a kezdés időpontját.
+4. Kérd az adatlapot a kézikönyv mintapromptjával („Nézet kérése a betöltési, üres és hibaállapottal együtt”). Jelentkezz be szervezőként, küldd be a rendezvényt; jóváhagyóként küldd vissza indoklással; szervezőként javítsd és küldd be újra.
+5. Készíts képernyőképet az adatlapról, és add vissza az ágensnek azzal, ami eltér a kért viselkedéstől.
+
+::: {.prompt title="Visszajelzés képernyőképpel"}
+A csatolt képernyőkép az adatlapot mutatja jóváhagyóként, visszaküldés után. Vesd össze a kért viselkedéssel (REQ-024, REQ-027 és a fenti mintaprompt): mi hiányzik vagy tér el? Sorold fel az eltéréseket, és csak utána javíts. A javítás után készíts új képernyőképet ugyanarról az állapotról.
+:::
+
+**Ezt kell látnod:** az űrlap üres beküldés után a hibaösszegzésre ugrik, és minden hibás mező mellett szöveges üzenet áll; a kezdés `2027-03-28T10:00:00+02:00` alakban, eltolással együtt megy el; az adatlap gombjai a szerepkör és az állapot szerint változnak.
+
+::: {.bovito}
+Jelentkezz be a másik egység jóváhagyójaként (`gtk@pelda.hu`): látja-e a jóváhagyó gombot? Ha nem látja, véd-e ez a jogosulatlan jóváhagyás ellen? Próbáld ki a böngésző konzoljából egy közvetlen `fetch` hívással, és nézd meg, mit válaszol a backend.
+:::
+
+## 4. feladat: akadálymentesség {#sec-labor-10-4}
+
+::: {.feladatfej szakasz="sec-frontend-a11y" eredmeny="4"}
+:::
+
+1. Járd végig a naptárat és az űrlapot **csak billentyűzettel** (Tab, Shift+Tab, Enter, szóköz): el tudsz-e jutni a szűrőig és a hónaplapozóig? Látszik-e mindig a fókusz? Van-e „Ugrás a tartalomra” hivatkozás?
+2. A havi nézet táblázat-e, felirattal és oszlopfejlécekkel? Ha nem, kérd az ágenst, és indokold: miért jobb itt a `<table>`, mint egy `<div>`-rács?
+3. Kérj akadálymentességi átnézést a kézikönyv mintapromptjával, majd futtass automatikus ellenőrzést (axe-core) a naptárra és az űrlapra.
+4. Ha van képernyőolvasód (macOS: VoiceOver, Cmd+F5; Windows: Narrátor, Ctrl+Win+Enter, vagy NVDA), hallgasd meg az űrlapot üres beküldés után.
+
+**Ezt kell látnod:** a fókusz minden lépésben látható és logikus sorrendben halad; az axe-ellenőrzés nem talál súlyos vagy kritikus hibát; a jegyzeted két oszlopában külön szerepel, amit a gép talált, és amit csak te.
+
+::: {.bovito}
+Mérd meg a fő színpárok kontrasztját egy böngészős eszközzel (például a fejlesztői eszközök színválasztójával). Melyik feltétel ez a WCAG 2.2-ben, és miért nem tudja a jsdom-alapú teszt ellenőrizni?
+:::
+
+## 5. feladat: tesztek felhasználói szemmel {#sec-labor-10-5}
+
+::: {.feladatfej szakasz="sec-frontend-ellenorzes" eredmeny="5"}
+:::
+
+::: {.prompt title="Felületi tesztek hamis API-val"}
+Állítsd be a Vitestet jsdommal, a Testing Libraryt és az MSW-t (src/teszt/). A hamis API válaszai a schema.d.ts típusait kövessék; a kezeletlen kérés legyen hiba. Írj teszteket a követelmények szerint: REQ-002 (üres beküldésnél a hiányzó mezők megnevezése és a fókusz az összegzésen), a szerver mezőhibája a mező mellett, AC-024a (indoklás nélkül nincs visszaküldési kérés), REQ-025 (a másik egység jóváhagyója nem lát jóváhagyó gombot), AC-043a (egységszűrő), AC-027a („Elmarad” jelölés). Szerepkör és felirat szerint keress, CSS-osztály szerint ne. Végül egy axe-core-alapú teszt a naptárra és az űrlapra: súlyos vagy kritikus hiba nem lehet.
+:::
+
+1. Futtasd: `make test-web`. Ha egy teszt kapcsolódási hibával bukik egy nem létező szerverhez, nézd meg, mikor oldja fel a kliens a `fetch` függvényt (a kézikönyv 10. fejezetének utolsó futóeset-doboza).
+2. Rontsd el szándékosan az egyik mező címkéjét (töröld a `htmlFor`-t). Melyik tesztek buknak el? Mit árul el ez a felirat szerinti keresésről? Utána állítsd vissza.
+
+**Ezt kell látnod:** a `make test-web` zöld; a címke elrontása után a mezőt felirat szerint kereső tesztek és az axe-teszt is bukik; egy kezeletlen kérés hibát okoz, nem figyelmeztetést.
+
+::: {.bovito}
+Írj tesztet egy `409`-es ütközésre (két jóváhagyó egyszerre dönt): a hamis API az első kérésre sikert, a másodikra `409`-et ad. Hogyan jelenik meg ez a felhasználónak, és értesül-e róla a képernyőolvasó?
+:::
+
+## Találd meg a hibát {#sec-labor-10-hiba}
+
+::: {.hibakereso}
+Az ágens ezt a komponenst írta a naptár szűrőjéhez:
+
+```tsx
+function Szuro({ rendezvenyek }: { rendezvenyek: Rendezveny[] }) {
+  const [egyseg, setEgyseg] = useState("");
+  const [szurt, setSzurt] = useState<Rendezveny[]>([]);
+  useEffect(() => {
+    setSzurt(rendezvenyek.filter(r => !egyseg || r.egyseg === egyseg));
+  }, [rendezvenyek, egyseg]);
+  return (
+    <>
+      <div className="cimke">Egység</div>
+      <select className="szuro" onChange={e => setEgyseg(e.target.value)}>…</select>
+      <div className="gomb piros" onClick={() => setEgyseg("")}>×</div>
+      <Lista elemek={szurt} />
+    </>
+  );
+}
+```
+
+Keress legalább négy hibát az állapotkezelés, az akadálymentesség és a fejezet szabályai szempontjából. Hogyan kérnéd a javítást az ágenstől?
+
+::: {.megoldas}
+(1) A szűrt lista a meglévő állapotból kiszámítható, mégis külön állapot és `useEffect` szinkronizálja – rajzoláskor kell kiszámolni (`const szurt = rendezvenyek.filter(…)`). (2) A szűrő nem az URL-ben él, így a nézet nem osztható meg, és könyvjelzővel sem menthető el. (3) A „címke” egy `div`, nincs a `select`-hez kötve (`<label htmlFor>`), így a képernyőolvasó nem olvassa fel, és a Testing Library sem találja felirat szerint. (4) A törlés „gombja” egy kattintható `div`: billentyűzettel nem érhető el, nincs szerepe, a felirata egy jel, és a jelentését csak a szín és az ábra hordozza (WCAG 1.4.1, 2.1.1). Javítási kérés: „Alakítsd át a Szuro komponenst: a kiválasztott egység az URL `egyseg` paramétere legyen; a szűrt listát rajzoláskor számold; a select kapjon a Mezo komponenssel címkét; a törlés legyen szöveges feliratú `<button>`. Írj tesztet, amely a szűrőt felirat szerint keresi, és ellenőrzi az URL-t.”
+:::
+:::
+
+## Összegző feladat: végigjátszás a valódi backenddel {#sec-labor-10-osszegzo}
+
+1. Kérd meg az ágenst, hogy egy Playwright-szkripttel járja végig a fő forgatókönyvet a valódi backenddel (bejelentkezés, létrehozás, beküldés, jóváhagyás, megjelenés a nyilvános naptárban), és készítsen képernyőképet az űrlapról hibákkal és az adatlapról. A böngésző időzónája legyen `Europe/Lisbon`.
+
+::: {.prompt title="Végigjátszás és képernyőképek"}
+Írj Playwright-szkriptet (web/e2e/), amely a futó backenddel és a make web felülettel végigjátssza: szervezőként bejelentkezés, rendezvény létrehozása 2027. március 28. 10:00-ra, beküldés; jóváhagyóként jóváhagyás; kijelentkezve a nyilvános naptár. A böngésző időzónája Europe/Lisbon legyen. Készíts képernyőképet az üresen beküldött űrlapról és a jóváhagyott adatlapról. A végén írd le, budapesti időt mutat-e a felület, és mutasd a futtatás kimenetét.
+:::
+
+2. Vesd össze a képernyőképeket a kézikönyv ábráival. Ha valami eltér, a képet add vissza az ágensnek, és kérd a javítást.
+3. Nyiss pull requestet; a leírásba kerüljön a képernyőkép, a kézi akadálymentességi ellenőrzés eredménye (billentyűzet, képernyőolvasó) és az MI-közreműködés.
+
+**Ezt kell látnod:** a szkript hibátlanul lefut; a képernyőképeken 10:00 szerepel a lisszaboni időzóna ellenére; a `make ellenorzes` hibátlan.
+
+::: {.naplo}
+- Melyik kivételes állapotot vagy akadálymentességi szabályt hagyta ki az ágens, amíg külön nem kérted?
+- Mit talált meg a képernyőkép, amit a tesztek nem?
+:::
+
+## Ellenőrző szempontok
+
+- `make ellenorzes` hibátlan (backend és felület: típusellenőrzés, oxlint, minden teszt zöld).
+- Az API-típusok a szerződésből generáltak; kézzel írt API-típus nincs.
+- A megosztható nézet és szűrő az URL része; származtatott érték nincs külön állapotban.
+- Minden adatot kérő nézetnek van betöltési, üres és hibaállapota.
+- Az időpontok a böngésző időzónájától függetlenül budapesti idő szerint jelennek meg, és így is kerülnek a szerverre.
+- Minden mezőnek címkéje van; a hibák szövegesek és a mezőhöz kötöttek; mentéskor a hibaösszegzés kap fókuszt.
+- Az axe-teszt a fő nézeteken nem jelez súlyos vagy kritikus hibát; a kézi ellenőrzés eredménye szerepel a pull requestben.
+
+::: {.onell}
+1. Miért nem elég a jogosultsághoz, hogy a felület elrejti a jóváhagyó gombot?
+2. Mi a különbség a felület kliensoldali ellenőrzése és a szerver validációja között?
+3. Miért legyen hiba a tesztkörnyezetben a kezeletlen hálózati kérés?
+4. Miért érdemes a komponensfát és az állapottervet kód előtt kérni az ágenstől?
+
+::: {.megoldas}
+1. Mert az API közvetlenül is hívható; a jogosultságot a backend ellenőrzi (REQ-025, NFR-04), a felület csak kényelmi okból igazodik a szerepkörhöz.
+2. A kliensoldali ellenőrzés kényelmi funkció, amely a fölösleges kéréseket takarítja meg; a szerver a mérvadó, és olyat is ellenőriz, amit a kliens nem tud, ezért a felületnek a szerver hibáit is meg kell jelenítenie.
+3. Mert különben a teszt észrevétlenül valódi (vagy nem létező) szervert hívhat, és a hiba félrevezető tünetként vagy egyáltalán nem jelenik meg.
+4. Mert az állapot helye a felületi hibák gyakori oka, és tervben olcsóbb javítani, mint kódban; a terv átnézésekor dönthetsz arról is, mi kerüljön az URL-be, és mi számítható ki.
+:::
+:::

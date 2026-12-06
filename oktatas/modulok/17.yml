@@ -1,83 +1,95 @@
 modul: 17
-cim: "Felelős működtetés: szabályzat, szerepek, mérés"
-fejezet: 17-felelos
+cim: "Ágensmunka csapatban: több ágens, munkafolyamatok, terjesztés"
+fejezet: 17-halado
 kiindulas: m17-start
 mintamegoldas: m17-kesz
 elofeltetelek:
-  - "a 4. fejezet: jóváhagyási pontok (J1–J5), kockázati osztályok, DORA-mérőszámok"
-  - "a 13. fejezet: MI-specifikus kockázatok, promptinjektálás"
-  - "a 16. fejezet: hookok és pluginok"
-  - "működő fejlesztői konténer (0. gyakorlat) – a szervezeti beállítások kipróbálásához"
-nyito: "Egy csapat tárolója rendben van, körülötte viszont magáncélú fiókba másolt névsor, mérés nélküli „kétszer gyorsabb” és megduplázódott költség – kinek a dolga mindezt rendben tartani?"
+  - "a 4. fejezet és a 4. gyakorlat: a munkarend építőelemei – CLAUDE.md és szabályfájlok, az első skill, alágensek és független átnéző, egyszerű hookok, MCP-szerver bekötése"
+  - "a 3. fejezet: engedélyezési módok, beállítási szintek, kérés és kikényszerítés különbsége"
+  - "a 13. fejezet: a „kész” hook és a tesztvédelem"
+  - "a 15. fejezet: a Claude Code nem interaktív futtatása a CI-ben"
+  - "működő fejlesztői konténer és Claude Code (0. és 3. gyakorlat); a 3. és 6. feladathoz valódi modellhívásokra elegendő keret"
+nyito: "Öt fejlesztő, öt saját ágensrend: egy kiváló ellenőrző utasítás csak egy gépen él, egy kétszázfájlos átalakításba belezavarodik egy munkamenet, egy éjszakai feladat egy szabadságon lévő kolléga nevében dolgozik – hogyan lesz az egyéni rutinból közös, ellenőrizhető gyakorlat?"
 egysegek:
-  - szakasz: sec-felelos-1
-    cim: "Miért kell szervezeti keret?"
-    eredmeny: "megindokolni, miért kell az ágenses fejlesztéshez szervezeti keret, és felismerni az árnyék-MI jelenségét"
+  - szakasz: sec-halado-1
+    cim: "Amikor az egyéni munkarend kevés"
+    eredmeny: "eldönteni, mikor és hogyan válik az egyéni munkarend csapatszintűvé: melyik beállítás melyik hatókörbe való, ki módosíthatja, és milyen jelek sürgetik a következő lépést"
     feladat: 1
     diak: [4, 5, 6, 7]
-    magyarazat: "Az MI erősítő; a hiányzó álláspont csendes használathoz vagy túlszabályozáshoz vezet; az érzet és a mért hatás eltérhet."
-    bemutato: "Leltár a tárolóról: „Készíts leltárt arról, milyen MI-eszköz és külső kapcsolat éri el ennek a tárolónak a kódját és adatait …”"
+    magyarazat: "Négy hatókör (személyes, projekt, plugin, központi), az elsőbbségi sor és a listák összefésülése; a projekt engedélyei és hookjai csak a mappa megbízhatónak jelölése után élnek. Az ágenskonfiguráció kód: pull request, átnézés, CODEOWNERS-gazda, kevés kikényszerített szabály."
+    bemutato: "A leltár prompt élőben, majd egy friss munkapéldány (git worktree add ../rn-friss HEAD): „Készíts leltárt az ágens konfigurációjáról ebben a tárolóban és a saját gépemen; semmit ne módosíts.”"
     elakadasok:
-      - "Csak a tárolót nézik, a tárolón kívüli használatot (fiókok, beillesztett adat) kihagyják."
-      - "Tévképzet: a tiltás megoldja az árnyék-MI-t."
-  - szakasz: sec-felelos-2
-    cim: "Szerepek és jóváhagyás"
-    eredmeny: "kijelölni a szerepeket és a jóváhagyási felelősséget (RACI) az ágenses fejlesztésben"
+      - "Tévképzet: „ami nálam működik, az a csapatnál is” – a friss munkapéldány megmutatja, mi él csak a ~/.claude mappában."
+      - "Tévképzet: a projekt felülírja a személyes engedélylistát – a listák összeadódnak, elvenni csak tiltó szabállyal lehet."
+  - szakasz: sec-halado-2
+    cim: "Haladó skillek: argumentumok, dinamikus kontextus, mérés"
+    eredmeny: "skillt argumentumokkal, dinamikus kontextussal és segédszkripttel megírni, a hatását a skillel és nélküle mérni, és a leírását mérés alapján hangolni"
     feladat: 2
     diak: [8, 9, 10, 11]
-    magyarazat: "Döntésenként egy A; minden jóváhagyáshoz technikai támasz; az ágensátnézés tanács, nem kapu."
-    bemutato: "RACI-táblázat ágenssel, utána közös ellenőrzés: hány A van soronként?"
+    magyarazat: "Argumentumok és névvel ellátott argumentumok, a !`parancs` dinamikus kontextus (nem nulla kód esetén az egész meghívás elmarad), a ${CLAUDE_SKILL_DIR} segédszkript. A mérés két kérdés – betöltődés és eredmény –, viszonyítási futással skill nélkül, friss munkamenetben, több futással; eszköz a skill-creator és a claude plugin eval."
+    bemutato: "A spec-ellenorzes skill egy kérésre kétszer: egyszer a skillel, egyszer skillOverrides: off mellett, friss munkamenetekben; a két eredmény egymás mellett."
     elakadasok:
-      - "Két A egy sorban (termékgazda és vezető fejlesztő a specifikációnál)."
-      - "A CI-ben futó ágensátnézés A-t kap."
-  - szakasz: sec-felelos-3
-    cim: "A szabályzat és kikényszerítése"
-    eredmeny: "megfogalmazni egy szervezeti MI-fejlesztési szabályzat fő elemeit, és a betartását beállításokkal kikényszeríteni"
+      - "Minden kérést egy munkamenetben próbálnak ki, ezért a mérés torz: minden kéréshez friss munkamenet kell."
+      - "Egyetlen futásból vonnak le következtetést: az ágens nem determinisztikus, legalább kétszer futtassák."
+      - "A skill nem töltődik be: a leírásból hiányoznak a felhasználók saját szavai."
+  - szakasz: sec-halado-3
+    cim: "Több ágens összehangolása"
+    eredmeny: "egy munkát több ágens között összehangolni – szervező párhuzamos alágensekkel, agent team, dynamic workflow –, advisort beállítani, és kiválasztani a legegyszerűbb elegendő formát"
     feladat: 3
-    diak: [12, 13, 14, 15]
-    magyarazat: "Nyolc pont egy oldalon; adatbesorolás; minden szabály mellett a kikényszerítés módja vagy a „csak megállapodás” jelölés; a managed beállítás felülírhatatlan."
-    bemutato: "A konténerben a /etc/claude-code/managed-settings.json elhelyezése, /status, majd a .env olvasásának kísérlete."
+    diak: [12, 13, 14, 15, 16]
+    magyarazat: "Három összehangolási forma az ábrán: a szervező alágensekkel (a Claude dönt), az ágenscsapat (vezető, közös feladatlista, a társak egymásnak is üzennek; kísérleti, env-változóval, csak interaktív munkamenetben) és a dynamic workflow (a szkript dönt; use a workflow vagy ultracode, /workflows, mentés a .claude/workflows/ mappába). Az advisor: /advisor opus, advisorModel vagy --advisor; legalább olyan erős modell, mint a fő modell – a mai dokumentáció szerint a Haiku 5.5 is lehet tanácsadó, a Haiku 4.5 nem. Mindegyik kidolgozott példája: beállítás, várt eredmény, ellenőrzés."
+    bemutato: "Szervező: „Te vagy a szervező; kódot ne módosíts. Indíts párhuzamosan három Explore alágenst …”, utána /context. Ha van keret: egy kis szeletű workflow (use a workflow: …), jóváhagyás előtt Ctrl+G, és /advisor opus egy tervezési kérésnél (Advising sor, Ctrl+O)."
     elakadasok:
-      - "A forceLoginMethod vagy a forceLoginOrgUUID miatt nem lehet bejelentkezni: magáncélú fióknál ki kell hagyni."
-      - "A gyakorlat végén nem törlik a managed fájlt."
-  - szakasz: sec-felelos-4
-    cim: "Jog és szabványok"
-    eredmeny: "értelmezni az EU MI-rendelet és a GDPR fejlesztői vonatkozásait, és elhelyezni a munkát a fő szabványok keretében"
+      - "Az ágenscsapat nem indul: a CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS változó hiányzik, vagy -p módban próbálják."
+      - "Két társ vagy író alágens ugyanazt a fájlt szerkeszti, és felülírják egymást: a feladatokat a fájlok mentén kell szétosztani."
+      - "A workflow túl nagy szeleten indul, és sok tokent emészt: előbb egy kis mappán, a /workflows nézetben követve."
+      - "Az advisor nem kapcsolódik: a választott modell gyengébb a fő modellnél, vagy a szolgáltató nem támogatja."
+  - szakasz: sec-halado-4
+    cim: "Összetett, tesztelt hookok"
+    eredmeny: "összetett szabályt hookkal kikényszeríteni, a hook hibáira felkészülni, és a hookot tesztelni"
     feladat: 4
-    diak: [16, 17, 18, 19, 20]
-    magyarazat: "Alkalmazó és szolgáltató; a módosított határidők; GDPR 5., 25., 32. cikk; SSDF, SP 800-218A, ISO/IEC 42001, OWASP LLM és ágenslista; halálos hármas. Értelmezés, nem jogi tanácsadás."
-    bemutato: "Fenyegetésmodell az OWASP ágenslistájával a mintaprojektre, majd egy hiányzó kontroll közös kiválasztása."
+    diak: [17, 18, 19, 20]
+    magyarazat: "JSON-döntés: a deny erősebb az asknél, az az allownál, és a hook deny-ja minden módban tart. A hook hibája alapból nem blokkol; az onFailure: block megfordítja. Kezelőtípusok: command, http, mcp_tool, prompt, agent – a modellel döntő hook ítélet, nem szabály. A hook is kód: minta-JSON, alfolyamatos automatikus teszt, /hooks."
+    bemutato: "Egy szabályhook elírt útvonallal: a szerkesztés lefut. Ugyanez onFailure: block beállítással: a szerkesztés elmarad."
     elakadasok:
-      - "Az ágens emlékezetből idéz cikkszámot vagy szabványpontot: minden hivatkozást ellenőrizni kell."
-      - "Tévképzet: ágenssel fejlesztett szoftver = MI-rendszer."
-  - szakasz: sec-felelos-5
-    cim: "Mérés"
-    eredmeny: "kiválasztani a megfelelő mérőszámokat, és elkerülni a félrevezetőket"
+      - "Az ágens héjparanccsal (sed -i) írja át a fájlt, és ezt az Edit|Write szűrő nem látja: kemény határra tiltó szabály és ágvédelem is kell."
+      - "PowerShellben a kilépési kód a $LASTEXITCODE, nem a $?."
+      - "A hook teszt nélkül kerül a tárolóba, és egy kivétel miatt mindent átenged."
+  - szakasz: sec-halado-5
+    cim: "Terjesztés és irányítás: plugin, marketplace, központi beállítások"
+    eredmeny: "plugint telepíteni, saját plugint és marketplace-t készíteni, verziózni és a csapatban terjeszteni, és megnevezni a központi irányítás eszközeit"
     feladat: 5
     diak: [21, 22, 23, 24]
-    magyarazat: "A DORA öt mérőszáma együtt, legalább három SPACE-dimenzió, alapmérés; kódsor, PR-szám, generált arány, token soha nem cél."
-    bemutato: "A scripts/dora.py megíratása, futtatás a mintaprojekt előzményén, a közelítések megbeszélése."
+    magyarazat: "Telepítés a hivatalos marketplace-ből a Will install lista átnézésével; saját plugin rögzített szerkezettel, --plugin-dir próbával és claude plugin validate --strict ellenőrzéssel. A version mező rögzít, elhagyva a commit a változat; a helyi mappából felvett marketplace mindig az aktuális fájlokat tölti. Terjesztés: extraKnownMarketplaces, enabledPlugins, hatókörök. Irányítás: CODEOWNERS, központilag strictKnownMarketplaces, strictPluginOnlyCustomization, allowManagedHooksOnly (részletesen a 18. fejezetben)."
+    bemutato: "/plugin install commit-commands@claude-plugins-official, a Will install lista és a /commit-commands:commit megjelenése; utána claude plugin validate --strict egy csapatpluginra."
     elakadasok:
-      - "Kevés adatból számolt, értelmetlen mérőszámokból vonnak le következtetést."
-      - "Egyéni bontást vagy rangsort készítenek."
-  - szakasz: sec-felelos-6
-    cim: "Költség és képzés"
-    eredmeny: "kezelni a költséget, és megőrizni a tudást a csapatban"
+      - "A marketplace-bejegyzés neve nem egyezik a plugin.json nevével, vagy a forrás nem relatív útvonal."
+      - "Tévképzet: a projektbeállításban bekapcsolt plugin mindenkinél magától települ."
+      - "A version mező átírása után a helyi marketplace-nél nem látszik különbség: ott minden indításkor az aktuális fájlok töltődnek."
+  - szakasz: sec-halado-6
+    cim: "Ágens ember nélkül: nem interaktív és ütemezett futtatás"
+    eredmeny: "az ágenst felügyelet nélkül, nem interaktívan vagy ütemezve biztonságosan futtatni, és kiválasztani a feladathoz illő ütemezési módot"
     feladat: 6
     diak: [25, 26, 27, 28]
-    magyarazat: "A kontextus a költség; takarékos szokások a minőség romlása nélkül; a költség jelzés, nem mérce; a tudást kis lépések, szerzői felelősség és a „miért így?” kérdés őrzi."
-    bemutato: "Ugyanaz a változtatás homályos és pontos prompttal, /usage és /context összevetéssel."
+    magyarazat: "Öt kérdés a felügyelet nélküli futás előtt; a dontAsk mód, az --allowedTools, a --max-turns és a JSON-kimenet; a --bare kihagyja a hookokat. Három ütemező: /loop (munkamenetben, 30 nap után lejár, a rögzített időközűt kérésre kell törölni), asztali feladat (saját gép), felhős feladat a /schedule-lel (friss klón, claude/ ág, list, update, run). A felhős feladat a létrehozó fiókjáé – a csapat feladata a közös CI-ben fusson."
+    bemutato: "claude -p \"/spec-ellenorzes specs/006-biztonsag\" --permission-mode dontAsk --max-turns 15 --output-format json, majd ugyanez --bare kapcsolóval: mi tűnt el?"
     elakadasok:
-      - "Nem friss munkamenetben végzik az összevetést, ezért az eredménye értelmetlen."
-osszegzo: "Egy választott csapatra szabályzat, RACI, szervezeti beállítások, fenyegetésmodell és mérési terv, egymásra hivatkozva, a „csak megállapodás” listával."
-hibakereso: "Két A egy RACI-sorban, papíron létező jóváhagyás, kódsor-alapú egyéni rangsor és éles adat a munkamenetben – a négy hiba felismerése és javítása."
-tartalek: "Ha az élő bemutató elakad: git diff m17-start m17-kesz -- docs/mi-szabalyzat.md docs/meresi-terv.md"
+      - "A --bare miatt a projekt skillje nem töltődik be, és a futás mást csinál, mint várták."
+      - "A rögzített időközű /loop nem áll le Esc-re: meg kell kérni a Claude-ot, hogy törölje."
+      - "A /schedule próbát a közös tárolón végzik: a változás a próbázó nevében jelenik meg – csak saját próbatárolón."
+osszegzo: "A 4. gyakorlat munkarendjéből választott elemet csapatszintre emeli: hatókört választ, méri vagy teszteli, gazdát nevez meg, szükség esetén verziózott pluginként kiadja, és a docs/agenskonfiguracio.md-ben leírja a jelet és az árát."
+hibakereso: "Egy --bare kapcsolóval, bypassPermissions módban, a fő ágra feltöltő éjszakai javítószkript hibáinak felismerése és javítása."
+tartalek: "Ha az élő bemutató elakad: git diff m17-start m17-kesz -- .claude/ api/tests/test_jovahagyas_hook.py CLAUDE.md; a több ágenses és ütemezési bemutatóhoz a kézikönyv kidolgozott példáinak várt eredménye."
 valtozatok:
-  jelenleti: "Egységenként rövid magyarázat, párban gyakorlás; a szervezeti beállításokat egy közös konténerben mutasd meg; a végén közösen gyűjtsétek össze a könyv tanulságait."
-  online: "A jogi és szabványos részt rövid előadásként, a fenyegetésmodellt kiscsoportokban; a könyv záró tanulságait közös dokumentumban gyűjtsék."
-  forditott: "Előre: a fejezet 1–3. szakasza és az 1–2. feladat. Az órán: jog, szabványok, mérés, költség, majd a könyv egészének lezárása."
+  jelenleti: "Rövid magyarázat egységenként a diákkal, utána párban gyakorlás; a hook hibatűrését és a szervező alágenseket mindenképp élőben mutasd meg. A tokenigényes részeket (ágenscsapat, workflow) az oktató egyszer mutassa be, a csoport kis szeleten próbálja."
+  online: "A bemutatókat képernyőmegosztással, a gyakorlást kiscsoportos szobákban; az ellenőrző kérdésekre szavazással válaszoljanak; a 3. feladat b)–d) részeit a csoportok osszák el egymás között, és mutassák be egymásnak."
+  forditott: "Előre: a fejezet első két szakaszának elolvasása, az 1. feladat és a skillmérés első két lépése. Az órán: a több ágens és az advisor kipróbálása, a tesztelt hook, a plugin, és a felügyelet nélküli futás, közös hibakereséssel."
 bizonyitekok:
   - "kérdéssor: a fejezetteszt legalább 80%"
-  - "egyoldalas szabályzat a kikényszerítés módjával, és egy A soronként a RACI-ban"
-  - "fenyegetésmodell mind a tíz OWASP-kockázattal, valódi kontrollokkal"
+  - "a leltár és a CODEOWNERS-tervezet"
+  - "a skill mérési táblázata (betöltődés és eredmény, a skillel és nélküle)"
+  - "a több ágenses formák összevetése költséggel (/usage)"
+  - "zöld hooktesztek és az onFailure hatásának bemutatása"
+  - "a csapatplugin sikeres claude plugin validate --strict ellenőrzése"
+  - "a felügyelet nélküli futás JSON-kimenete és az ütemezett feladat terve"
   - "az összegző feladat ellenőrző szempontjai teljesülnek"

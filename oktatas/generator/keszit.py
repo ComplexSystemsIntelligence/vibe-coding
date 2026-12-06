@@ -5,8 +5,8 @@ Használat a tároló gyökeréből:
 
     python oktatas/generator/keszit.py teszt            # a kérdésbankokból a HTML-tesztek és az áttekintő oldal
     python oktatas/generator/keszit.py diasor           # minden fejezet diasora (oktatas/diasorok/*.pptx)
-    python oktatas/generator/keszit.py diasor 3 7       # csak a 3. és a 7. fejezeté
-    python oktatas/generator/keszit.py kivonat 5        # a 5. fejezet szakaszainak kivonata (kérdésíráshoz)
+    python oktatas/generator/keszit.py diasor 3 7       # csak a 3. és a 8. fejezeté
+    python oktatas/generator/keszit.py kivonat 5        # a 6. fejezet szakaszainak kivonata (kérdésíráshoz)
     python oktatas/generator/keszit.py oravazlat        # óravázlatok a modulleírókból (oktatas/oravazlat/*.html)
 
 A diasorokhoz Pandoc, python-pptx, Pillow, segno, lxml, PyYAML, valamint a képletek

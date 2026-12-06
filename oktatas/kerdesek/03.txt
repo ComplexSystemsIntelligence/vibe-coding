@@ -32,6 +32,16 @@ E: A felhős munkamenet a tegnapi kódot látja. Mi a legvalószínűbb ok?
 I+: A Claude Code használatához fizetős csomag vagy Console-fiók kell; az ingyenes claude.ai-csomag nem tartalmazza.
 = A dokumentáció szerint Pro, Max, Ultra, Team vagy Enterprise csomag, illetve Console-fiók kell hozzá.
 
+E: Mire való a Claude Code-munkamenetből közzétett artifact?
++ egy munkamenet eredményét (például jegyzetelt változtatást, összesítő táblát, változatokat egymás mellett) interaktív weboldalként, privát címen megmutatni és szükség esetén megosztani
+- a projekt teljes webalkalmazásának éles üzemeltetésére, háttérszolgáltatással
+- arra, hogy a munkamenet fájljait a tárolóba commitolja
+- arra, hogy a terminál kimenetét automatikusan mindenki lássa a szervezetben
+= Az artifact egyetlen, háttérszolgáltatás nélküli oldal; kezdetben csak a készítője látja, ugyanazon a címen frissül, a /artifacts listázza.
+
+I-: A Claude Code-ból közzétett artifactot az egész szervezet azonnal látja.
+= Kezdetben csak a készítője látja; megosztani a lap fejlécéből lehet, a csomagtól függően a szervezeten belül vagy nyilvános hivatkozással.
+
 @ sec-cc-telepites
 E: Mit jelent a terminálban a munkakönyvtár?
 + azt a mappát, amelyben a terminál éppen „áll”, és amelyhez a relatív útvonalak viszonyulnak
@@ -70,6 +80,13 @@ E: Az üzenet melyik részén ismeri fel a Claude Code a / parancsot?
 - csak az üzenet végén
 - csak a /help után
 = A parancsnak az üzenet elején kell állnia; a / beírása után a parancsok listája betűnként szűrhető.
+
+E: Mit tesz az ultrathink szó egy Claude Code-promptban?
++ arra az egy körre mélyebb gondolkodást kér, a munkamenet beállított erőfeszítési szintjének módosítása nélkül
+- tartósan a legmagasabb szintre állítja a munkamenetet
+- semmit: minden ilyen kifejezés közönséges szöveg
+- kikapcsolja a gondolkodást
+= A Claude Code kulcsszóként ismeri fel; más fordulatokat („gondolkodj alaposan”) közönséges szövegként ad tovább.
 
 @ sec-cc-vscode
 E: Mi a VS Code parancspalettája?
@@ -123,7 +140,7 @@ E: Hová kerül a „soha ne olvasd a .env fájlt” szabály?
 - a CLAUDE.md-be
 - a README-be
 - egy kódkommentbe
-= Ami nem lehet kivétel, az determinisztikus utasítás: tiltó szabály vagy hook.
+= Ami nem lehet kivétel, az determinisztikus utasítás: tiltó szabály.
 
 P: Párosítsd az engedélyezési módot a viselkedésével!
 ~ plan :: olvas és tervez, a forrást nem módosítja
@@ -133,12 +150,29 @@ P: Párosítsd az engedélyezési módot a viselkedésével!
 ~ bypassPermissions :: nincs ellenőrzés; csak elszigetelt környezetben
 = A tiltó szabályok minden módban érvényesek.
 
-E: Mi a teendő a /init által javasolt CLAUDE.md-vel?
-+ vágd rövidre: csak a parancsok, az eltérő konvenciók és a buktatók maradjanak
-- fogadd el változatlanul
-- egészítsd ki a teljes architektúra-leírással
-- másold bele a projekt összes dokumentációját
-= A CLAUDE.md minden munkamenetbe betöltődik, ezért minden sora figyelmet köt le.
+E: Ismeretlen kódbázisban dolgozol először. Melyik engedélyezési móddal érdemes kezdeni?
++ plan móddal: az ágens olvas, felderít és tervet ír, de a forrást nem módosítja
+- ellenőrzés nélküli móddal, hogy gyorsan haladjon
+- automatikus móddal, mert az osztályozó minden hibát kiszűr
+- dontAsk móddal, hogy ne zavarjon kérdésekkel
+= Ismeretlen kódban előbb érteni kell; az automatikus mód osztályozója sem garancia, és csak megbízható irányú munkára való.
+
+E: Hogyan indítasz egy munkamenetet eleve plan módban a terminálban?
++ claude --permission-mode plan
+- claude --plan-only
+- claude -p plan
+- csak a CLAUDE.md-be írt „plan mód” sorral
+= Indításkor a --permission-mode kapcsoló, munka közben a Shift+Tab, tartósan a permissions.defaultMode beállítás választja a módot.
+
+I-: A dontAsk mód a Shift+Tab körében is elérhető.
+= A dontAsk csak a --permission-mode kapcsolóval (vagy beállítással) állítható; a körben a kézi, a szerkesztések elfogadása, a plan, és ha elérhető, az automatikus mód szerepel.
+
+E: Mi a fő kockázata a szerkesztések elfogadása (acceptEdits) módnak?
++ a szerkesztéseket csak utólag látjuk, ezért a változást (például git diff-fel) át kell nézni
+- minden parancsot kérdés nélkül futtat, a hálózatot is
+- kikapcsolja a tiltó szabályokat
+- a forrásfájlokat nem tudja módosítani
+= A mód a fájlszerkesztést és az egyszerű fájlparancsokat a munkakönyvtárban kérdés nélkül engedi; a tiltó szabályok ilyenkor is érvényesek.
 
 I+: A projekt beállításaiban megadott bypassPermissions kezdő mód nem lép életbe.
 = Egy letöltött projekt nem kapcsolhatja ki a felhasználó helyett a jóváhagyásokat.
@@ -149,6 +183,16 @@ E: Mi jut el a szolgáltatóhoz a Claude Code használatakor?
 - csak a fájlnevek jutnak el a szolgáltatóhoz
 - csak üzleti csomagban jut el bármi a szolgáltatóhoz
 = Ezért titok és valódi személyes adat nem kerülhet a munkamenetbe; ezt tiltó szabállyal és elszigeteléssel kell garantálni.
+
+E: Mi a különbség a plan mód és a claude --tools "Read,Grep,Glob" indítás között?
++ plan módban a terv jóváhagyása után az ágens szerkeszthet; a --tools kapcsolóval szűkített munkamenetben a szerkesztő és parancsfuttató eszköz a munkamenet végéig hiányzik
+- nincs különbség, a kettő ugyanaz
+- a --tools kapcsoló az MCP-szerverek eszközeit is letiltja
+- plan módban az ágens egyáltalán nem olvashat fájlt
+= A --tools a beépített eszközök körét szűkíti; az MCP-eszközöket nem érinti, ahhoz külön tiltás kell.
+
+I-: A munkakönyvtár határa fal: egy jóváhagyott parancs sem írhat a munkakönyvtáron kívülre.
+= A határ csak engedélykérés a fájleszközöknél; egy jóváhagyott parancs mindenhová írhat, ahová a felhasználói fiókunk. Az írást operációsrendszer-szinten a sandbox korlátozza.
 
 @ sec-cc-kornyezet
 E: Mi a fejlesztői konténer?
@@ -166,11 +210,11 @@ E: Miért kell névvel ellátott kötet és CLAUDE_CONFIG_DIR a fejlesztői kont
 = A kötet megtartja a ~/.claude mappa tartalmát, a változó pedig a .claude.json fájlt is oda irányítja.
 
 E: Mire nem vonatkozik a Claude Code sandboxa?
-+ a beépített fájl- és webeszközökre, valamint a hookokra
++ a beépített fájl- és webeszközökre
 - a Claude által futtatott parancsok fájlírására
 - a parancsok hálózati kapcsolataira
 - a parancsok által indított folyamatokra
-= A sandbox csak a parancsokat korlátozza operációsrendszer-szinten: a beépített eszközökre a jogosultsági szabályok vonatkoznak, a hookok a sandboxon kívül futnak. A teljes elszigeteléshez konténer kell.
+= A sandbox csak a parancsokat korlátozza operációsrendszer-szinten: a beépített eszközökre a jogosultsági szabályok vonatkoznak. A teljes elszigeteléshez konténer kell.
 
 E: A fejlesztői konténerből a localhost:5432 nem éri el az adatbázist, amely a gazdagép Dockerében, külön konténerben fut. Mi az ok?
 + a konténerben a localhost magát a konténert jelenti, nem a gazdagépet vagy egy másik konténert
@@ -192,56 +236,3 @@ E: Melyik a webalkalmazás helyes indítási sorrendje fejlesztés közben?
 - próbaadatok, migráció, adatbázis, API
 - a sorrend tetszőleges, a részek megvárják egymást
 = Egy kimaradt lépés többnyire csak egy későbbi lépés hibaüzenetében jelentkezik.
-
-@ sec-cc-epitoelemek
-E: Mi a lényeges különbség aközött, hogy egy szabályt a CLAUDE.md-be írunk, vagy hookkal kényszerítünk ki?
-+ a CLAUDE.md-ben kérés, amelyet a modell értelmez; a hookot a Claude Code minden alkalommal lefuttatja
-- a CLAUDE.md-be írt szabály szigorúbb, mert minden munkamenetbe betöltődik
-- nincs különbség, a hook csak a CLAUDE.md rövidített változata
-- a hook csak a felhőben futó munkamenetekben érvényes
-= A dokumentáció szerint a CLAUDE.md-be vagy skillbe írt tiltás kérés, nem garancia; ami alól nincs kivétel, az hookba vagy tiltó szabályba való.
-
-E: Hetente többször ugyanazt a négylépéses ellenőrzési eljárást gépeled be az ágensnek. Melyik építőelem való erre?
-+ skill, amelyet a modell a leírása alapján betölt, vagy te indítasz /név alakban
-- hook, amely minden fájlírás előtt lefut
-- MCP-szerver, amely egy külső rendszert köt be
-- plugin, amely egyetlen skillhez is kötelező
-= Az ismétlődő eljárás skillbe való: csak a neve és a leírása foglal helyet a kontextusban, a teljes szöveg használatkor töltődik be.
-
-E: Mit kap vissza a fő beszélgetés egy alágenstől?
-+ csak a munkája összefoglalóját; a részletek az alágens saját kontextusában maradnak
-- a teljes munkamenetét, minden beolvasott fájllal együtt
-- semmit, az alágens közvetlenül a fájlokba írja az eredményt
-- a fő beszélgetés teljes előzményét, kiegészítve
-= Az alágens saját kontextusablakban dolgozik, ezért egy terjedelmes mellékfeladat sem tölti meg a fő beszélgetést, az átnézése pedig független marad.
-
-E: Miben különbözik a dynamic workflow attól, amikor a fő munkamenet maga indít néhány alágenst?
-+ a szkript dönti el, mi fut ezután, és a részeredmények a szkript változóiban maradnak
-- a dynamic workflow csak egyetlen alágenst indíthat
-- a dynamic workflow-ban a Claude lépésenként dönt, és minden eredmény a kontextusába kerül
-- a dynamic workflow nem használ alágenseket, csak hookokat
-= Alágenseknél a Claude a szervező, és a részeredmények a kontextusába kerülnek; a dynamic workflow-ban a terv kódba kerül, így akár több száz alágenst is vezényelhet.
-
-P: Párosítsd a jelet a hozzá illő építőelemmel!
-~ adatot másolsz egy rendszerből, amelyet az ágens nem lát :: MCP-szerver
-~ valaminek minden alkalommal meg kell történnie :: hook
-~ egy mellékfeladat elárasztaná a beszélgetést :: alágens
-~ egy második tárolónak is ugyanez a beállítás kell :: plugin
-= A dokumentáció minden építőelemhez megad egy jelet; új elemet akkor érdemes bevezetni, amikor a jele megjelenik.
-
-E: Mire való az advisor?
-+ a munkát végző modell a kulcspontokon egy erősebb modelltől kér tanácsot, amely a teljes beszélgetést látja
-- a felhasználó helyett hagyja jóvá a jogosultsági kéréseket
-- minden kört az erősebb modellel futtat, a munka elejétől a végéig
-- a munkamenet végén összefoglalót küld a csapatnak
-= Az advisor csak a döntési pontokon fut – egy megközelítés kiválasztása előtt, ismétlődő hibánál, a „kész” kimondása előtt –, ezért jellemzően olcsóbb, mint végig az erősebb modellt használni.
-
-I-: A felhőben futó ütemezett feladat a saját gépen lévő, még fel nem töltött fájlokat is látja.
-= A felhőben futó ütemezett feladat a tároló friss másolatával dolgozik; a helyi fájlokhoz az asztali alkalmazás ütemezett feladata vagy a /loop fér hozzá.
-
-T: Mely építőelemek tartoznak a kikényszerítés oldalra, ahol nem a modell dönt?
-+ hook
-+ tiltó szabály
-- skill
-- CLAUDE.md
-= A hookot és a tiltó szabályt a Claude Code hajtja végre, a skillt és a CLAUDE.md-t a modell olvassa és értelmezi.

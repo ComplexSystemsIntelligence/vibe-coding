@@ -1,187 +1,268 @@
-# 11. Mobil: a progresszív webalkalmazástól a natív appig
+# 11. Middleware és integráció
 
-@ sec-mobil-1
-E: Mi különbözteti meg a progresszív webalkalmazást a reszponzív webhelytől?
-+ egy manifest, amely leírja a telepített megjelenést, és egy service worker, amely a kéréseket elfogja és hálózat nélkül is válaszolhat
-- egy külön, natív kódban írt felület
-- az, hogy csak alkalmazásboltból telepíthető
-- az, hogy nincs szüksége HTTPS-re
-= A PWA ugyanaz a webhely, két kiegészítéssel.
+@ sec-middleware-mi
+E: Mit jelent a middleware szó tágabb értelemben?
++ mindazt, ami az alkalmazást a környezetével összeköti: üzenetsor, háttérfolyamat, azonosítási szolgáltató, levelezés, más rendszerek API-jai
+- csak az adatbázis-kezelő rendszert
+- a felhasználói felület komponenseit
+- a forráskód verziókezelését
+= Szűkebb értelemben a kérés útjába illesztett réteg (például sebességkorlát, CORS). Közös bennük, hogy a rendszer határán helyezkednek el.
 
-E: Melyik igényhez illik leginkább a natív alkalmazás?
-+ megbízható értesítéshez és áruházi jelenléthez
-- egy-egy pillantásnyi, alkalmi használathoz
-- hálózat nélküli olvasáshoz, ha a webes kód már megvan
-- ahhoz, hogy minden kiadás azonnal mindenkihez eljusson
-= Alkalmi használatra a reszponzív web, rendszeres, hálózat nélküli olvasásra a PWA, értesítéshez és áruházi jelenléthez a natív alkalmazás illik.
+E: Hogyan kezeljük a specifikációban azt az üzleti részletet, amelyről még nincs döntés (például hány nap után menjen emlékeztető)?
++ beállításként, üzleti alapérték nélkül: amíg nincs döntés, a funkció ki van kapcsolva vagy a legszűkebb, biztonságos módon működik
+- az ágens által javasolt ésszerű értékkel
+- a funkció kihagyásával, amíg valaki nem kéri
+- egy gyakori iparági értékkel, amelyet később módosítunk
+= Így a kérdésnek kijelölt helye van, és a döntés később egyetlen, jól körülhatárolt változtatás lesz.
 
-E: Miért nem mindig elég a webes push az értesítéshez?
-+ mert az iOS-en csak a kezdőképernyőre tett webalkalmazás kérhet engedélyt, és csak a felhasználó kifejezett műveletére – ez sok felhasználónak túl sok lépés
-- mert a webes push csak Androidon létezik
-- mert a webes push HTTPS nélkül működik, ezért nem biztonságos
-- mert a böngészők 2024 óta nem támogatják
-= Ha az értesítés fontos, és a felhasználók többsége nem telepíti a webalkalmazást, natív alkalmazás kell.
+E: Milyen sorrendben módosítunk, amikor a termékgazda egy nyitott kérdésben dönt?
++ specifikáció → API-szerződés → kód és tesztek
+- kód → tesztek → specifikáció
+- szerződés → kód → specifikáció
+- csak a kód változik, a specifikáció maradhat
+= A sorrend ugyanaz, mint egy új funkciónál; a specifikációban a kérdés dátummal és döntéshozóval zárul.
 
-I+: A React Native React-komponensekből natív felületi elemeket rajzol, így a React- és TypeScript-tudás átvihető.
-= A felületi elemek és a stílusok mások, a logika és a gondolkodás ugyanaz.
+I+: A külső kapcsolatok önálló specifikációt érdemelnek, mert az első specifikáció többnyire nem mondja meg, mi történjen kiesésnél, és milyen adat mehet ki a rendszerből.
+= Ezeket a réseket az ágens magabiztosan, de kitalált értékekkel töltené ki.
 
-I+: Egy szolgáltatás egyszerre több mobilutat is bejárhat: reszponzív webet mindenkinek, PWA-t a rendszeres olvasóknak, natív alkalmazást az értesítéshez.
-= A három út nem zárja ki egymást.
+E: Egy integrációs specifikáció tervezetében ez áll: „Az emlékeztető 5 munkanap után megy ki.” A számot senki nem mondta. Mi a teendő?
++ nyitott kérdéssé alakítani, felelőssel; addig a funkció beállításként, alapérték nélkül szerepel
+- elfogadni, mert ésszerű érték
+- 3-ra módosítani, mert az a gyakoribb
+- törölni az emlékeztetőt a specifikációból
+= Üzleti szabályt nem találunk ki: ami nem a termékgazdától jön, az nyitott kérdés.
 
-@ sec-mobil-2
-T: Mi kell ahhoz, hogy egy Chromium-alapú böngésző felajánlja a telepítést?
-+ HTTPS (vagy localhost)
-+ manifest névvel, 192 és 512 képpontos ikonnal
-+ kezdőcím és megjelenítési mód a manifestben
-- alkalmazásbolti regisztráció
-- push-értesítési engedély
-= Az iOS-en nincs telepítési felajánlás: a felhasználó a Safari menüjéből teszi a kezdőképernyőre.
+@ sec-middleware-hatter
+E: Mi tartozzon a kérés útjába?
++ csak az, ami a válaszhoz kell, és ami gyors és megbízható
+- minden, ami a kéréshez kapcsolódik, a levélküldést is
+- csak az adatbázis-olvasás
+- semmi, minden menjen háttérbe
+= A lassú vagy bizonytalan külső hívás – például a levélküldés – háttérfolyamatba kerül.
 
-E: Melyik kérést ne kezelje gyorsítótárral a service worker?
-+ a bejelentkezett felhasználó adatait lekérő kérést
-- a nyilvános, bejelentkezés nélküli lista lekérését
-- a hashelt JavaScript-fájl letöltését
-- az alkalmazás egy oldalára navigálást
-= Bejelentkezett és személyes adat nem kerülhet a böngésző gyorsítótárába.
+E: Milyen két hibát okoz, ha az értesítést a kérés közben, közvetlenül küldjük?
++ a felhasználó vár a lassú levelezőszerverre, és visszagörgetett tranzakció után is elmehet a levél
+- a levél mindig kétszer megy el
+- a levél soha nem megy el
+- a felhasználó nem tud bejelentkezni
+= A kimenő sor mindkettőt megoldja.
 
-E: Miért tárolhatók nyugodtan gyorsítótárban a tartalomból képzett nevű (hashelt) fájlok?
-+ mert egy adott nevű fájl tartalma soha nem változik; új tartalom új nevet kap
-- mert kicsik
-- mert nem tartalmaznak kódot
-- mert a böngésző úgyis mindig újratölti őket
-= Ezért lehet a stratégia „gyorsítótár előbb”.
+E: Mi a kimenő sor (transactional outbox) lényege?
++ az értesítés a kérés tranzakciójában egy táblába kerül, és egy háttérfolyamat a véglegesítés után küldi el
+- a levelet a böngésző küldi el
+- a levelet a címzett tölti le kézzel
+- az értesítést egy külső üzenetközvetítő tárolja a tranzakción kívül
+= Így az értesítés pontosan akkor létezik, amikor az állapotváltás is; egy visszagörgetés mindkettőt eltünteti.
 
-I-: A service worker fájlját érdemes egy évre gyorsítótárba tenni, mert ritkán változik.
-= Épp ellenkezőleg: egy beragadt hibás service worker régi tartalmat szolgálna ki; ezért gyorsítótár nélkül adjuk, és a gyorsítótár neve építésenként változik.
+E: Mire való a munkásban a FOR UPDATE SKIP LOCKED?
++ több munkás egyszerre futhat, és nem küldik kétszer ugyanazt a sort
+- gyorsabb lesz a levélküldés
+- a sorok soha nem törlődnek
+- a levelek titkosítva mennek el
+= A zárolt sorokat a többi munkás átugorja.
 
-E: Miért tiszta függvényekben éljen a service worker stratégiája?
-+ hogy egységtesztekkel gyorsan és teljesen ellenőrizhető legyen; a bekötést a böngészős teszt nézi
-- mert a service worker nem tud függvényt hívni
-- mert így kisebb a letöltött fájl
-- mert az építőeszköz csak így működik
-= A service worker hibája nehezen észrevehető, ezért a döntéseit külön teszteljük.
+T: Mi igaz a kimenő sorral küldött e-mailre?
++ legalább egyszer kézbesül; ritkán kétszer is elmehet
++ hibánál növekvő várakozással, korlátozott számban próbálkozik újra
++ kell hozzá egy második futó folyamat
+- pontosan egyszeri kézbesítést garantál minden esetben
+= E-mailnél a ritka kettőzés elfogadható; a döntési feljegyzésnek ezt ki kell mondania.
 
-E: Hogyan jelezze a PWA, hogy hálózat nélkül a korábban betöltött tartalmat mutatja?
-+ szövegesen, úgy, hogy a felolvasóprogram is bemondja
-- csak egy szürke háttérszínnel
-- sehogy, a felhasználó úgyis észreveszi
-- egy felugró ablakkal, amely bezárásig blokkolja az oldalt
-= Az állapotot nemcsak színnel jelezzük.
+E: Hogyan tesztelhető várakozás nélkül az újrapróbálkozás és az emlékeztető?
++ a függvények paraméterként kapják a „mostot”, így a teszt bármelyik időpontot beállíthatja
+- sleep hívásokkal a tesztben
+- a rendszeróra átállításával
+- sehogy, ezeket csak kézzel lehet ellenőrizni
+= A várakozó teszt lassú, és véletlenszerűen bukik.
 
-@ sec-mobil-3
-E: Mit jelent a localhost egy telefonon futó alkalmazásban?
-+ magát a telefont, ezért a fejlesztő gépét a hálózati címén kell megadni
-- a fejlesztő gépét
-- az Expo felhőszolgáltatását
-- a legközelebbi Wi-Fi-routert
-= Az API címe például http://192.168.1.23:8000, a gép saját címével.
+I-: A munkás a sikertelen küldés okát a címzettel és a levél tartalmával együtt naplózza, hogy könnyebb legyen a hibakeresés.
+= A naplóba címzett és levéltartalom nem kerül: ez személyes adat.
 
-E: Hogyan kell egy Expo-projektben natív modult felvenni?
-+ az SDK-hoz illő változattal: npx expo install, vagy ha az nem éri el a szervert, az SDK bundledNativeModules listája szerint
-- mindig a legfrissebb változattal
-- a webes felület package.json-jából másolva
-- változat megadása nélkül, a csomagkezelőre bízva
-= A legfrissebb változat nem feltétlenül illik az SDK-hoz.
+@ sec-middleware-kulvilag
+E: Mire való az OpenID Connect?
++ arra, hogy egy alkalmazás a felhasználót egy külső szolgáltatónál – például az egyetemi központi bejelentkezésnél – azonosíttassa
+- a jelszavak titkosított tárolására a saját adatbázisban
+- naptáresemények cseréjére
+- a böngésző és a szerver közötti tömörítésre
+= A protokoll részleteit (state, nonce, PKCE, tokenellenőrzés) bevált könyvtár kezelje.
 
-E: Egyetemi Wi-Fi-n a telefon nem éri el a fejlesztői szervert, pedig a gép címe helyes. Mi segít?
-+ az npx expo start --tunnel, amely alagúton át teszi elérhetővé a kódot; az API-hoz közös hálózat kell, például a telefon hotspotja
-- a localhost használata a gép címe helyett
-- a tűzfal teljes kikapcsolása
-- a telefon újraindítása
-= Nyilvános és intézményi hálózatokon gyakori, hogy az eszközök nem látják egymást.
+E: Miért veszélyes, ha a bejelentkezés utáni visszatérési cím tetszőleges lehet (például //tamado.pelda)?
++ mert a rendszer nyitott átirányítóvá válik, amellyel adathalász oldalra lehet terelni a felhasználót
+- mert lassabb lesz a bejelentkezés
+- mert a süti elvész
+- nem veszélyes
+= A visszatérési cím csak helyi útvonal lehet.
 
-E: Mi kerüljön át a webes felületről egy natív mobilalkalmazásba?
-+ a gondolkodás: rögzített időzóna, szöveges állapotjelzés, hozzáférhetőség – a kód nem
-- a teljes React-kód változtatás nélkül
-- a HTML-elemek és az ARIA-attribútumok
-- a webes munkamenet-süti
-= A felületi elemek mások (View, Text, Pressable), a hozzáférhetőség eszközei is (accessibilityRole).
+E: Miért biztonságos az Access-Control-Allow-Origin: * egy nyilvános, csak olvasható API-n?
++ mert csak olvasásra (GET) és süti nélkül szól, és a nyilvános végpontok bejelentkezés nélkül is ugyanezt adják
+- mert a csillag minden jogosulatlan hozzáférést kizár
+- mert a böngésző a csillagot figyelmen kívül hagyja
+- mert a CORS megakadályozza a túlterhelést
+= A CORS nem jogosultsági eszköz, és szerverről érkező kérést nem korlátoz; a terhelés ellen a sebességkorlát véd.
 
-I+: Egy első mobilalkalmazásnál a bejelentkezés elhagyása tudatos szűkítés lehet, mert a webes munkamenet és az azonosítás átültetése sokszor a munka nagyobbik része.
-= A specifikáció hatókörének ezt ki kell mondania.
+P: Párosítsd az RFC 5545 szabályát a céljával!
+~ legfeljebb 75 oktettes sorok, szóközzel kezdődő folytatással :: a naptárprogramok sorkezelése
+~ állandó UID eseményenként :: a módosítás frissítés legyen, ne új esemény
+~ STATUS:CANCELLED :: a lemondott esemény jelölése
+~ a vessző és a pontosvessző külön jelölése :: a mezőhatárok egyértelműsége
+= Egy kis, kézzel írt generátorban minden szabály látható és külön tesztelhető.
 
-E: Miért nem működik PowerShellben az EXPO_PUBLIC_API_CIM=http://… npx expo start parancs?
-+ mert ez a bash szintaxisa; PowerShellben a változót előbb $env:EXPO_PUBLIC_API_CIM = "…" alakban kell beállítani
-- mert az Expo Windowson nem fut
-- mert a környezeti változó neve nem kezdődhet EXPO-val
-- mert a PowerShell nem ismeri az npx parancsot
-= A $env: beállítás az adott terminálablak bezárásáig érvényes.
+E: Miért rajzol a beágyazható elem saját árnyék-DOM-ban?
++ hogy a befogadó oldal stílusa ne rontsa el, és ő se rontsa el a befogadót
+- hogy gyorsabban töltődjön le
+- hogy a keresőmotorok ne lássák
+- mert a React csak így működik
+= Az egyedi HTML-elem önálló egység, a befogadó oldal szerkezetétől függetlenül.
 
-@ sec-mobil-4
-E: Ki juttatja el a push-értesítést a telefonra?
-+ a platform szolgáltatása (Androidon FCM, iOS-en APNs); az Expo push szolgáltatása ezek előtt áll
-- közvetlenül a saját szerverünk
-- a telefon böngészője
-- az alkalmazásbolt
-= Az Expo egyetlen tokennel és egyetlen API-val fedi el a két platformot.
+E: Miért szövegként, és nem HTML-ként illeszti be a beágyazott elem a megjelenített címet?
++ hogy egy rosszindulatú cím ne futtathasson kódot a befogadó honlapon
+- hogy rövidebb legyen
+- mert a HTML-t nem lehet árnyék-DOM-ba tenni
+- a keresőoptimalizálás miatt
+= Egy <img onerror> cím így szöveg marad, nem lesz belőle elem.
 
-E: Miért kerül a push-token a kérés törzsébe, és nem az URL-be?
-+ mert az URL naplókba és proxykba is eljut
-- mert az URL-be nem fér el
-- mert a GET-kérés nem lehet nyilvános
-- mert az Expo így kéri
-= A köztes eszközök a teljes URL-t rögzíthetik.
+I+: A tesztkészletben a figyelmeztetéseket (például SyntaxWarning) érdemes hibává emelni, mert különben egy valódi hiba csak egy könnyen átsiklott sorként jelenik meg.
+= A Python az ismeretlen escape-szekvenciát eltűri; a -W error::SyntaxWarning kapcsolóval ez bukó teszt lesz.
 
-E: Mit jelent az Expo push szolgáltatásának „ok” jegye?
-+ hogy az Expo átvette az üzenetet; a kézbesítés eredményét a nyugta mutatja
-- hogy a felhasználó elolvasta az üzenetet
-- hogy a telefon megkapta az üzenetet
-- hogy a token érvényes, és örökre az marad
-= Az Expo a nyugtát 15 perc után javasolja lekérdezni, és 24 óra után törli.
+@ sec-middleware-vedelem
+E: Mi véd egy bejelentkezés nélkül elérhető API-t egy másodpercenként százszor kérdező szkript ellen?
++ a sebességkorlát
+- a CORS-beállítás
+- a HTTPS
+- az OpenAPI-szerződés
+= A CORS csak a böngészőben futó szkripteket érinti; a terhelés ellen a sebességkorlát véd.
 
-E: Mi a teendő „DeviceNotRegistered” hibánál?
-+ nem küldeni többet arra a tokenre, és törölni a token feliratkozásait
-- háromszor újra megpróbálni
-- e-mailt küldeni a felhasználónak
-- leállítani a munkást
-= Az Expo dokumentációja szerint az ilyen tokenre a küldést abba kell hagyni.
+E: Mit ad vissza a nyilvános API, ha egy kliens túllépi a sebességkorlátot?
++ 429-es állapotkódot szabványos hibaleírással és Retry-After fejléccel
+- 403-as állapotkódot
+- 500-as állapotkódot
+- 200-as állapotkódot üres válasszal
+= A Retry-After megmondja, hány másodperc múlva érdemes újra próbálkozni.
 
-I+: Az Expo Go az SDK 53 óta nem támogatja a push-értesítést; a kipróbáláshoz fejlesztői build kell.
-= A token lekérését ezért hibatűrően kell megírni, és szövegesen jelezni, ha nincs értesítés.
+E: Hogyan működik a tokenvödör?
++ kliensenként egy vödör tokenekkel; minden kérés elvesz egyet, a tokenek folyamatosan visszatöltődnek; üres vödörnél a kérést elutasítja
+- minden kérést naplóz, és naponta egyszer letiltja a sokat kérdezőket
+- véletlenszerűen utasítja el a kérések egy részét
+- a kéréseket sorba állítja, és egyenként válaszol
+= Az algoritmus tiszta függvényként írható, a „mostot” paraméterként kapva.
 
-E: Mit követel meg a Google Play a 2023. november 13. után létrehozott, magánszemélyként regisztrált fejlesztői fiókoktól az éles közzététel előtt?
-+ zárt tesztet legalább 12 tesztelővel, akik 14 napon át folyamatosan részt vesznek benne
-- egy évnyi fejlesztői tagságot
-- kódátvilágítást a Google mérnökeitől
-- semmit, ha az alkalmazás ingyenes
-= Intézményi alkalmazásnál ezért érdemes intézményi fiókot használni.
+I+: A memóriában tartott tokenvödör egy példánynál működik; több példány mögött a korlátot a fordított proxy vagy egy közös tár adja.
+= Ez tudatos határ, de le kell írni a kódban és a telepítési döntésben.
 
-E: Miért kell a push-tokent is adatvédelmi szempontból kezelni, bár nem név és nem e-mail-cím?
-+ mert egy eszközt azonosít; ezért csak addig tároljuk, amíg a célja megköveteli
-- mert jelszót tartalmaz
-- mert a token a felhasználó telefonszámát kódolja
-- nem kell, a token nem adat
-= Az érvénytelen tokenek és a véget ért események feliratkozásai törlődnek.
+E: Miért ne érintse a nyilvános API sebességkorlátja a bejelentkezett felhasználók végpontjait?
++ mert a korlát a névtelen, nyilvános forgalom ellen véd; a bejelentkezett végpontokra nem tartozik, és ezt teszt ellenőrzi
+- mert a bejelentkezett felhasználók soha nem küldenek sok kérést
+- mert a middleware technikailag nem tud útvonal szerint szűrni
+- mert a 429-es kód csak nyilvános végponton megengedett
+= A middleware csak a nyilvános útvonalakra vonatkozik; a hatókörét teszt rögzíti.
 
-@ sec-mobil-5
-E: Mit nem lát az ágens egy mobilfelületből?
-+ a képernyő tényleges megjelenését és a valódi eszközön futó szolgáltatásokat (push, felolvasó)
-- a forráskódot
-- a tesztek kimenetét
-- a package.json változatait
-= Ezt ember pótolja: képernyőképet néz, és valódi eszközön próbál.
+@ sec-middleware-mcp
+E: Mi a Model Context Protocol (MCP)?
++ nyílt protokoll, amellyel egy MI-alkalmazás külső szerverek eszközeihez, erőforrásaihoz és promptjaihoz kapcsolódik
+- a Claude Code belső fájlformátuma
+- egy adatbázis-lekérdező nyelv
+- a React-komponensek közötti üzenetküldés
+= Az üzenetek JSON-RPC formátumúak; a gazda például a Claude Code vagy a Claude asztali alkalmazás.
 
-E: A mobil tesztek egy könyvtárfrissítés után bukni kezdtek, a kód nem változott. Mi az első lépés?
-+ a telepített könyvtár változásnaplójának vagy típusainak átnézése: változott-e az API
-- a bukó tesztek törlése
-- a könyvtár visszaállítása a legrégebbi változatra
-- az ágens első javaslatának ellenőrzés nélküli elfogadása
-= Elavult API gyanújánál a telepített változat dokumentációja dönt, nem az ágens emlékezete.
+E: Mi a szerepe a docstringnek egy @mcp.tool() dekorátorral jelölt függvényben?
++ ebből lesz az eszköz leírása, ez alapján dönti el a modell, mikor és hogyan hívja az eszközt
+- csak a fejlesztőknek szóló megjegyzés, a modell nem látja
+- a függvény visszatérési értékét határozza meg
+- az eszköz jogosultságait állítja be
+= A paraméterek típusaiból a bemenet leírása, a docstringből az eszköz leírása készül – ezért legyen pontos.
 
-I-: Ha az ágens magabiztosan javasol egy API-t, az a telepített változatban is biztosan létezik.
-= Az ágens tudása elavulhat; a telepített változat típusai és változásnaplója dönt.
+E: Miért kapjon egy saját MCP-szerver első változata csak olvasó eszközöket?
++ mert az ágens mindent elér, amit a szerver, és a kéréseit külső szöveg is befolyásolhatja; az írás jogosultsági lépéseket és naplózást igényelne
+- mert az MCP nem támogatja az írást
+- mert a Python SDK-ban nincs írási funkció
+- mert az írás lassú
+= Egy írási eszköznek ugyanazokon a lépéseken kellene átmennie, mint az API-nak.
 
-E: Mit érdemes valódi eszközön, ember által ellenőrizni?
-+ a pusht, az engedélykérést, az érintési felületek méretét és a felolvasóprogram működését
-- az API-kliens címeinek összeállítását
-- az időpont formázását
-- a service worker döntéseit
-= A tiszta logikát egységteszt, a felület viselkedését komponensteszt ellenőrzi.
+E: Miért nem írhat egy stdio-n futó MCP-szerver a szabványos kimenetre (például print()-tel)?
++ mert a szabványos kimeneten beszélget a gazdával, és a kiírt sor összezavarja az üzeneteket
+- mert a print() lassú
+- mert a Python a print()-et nem engedi szerverben
+- írhat, ez nem okoz gondot
+= Naplózni a logging modullal kell, amely a hibakimenetre (stderr) ír.
 
-T: Mi okozhatja, hogy egy mobil komponensteszt egy könyvtárfrissítés után bukik, pedig a logika jó?
-+ a render és az eseményszimuláció aszinkron lett, és await kell eléjük
-+ a modul függvényeit a teszt olyan módon helyettesíti, amelyet a modulrendszer nem enged
-+ a tesztek között a tároló tartalma átöröklődik
-- hibás az alkalmazás üzleti logikája
-- a TypeScript-fordító nem ismeri a JSX-et
-= Ezek az eszközök változásából fakadnak, nem a logikából.
+T: Mely lépések tartoznak egy saját MCP-szerver elkészítéséhez és bekötéséhez?
++ a hivatalos SDK telepítése (például uv add "mcp[cli]")
++ kipróbálás az MCP Inspectorral (uv run mcp dev szerver.py)
++ bekötés a claude mcp add paranccsal vagy a .mcp.json fájlban
+- a szerver lefordítása gépi kódra a Claude Code számára
+- a modell újratanítása az új eszközökkel
+= A /mcp parancs a munkamenetben megmutatja, fut-e a szerver, és milyen eszközöket lát a Claude Code.
+
+E: Hogyan regisztrálható az MCP-szerver úgy, hogy a tárolót klónozó csapattársak is elérjék?
++ projekt hatókörben, a tároló gyökerében lévő .mcp.json fájlban; az első indításkor jóvá kell hagyni
+- a saját gép globális beállításaiban
+- a CLAUDE.md-ben
+- a package.json-ben
+= A helyi (alapértelmezett) hatókör csak a saját gépre és projektre vonatkozik.
+
+E: Egy MCP-szerver eszközeinek egységtesztjei zöldek, de a Claude Code-ból indítva az első kérdésnél hibát ad. Mi a legvalószínűbb tanulság?
++ kell egy integrációs teszt, amely a szervert valódi alfolyamatként, stdio-n indítja, és MCP-kliensként kérdez tőle
+- az egységtesztek hibásak, törölni kell őket
+- a Claude Code nem támogatja a Python-szervereket
+- a szervert távoli végpontra kell költöztetni
+= A tesztkörnyezetben minden be van töltve; a valódi indítási mód olyan hibát is felszínre hoz, amely csak ott jelentkezik.
+
+E: Mit kell egy távoli (HTTP-n elérhető) MCP-szervernél a helyihez képest megfontolni?
++ hogy bárhonnan elérhető: írási eszköz előtt hitelesítés kell, és a sebességkorlátnak is rá kell vonatkoznia
+- semmit, ugyanúgy működik, mint a helyi
+- hogy csak a fejlesztő jogosultságaival futhat
+- hogy nem adhat vissza adatot
+= A helyi stdio-szerver a fejlesztő gépén, a fejlesztő jogosultságaival fut.
+
+@ sec-middleware-valtozas
+E: Mikor beszélünk változáskérésről egy nyitott kérdés egyszerű lezárása helyett?
++ amikor a döntés korábbi, megvalósított és tesztelt követelményeket vált fel, és a rendszer működését írja át
+- amikor egy beállítás alapértéke megváltozik
+- amikor új tesztet írunk
+- amikor a felület színe változik
+= Például megszűnik egy jóváhagyási lépés, vagy megfordul a jogosultsági modell.
+
+E: Miért kap a változáskérés saját specifikációt, ahelyett hogy a régit átírnánk?
++ mert így látszik, mit és miért vált fel; a régi követelmények áthúzva, hivatkozással megmaradnak, és a lefedettség ellenőrzése nem kér tesztet a megszűntekhez
+- mert a régi specifikáció már túl hosszú
+- mert minden új funkcióhoz új specifikáció kell
+- mert a régi specifikációt nem lehet módosítani
+= Így a követelmények története nem vész el.
+
+E: Miért nem elég egy folyamatot átíró döntésnél a sémát átalakítani?
++ mert az éles adatbázisban a régi állapotokban lévő adatok vannak; ezeket adatmigrációval kell az új állapotokba vinni
+- mert a séma átalakítása lassú
+- mert a migrációt az ágens nem tudja megírni
+- elég a sémát átalakítani
+= Ha a migráció visszafelé nem veszteségmentes, a fejlécének ezt ki kell mondania.
+
+T: Mi adja a felelősséget, ha a jóváhagyás megszűnik, és bárki szerkeszthet?
++ a napló, amely a módosításokat is rögzíti: ki, mikor, mely mezőket
++ hogy a naplót mindenki látja, aki a tartalmat látja
+- egy új jóváhagyó szerepkör
+- hogy csak a létrehozó szerkeszthet
+= A naplónak pontosnak kell lennie: csak a valóban megváltozott mezőket rögzítse.
+
+E: A szerződés nem visszafelé kompatibilis új változata után a felület fordítója sok hibát jelez. Hogyan érdemes ezt kezelni?
++ munkalistaként: minden hiba egy hely, ahol a felület még a régi folyamatot feltételezi
+- a hibák elnémításával
+- a régi szerződés visszaállításával
+- a típusellenőrzés kikapcsolásával
+= A fordító itt pontos képet ad a változás hatóköréről.
+
+E: Miért kell egy feltöltött fájl tartalmának elejét is ellenőrizni, nem csak a kiterjesztését?
++ mert a kiterjesztés hamisítható: egy .pdf nevű futtatható fájl így sem mehet át
+- mert a böngésző nem küldi el a kiterjesztést
+- mert az adatbázis csak így tárolja a fájlt
+- mert gyorsabb, mint a kiterjesztést nézni
+= Letöltéskor a fájlt ráadásul mellékletként, nosniff fejléccel kell visszaadni, hogy a böngésző ne futtassa a tartalmát.
+
+E: Minden teszt zöld, de a böngészős végigjátszás képernyőképén a napló tíz módosított mezőt mutat, pedig csak egy változott. Mi a helyes sorrend?
++ előbb egy új teszt, amely a teljes űrlapot küldi, és csak a valódi változást várja; aztán a javítás
+- a képernyőképet figyelmen kívül hagyni, mert a tesztek zöldek
+- a naplózást kikapcsolni
+- a javítást megírni, a tesztet később
+= A tesztek egy-egy mezőt küldtek, ezért nem vették észre; a felületet a felhasználó szemével is meg kell nézni.
+
+I-: Ha egy nagy döntés valamely részletet nem mond ki, az ágens a legésszerűbb megoldást választja, és azt nem kell külön jelezni.
+= A ki nem mondott részlet kimondott feltételezés vagy új nyitott kérdés legyen; a termékgazda dönt róla.

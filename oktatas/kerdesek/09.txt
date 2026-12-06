@@ -1,183 +1,224 @@
-# 9. Frontend: felhasználói felület React-tel és TypeScripttel
+# 9. Backend: API, adatbázis, hitelesítés
 
-@ sec-frontend-komponens
-E: Mi egy React-komponens?
-+ egy függvény, amely a bemenetéből (props) és a saját állapotából leírja, mi jelenjen meg
-- egy stíluslap, amely a felület egy részének megjelenését határozza meg
-- egy adatbázistábla, amely a felületen megjelenő adatokat tárolja
-- a böngésző beépített eleme, amelyet a fejlesztő nem módosíthat
-= Az adat felülről lefelé áramlik, az események pedig alulról felfelé jutnak el.
+@ sec-backend-szerkezet
+E: Egy webes backendben hol a legjobb helye az üzleti szabályoknak (például annak, hogy ki hagyhat jóvá egy kérelmet)?
++ a szolgáltatásrétegben, amelyen minden útvonal keresztülmegy
+- az útvonalfüggvényekben, végpontonként külön megírva
+- a felületen, a nem engedélyezett gombok elrejtésével
+- az adatbázis-migrációkban, a séma részeként
+= Ha a szabály a szolgáltatásban van, egy új végpontnál sem „felejtődhet ki”, és egy helyen tesztelhető.
 
-P: Párosítsd az állapotot a helyével!
-~ a szerverről lekért bejegyzések listája :: szerveroldali adat (a backend a gazdája)
-~ az űrlap mezőinek értéke :: felületi (komponens-) állapot
-~ a megosztható nézet és szűrő :: az URL része
-~ a sok komponens által használt bejelentkezett felhasználó :: közös környezet (React context)
-= Az állapot rossz helye a felületi hibák gyakori oka.
+E: Miért nem az útvonalban ellenőrizzük a jogosultságot?
++ mert a szolgáltatásréteg elején minden útvonal ugyanazon az ellenőrzésen megy át, és ez egy helyen tesztelhető
+- mert a FastAPI útvonalfüggvényeiben nem lehet feltételes elágazást írni
+- mert a jogosultságot végső soron mindig a böngészőben futó kliens ellenőrzi
+- mert az útvonalban végzett ellenőrzés érezhetően lassítja a válaszadást
+= Ha az ellenőrzés az útvonalban lenne, minden új végpontnál külön kellene rá gondolni, és egy kifelejtett ellenőrzés észrevétlen hiba maradna.
 
-E: Mit javasol a React dokumentációja a meglévő állapotból kiszámítható értékekre (például egy szűrt listára)?
-+ rajzoláskor kell kiszámítani, nem külön állapotban tárolni és effekttel szinkronizálni
-- külön állapotban kell tárolni, és egy useEffect hívással szinkronizálni
-- a szerveren kell kiszámítani, és kész listaként lekérni
-- a böngésző helyi tárában (localStorage) kell megőrizni
-= A fölösleges effekt újrarajzolást és nehezen követhető hibákat okoz.
+P: Párosítsd a kérés útjának lépését a hibaválasszal, amelyet ott adhat!
+~ séma (formai ellenőrzés) :: 422 érvénytelen adat
+~ azonosítás :: 401 bejelentkezés szükséges
+~ láthatóság :: 404 nem található
+~ jogosultság :: 403 nincs jogosultság
+~ állapot (megengedett átmenet) :: 409 ütközés az erőforrás állapotával
+= A sorrend: formai ellenőrzés, azonosítás, láthatóság, jogosultság, állapot, végül a módosítás egyetlen tranzakcióban.
 
-E: Miért érdemes a komponensfát és az állapottervet kód előtt kérni az ágenstől?
-+ mert az állapot helye a felületi hibák gyakori oka, és tervben olcsóbb javítani, mint kódban
-- mert az ágens terv nélkül nem képes működő React-kódot írni
-- mert a jóváhagyott terv kiváltja a felületi teszteket
-- mert a React fordítója tervfájl nélkül nem indul el
-= A React dokumentációja is ezt a sorrendet írja le: komponensek, statikus változat, a legkisebb szükséges állapot és a helye.
+E: Mi a függőséginjektálás (FastAPI-ban Depends) szerepe?
++ az útvonal paraméterként megkapja, amire szüksége van (adatbázis-munkamenet, bejelentkezett felhasználó, értesítő), anélkül hogy maga állítaná elő
+- a modellekből induláskor létrehozza az adatbázis hiányzó tábláit és kapcsolatait
+- a kéréseket a megfelelő útvonalhoz irányítja, és lefuttatja a hozzájuk tartozó teszteket
+- kikapcsolja a válasz automatikus formázását, hogy az útvonal maga állíthassa össze
+= A tesztekben a függőség kicserélhető, például olyan értesítőre, amely az üzeneteket csak a memóriában gyűjti.
 
-I+: Egy szerveroldali állapotkezelő könyvtár (például TanStack Query) bevezetése architekturális döntés: kis alkalmazásnál a függőség ára nagyobb lehet a hasznánál.
-= Ha nő a nézetek száma, a gyorsítótár és az érvénytelenítés indokolhatja a váltást.
+I+: Ha a backend a kódból is előállít OpenAPI-leírást, a műveletazonosítóknak a jóváhagyott szerződésben rögzített néven kell szerepelniük.
+= Az egyezést a szerződésteszt ellenőrzi; a felület típusos kliense a műveletazonosítókból készül.
 
-@ sec-frontend-adat
-E: Mi a fő előnye annak, ha a felület API-típusai a jóváhagyott szerződésből generálódnak?
-+ a szerződés változását a fordító jelzi a felületen, és a felület nem térhet el észrevétlenül a backendtől
-- a generált típusoktól a felület érezhetően gyorsabban töltődik be
-- a generált típusok miatt a felületet többé nem kell tesztelni
-- a szerződésből ugyanígy a backend teljes kódja is elkészül
-= A backendet a szerződésteszt, a felületet a fordító köti ugyanahhoz a dokumentumhoz.
+@ sec-backend-adat
+E: Mi a migráció egy adatbázis-alapú alkalmazásban?
++ verziókezelt szkript, amely a sémát egy lépéssel előre (upgrade) és vissza (downgrade) viszi
+- az adatok átmásolása az egyik adatbázis-szerverről a másikra
+- a tesztadatok betöltése a fejlesztői adatbázisba
+- az alkalmazás áthelyezése a saját szerverről a felhőbe
+= A sémát soha nem módosítjuk kézzel: minden változás egy migráció, a kóddal együtt verziókezelve.
 
-T: A sikeres megjelenítésen kívül melyik három állapotot kell kezelnie minden adatot kérő nézetnek?
-+ betöltés
-+ üres eredmény
-+ hiba
-- sikeres mentés
-= Ezeket a promptban kifejezetten kérni kell, mert különben jellemzően kimaradnak.
+E: Miért kell külön teszt a migráció visszaléptetésére és újbóli felléptetésére?
++ mert az automatikus tervezet nem minden objektumot fordít vissza, és ez csak az ismételt felléptetésnél derül ki
+- mert az Alembic csak egy teljes vissza-fel ciklus után hozza létre a táblákat
+- mert a visszaléptetés kiüríti a táblákat, és ettől gyorsabban futnak a tesztek
+- mert minden kiadás előtt az összes migrációt vissza kell vonni
+= A visszafordíthatóságot nem elég ígérni: éles visszaállításkor már késő kiderülnie, hogy nem működik.
 
-E: Miért kell a felületnek a szerver 422-es válaszát is megjelenítenie, ha kliensoldalon már ellenőriz?
-+ mert a kliensoldali ellenőrzés csak kényelmi funkció; a szerver a mérvadó, és olyat is ellenőriz, amit a kliens nem
-- mert a kliensoldali ellenőrzés a böngészők többségében nem fut le
-- mert a 422-es állapotkód hálózati hibát jelez, nem érvénytelen adatot
-- mert a szerver a kliens ellenőrzését is megismétli, és felülírja az üzeneteit
-= A mezőhibák a szerver egységes hibaválaszából kerülnek a mezők mellé.
+E: Miért futtassuk a teszteket ugyanolyan adatbázison, mint az éles rendszer, ha az PostgreSQL-specifikus viselkedésre épít?
++ mert az időzónás időpontok, a felsorolástípusok, a sorzárolás és az ellenőrző kényszerek más adatbázison másként működhetnek
+- mert Pythonból SQLite-adatbázison egyáltalán nem lehet automatikus teszteket futtatni
+- mert a PostgreSQL minden esetben gyorsabb, mint egy memóriabeli adatbázis
+- mert a FastAPI-alkalmazások csak PostgreSQL-adatbázissal tudnak együttműködni
+= Más adatbázison a teszt zöld lehet ott, ahol az éles rendszer hibázik.
 
-E: A követelmény szerint minden időpont budapesti idő szerint jelenjen meg. Hogyan érhető el ez egy külföldről megnyitott böngészőben is?
-+ minden időpont egy modulon megy át, amely rögzített zónában formáz, és a bevitt helyi időt eltolással együtt küldi
-- a felület a böngésző időzónáját használja, és a különbséget a felhasználó kiszámolja
-- a szerver az időpontot kész szövegként küldi, a felület csak megjeleníti
-- a felhasználó a beállításai között maga választja ki a budapesti időzónát
-= A modul tesztje az időszámítás-váltás napját is ellenőrzi.
+T: Mit érdemes teszttel őrizni a migrációknál?
++ hogy a várt táblák létrejönnek
++ hogy a séma visszaléptethető és újra felépíthető
++ hogy a modellek és a migrációk egyeznek (alembic check)
+- hogy a migrációs fájlok neve ábécésorrendben követi egymást
+= A harmadik teszt a migráció nélkül módosított modellt fogja meg – ez az ágenses munka gyakori, észrevétlen hibája.
 
-E: Miért továbbítsa a fejlesztői szerver az /api kéréseket a helyi backendhez?
-+ hogy a felület és az API ugyanarról a címről látsszon, és a munkamenet-süti további beállítás nélkül működjön
-- hogy a fejlesztői szerver gyorsítótárazza a backend válaszait
-- hogy a felület és a backend közötti forgalom titkosított legyen
-- hogy a backend tesztjei minden kérésnél automatikusan lefussanak
-= Élesben ugyanezt a fordított proxy vagy a közös domain adja.
+I-: Az automatikus migrációs tervezet minden sémaváltozást hibátlanul felismer, ezért nem kell átnézni.
+= Az Alembic dokumentációja kifejezetten kéri a tervezet átnézését.
 
-I-: Ha a felület elrejti a jóváhagyó gombot a jogosulatlan felhasználó elől, az már elegendő jogosultsági védelem.
-= Az API közvetlenül is hívható; a jogosultságot a backend ellenőrzi.
+E: Két felhasználó egyszerre dönt ugyanarról a rekordról (az egyik jóváhagy, a másik visszaküld). Mit ér el a sorszintű zár (SELECT … FOR UPDATE)?
++ a második kérés megvárja az elsőt, majd a megváltozott állapotot látja, és ütközést (409) kap
+- mindkét döntés érvénybe lép, és a később érkező felülírja a korábbit
+- az adatbázis mindkét kérést elutasítja, és a felhasználóknak újra kell próbálkozniuk
+- a második felhasználó addig be sem tud jelentkezni, amíg az első kérés le nem fut
+= Ez a pesszimista zárolás; az optimista változat verziószámmal éri el ugyanezt.
 
-E: Egy friss projektsablon és egy ágens által javasolt eszköz nem működik együtt. Mi a jó első lépés?
-+ megkérdezni a lehetséges megoldásokat, és a legkisebb beavatkozást választani, a döntést dokumentálva
-- az egész projektet visszaléptetni az eszközök régebbi változataira
-- az eszközt elhagyni, és a típusokat ezentúl kézzel megírni
-- a hibát figyelmen kívül hagyni, amíg a fordítás le nem áll
-= A mintaprojektben a típusgenerátor saját környezetben fut, a projekt fordítója pedig maradt az újabb.
+E: Miért érdemes egy egyszerű érvényességi szabályt (a befejezés a kezdés után van) az adatbázisban is rögzíteni, ha a séma már ellenőrzi?
++ mert ha egy későbbi kódrészlet megkerüli a sémát, az adatbázis akkor sem enged be érvénytelen adatot
+- mert a séma ellenőrzése lassú, az adatbázisé viszont gyors
+- mert az adatbázis érthetőbb hibaüzenetet ad a felhasználónak
+- mert a séma két dátumot nem tud egymással összehasonlítani
+= Amit a szerkezet garantál, azt nem kell minden kódrészletben külön észben tartani.
 
-@ sec-frontend-design
-E: Mi a design system?
-+ a felület közös szókincse: színek, betűk, térközök és újrahasznosítható komponensek a használatuk szabályaival
-- egy grafikai tervezőprogram, amelyben a képernyők készülnek
-- a felületről készült képernyőképek rendezett gyűjteménye
-- a backend API-jának géppel olvasható leírása
-= Kis alkalmazásnál néhány CSS-változó és néhány közös komponens is elég.
+@ sec-backend-tdd
+E: Mi a tesztvezérelt fejlesztés alapciklusa?
++ bukó teszt (piros), a legkisebb megvalósítás (zöld), majd a kód rendbetétele (átszervezés)
+- előbb a kód, utána a hozzá illő teszt, végül a dokumentáció
+- a fejlesztés végén, a kiadás előtt egyetlen átfogó tesztkör
+- a kód elkészülte után az ágens a kódból generálja a teszteket
+= Ágenssel a ciklus egy lépéssel bővül: a bukó teszt után ember hagyja jóvá a tesztet.
 
-T: Mit tartalmaz egy jó felületkérés, ami a „Készíts egy szép felületet” kérésből hiányzik?
-+ a követelmények megnevezését
-+ a kivételes állapotok (betöltés, üres eredmény, hiba) felsorolását
-+ az eszköztár korlátozását (meglévő komponensek, nincs új szín és ikon)
-- a kívánt animációk és átmenetek listáját
-= Az akadálymentességi szintet és a teszteket is ugyanebben a kérésben érdemes megadni.
+E: Mit tesz helyesen az ágens a bukó teszt megírása után?
++ megáll, megmutatja a bukás kimenetét, és a teszt emberi jóváhagyását kéri
+- azonnal megírja a megvalósítást, hogy a teszt minél előbb zöld legyen
+- törli a tesztet, mert a bukó teszt hibát jelez a tesztkészletben
+- commitolja a bukó tesztet, és a következő lépésre lép
+= A jóváhagyott teszt rögzíti, mit jelent a „kész”; a zöld eredményért átírni tilos.
 
-E: A Claude Code ajánlott gyakorlata szerint mi a leghasznosabb visszajelzés az ágensnek felületi munkánál?
-+ vizuális cél (vázlat vagy képernyőkép), amellyel az ágens a saját eredményéről készült képet veti össze
-- a hibás felületi elem forráskódjának pontos sorszáma
-- a lefordított CSS-fájlok mérete és a betöltési idő
-- a kívánt színek és betűk részletes szöveges leírása
-= Ehhez az ágensnek böngészőt kell vezérelnie, és a felületet a valódi backenddel kell látnia.
+E: A jóváhagyott teszt a megvalósítás közben hibásnak bizonyul. Mit kell tennie az ágensnek?
++ megállni, elmondani, miért hibás, és jóváhagyást kérni a módosításra
+- szó nélkül a kódhoz igazítani a tesztet
+- kikapcsolni a tesztet, és megjegyzésben jelezni
+- a teszt elvárt értékét a kód kimenetére cserélni
+= Ez a fejezet nyitó esetének hibája: zöld tesztkészlet, rossz rendszer.
 
-E: Miért érdemes minden nézetet ugyanabból a mezőkomponensből építeni?
-+ mert így a címkézést, a hibaüzenetet és az akadálymentességi jelöléseket egyszer kell jól megoldani
-- mert a React egy alkalmazásban csak egyféle mezőkomponenst enged
-- mert egyetlen mezőkomponenssel gyorsabb a fordítás
-- mert a böngésző így kevesebb memóriát használ
-= Az ágensnek a CLAUDE.md-ben is megadjuk, hogy új nézet a közös komponensekből épüljön.
+P: Párosítsd az ellenőrzés erősségi szintjét a jellemzőjével!
+~ kérés a promptban :: az ágens maga dönti el, mikor elégedett
+~ munkamenet-cél (/goal) :: minden kör után egy külön modell ítéli meg a feltételt
+~ hook a befejezéskor (Stop hook) :: a Claude Code egy szkript eredménye alapján kényszeríti ki
+~ független átnézés :: friss ágenspéldány, amely nem látta a kódot létrehozó beszélgetést
+= Bármelyik szintet választjuk, bizonyítékot kérünk: a lefuttatott parancsot és a kimenetét.
 
-@ sec-frontend-a11y
-E: Mire szolgál a WCAG 2.2?
-+ a webes tartalmak akadálymentességének mércéje: észlelhető, kezelhető, érthető és robusztus tartalom
-- a weboldalak betöltési sebességének mérésére és értékelésére
-- a JavaScript-kód stílusának és szerkezetének szabályozására
-- a böngészők közötti kompatibilitás követelményeinek rögzítésére
-= A teljesítési feltételek három szintre tagolódnak (A, AA, AAA); a szokásos cél az AA szint.
+E: Ugyanazt a hibát kétszer javíttattad az ágenssel, és még mindig rossz. Mit javasol a Claude Code dokumentációja?
++ tiszta munkamenetet (/clear) és egyetlen új promptot, amely a tanulságokat beépíti
+- egy harmadik, még részletesebb javítási kérést ugyanabban a beszélgetésben
+- a hibát jelző teszt ideiglenes kikapcsolását a javítás idejére
+- áttérést egy nagyobb kontextusablakú modellre ugyanabban a munkamenetben
+= A hibás próbálkozásokkal teli előzmény tovább terheli és félreviszi az ágenst.
 
-E: Mi a helyes sorrend a natív HTML és az ARIA között?
-+ először szemantikus HTML (button, nav, table), ARIA csak a hiányok pótlására
-- először ARIA-attribútumok, mert mellettük a HTML-elem megválasztása mindegy
-- csak div elemek, mindegyik a megfelelő ARIA-szerepkörrel ellátva
-- ARIA egyáltalán ne legyen, mert a képernyőolvasók összezavarodnak tőle
-= Az ARIA a natív elemek hiányait pótolja, nem helyettesíti őket.
+I-: A tesztvezérelt lépések között elég a /rewind; a lépésenkénti commit ezért elhagyható.
+= A visszatekerés csak az ágens fájleszközeinek szerkesztéseit követi, és nem verziókezelés (4. fejezet); a lépésenkénti commit a jóváhagyás nyoma is.
 
-E: Mit nem tud megítélni az automatikus akadálymentességi ellenőrzés (axe-core)?
-+ hogy a hibaüzenet érthető-e, és a fókusz sorrendje logikus-e
-- hogy minden mezőnek van-e címkéje
-- hogy az ARIA-attribútumok használata helyes-e
-- hogy a képeknek van-e alternatív szövege
-= Ezért kézi ellenőrzés is kell billentyűzettel és képernyőolvasóval.
+T: Mit ellenőriz egy háromszintű szerződésteszt?
++ az útvonalak és a metódusok egyezését a szerződéssel
++ a műveletazonosítók és a sikeres állapotkódok egyezését
++ egy teljes munkafolyamat minden válaszát (a hibákat is) a szerződés sémáihoz mérve
+- a kód stílusát és a kódelemző figyelmeztetéseit
+= A harmadik szint JSON Schema-ellenőrzővel, a jóváhagyott OpenAPI-leírás sémáihoz méri a válaszokat.
 
-P: Párosítsd a WCAG 2.2 feltételt a megoldással!
-~ 1.3.1 Információ és kapcsolatok :: minden mezőnek programozottan kapcsolt címkéje van
-~ 3.3.1 Hiba azonosítása :: szöveges, a mezőhöz kötött hibaüzenet
-~ 1.4.1 Szín használata :: az állapot szövegesen is megjelenik, nem csak színnel
-~ 2.4.7 Látható fókusz :: a billentyűzetfókusz mindig látszik
-= Ezek a szabályok egyszer, közös komponensekben oldhatók meg.
+E: A szerződésteszt kimutatja, hogy a szerződésből hiányzik egy jóváhagyott követelmény végpontja. Mi a helyes lépés?
++ a szerződés új változata pótolja a végpontot, és a módosítás a pull requestben külön jóváhagyást kap
+- a követelményt törölni kell a specifikációból, hogy a kettő egyezzen
+- a végpontot meg kell valósítani, de a szerződésből ki kell hagyni
+- a szerződéstesztet ki kell kapcsolni, amíg a kérdés eldől
+= Ha a szerződés a jóváhagyott követelményt hiányosan írja le, a szerződést javítjuk – jóváhagyással, nem szó nélkül.
 
-E: Miért kapjon fókuszt a hibaösszegzés sikertelen mentés után?
-+ hogy a képernyőolvasó azonnal felolvassa, és a billentyűzetes felhasználó a hibáknál folytassa
-- hogy a felhasználó addig ne hagyhassa el az oldalt, amíg nem javít
-- mert a React minden mentés után alapértelmezésben oda helyezi a fókuszt
-- hogy a mentés gomb a javításig elérhetetlen legyen
-= A fókusz kövesse a figyelmet.
+I-: A magas sorlefedettség azt jelenti, hogy minden követelmény tesztelve van.
+= A sorlefedettség nem követelmény-lefedettség; a követelmény–teszt táblázat a tesztekben szereplő követelményazonosítókat veti össze a specifikációval.
 
-I+: A böngésző nélküli, jsdom-alapú tesztkörnyezetben a színkontrasztot nem lehet mérni, mert nem számol elrendezést.
-= A kontrasztot valódi böngészőben futó teszt ellenőrzi.
+@ sec-backend-jog
+E: Mi a különbség a hitelesítés és a jogosultság között?
++ a hitelesítés azt dönti el, ki a felhasználó; a jogosultság azt, mit tehet
+- a kettő ugyanazt jelenti, csak más szakterületek más néven használják
+- a hitelesítést a kliens, a jogosultságot az adatbázis ellenőrzi
+- a hitelesítés a belső, a jogosultság csak a nyilvános API-ra vonatkozik
+= A személyazonosságot gyakran külső szolgáltató igazolja; azt, hogy valaki mit tehet a rendszerben, csak maga a rendszer tudhatja.
 
-@ sec-frontend-ellenorzes
-E: Mit ellenőrizzen elsősorban egy felületi teszt?
-+ amit a felhasználó tapasztal: mi jelenik meg, mit tud megnyomni, mi történik utána
-- a komponensek belső állapotváltozóinak értékét
-- az elemekhez rendelt CSS-osztályok nevét
-- a komponensek forrásfájljainak szerkezetét
-= A belső részletekre épülő teszt minden átszervezéskor eltörik, és a használhatóságról nem árul el semmit.
+E: Melyik OAuth/OIDC-folyamatot ajánlja ma az RFC 9700 böngészős és mobilalkalmazásokhoz?
++ a kódcserés folyamatot (authorization code) PKCE-vel
+- az implicit folyamatot, közvetlen tokenkiadással
+- a jelszavas (resource owner password) folyamatot
+- a tokent URL-paraméterben átadó folyamatot
+= A backend ezután saját, rövid élettartamú munkamenetet ad ki egy HttpOnly sütiben.
 
-E: Miért keresnek a Testing Library tesztjei szerepkör és felirat szerint, nem CSS-osztály szerint?
-+ mert így a teszt úgy használja a felületet, mint a felhasználó: nem törik el átszervezéskor, és a hiányzó címkét is jelzi
-- mert a CSS-osztály szerinti keresés túl lassú a tesztkörnyezetben
-- mert a React a futás közben eltávolítja a CSS-osztályokat
-- mert így kevesebb tesztet kell írni ugyanahhoz a lefedettséghez
-= Ha a teszt nem találja a mezőt a címkéje alapján, a képernyőolvasó sem fogja.
+E: Egy felhasználó egy másik egység piszkozatát kéri le, amelyet nem láthat. Milyen állapotkódot kapjon, és miért?
++ 404-et, mert a 403 elárulná, hogy az erőforrás létezik
+- 403-at, mert a műveletre nincs jogosultsága
+- 200-at üres törzzsel, hogy ne derüljön ki semmi
+- 409-et, mert a rendezvény még piszkozat állapotban van
+= Ha látja (például mert nyilvános), de a műveletre nincs joga, akkor 403 a helyes válasz. Ezért áll a láthatóság a jogosultság előtt.
 
-E: Mire való a Mock Service Worker (MSW) a felületi tesztekben?
-+ a hálózati kéréseket a tesztkörnyezetben fogja el, és a forgatókönyvnek megfelelő, a szerződés típusait követő válaszokat ad
-- a tesztek előtt elindítja a valódi backendet és az adatbázist
-- egy valódi böngészőt vezérel, és képernyőképeket készít
-- a stíluslapokat ellenőrzi, és jelzi a hiányzó szabályokat
-= Így egy 422-es vagy 409-es válasz is könnyen kipróbálható.
+E: Mi a helyes védelem az ellen, hogy egy fejlesztői bejelentkezési mód élesben bekapcsolva maradjon?
++ a beállítások betöltésekor az éles környezet és a fejlesztői mód együtt kivételt dob, és ezt teszt őrzi
+- egy jól látható, figyelmeztető megjegyzés a konfigurációs fájlban
+- a fejlesztői mód részletes leírása és tiltása a README-ben
+- induláskor egy figyelmeztető naplóbejegyzés a fejlesztői módról
+= Amit nem engedhetünk meg, azt nem megjegyzés, hanem ellenőrzés védi.
 
-E: Miért legyen hiba a tesztkörnyezetben a kezeletlen hálózati kérés?
-+ mert különben a teszt észrevétlenül valódi vagy nem létező szervert hívhat, és a hiba félrevezető tünetként jelenik meg
-- mert minden hálózati kérés jelentősen lassítja a tesztek futását
-- mert az MSW csak ebben a beállításban fogja el a kéréseket
-- mert a tesztkörnyezet böngészője eleve tiltja a hálózati kéréseket
-= A tesztkörnyezet hangosan bukjon el; a mintaprojektben egy átnevezett beállítás miatt kezdetben csak figyelmeztetés jelent meg.
+P: Párosítsd az OWASP API Security Top 10 (2023) kockázatát az ellenintézkedéssel!
+~ Broken Object Level Authorization :: láthatósági szabály minden azonosítóval kért erőforrásnál
+~ Broken Function Level Authorization :: a műveletek jogosult szerepköreinek táblázata
+~ Broken Object Property Level Authorization :: ismeretlen mező elutasítása (a kliens nem állíthat be állapotot)
+= Mindhárom ellenintézkedés a szolgáltatásrétegben vagy a sémában van, negatív tesztekkel.
 
-T: Mivel egészíti ki a gyors, böngésző nélküli teszteket egy valódi böngészőben, valódi backenddel végigjátszott forgatókönyv?
-+ a felület és a backend tényleges együttműködésének ellenőrzésével
-+ képernyőképes visszajelzéssel a megjelenésről
-+ az elrendezéstől függő tulajdonságok (például a kontraszt) ellenőrzésével
-- a backend adatbázis-migrációinak ellenőrzésével
-= A migrációkat a backend tesztjei ellenőrzik.
+I+: Egy gomb elrejtése a felületen nem jogosultsági védelem, mert az API közvetlenül is hívható.
+= Minden módosító végpontra kell 401-es és 403-as (vagy 404-es) teszt.
+
+E: Miért nem elég a szerepkör-alapú jogosultsághoz annyit tárolni, hogy „X jóváhagyó”?
++ mert a szerepkörnek hatóköre van: valaki az egyik egységben jóváhagyó, a másikban nem
+- mert a jóváhagyó szerepkört biztonsági okból nem szabad adatbázisban tárolni
+- mert a szerepkört bejelentkezéskor mindig a kliens állapítja meg
+- mert egy felhasználónak egyszerre csak egyetlen szerepköre lehet
+= A jogosultsági adat felhasználót, hatókört és szerepet köt össze, és az ellenőrzés a módosított adat hatókörében zajlik.
+
+@ sec-backend-robusztus
+E: Mit jelent, hogy egy művelet idempotens?
++ többszöri végrehajtása ugyanazt az eredményt adja, mint az egyszeri
+- csak egyszer hajtható végre, a második kísérlet hibát ad
+- semmilyen körülmények között nem módosít adatot
+- minden hívásra ugyanazt az állapotkódot adja vissza
+= A GET, a PUT és a DELETE idempotens; a POST nem az, de egyes műveleteket érdemes idempotensre tervezni.
+
+E: Egy követelmény szerint a rendszernek meg kell neveznie a hiányzó mezőket. Mit ellenőrizzen a teszt?
++ a válaszban megnevezett mezők halmazát, nem csak a 422-es állapotkódot
+- csak azt, hogy a válasz állapotkódja 422
+- azt, hogy a szerver 500-as hibával jelzi a hiányt
+- azt, hogy a hiányzó mezők alapértéket kaptak
+= A követelmény a megnevezést kéri; az állapotkód önmagában nem bizonyítja, hogy a felhasználó megtudja, mit hagyott ki.
+
+E: Miért érdemes egy jogosultság-kiosztó POST-műveletet idempotensre tervezni?
++ hogy egy hálózati hiba utáni újrapróbálkozás ne hozzon létre második, azonos bejegyzést
+- mert a HTTP szerint a POST metódus eleve idempotens
+- mert a HTTP szabvány minden végpontra előírja az idempotenciát
+- mert az idempotens művelet érezhetően gyorsabban fut le
+= Az ismételt kiosztás a már meglévő bejegyzést adja vissza.
+
+E: Hogyan érhető el szerkezetileg, hogy egy nyilvános végpont ne adjon ki személyes adatot?
++ a lekérdezés megtiltja a kapcsolódó adatok betöltését (például raiseload), így a személyes adat be sem kerül a memóriába
+- a választ kiküldés előtt egy reguláris kifejezés átnézi, és kiszűri a neveket
+- a válaszban a neveket és az e-mail-címeket csillagokkal helyettesítjük
+- a személyes adatok elrejtését a megjelenítő kliensre bízzuk
+= Ha egy későbbi módosítás mégis hozzányúlna, kivételt kap, és nem szivárog ki észrevétlenül adat.
+
+T: Mi kerülhet a naplóba egy értesítés küldésekor, ha a követelmény tiltja a személyes adatot a naplóban?
++ az értesítés tárgya
++ a címzettek száma
+- a címzettek e-mail-címe
+- a felelős neve
+= A naplóba csak az kerüljön, ami a hibakereséshez kell.
+
+E: Miért utasítsa el a séma a kérés nem várt mezőit?
++ hogy a kliens ne állíthasson be olyan mezőt, amelyet nem szabad (például egy állapotot)
+- hogy a kérések és a válaszok mérete kisebb legyen
+- mert a JSON formátum eleve nem enged ismeretlen mezőt
+- hogy az API dokumentációja rövidebb és áttekinthetőbb legyen
+= Ez az objektumtulajdonság-szintű jogosultság hibája (OWASP API3) ellen is véd.

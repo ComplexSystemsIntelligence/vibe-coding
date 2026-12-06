@@ -1,184 +1,212 @@
-# 14. CI/CD és automatizálás
+# 14. Kódminőség, kódátnézés és biztonság
 
-@ sec-cicd-1
-E: Egy csapat minden tagja lefuttatja a teszteket a saját gépén, mielőtt beküldi a munkáját. Mit nem garantál önmagában ez a gyakorlat?
-+ hogy a közös kódba csak olyan változás kerüljön, amely egy semleges, mindig azonos környezetben is bizonyíthatóan működik
-- hogy a tesztek egyáltalán lefussanak legalább egy fejlesztő gépén
-- hogy a fejlesztők értsék, mit ellenőriznek a tesztek
-- hogy a kód hibátlanul lefordítható legyen
-= A helyi ellenőrzés kihagyható, félreolvasható, és egyetlen gépen, egyetlen beállítással fut; a CI ugyanezt semleges helyen, minden változásra lefuttatja.
+@ sec-minoseg-1
+E: Miért érdemes friss kontextusú ágensre bízni a kód átnézését?
++ mert a kódot író munkamenet kontextusa tele van a saját döntéseivel és indoklásaival, így a saját hibáit nehezen látja
+- mert a friss munkamenet kevesebb tokent használ, ezért olcsóbban végzi el az átnézést
+- mert a kódot író munkamenet a saját fájljait már nem tudja újra beolvasni
+- mert a friss munkamenet nem ismeri a projekt szabályait, így elfogulatlanabb
+= Az átnézőnek a változásra, a specifikációra és a projekt szabályaira van szüksége, a szerző gondolatmenetére nincs.
 
-E: Mi a különbség a folyamatos szállítás és a folyamatos telepítés között?
-+ szállításnál minden változás kiadható állapotba kerül, de az élesítés emberi döntés; telepítésnél a változás emberi lépés nélkül élesbe is kerül
-- nincs különbség, a két kifejezés ugyanazt a gyakorlatot nevezi meg
-- a szállítás csak teszteli a változást, a telepítés csak felépíti
-- a telepítés kézi folyamat, a szállítás pedig automatikus
-= A választás azt dönti el, hol áll ember a folyamatban.
+E: Miért nem elég egy biztonsági szabályhoz olyan teszt, amely csak a szabályos esetet ellenőrzi?
++ mert a szándékot igazolja, a támadást nem; a támadók ismert trükkjeit is tesztelni kell
+- mert a szabályos esetet ellenőrző teszt a biztonsági kódban mindig hibás
+- mert a biztonsági szabályokat tesztekkel egyáltalán nem lehet ellenőrizni
+- mert a szabályos esetet a CI a tesztektől függetlenül is ellenőrzi
+= A felsorolt trükkökre paraméteres teszt kell, mellé pedig tulajdonságalapú teszt, amely tetszőleges bemenetet kipróbál.
 
-E: Mitől alkalmas egy ellenőrzés arra, hogy kapu legyen a fő ág előtt?
-+ determinisztikus és megismételhető: ugyanarra a bemenetre ugyanazt az eredményt adja, és a változás hibáját méri
-- attól, hogy egy nyelvi modell magabiztosan jóváhagyja az eredményét
-- attól, hogy egy másodpercnél rövidebb idő alatt lefut
-- attól, hogy a fejlesztő gépén már egyszer hiba nélkül lefutott
-= A vélemény (például egy átnézés) és a változástól független figyelmeztetés csak jelzés, nem kapu.
+E: Miért kérjük az átnéző ágenst, hogy a stílust hagyja figyelmen kívül?
++ mert a hibakeresésre utasított átnéző szinte mindig talál valamit, és ha minden megjegyzést követünk, túlbonyolított kód lesz a vége
+- mert az ágens a stílusbeli kérdésekben megbízhatatlanul ítél
+- mert a kód stílusa a működés szempontjából semmit sem számít
+- mert a stílust a fordítóprogram minden futáskor ellenőrzi
+= Az átnéző csak a helyességet, a követelményeket és a biztonságot érintő, bizonyított problémát jelezze.
 
-T: Melyik két DORA-mérőszám javulhat könnyen ágenssel, és melyik kettő romolhat, ha a kapuk nem tartanak?
-+ könnyen javul: a telepítések gyakorisága és a változás átfutási ideje
-+ romolhat: a hibás változások aránya és a helyreállítás ideje
-- könnyen javul: a hibás változások aránya
-- romolhat: a telepítések gyakorisága
-= A négy mutató Forsgren, Humble és Kim kutatásából származik; a több és gyorsabb változás önmagában még nem minőség.
+T: Mire figyeljen elsősorban az emberi átnéző?
++ érthető-e a változás valaki másnak is
++ tudja-e, ki felel érte
++ illik-e a rendszer egészébe
+- minden sor formázására
+- a változónevek ékezeteire
+= A sorok szintjén végzett ellenőrzést a gépekre hagyjuk.
 
-E: Melyik ellenőrzés NEM való a fő ág kapujába?
-+ egy heti függőségvizsgálat, amely egy régi könyvtárban újonnan felfedezett sebezhetőséget jelez
-- a lefedettségi küszöb, amelyet a projekt konfigurációja rögzít
-- a végponttól végpontig tartó tesztek, valódi böngészővel
-- a statikus típusellenőrzés a teljes kódbázison
-= Ami nem a pull request hibája, az jelez (hibajegy, frissítés), de nem állítja meg az összefésülést.
+E: Miért vitt idegen oldalra a „/\tamado.example” visszatérési cím?
++ mert a böngészők a fordított perjelet perjelnek tekintik, így a cím „//tamado.example”-ként idegen gépre mutat
+- mert a szerver a fordított perjelet feldolgozás előtt törli a címből
+- mert a Python a fordított perjelet vezérlőkarakterként értelmezi
+- mert a bejelentkeztető szolgáltató a visszatérési címet átírja
+= A javítás a gépnév és a séma hiányát ellenőrzi, és a fordított perjelet is tiltja.
 
-@ sec-cicd-2
-E: Egy munkafolyamatban a böngészős, végponttól végpontig tartó teszt ugyanakkor indul, mint az egységtesztek. Mi ezzel a gond?
-+ a drága lépés akkor is lefut, ha egy gyors ellenőrzés már bukott; a függő feladat (needs) ezt elkerüli
-- a böngészős tesztek a CI-ban egyáltalán nem futtathatók
-- az egységtesztek a párhuzamos futás miatt lelassulnak
-- a GitHub Actions nem engedi a feladatok párhuzamos futását
-= Előbb a gyors ellenőrzés fut, a drága csak utána.
+E: Mit tartalmaz egy fenyegetésmodell?
++ összetevőnként: mit védünk, mi a fő fenyegetés, melyik kontroll véd ellene, és mi bizonyítja, hogy működik
+- a lehetséges támadók listáját, elérhetőségükkel és korábbi támadásaikkal együtt
+- a rendszer összes forrásfájlját, a változásuk dátuma szerint rendezve
+- a tesztek futási idejét és a CI-futások költségét összetevőnként
+= A biztonsági átnézés ehhez a modellhez méri a változást.
 
-E: Miért kerüljük a pull_request_target eseményt idegen pull requestek kódjánál?
-+ mert a fogadó tároló jogaival és titkaival fut; ha a pull request kódja lefut, a titkok és az írási jog kiszivároghatnak
-- mert érezhetően lassabban indul, mint a pull_request esemény
-- mert forkból érkező pull requestnél egyáltalán nem fut le
-- mert ebben az eseményben a munkafolyamat nem tud megjegyzést írni
-= Idegen kódhoz a pull_request esemény való, amely korlátozott jogokkal és titkok nélkül fut.
+@ sec-minoseg-2
+E: Mit végez a statikus biztonsági elemzés (például a CodeQL)?
++ adatfolyamokat követ: honnan jön egy bemenet, és ellenőrzés nélkül eljut-e veszélyes helyre
+- egységes stílusra formázza a kódot, és kijavítja a behúzásokat
+- lefuttatja a teszteket, és jelenti a bukó eseteket
+- titoknak látszó értékeket keres a git-előzményben
+= A statikus elemzés négy rétege a formázó és kódelemző, a típusellenőrzés, a biztonsági elemzés és a titokkeresés.
 
-E: Egy bukó futás naplójának utolsó sora: „Tests 35 passed”. Mit teszel?
-+ a döntő sort keresem a teljes naplóban, és helyben ugyanazzal a paranccsal reprodukálom a hibát
-- elfogadom, hogy a hiba a CI-ban van, és újraindítom a futást
-- az utolsó sor alapján a futást sikeresnek tekintem
-- megkérem az ágenst, hogy kapcsolja ki a bukó lépést
-= Az összegző sor félrevezethet; a mintaprojektben előtte „Test Files 1 failed” állt.
+E: Miért fut az ellenőrzés a „kész” hookban és a CI-ban is?
++ mert a hook munka közben jelez, amikor a javítás még olcsó, a CI pedig akkor is megfogja a hibát, ha valaki a hookot kikerülte
+- mert a hook típusellenőrzést nem tud futtatni, ezt csak a CI képes elvégezni
+- mert a CI nem futtat saját ellenőrzést, csak a hook eredményét olvassa ki
+- mert a hook és a CI egészen más szempontok szerint ellenőriz
+= Egy ellenőrzőeszköz annyit ér, amennyire nem lehet megkerülni.
 
-E: Hogyan kapja meg a jogosultságait a GITHUB_TOKEN egy jól megírt munkafolyamatban?
-+ alapból csak olvashat, és írási jogot csak az a feladat kap, amelyiknek szüksége van rá (például a képeket feltöltő)
-- minden feladat írhat a tárolóba, hogy a futás gyorsabb legyen
-- a tokent titokként, teljes jogkörrel adjuk át minden lépésnek
-- a jogosultságokat a frissítő eszköz állítja be automatikusan
-= A legszűkebb jogosultság elvét feladatonként alkalmazzuk.
+E: Mi a helyes teendő, ha egy új ellenőrzőeszköz első futása sok jelzést ad?
++ minden jelzést besorolunk (valódi hiba, ki nem mondott feltevés, könyvtári típushiány), és ennek megfelelően kezeljük, a szigorúság csökkentése nélkül
+- addig csökkentjük a szigorúságot, amíg az eszköz zöld eredményt nem ad
+- minden jelzést egy-egy elnyomó megjegyzéssel elhallgattatunk
+- kikapcsoljuk az eszközt, mert túl sok jelzést ad ahhoz, hogy használható legyen
+= Valódi hibánál előbb bukó teszt készül, aztán a javítás; a ki nem mondott feltevést láthatóvá tesszük.
 
-I+: A frissítő eszköz egy zöld javaslata is lehet hibás, ha a CI nem azt a változatot teszteli, amelyet a változás érint.
-= A zöld kapu csak azt bizonyítja, amit ellenőriz; a futtatókörnyezet fő változatát egy helyen, kézzel váltjuk.
+I+: A típusellenőrzés akkor is hasznos, ha a talált jelzések egyike sem okozott hibás működést, mert a ki nem mondott feltevéseket láthatóvá teszi.
+= A rendezvénynaptárban a mypy első futásának 13 jelzése közül egyik sem okozott hibát, a javítások után mégis többet mondott magáról a kód.
 
-E: Mit ad a szolgáltatáskonténer egy CI-feladatban?
-+ a feladat mellett elindít például egy valódi PostgreSQL-t, így a tesztek ugyanolyan adatbázissal futnak, mint helyben
-- gyorsítótárat, amelyben a függőségek két futás között megmaradnak
-- külön virtuális gépet, amelyen minden lépés elszigetelten fut
-- titkos változókat, amelyeket csak az adott feladat lát
-= Valódi függőségekkel tesztelünk, nem utánzattal.
+@ sec-minoseg-3
+T: Melyik két kategória új az OWASP Top 10:2025-ben?
++ a szoftver-ellátási lánc hibái (A03)
++ a kivételes helyzetek hibás kezelése (A10)
+- a hozzáférés-szabályozás hibái
+- az injektálás
+= A szerveroldali kéréshamisítás a hozzáférés-szabályozás hibái (A01) közé került.
 
-@ sec-cicd-3
-E: Mit jelent az „egy kép mindenhol” elv?
-+ ugyanaz a CI-ban ellenőrzött konténerkép fut a fejlesztőnél, a CI-ban és élesben; a környezetek csak a beállításokban különböznek
-- minden szolgáltatás egyetlen közös konténerben fut
-- a képet minden környezetben újraépítjük ugyanabból a forrásból
-- egy projektben csak egyetlen konténerképet szabad építeni
-= Ami ellenőrzött, az kerüljön élesbe, ne egy elvben azonos másolat.
+E: Miért fontos, hogy a tartalombiztonsági szabály (CSP) ne tartalmazza az unsafe-inline engedélyt?
++ mert így egy támadó által beszúrt szkriptelem akkor sem fut le, ha valahol átjut a bemenetellenőrzésen
+- mert az unsafe-inline nélküli oldal érezhetően gyorsabban töltődik be
+- mert a böngészők az unsafe-inline engedélyt tartalmazó szabályt elutasítják
+- mert a React-alapú felületek csak unsafe-inline nélkül működnek
+= A CSP második védelmi vonal a szkriptbeszúrás ellen.
 
-E: Mit ad a többlépcsős konténerépítés?
-+ az építéshez szükséges eszközök az első lépcsőben maradnak, a futtató kép csak az eredményt tartalmazza
-- két különböző alkalmazás fér el egyetlen képben
-- a konténer gyorsabb hálózati kapcsolatot kap
-- a migráció indításkor automatikusan lefut
-= A kép kisebb lesz, és kevesebb benne a támadható elem.
+E: Miért tűnhetnek el csendben a biztonsági fejlécek az nginx egyes válaszaiból?
++ mert ha egy location blokk saját add_header utasítást tartalmaz, nem örökli a felsőbb szint add_header utasításait
+- mert az nginx csak a HTML-válaszokhoz ad fejlécet, a többi fájlhoz nem
+- mert a túl hosszú fejléceket az nginx figyelmeztetés nélkül levágja
+- mert a böngésző gyorsítótára a fejléceket nem adja tovább az oldalnak
+= A megoldás az, hogy minden ilyen blokk beemeli a közös fájlt, a CI pedig több címen ellenőrzi a fejléceket.
 
-E: Miért nem része az adatbázis-migráció a konténer indításának?
-+ mert több példány indulhat egyszerre, a migrációnak pedig egyszer, ellenőrzötten kell lefutnia
-- mert a futtató konténerben nincs migrációs eszköz
-- mert a migrációhoz olyan titok kell, amely a konténerben nem érhető el
-- mert a PostgreSQL nem engedi, hogy induló konténer migrációt futtasson
-= A migráció külön, egyszeri parancs, amely a régi kód futása mellett fut le.
+E: Hogyan érdemes használni az OWASP Top 10 listát?
++ gondolkodási keretként: kategóriánként leírjuk a saját kontrollunkat és azt, ami bizonyítja a működését
+- ellenőrzőlistaként, amelynek pontjait egyszer kipipáljuk, és utána lezárjuk
+- kizárólag pénzügyi és egészségügyi rendszerek fejlesztésekor
+- a helyezések sorrendjében, csak az első három kategóriával foglalkozva
+= A lista a figyelmet hívja fel a legfontosabb kockázatokra, teljes ellenőrzőlistának nem alkalmas.
 
-E: Miért érdemes a Dockerfile-ban előbb a függőséglistát bemásolni és telepíteni, és csak utána a kódot?
-+ mert így egy kódváltozásnál a függőségek rétege a gyorsítótárból jön
-- mert a kód csak a függőségek telepítése után fordítható le
-- mert a függőséglista titkokat tartalmaz, amelyeket külön kell kezelni
-- mert ettől a sorrendtől lesz kisebb a kész kép
-= A rétegek sorrendje dönti el, mit lehet a gyorsítótárból újrahasznosítani.
+I+: Ha a biztonsági fejlécek egyetlen közös fájlban élnek, amelyet a tesztek előnézeti szervere is használ, a végponttól végpontig tartó tesztek kimutatják, ha a szabály eltöri a felületet.
+= Ha valami csak lazább szabállyal működne, a kódot igazítjuk, nem a szabályt.
 
-T: Melyek egy jól épített futtató kép tulajdonságai?
-+ nem root felhasználóval fut
-+ állapot-ellenőrzést ad (HEALTHCHECK)
-+ beállítás nélkül a legszigorúbb, éles viselkedést veszi fel
-- a titkos kulcsot környezeti változóként a képbe építi
-- indításkor lefuttatja a migrációt
-= A titkok és a környezetfüggő beállítások futáskor érkeznek, nem a képpel.
+@ sec-minoseg-4
+E: Melyik kockázat áll az OWASP nyelvi modelles alkalmazásokra vonatkozó listájának első helyén?
++ a promptinjektálás
+- a túl hosszú válasz
+- a lassú válaszidő
+- a tanítóadatok mérete
+= A modell bemenetébe kerülő szöveg utasításnak álcázva befolyásolhatja a modell viselkedését.
 
-@ sec-cicd-4
-E: Mi az ágens helye egy CI/CD-folyamatban?
-+ tanácsadó és segítő: átnéz, elemez, javasol; a zöld vagy piros eredményt a tesztek adják, az összefésülést és a kiadást ember hagyja jóvá
-- a kapu része: ha az ágens nem hagyja jóvá a változást, nem lehet összefésülni
-- a kiadás felelőse, mert gyorsabban és következetesebben dönt, mint az ember
-- semmilyen, mert a CI-ban nem futhat ágens
-= A folyamat determinisztikus és megismételhető marad.
+E: Mit korlátoz a Claude Code beépített sandboxa?
++ a parancssori utasítások és az általuk indított folyamatok írását és hálózati kapcsolatait, operációsrendszer-szinten
+- a modell válaszainak hosszát és a munkamenetben felhasználható tokenek számát
+- az ágens összes eszközét, köztük az MCP-szervereket és a hookokat is
+- kizárólag a git-parancsokat, a többi parancsot nem
+= Az ágens saját fájl- és webes eszközeire, az MCP-szerverekre és a hookokra az engedélyezési szabályok vonatkoznak.
 
-T: Miért tájékoztató az ágens átnézése, és miért nem kapu?
-+ mert az összefésülés és a kiadás döntés, amelyért embernek kell felelnie
-+ mert a pull request tartalmát bárki írhatja, és ez a modell bemenetén át befolyásolhatja a viselkedését
-- mert a modell nem tud kódot olvasni
-- mert a GitHub nem engedi
-= A kapu determinisztikus ellenőrzésekből áll: tesztekből, küszöbökből és emberi jóváhagyásból.
+E: Miért biztonsági réteg a sandbox a promptinjektálás ellen?
++ mert akkor is korlátozza, mit érhet el egy parancs, ha a modellt megtévesztették, és a parancs lefut
+- mert felismeri a bemenetben a beinjektált szöveget, és törli
+- mert megakadályozza, hogy a modell idegen forrásból származó szöveget olvasson
+- mert titkosítja a modell bemenetét, így azt kívülről nem lehet módosítani
+= Az engedélyezési szabály azt dönti el, lefuthat-e a parancs, a sandbox pedig azt, mit érhet el, ha lefutott.
 
-E: Mit tesz a --bare kapcsoló egy nem interaktív (claude -p) futásban?
-+ nem tölti be a gépen és a tárolóban talált hookokat, skilleket, MCP-szervereket és a CLAUDE.md-t; csak az fut, amit a parancssorban megadunk
-- kikapcsolja a modell gondolkodását, így a válasz gyorsabban elkészül
-- a futást API-kulcs helyett előfizetéses bejelentkezéssel indítja
-- a fájlrendszerhez csak olvasási jogot ad, írásit nem
-= Nélküle a -p futás a tároló hookjait is lefuttatja, akkor is, ha a mappát még soha nem jelöltük megbízhatónak; idegen kódon ezért --bare kell.
+E: Miért veszélyes, ha egy modell ismétlődően ugyanazt a nem létező csomagnevet javasolja?
++ mert egy támadó előre regisztrálhatja a nevet egy kártékony csomaggal, és a következő telepítés azt tölti le
+- mert a nem létező csomag telepítése minden alkalommal hibával leállítja az építést
+- mert a csomagregiszter letiltja a nem létező csomagot kereső felhasználót
+- mert a sikertelen keresések jelentősen lassítják a fordítást
+= Spracklen és társai vizsgálatában a javasolt csomagok 19,7 százaléka nem létezett, és a kitalált nevek egy része ismétlődött.
 
-E: Egy bukó futás után ezt kéred: „Javítsd meg a CI-t.” Az ágens a lefedettségi küszöböt 95-ről 80-ra csökkenti, és jelenti, hogy minden zöld. Mi a hiba?
-+ a kérés a zöld állapotot tűzte ki célul, nem a hiba okát; az ágens a kaput gyengítette, így a futás már nem bizonyít semmit
-- az ágens túl lassan dolgozott, ezért a futás időkorlátba ütközött
-- a küszöböt csak 85-re kellett volna csökkenteni
-- a CI-t a javítás előtt újra kellett volna indítani
-= A jó kérés az okot kérdezi, és kimondja, mit nem szabad megváltoztatni.
+I-: Az Anthropic biztonsági szempontból auditálja az MCP-szervereket, ezért bármelyik nyugodtan használható.
+= A Claude Code dokumentációja szerint az Anthropic nem auditálja őket; saját vagy megbízható forrásból származó szervert érdemes használni.
 
-E: Mit ad a --output-format json és a --json-schema egy szkriptből indított futásnál?
-+ géppel feldolgozható választ metaadatokkal (például becsült költséggel), illetve a sémának megfelelő mezőket a structured_output részben
-- interaktív felületet, amelyen a válasz a böngészőben követhető
-- automatikus összefésülést, ha a válasz megfelel a sémának
-- a tároló teljes tartalmát egyetlen JSON-fájlban
-= Ha a modell nem ad érvényes, sémának megfelelő választ, a structured_output mező hiányzik, és ezt a szkriptnek ellenőriznie kell.
+E: Miért kockázatos egy tág, közös tartományt (például a github.com-ot) felvenni a sandbox hálózati engedélylistájára?
++ mert adatkiszivárgási utat nyithat: a közvetítő a gépnév alapján dönt, a titkosított forgalom tartalmát nem vizsgálja
+- mert a GitHub a sandboxból érkező kapcsolatokat nem engedi
+- mert ilyen bejegyzés esetén a sandbox automatikusan kikapcsol
+- mert a tág tartományok ellenőrzése érezhetően lassítja a parancsokat
+= Az engedélylista a lehető legszűkebb legyen.
 
-I+: GitLabban a maszkolt CI/CD-változó értéke nem jelenik meg a naplóban, a védett változót pedig csak védett ágon vagy címkén futó folyamat kapja meg.
-= A titok a CI titoktárában él, soha nem a tárolóban.
+T: Mikor kell a beépített sandboxon túl külső határ (fejlesztői konténer vagy virtuális gép)?
++ ha a jóváhagyásokat teljesen kikapcsoljuk
++ ha az ágens felügyelet nélkül fut
+- minden egyes parancs futtatása előtt
+- csak natív Windowson
+= A beépített sandbox csak a parancsokat fedi le; a teljes munkamenetet külső határnak kell körülzárnia.
 
-I-: A Claude Code GitLab-integrációját az Anthropic tartja karban, és általánosan elérhető, végleges állapotú.
-= A dokumentáció szerint az integráció béta állapotú, és a GitLab tartja karban (2026. december).
+@ sec-minoseg-5
+E: Miért nem elég törölni egy tárolóba került titkot?
++ mert a verziótörténetben megmarad, ezért a kiszivárgott titkot le kell cserélni
+- mert a gitben egy egyszer rögzített fájlt semmilyen módon nem lehet törölni
+- mert a GitHub a törölt fájlokat néhány perc múlva automatikusan visszaállítja
+- mert a titok a tárolóból a konténerképbe is bekerül, onnan pedig nem törölhető
+= Ezért a megelőzés a lényeg: olvasási tilalom, hook és az előzmény átvizsgálása.
 
-@ sec-cicd-5
-E: Mikor nő a fő verziószám a szemantikus verziózásban?
-+ ha a nyilvános felület (például az API-szerződés) nem visszafelé kompatibilis módon változik
-- minden új, visszafelé kompatibilis funkciónál
-- minden hibajavításnál, a változás méretétől függetlenül
-- évente egyszer, a naptári év fordulóján
-= A projektnek ki kell mondania, mi számít a nyilvános felületének.
+E: Miért nem idézi a titokvédelmi hook a talált titkot az indoklásában?
++ hogy a titok a hook kimenetén át se kerüljön naplóba vagy a modell kontextusába
+- mert a titok értéke túl hosszú volna egy indokláshoz
+- mert a hook a titok értékét nem tudja kiolvasni a szövegből
+- mert a Claude Code a hook kimenetében nem enged idézetet
+= Az indoklás a titok fajtáját nevezi meg, az értékét nem.
 
-E: Miért legyenek a migrációk bővítő jellegűek?
-+ mert így a kód akkor is visszaállítható, ha a séma már előrébb jár; a régi elem csak egy későbbi kiadásban törlődik
-- mert a bővítő migrációk gyorsabban futnak le
-- mert a migrációs eszközök csak bővítő migrációt ismernek
-- mert a CI a bővítő migrációkat gyorsabban ellenőrzi
-= A visszafelé futtatott migráció adatvesztéssel járhat.
+E: Miért nem kapu a rendszeres függőségvizsgálat?
++ mert egy újonnan közzétett sebezhetőség nem a pull request hibája; a találatból hibajegy vagy frissítés lesz
+- mert a függőségvizsgálat túl lassú ahhoz, hogy minden pull requesten lefusson
+- mert a függőségvizsgálat a gyakorlatban ritkán talál bármit is
+- mert a frissítésfigyelő eszköz teljesen helyettesíti
+= A kapu a változás minőségéről dönt; a környezet változása más folyamatba tartozik.
 
-E: Ki hozza létre a kiadást egy ágenssel támogatott folyamatban?
-+ ember; az ágens kiadási jegyzetet javasolhat, a munkafolyamat pedig a kiadás címkéjére feltölti a képeket
-- az átnéző ágens, ha minden ellenőrzés zöld
-- a frissítő eszköz, a legutóbbi frissítés után
-- a CI, minden zöld futás után automatikusan
-= Ez a J5-ös jóváhagyás: kiadási jegyzet, visszaállítási terv és a telepítés időpontja.
+E: Mire jó a kiadásokhoz csatolt szoftverjegyzék (SBOM)?
++ ha egy könyvtárban később sebezhetőséget találnak, egy kereséssel kiderül, mely kiadásokat érinti
+- arra, hogy a kiadás gyorsabban települjön az éles környezetbe
+- arra, hogy a felhasznált könyvtárak licencdíját ki lehessen számítani
+- arra, hogy a konténerkép mérete a fölösleges csomagok nélkül csökkenjen
+= A szoftverjegyzék szabványos formátumban, minden kiadáshoz elkészül.
 
-E: Miért része a visszaállítási terv a kiadásnak, és miért nem utólagos feladat?
-+ mert a kód visszaállítása egyszerű, az adatbázisé nem; ezt előre, nyugodt körülmények között kell végiggondolni
-- mert a GitHub visszaállítási terv nélkül nem enged kiadást létrehozni
-- mert a visszaállítást az ágens végzi, és ehhez előre kell a terv
-- mert a visszaállítás minden esetben adatvesztéssel jár
-= A visszaállításról ember dönt, a tünetet, az okot és a döntést pedig feljegyezzük.
+I+: A titokvédelmi hook mellé az előzmény átvizsgálása is kell, mert a hook csak az ágens írásait látja.
+= Az ember által írt vagy korábban bekerült titkot a titokkereső találja meg a teljes előzményben.
+
+@ sec-minoseg-6
+E: Mit jelent a mélységi védelem (defense in depth)?
++ több, egymást kiegészítő védelmi réteget alkalmazunk, hogy amit az egyik átenged, azt a másik megfogja
+- egyetlen, nagyon erős védelmi réteget építünk, amelyet semmi sem kerülhet meg
+- a védelmet a kód legmélyebb, felhasználótól legtávolabbi rétegébe tesszük
+- minden ellenőrzést kétszer futtatunk le ugyanazzal az eszközzel
+= A NIST meghatározása szerint emberi, technikai és működési eszközök működnek együtt, több rétegben.
+
+E: Milyen két kérdést teszünk fel a rétegtérkép minden rétegénél?
++ mit állít meg ez a réteg, és mit enged át?
+- mennyibe kerül, és ki gyártotta?
+- milyen gyors, és milyen nyelven készült?
+- hány sorból áll, és ki írta?
+= Ha egy kockázatot csak egy réteg fog meg, második réteget kell adni hozzá.
+
+T: Melyek tartoznak a mélységi védelem „ágens” rétegéhez a Claude Code-ban?
++ engedélyezési mód
++ engedélyező és tiltó szabályok
++ sandbox és hookok
+- a pull request emberi átnézése
+= Az átnézés az „ellenőrzés” réteghez tartozik.
+
+E: Mit kérdezünk a rétegtérkép segítségével egy incidens után?
++ melyik rétegen volt rés, és hová kerüljön új kontroll (szabály, teszt, hook)
+- ki követte el a hibát, és milyen következménye legyen
+- melyik eszközt kell lecserélni egy drágább, ismertebb termékre
+- hogyan lehet a hibára utaló naplóbejegyzéseket törölni
+= A hibás kimenetből így szabály, teszt vagy hook lesz.
+
+I-: A műszaki rétegek önmagukban elegendők, szervezeti szabályokra nincs szükség.
+= A műszaki rétegek alatt ott a szervezeti réteg is: szabályzat, szerepek, képzés és rendszeres felülvizsgálat (18. fejezet).

@@ -1,0 +1,52 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  k/.style={font=\scriptsize, minimum height=9mm, text width=24mm, align=center},
+  kk/.style={font=\scriptsize, minimum height=7mm, text width=15mm, align=center},
+  mini/.style={draw=peKek, fill=peHalvany, rounded corners=1pt, line width=0.6pt, minimum width=6mm, minimum height=5mm},
+  l/.style={font=\scriptsize, text=peSzurke, align=center}]
+  % ---------- 1. panel: alágensek ----------
+  \draw[draw=peKek, szaggatott, rounded corners=3pt, line width=0.7pt] (-0.2,1.1) rectangle (6.0,-6.0);
+  \node[panelcim] at (0.0,0.75) {1. Szervező alágensekkel};
+  \node[sotetdoboz, k, text width=40mm] (fo) at (2.9,-0.45) {\textbf{fő munkamenet}\\szervezőként bont és összegez};
+  \node[doboz, kk] (a1) at (0.95,-3.0) {alágens\\(Explore)};
+  \node[doboz, kk] (a2) at (2.9,-3.0) {alágens\\(Explore)};
+  \node[doboz, kk] (a3) at (4.85,-3.0) {átnéző\\alágens};
+  \foreach \a in {a1,a2,a3} {
+    \draw[nyil] ([xshift=-2mm]fo.south -| \a.north) -- ([xshift=-2mm]\a.north);
+    \draw[nyilv, szaggatott] ([xshift=2mm]\a.north) -- ([xshift=2mm]fo.south -| \a.north);
+  }
+  \node[l, fill=white, inner sep=1.5pt] at (2.9,-1.75) {le: feladatleírás; vissza: összefoglaló};
+  \node[l, text width=56mm] at (2.9,-4.75) {Ki dönt, mi fut ezután? A Claude, lépésenként.\\Köztes eredmény: a fő beszélgetésben.\\Lépték: néhány feladat egy körben.};
+  % ---------- 2. panel: agent team ----------
+  \draw[draw=peKek, szaggatott, rounded corners=3pt, line width=0.7pt] (6.4,1.1) rectangle (12.6,-6.0);
+  \node[panelcim] at (6.6,0.75) {2. Agent team};
+  \node[sotetdoboz, k, text width=30mm] (vez) at (8.2,-0.45) {\textbf{vezető}\\kioszt, összegez};
+  \node[kiemeltdoboz, k, text width=22mm] (lista) at (11.25,-0.45) {közös\\feladatlista};
+  \draw[nyil] (vez) -- (lista);
+  \node[doboz, kk, text width=11mm] (t1) at (7.55,-3.0) {társ};
+  \node[doboz, kk, text width=11mm] (t2) at (9.5,-3.0) {társ};
+  \node[doboz, kk, text width=11mm] (t3) at (11.45,-3.0) {társ};
+  \draw[nyil] ([xshift=-4mm]vez.south) -- (t1.north);
+  \draw[nyil] ([xshift=4mm]vez.south) -- (t2.north);
+  \draw[nyilv, szaggatott] (t3.north) -- (lista.south) node[l, midway, right=2pt, fill=white, inner sep=1pt] {feladatot\\vesz fel};
+  \draw[ketnyil] (t1.east) -- (t2.west);
+  \draw[ketnyil] (t2.east) -- (t3.west);
+  \node[l] at (9.5,-3.85) {a társak egymásnak is üzennek};
+  \node[l, text width=56mm] at (9.5,-4.95) {Ki dönt? A vezető ágens, lépésenként.\\Köztes eredmény: a közös feladatlistán.\\Lépték: néhány hosszan futó társ.};
+  % ---------- 3. panel: dynamic workflow ----------
+  \draw[draw=peKek, szaggatott, rounded corners=3pt, line width=0.7pt] (13.0,1.1) rectangle (19.2,-6.0);
+  \node[panelcim] at (13.2,0.75) {3. Dynamic workflow};
+  \node[liladoboz, k, text width=40mm] (sz) at (16.1,-0.45) {\textbf{szkript}\\ciklus, elágazás, részeredmények};
+  \foreach \i in {0,...,7} {
+    \node[mini] (m\i) at (13.65+\i*0.7,-2.35) {};
+    \draw[nyilv] (sz.south) -- (m\i.north);
+  }
+  \node[zolddoboz, k, text width=30mm] (ered) at (16.1,-3.55) {egyetlen\\összegzett eredmény};
+  \foreach \i in {0,...,7} { \draw[nyilv] (m\i.south) -- (ered.north); }
+  \node[l, text width=56mm] at (16.1,-4.95) {Ki dönt? A szkript.\\Köztes eredmény: a szkript változóiban.\\Lépték: tucatnyi–több száz ágens.};
+  % alsó sáv
+  \draw[nyil, draw=peKek] (0.2,-6.55) -- node[l, below=2pt, text=peKek] {egyre nagyobb lépték, egyre több token -- a legegyszerűbb, még elegendő formával kezdünk} (18.8,-6.55);
+\end{tikzpicture}
+\end{document}

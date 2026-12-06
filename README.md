@@ -29,11 +29,11 @@ Skillek: `spec-interview`, `spec-review`, `plan-from-spec`, `tdd-step`, `adr-new
 
 | Rész | Fejezetek |
 |---|---|
-| I. Alapok | 1. Mi a vibe coding, és mikor nem elég? · 2. A nyelvi modell, a prompt és a kontextus · 3. A Claude Code felületei és a fejlesztői környezet |
-| II. Módszer és munkarend | 4. Módszertanok · 5. Git és GitHub · 6. Követelmény és specifikáció · 7. Architektúra |
-| III. Az alkalmazás rétegei | 8. Backend · 9. Frontend · 10. Middleware és integráció · 11. Mobil |
-| IV. Minőség és szállítás | 12. Tesztelés · 13. Minőség és biztonság · 14. CI/CD · 15. Felhő és üzemeltetés |
-| V. Csapat és szervezet | 16. Haladó Claude Code · 17. Felelős működtetés |
+| I. Alapok | 1. Mi a vibe coding, és mikor nem elég? · 2. A nyelvi modell, a prompt és a kontextus · 3. A Claude Code felületei és a fejlesztői környezet · 4. Rendszerezett munka ágenssel |
+| II. Módszer és munkarend | 5. Módszertanok · 6. Git és GitHub · 7. Követelmény és specifikáció · 8. Architektúra |
+| III. Az alkalmazás rétegei | 9. Backend · 10. Frontend · 11. Middleware és integráció · 12. Mobil |
+| IV. Minőség és szállítás | 13. Tesztelés · 14. Minőség és biztonság · 15. CI/CD · 16. Felhő és üzemeltetés |
+| V. Csapat és szervezet | 17. Ágensmunka csapatban · 18. Felelős működtetés |
 | Zárás | Zárszó · függelékek (sablonok, mintapromptok, mintaprojekt, tanulási utak, fogalomtár, ellenőrzőlisták) · tárgymutató |
 
 Minden fejezet **mikrotanulási egységekből** áll (egységcél, magyarázat, „Ellenőrizd magad”, „Próbáld ki”), és a gyakorlati útmutató azonos sorszámú feladataihoz kapcsolódik. A gyakorlati útmutató a **0. gyakorlattal** kezdődik (a gép előkészítése Windowson és macOS-en), modulonként tanulói útvonallal, bővítő és hibakereső feladatokkal, tanulási naplóval; függelékei: Promptkatalógus, Ha elakadsz, Parancs- és fájlpuska. Modulonként nyilvános **óravázlat** készül (`oktatas/modulok/*.yml` → `oktatas/oravazlat/`).
@@ -60,7 +60,7 @@ Quarto 1.8+, TeX Live (XeLaTeX), poppler-utils, Python 3.10+, a `_shared/fonts/t
 python3 oktatas/generator/keszit.py teszt   # önellenőrző tesztek
 python3 oktatas/generator/keszit.py oravazlat  # óravázlatok
 python3 _shared/scripts/ellenor.py          # stílus és fogalmi sorrend
-python3 oktatas/diasor-forras/diasor_06.py  # a 6. modul diasora (python-pptx)
+python3 oktatas/diasor-forras/diasor_07.py  # a 7. modul diasora (python-pptx)
 ```
 
 A `main` ágra feltöltéskor a GitHub Actions lefordítja és a `gh-pages` ágon közzéteszi a webhelyet. A diasorok bináris fájljai az `oktatas-anyagok` ágon vannak.

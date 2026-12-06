@@ -1,268 +1,183 @@
-# 10. Middleware és integráció
+# 10. Frontend: felhasználói felület React-tel és TypeScripttel
 
-@ sec-middleware-mi
-E: Mit jelent a middleware szó tágabb értelemben?
-+ mindazt, ami az alkalmazást a környezetével összeköti: üzenetsor, háttérfolyamat, azonosítási szolgáltató, levelezés, más rendszerek API-jai
-- csak az adatbázis-kezelő rendszert
-- a felhasználói felület komponenseit
-- a forráskód verziókezelését
-= Szűkebb értelemben a kérés útjába illesztett réteg (például sebességkorlát, CORS). Közös bennük, hogy a rendszer határán helyezkednek el.
+@ sec-frontend-komponens
+E: Mi egy React-komponens?
++ egy függvény, amely a bemenetéből (props) és a saját állapotából leírja, mi jelenjen meg
+- egy stíluslap, amely a felület egy részének megjelenését határozza meg
+- egy adatbázistábla, amely a felületen megjelenő adatokat tárolja
+- a böngésző beépített eleme, amelyet a fejlesztő nem módosíthat
+= Az adat felülről lefelé áramlik, az események pedig alulról felfelé jutnak el.
 
-E: Hogyan kezeljük a specifikációban azt az üzleti részletet, amelyről még nincs döntés (például hány nap után menjen emlékeztető)?
-+ beállításként, üzleti alapérték nélkül: amíg nincs döntés, a funkció ki van kapcsolva vagy a legszűkebb, biztonságos módon működik
-- az ágens által javasolt ésszerű értékkel
-- a funkció kihagyásával, amíg valaki nem kéri
-- egy gyakori iparági értékkel, amelyet később módosítunk
-= Így a kérdésnek kijelölt helye van, és a döntés később egyetlen, jól körülhatárolt változtatás lesz.
+P: Párosítsd az állapotot a helyével!
+~ a szerverről lekért bejegyzések listája :: szerveroldali adat (a backend a gazdája)
+~ az űrlap mezőinek értéke :: felületi (komponens-) állapot
+~ a megosztható nézet és szűrő :: az URL része
+~ a sok komponens által használt bejelentkezett felhasználó :: közös környezet (React context)
+= Az állapot rossz helye a felületi hibák gyakori oka.
 
-E: Milyen sorrendben módosítunk, amikor a termékgazda egy nyitott kérdésben dönt?
-+ specifikáció → API-szerződés → kód és tesztek
-- kód → tesztek → specifikáció
-- szerződés → kód → specifikáció
-- csak a kód változik, a specifikáció maradhat
-= A sorrend ugyanaz, mint egy új funkciónál; a specifikációban a kérdés dátummal és döntéshozóval zárul.
+E: Mit javasol a React dokumentációja a meglévő állapotból kiszámítható értékekre (például egy szűrt listára)?
++ rajzoláskor kell kiszámítani, nem külön állapotban tárolni és effekttel szinkronizálni
+- külön állapotban kell tárolni, és egy useEffect hívással szinkronizálni
+- a szerveren kell kiszámítani, és kész listaként lekérni
+- a böngésző helyi tárában (localStorage) kell megőrizni
+= A fölösleges effekt újrarajzolást és nehezen követhető hibákat okoz.
 
-I+: A külső kapcsolatok önálló specifikációt érdemelnek, mert az első specifikáció többnyire nem mondja meg, mi történjen kiesésnél, és milyen adat mehet ki a rendszerből.
-= Ezeket a réseket az ágens magabiztosan, de kitalált értékekkel töltené ki.
+E: Miért érdemes a komponensfát és az állapottervet kód előtt kérni az ágenstől?
++ mert az állapot helye a felületi hibák gyakori oka, és tervben olcsóbb javítani, mint kódban
+- mert az ágens terv nélkül nem képes működő React-kódot írni
+- mert a jóváhagyott terv kiváltja a felületi teszteket
+- mert a React fordítója tervfájl nélkül nem indul el
+= A React dokumentációja is ezt a sorrendet írja le: komponensek, statikus változat, a legkisebb szükséges állapot és a helye.
 
-E: Egy integrációs specifikáció tervezetében ez áll: „Az emlékeztető 5 munkanap után megy ki.” A számot senki nem mondta. Mi a teendő?
-+ nyitott kérdéssé alakítani, felelőssel; addig a funkció beállításként, alapérték nélkül szerepel
-- elfogadni, mert ésszerű érték
-- 3-ra módosítani, mert az a gyakoribb
-- törölni az emlékeztetőt a specifikációból
-= Üzleti szabályt nem találunk ki: ami nem a termékgazdától jön, az nyitott kérdés.
+I+: Egy szerveroldali állapotkezelő könyvtár (például TanStack Query) bevezetése architekturális döntés: kis alkalmazásnál a függőség ára nagyobb lehet a hasznánál.
+= Ha nő a nézetek száma, a gyorsítótár és az érvénytelenítés indokolhatja a váltást.
 
-@ sec-middleware-hatter
-E: Mi tartozzon a kérés útjába?
-+ csak az, ami a válaszhoz kell, és ami gyors és megbízható
-- minden, ami a kéréshez kapcsolódik, a levélküldést is
-- csak az adatbázis-olvasás
-- semmi, minden menjen háttérbe
-= A lassú vagy bizonytalan külső hívás – például a levélküldés – háttérfolyamatba kerül.
+@ sec-frontend-adat
+E: Mi a fő előnye annak, ha a felület API-típusai a jóváhagyott szerződésből generálódnak?
++ a szerződés változását a fordító jelzi a felületen, és a felület nem térhet el észrevétlenül a backendtől
+- a generált típusoktól a felület érezhetően gyorsabban töltődik be
+- a generált típusok miatt a felületet többé nem kell tesztelni
+- a szerződésből ugyanígy a backend teljes kódja is elkészül
+= A backendet a szerződésteszt, a felületet a fordító köti ugyanahhoz a dokumentumhoz.
 
-E: Milyen két hibát okoz, ha az értesítést a kérés közben, közvetlenül küldjük?
-+ a felhasználó vár a lassú levelezőszerverre, és visszagörgetett tranzakció után is elmehet a levél
-- a levél mindig kétszer megy el
-- a levél soha nem megy el
-- a felhasználó nem tud bejelentkezni
-= A kimenő sor mindkettőt megoldja.
+T: A sikeres megjelenítésen kívül melyik három állapotot kell kezelnie minden adatot kérő nézetnek?
++ betöltés
++ üres eredmény
++ hiba
+- sikeres mentés
+= Ezeket a promptban kifejezetten kérni kell, mert különben jellemzően kimaradnak.
 
-E: Mi a kimenő sor (transactional outbox) lényege?
-+ az értesítés a kérés tranzakciójában egy táblába kerül, és egy háttérfolyamat a véglegesítés után küldi el
-- a levelet a böngésző küldi el
-- a levelet a címzett tölti le kézzel
-- az értesítést egy külső üzenetközvetítő tárolja a tranzakción kívül
-= Így az értesítés pontosan akkor létezik, amikor az állapotváltás is; egy visszagörgetés mindkettőt eltünteti.
+E: Miért kell a felületnek a szerver 422-es válaszát is megjelenítenie, ha kliensoldalon már ellenőriz?
++ mert a kliensoldali ellenőrzés csak kényelmi funkció; a szerver a mérvadó, és olyat is ellenőriz, amit a kliens nem
+- mert a kliensoldali ellenőrzés a böngészők többségében nem fut le
+- mert a 422-es állapotkód hálózati hibát jelez, nem érvénytelen adatot
+- mert a szerver a kliens ellenőrzését is megismétli, és felülírja az üzeneteit
+= A mezőhibák a szerver egységes hibaválaszából kerülnek a mezők mellé.
 
-E: Mire való a munkásban a FOR UPDATE SKIP LOCKED?
-+ több munkás egyszerre futhat, és nem küldik kétszer ugyanazt a sort
-- gyorsabb lesz a levélküldés
-- a sorok soha nem törlődnek
-- a levelek titkosítva mennek el
-= A zárolt sorokat a többi munkás átugorja.
+E: A követelmény szerint minden időpont budapesti idő szerint jelenjen meg. Hogyan érhető el ez egy külföldről megnyitott böngészőben is?
++ minden időpont egy modulon megy át, amely rögzített zónában formáz, és a bevitt helyi időt eltolással együtt küldi
+- a felület a böngésző időzónáját használja, és a különbséget a felhasználó kiszámolja
+- a szerver az időpontot kész szövegként küldi, a felület csak megjeleníti
+- a felhasználó a beállításai között maga választja ki a budapesti időzónát
+= A modul tesztje az időszámítás-váltás napját is ellenőrzi.
 
-T: Mi igaz a kimenő sorral küldött e-mailre?
-+ legalább egyszer kézbesül; ritkán kétszer is elmehet
-+ hibánál növekvő várakozással, korlátozott számban próbálkozik újra
-+ kell hozzá egy második futó folyamat
-- pontosan egyszeri kézbesítést garantál minden esetben
-= E-mailnél a ritka kettőzés elfogadható; a döntési feljegyzésnek ezt ki kell mondania.
+E: Miért továbbítsa a fejlesztői szerver az /api kéréseket a helyi backendhez?
++ hogy a felület és az API ugyanarról a címről látsszon, és a munkamenet-süti további beállítás nélkül működjön
+- hogy a fejlesztői szerver gyorsítótárazza a backend válaszait
+- hogy a felület és a backend közötti forgalom titkosított legyen
+- hogy a backend tesztjei minden kérésnél automatikusan lefussanak
+= Élesben ugyanezt a fordított proxy vagy a közös domain adja.
 
-E: Hogyan tesztelhető várakozás nélkül az újrapróbálkozás és az emlékeztető?
-+ a függvények paraméterként kapják a „mostot”, így a teszt bármelyik időpontot beállíthatja
-- sleep hívásokkal a tesztben
-- a rendszeróra átállításával
-- sehogy, ezeket csak kézzel lehet ellenőrizni
-= A várakozó teszt lassú, és véletlenszerűen bukik.
+I-: Ha a felület elrejti a jóváhagyó gombot a jogosulatlan felhasználó elől, az már elegendő jogosultsági védelem.
+= Az API közvetlenül is hívható; a jogosultságot a backend ellenőrzi.
 
-I-: A munkás a sikertelen küldés okát a címzettel és a levél tartalmával együtt naplózza, hogy könnyebb legyen a hibakeresés.
-= A naplóba címzett és levéltartalom nem kerül: ez személyes adat.
+E: Egy friss projektsablon és egy ágens által javasolt eszköz nem működik együtt. Mi a jó első lépés?
++ megkérdezni a lehetséges megoldásokat, és a legkisebb beavatkozást választani, a döntést dokumentálva
+- az egész projektet visszaléptetni az eszközök régebbi változataira
+- az eszközt elhagyni, és a típusokat ezentúl kézzel megírni
+- a hibát figyelmen kívül hagyni, amíg a fordítás le nem áll
+= A mintaprojektben a típusgenerátor saját környezetben fut, a projekt fordítója pedig maradt az újabb.
 
-@ sec-middleware-kulvilag
-E: Mire való az OpenID Connect?
-+ arra, hogy egy alkalmazás a felhasználót egy külső szolgáltatónál – például az egyetemi központi bejelentkezésnél – azonosíttassa
-- a jelszavak titkosított tárolására a saját adatbázisban
-- naptáresemények cseréjére
-- a böngésző és a szerver közötti tömörítésre
-= A protokoll részleteit (state, nonce, PKCE, tokenellenőrzés) bevált könyvtár kezelje.
+@ sec-frontend-design
+E: Mi a design system?
++ a felület közös szókincse: színek, betűk, térközök és újrahasznosítható komponensek a használatuk szabályaival
+- egy grafikai tervezőprogram, amelyben a képernyők készülnek
+- a felületről készült képernyőképek rendezett gyűjteménye
+- a backend API-jának géppel olvasható leírása
+= Kis alkalmazásnál néhány CSS-változó és néhány közös komponens is elég.
 
-E: Miért veszélyes, ha a bejelentkezés utáni visszatérési cím tetszőleges lehet (például //tamado.pelda)?
-+ mert a rendszer nyitott átirányítóvá válik, amellyel adathalász oldalra lehet terelni a felhasználót
-- mert lassabb lesz a bejelentkezés
-- mert a süti elvész
-- nem veszélyes
-= A visszatérési cím csak helyi útvonal lehet.
+T: Mit tartalmaz egy jó felületkérés, ami a „Készíts egy szép felületet” kérésből hiányzik?
++ a követelmények megnevezését
++ a kivételes állapotok (betöltés, üres eredmény, hiba) felsorolását
++ az eszköztár korlátozását (meglévő komponensek, nincs új szín és ikon)
+- a kívánt animációk és átmenetek listáját
+= Az akadálymentességi szintet és a teszteket is ugyanebben a kérésben érdemes megadni.
 
-E: Miért biztonságos az Access-Control-Allow-Origin: * egy nyilvános, csak olvasható API-n?
-+ mert csak olvasásra (GET) és süti nélkül szól, és a nyilvános végpontok bejelentkezés nélkül is ugyanezt adják
-- mert a csillag minden jogosulatlan hozzáférést kizár
-- mert a böngésző a csillagot figyelmen kívül hagyja
-- mert a CORS megakadályozza a túlterhelést
-= A CORS nem jogosultsági eszköz, és szerverről érkező kérést nem korlátoz; a terhelés ellen a sebességkorlát véd.
+E: A Claude Code ajánlott gyakorlata szerint mi a leghasznosabb visszajelzés az ágensnek felületi munkánál?
++ vizuális cél (vázlat vagy képernyőkép), amellyel az ágens a saját eredményéről készült képet veti össze
+- a hibás felületi elem forráskódjának pontos sorszáma
+- a lefordított CSS-fájlok mérete és a betöltési idő
+- a kívánt színek és betűk részletes szöveges leírása
+= Ehhez az ágensnek böngészőt kell vezérelnie, és a felületet a valódi backenddel kell látnia.
 
-P: Párosítsd az RFC 5545 szabályát a céljával!
-~ legfeljebb 75 oktettes sorok, szóközzel kezdődő folytatással :: a naptárprogramok sorkezelése
-~ állandó UID eseményenként :: a módosítás frissítés legyen, ne új esemény
-~ STATUS:CANCELLED :: a lemondott esemény jelölése
-~ a vessző és a pontosvessző külön jelölése :: a mezőhatárok egyértelműsége
-= Egy kis, kézzel írt generátorban minden szabály látható és külön tesztelhető.
+E: Miért érdemes minden nézetet ugyanabból a mezőkomponensből építeni?
++ mert így a címkézést, a hibaüzenetet és az akadálymentességi jelöléseket egyszer kell jól megoldani
+- mert a React egy alkalmazásban csak egyféle mezőkomponenst enged
+- mert egyetlen mezőkomponenssel gyorsabb a fordítás
+- mert a böngésző így kevesebb memóriát használ
+= Az ágensnek a CLAUDE.md-ben is megadjuk, hogy új nézet a közös komponensekből épüljön.
 
-E: Miért rajzol a beágyazható elem saját árnyék-DOM-ban?
-+ hogy a befogadó oldal stílusa ne rontsa el, és ő se rontsa el a befogadót
-- hogy gyorsabban töltődjön le
-- hogy a keresőmotorok ne lássák
-- mert a React csak így működik
-= Az egyedi HTML-elem önálló egység, a befogadó oldal szerkezetétől függetlenül.
+@ sec-frontend-a11y
+E: Mire szolgál a WCAG 2.2?
++ a webes tartalmak akadálymentességének mércéje: észlelhető, kezelhető, érthető és robusztus tartalom
+- a weboldalak betöltési sebességének mérésére és értékelésére
+- a JavaScript-kód stílusának és szerkezetének szabályozására
+- a böngészők közötti kompatibilitás követelményeinek rögzítésére
+= A teljesítési feltételek három szintre tagolódnak (A, AA, AAA); a szokásos cél az AA szint.
 
-E: Miért szövegként, és nem HTML-ként illeszti be a beágyazott elem a megjelenített címet?
-+ hogy egy rosszindulatú cím ne futtathasson kódot a befogadó honlapon
-- hogy rövidebb legyen
-- mert a HTML-t nem lehet árnyék-DOM-ba tenni
-- a keresőoptimalizálás miatt
-= Egy <img onerror> cím így szöveg marad, nem lesz belőle elem.
+E: Mi a helyes sorrend a natív HTML és az ARIA között?
++ először szemantikus HTML (button, nav, table), ARIA csak a hiányok pótlására
+- először ARIA-attribútumok, mert mellettük a HTML-elem megválasztása mindegy
+- csak div elemek, mindegyik a megfelelő ARIA-szerepkörrel ellátva
+- ARIA egyáltalán ne legyen, mert a képernyőolvasók összezavarodnak tőle
+= Az ARIA a natív elemek hiányait pótolja, nem helyettesíti őket.
 
-I+: A tesztkészletben a figyelmeztetéseket (például SyntaxWarning) érdemes hibává emelni, mert különben egy valódi hiba csak egy könnyen átsiklott sorként jelenik meg.
-= A Python az ismeretlen escape-szekvenciát eltűri; a -W error::SyntaxWarning kapcsolóval ez bukó teszt lesz.
+E: Mit nem tud megítélni az automatikus akadálymentességi ellenőrzés (axe-core)?
++ hogy a hibaüzenet érthető-e, és a fókusz sorrendje logikus-e
+- hogy minden mezőnek van-e címkéje
+- hogy az ARIA-attribútumok használata helyes-e
+- hogy a képeknek van-e alternatív szövege
+= Ezért kézi ellenőrzés is kell billentyűzettel és képernyőolvasóval.
 
-@ sec-middleware-vedelem
-E: Mi véd egy bejelentkezés nélkül elérhető API-t egy másodpercenként százszor kérdező szkript ellen?
-+ a sebességkorlát
-- a CORS-beállítás
-- a HTTPS
-- az OpenAPI-szerződés
-= A CORS csak a böngészőben futó szkripteket érinti; a terhelés ellen a sebességkorlát véd.
+P: Párosítsd a WCAG 2.2 feltételt a megoldással!
+~ 1.3.1 Információ és kapcsolatok :: minden mezőnek programozottan kapcsolt címkéje van
+~ 3.3.1 Hiba azonosítása :: szöveges, a mezőhöz kötött hibaüzenet
+~ 1.4.1 Szín használata :: az állapot szövegesen is megjelenik, nem csak színnel
+~ 2.4.7 Látható fókusz :: a billentyűzetfókusz mindig látszik
+= Ezek a szabályok egyszer, közös komponensekben oldhatók meg.
 
-E: Mit ad vissza a nyilvános API, ha egy kliens túllépi a sebességkorlátot?
-+ 429-es állapotkódot szabványos hibaleírással és Retry-After fejléccel
-- 403-as állapotkódot
-- 500-as állapotkódot
-- 200-as állapotkódot üres válasszal
-= A Retry-After megmondja, hány másodperc múlva érdemes újra próbálkozni.
+E: Miért kapjon fókuszt a hibaösszegzés sikertelen mentés után?
++ hogy a képernyőolvasó azonnal felolvassa, és a billentyűzetes felhasználó a hibáknál folytassa
+- hogy a felhasználó addig ne hagyhassa el az oldalt, amíg nem javít
+- mert a React minden mentés után alapértelmezésben oda helyezi a fókuszt
+- hogy a mentés gomb a javításig elérhetetlen legyen
+= A fókusz kövesse a figyelmet.
 
-E: Hogyan működik a tokenvödör?
-+ kliensenként egy vödör tokenekkel; minden kérés elvesz egyet, a tokenek folyamatosan visszatöltődnek; üres vödörnél a kérést elutasítja
-- minden kérést naplóz, és naponta egyszer letiltja a sokat kérdezőket
-- véletlenszerűen utasítja el a kérések egy részét
-- a kéréseket sorba állítja, és egyenként válaszol
-= Az algoritmus tiszta függvényként írható, a „mostot” paraméterként kapva.
+I+: A böngésző nélküli, jsdom-alapú tesztkörnyezetben a színkontrasztot nem lehet mérni, mert nem számol elrendezést.
+= A kontrasztot valódi böngészőben futó teszt ellenőrzi.
 
-I+: A memóriában tartott tokenvödör egy példánynál működik; több példány mögött a korlátot a fordított proxy vagy egy közös tár adja.
-= Ez tudatos határ, de le kell írni a kódban és a telepítési döntésben.
+@ sec-frontend-ellenorzes
+E: Mit ellenőrizzen elsősorban egy felületi teszt?
++ amit a felhasználó tapasztal: mi jelenik meg, mit tud megnyomni, mi történik utána
+- a komponensek belső állapotváltozóinak értékét
+- az elemekhez rendelt CSS-osztályok nevét
+- a komponensek forrásfájljainak szerkezetét
+= A belső részletekre épülő teszt minden átszervezéskor eltörik, és a használhatóságról nem árul el semmit.
 
-E: Miért ne érintse a nyilvános API sebességkorlátja a bejelentkezett felhasználók végpontjait?
-+ mert a korlát a névtelen, nyilvános forgalom ellen véd; a bejelentkezett végpontokra nem tartozik, és ezt teszt ellenőrzi
-- mert a bejelentkezett felhasználók soha nem küldenek sok kérést
-- mert a middleware technikailag nem tud útvonal szerint szűrni
-- mert a 429-es kód csak nyilvános végponton megengedett
-= A middleware csak a nyilvános útvonalakra vonatkozik; a hatókörét teszt rögzíti.
+E: Miért keresnek a Testing Library tesztjei szerepkör és felirat szerint, nem CSS-osztály szerint?
++ mert így a teszt úgy használja a felületet, mint a felhasználó: nem törik el átszervezéskor, és a hiányzó címkét is jelzi
+- mert a CSS-osztály szerinti keresés túl lassú a tesztkörnyezetben
+- mert a React a futás közben eltávolítja a CSS-osztályokat
+- mert így kevesebb tesztet kell írni ugyanahhoz a lefedettséghez
+= Ha a teszt nem találja a mezőt a címkéje alapján, a képernyőolvasó sem fogja.
 
-@ sec-middleware-mcp
-E: Mi a Model Context Protocol (MCP)?
-+ nyílt protokoll, amellyel egy MI-alkalmazás külső szerverek eszközeihez, erőforrásaihoz és promptjaihoz kapcsolódik
-- a Claude Code belső fájlformátuma
-- egy adatbázis-lekérdező nyelv
-- a React-komponensek közötti üzenetküldés
-= Az üzenetek JSON-RPC formátumúak; a gazda például a Claude Code vagy a Claude asztali alkalmazás.
+E: Mire való a Mock Service Worker (MSW) a felületi tesztekben?
++ a hálózati kéréseket a tesztkörnyezetben fogja el, és a forgatókönyvnek megfelelő, a szerződés típusait követő válaszokat ad
+- a tesztek előtt elindítja a valódi backendet és az adatbázist
+- egy valódi böngészőt vezérel, és képernyőképeket készít
+- a stíluslapokat ellenőrzi, és jelzi a hiányzó szabályokat
+= Így egy 422-es vagy 409-es válasz is könnyen kipróbálható.
 
-E: Mi a szerepe a docstringnek egy @mcp.tool() dekorátorral jelölt függvényben?
-+ ebből lesz az eszköz leírása, ez alapján dönti el a modell, mikor és hogyan hívja az eszközt
-- csak a fejlesztőknek szóló megjegyzés, a modell nem látja
-- a függvény visszatérési értékét határozza meg
-- az eszköz jogosultságait állítja be
-= A paraméterek típusaiból a bemenet leírása, a docstringből az eszköz leírása készül – ezért legyen pontos.
+E: Miért legyen hiba a tesztkörnyezetben a kezeletlen hálózati kérés?
++ mert különben a teszt észrevétlenül valódi vagy nem létező szervert hívhat, és a hiba félrevezető tünetként jelenik meg
+- mert minden hálózati kérés jelentősen lassítja a tesztek futását
+- mert az MSW csak ebben a beállításban fogja el a kéréseket
+- mert a tesztkörnyezet böngészője eleve tiltja a hálózati kéréseket
+= A tesztkörnyezet hangosan bukjon el; a mintaprojektben egy átnevezett beállítás miatt kezdetben csak figyelmeztetés jelent meg.
 
-E: Miért kapjon egy saját MCP-szerver első változata csak olvasó eszközöket?
-+ mert az ágens mindent elér, amit a szerver, és a kéréseit külső szöveg is befolyásolhatja; az írás jogosultsági lépéseket és naplózást igényelne
-- mert az MCP nem támogatja az írást
-- mert a Python SDK-ban nincs írási funkció
-- mert az írás lassú
-= Egy írási eszköznek ugyanazokon a lépéseken kellene átmennie, mint az API-nak.
-
-E: Miért nem írhat egy stdio-n futó MCP-szerver a szabványos kimenetre (például print()-tel)?
-+ mert a szabványos kimeneten beszélget a gazdával, és a kiírt sor összezavarja az üzeneteket
-- mert a print() lassú
-- mert a Python a print()-et nem engedi szerverben
-- írhat, ez nem okoz gondot
-= Naplózni a logging modullal kell, amely a hibakimenetre (stderr) ír.
-
-T: Mely lépések tartoznak egy saját MCP-szerver elkészítéséhez és bekötéséhez?
-+ a hivatalos SDK telepítése (például uv add "mcp[cli]")
-+ kipróbálás az MCP Inspectorral (uv run mcp dev szerver.py)
-+ bekötés a claude mcp add paranccsal vagy a .mcp.json fájlban
-- a szerver lefordítása gépi kódra a Claude Code számára
-- a modell újratanítása az új eszközökkel
-= A /mcp parancs a munkamenetben megmutatja, fut-e a szerver, és milyen eszközöket lát a Claude Code.
-
-E: Hogyan regisztrálható az MCP-szerver úgy, hogy a tárolót klónozó csapattársak is elérjék?
-+ projekt hatókörben, a tároló gyökerében lévő .mcp.json fájlban; az első indításkor jóvá kell hagyni
-- a saját gép globális beállításaiban
-- a CLAUDE.md-ben
-- a package.json-ben
-= A helyi (alapértelmezett) hatókör csak a saját gépre és projektre vonatkozik.
-
-E: Egy MCP-szerver eszközeinek egységtesztjei zöldek, de a Claude Code-ból indítva az első kérdésnél hibát ad. Mi a legvalószínűbb tanulság?
-+ kell egy integrációs teszt, amely a szervert valódi alfolyamatként, stdio-n indítja, és MCP-kliensként kérdez tőle
-- az egységtesztek hibásak, törölni kell őket
-- a Claude Code nem támogatja a Python-szervereket
-- a szervert távoli végpontra kell költöztetni
-= A tesztkörnyezetben minden be van töltve; a valódi indítási mód olyan hibát is felszínre hoz, amely csak ott jelentkezik.
-
-E: Mit kell egy távoli (HTTP-n elérhető) MCP-szervernél a helyihez képest megfontolni?
-+ hogy bárhonnan elérhető: írási eszköz előtt hitelesítés kell, és a sebességkorlátnak is rá kell vonatkoznia
-- semmit, ugyanúgy működik, mint a helyi
-- hogy csak a fejlesztő jogosultságaival futhat
-- hogy nem adhat vissza adatot
-= A helyi stdio-szerver a fejlesztő gépén, a fejlesztő jogosultságaival fut.
-
-@ sec-middleware-valtozas
-E: Mikor beszélünk változáskérésről egy nyitott kérdés egyszerű lezárása helyett?
-+ amikor a döntés korábbi, megvalósított és tesztelt követelményeket vált fel, és a rendszer működését írja át
-- amikor egy beállítás alapértéke megváltozik
-- amikor új tesztet írunk
-- amikor a felület színe változik
-= Például megszűnik egy jóváhagyási lépés, vagy megfordul a jogosultsági modell.
-
-E: Miért kap a változáskérés saját specifikációt, ahelyett hogy a régit átírnánk?
-+ mert így látszik, mit és miért vált fel; a régi követelmények áthúzva, hivatkozással megmaradnak, és a lefedettség ellenőrzése nem kér tesztet a megszűntekhez
-- mert a régi specifikáció már túl hosszú
-- mert minden új funkcióhoz új specifikáció kell
-- mert a régi specifikációt nem lehet módosítani
-= Így a követelmények története nem vész el.
-
-E: Miért nem elég egy folyamatot átíró döntésnél a sémát átalakítani?
-+ mert az éles adatbázisban a régi állapotokban lévő adatok vannak; ezeket adatmigrációval kell az új állapotokba vinni
-- mert a séma átalakítása lassú
-- mert a migrációt az ágens nem tudja megírni
-- elég a sémát átalakítani
-= Ha a migráció visszafelé nem veszteségmentes, a fejlécének ezt ki kell mondania.
-
-T: Mi adja a felelősséget, ha a jóváhagyás megszűnik, és bárki szerkeszthet?
-+ a napló, amely a módosításokat is rögzíti: ki, mikor, mely mezőket
-+ hogy a naplót mindenki látja, aki a tartalmat látja
-- egy új jóváhagyó szerepkör
-- hogy csak a létrehozó szerkeszthet
-= A naplónak pontosnak kell lennie: csak a valóban megváltozott mezőket rögzítse.
-
-E: A szerződés nem visszafelé kompatibilis új változata után a felület fordítója sok hibát jelez. Hogyan érdemes ezt kezelni?
-+ munkalistaként: minden hiba egy hely, ahol a felület még a régi folyamatot feltételezi
-- a hibák elnémításával
-- a régi szerződés visszaállításával
-- a típusellenőrzés kikapcsolásával
-= A fordító itt pontos képet ad a változás hatóköréről.
-
-E: Miért kell egy feltöltött fájl tartalmának elejét is ellenőrizni, nem csak a kiterjesztését?
-+ mert a kiterjesztés hamisítható: egy .pdf nevű futtatható fájl így sem mehet át
-- mert a böngésző nem küldi el a kiterjesztést
-- mert az adatbázis csak így tárolja a fájlt
-- mert gyorsabb, mint a kiterjesztést nézni
-= Letöltéskor a fájlt ráadásul mellékletként, nosniff fejléccel kell visszaadni, hogy a böngésző ne futtassa a tartalmát.
-
-E: Minden teszt zöld, de a böngészős végigjátszás képernyőképén a napló tíz módosított mezőt mutat, pedig csak egy változott. Mi a helyes sorrend?
-+ előbb egy új teszt, amely a teljes űrlapot küldi, és csak a valódi változást várja; aztán a javítás
-- a képernyőképet figyelmen kívül hagyni, mert a tesztek zöldek
-- a naplózást kikapcsolni
-- a javítást megírni, a tesztet később
-= A tesztek egy-egy mezőt küldtek, ezért nem vették észre; a felületet a felhasználó szemével is meg kell nézni.
-
-I-: Ha egy nagy döntés valamely részletet nem mond ki, az ágens a legésszerűbb megoldást választja, és azt nem kell külön jelezni.
-= A ki nem mondott részlet kimondott feltételezés vagy új nyitott kérdés legyen; a termékgazda dönt róla.
+T: Mivel egészíti ki a gyors, böngésző nélküli teszteket egy valódi böngészőben, valódi backenddel végigjátszott forgatókönyv?
++ a felület és a backend tényleges együttműködésének ellenőrzésével
++ képernyőképes visszajelzéssel a megjelenésről
++ az elrendezéstől függő tulajdonságok (például a kontraszt) ellenőrzésével
+- a backend adatbázis-migrációinak ellenőrzésével
+= A migrációkat a backend tesztjei ellenőrzik.

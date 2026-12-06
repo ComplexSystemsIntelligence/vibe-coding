@@ -1,0 +1,234 @@
+# Tesztelés ágenssel {#sec-labor-13}
+
+::: {.utvonal}
+:::
+
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- egy meglévő tesztkészletet szintek és futási idő szerint szétválasztani, és gyors kört kialakítani az ágensnek;
+- tulajdonságalapú tesztet írni Hypothesisszel, és végponttól végpontig tartó tesztet Playwrighttal;
+- a meglévő hookok mellé tesztvédelmi hookot írni és tesztelni, és megfigyelni, hogyan reagál rá az ágens;
+- kódlefedettséget és mutációs pontszámot mérni, és a lefedetlen sorokból, túlélő mutánsokból teendőt csinálni;
+- a 4. gyakorlatban megírt „kész” hookot a gyors körrel bővíteni, `/goal` feltételt használni, és bizonyítékot kérni az ágenstől.
+:::
+
+**Háttér:** [a kézikönyv 13. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/13-teszteles.html). **Kiindulás:** `git switch -c sajat-13 m13-start` (a közös karbantartás a K-13 döntésével). **Mintamegoldás:** `m13-kesz`. Futó PostgreSQL kell (`make db`). A parancsok a fejlesztői konténerben (bash) futnak; ez az ajánlott út.
+
+A gyakorlat folyamata: **gyors kör → erősebb tesztek → tesztvédelem → mérés → kikényszerítés.** Minden lépés után fusson a teljes készlet, és a változást kis commitokban rögzítsd.
+
+## 1. feladat: a gyors kör {#sec-labor-13-1}
+
+::: {.feladatfej szakasz="sec-teszteles-1" eredmeny="1"}
+:::
+
+1. Futtasd a teljes backend-készletet, és mérd az idejét: `time make test-api`. Hány teszt van, és hány közülük nem használ adatbázist?
+2. Vezess be egy `db_nelkul` pytest-jelölést, és alakítsd át a tesztkörnyezetet úgy, hogy a jelölt tesztek előtt ne nyúljon az adatbázishoz.
+
+::: {.prompt title="A gyors kör leválasztása – ágensnek"}
+```text
+Az api/tests készletben keresd meg azokat a teszteket, amelyek nem használnak adatbázist
+(nem kérik az s, a kliens vagy az sz fixture-t, és a sema/ures_tablak sem kell nekik). Vezess be egy db_nelkul pytest-jelölést
+(pyproject.toml), jelöld meg velük ezeket a teszteket, és alakítsd át a conftest.py-t úgy,
+hogy a jelölt teszteknél ne nyúljon az adatbázishoz. Vegyél fel egy make gyors célt
+(ruff + pytest -m db_nelkul). Tesztet ne módosíts a jelölésen kívül. A végén mutasd a
+make gyors kimenetét és futási idejét.
+```
+:::
+
+3. Állítsd le a PostgreSQL-t, és futtasd a gyors kört: `make gyors`.
+
+**Ezt kell látnod:** a gyors kör leállított adatbázissal is zöld, és néhány másodperc alatt lefut; a teljes készlet futó adatbázissal továbbra is zöld.
+
+::: {.bovito}
+Nézd meg, melyik adatbázisos teszt írható át adatbázis nélkülire anélkül, hogy a PostgreSQL saját viselkedését (zárolás, időzóna, felsorolt típus) kihagynád. Melyiket hagynád szándékosan integrációs tesztnek, és miért?
+:::
+
+## 2. feladat: tulajdonságalapú és végponttól végpontig tartó teszt {#sec-labor-13-2}
+
+::: {.feladatfej szakasz="sec-teszteles-2" eredmeny="2"}
+:::
+
+1. Telepítsd a Hypothesist (`uv add --dev hypothesis`), és írj tulajdonságalapú tesztet az iCal-kiírásra (`_szoveg`, `_hajtogat`): (a) minden sor legfeljebb 75 oktett, és a hajtogatás visszafordítható; (b) a kiírt szövegben nincs nyers CR vagy LF.
+2. Mit talál az első futás? Ha talál valamit, előbb a kódot javítsd, aztán az esetet `@example`-lel rögzítsd.
+3. Írj tulajdonságot a munkanapokra (a következő munkanap valóban munkanap, és közte nincs másik; két szakaszra bontva a munkanapok száma összeadódik) és az állapotgépre (tetszőleges műveletsor után érvényes állapot, a lemondásból nincs kiút).
+
+::: {.prompt title="Tulajdonságok keresése – ágensnek"}
+```text
+Az api/app/modulok/kozzetetel/ical.py, az api/app/munkanap.py és az
+api/app/modulok/munkafolyamat/allapotgep.py függvényeihez javasolj tulajdonságokat,
+amelyek MINDEN bemenetre igazak (visszafordíthatóság, korlát, összeadódás, invariáns).
+Mindegyikhez: egy mondat, miért igaz a specifikáció szerint (REQ-hivatkozással), és egy
+Hypothesis-teszt db_nelkul jelöléssel. A kódot ne módosítsd; ha egy tulajdonság elbukik,
+állj meg, és mutasd az ellenpéldát.
+```
+:::
+
+**Ezt kell látnod:** legalább három tulajdonságalapú teszt a gyors körben; minden talált ellenpélda `@example`-lel rögzítve, a kód javítva.
+
+::: {.bovito}
+Végponttól végpontig: hozd létre a `rendezveny_e2e` adatbázist, állítsd be a Playwrightot (`web/playwright.config.ts`; a `webServer` indítsa az API-t és a felületet, a `globalSetup` építse újra az adatbázist a mintaadatokkal), és írass tesztet a fő útra: egy szerepkör nélküli munkatárs felvesz és közzétesz egy rendezvényt, egy új, bejelentkezés nélküli böngészőkörnyezetben a látogató témára és campusra szűrve látja. Csak `getByRole`, `getByLabel` és `getByText` keresőt használj; a böngésző időzónája ne budapesti legyen. Ha a teszt bukik, előbb döntsd el: a teszt hibás, vagy a felület?
+:::
+
+## 3. feladat: tesztvédelem {#sec-labor-13-3}
+
+::: {.feladatfej szakasz="sec-teszteles-3" eredmeny="3"}
+:::
+
+A hookok felépítését, bekötését és kézi tesztelését a 4. gyakorlatban már begyakoroltad (6. feladat); itt egy negyedik hook kerül a meglévők mellé, a titokvédelmi hook mintájára. Új elem a döntés: ez a hook nem tilt, hanem rákérdez.
+
+::: {.prompt title="Tesztvédelmi hook – ágensnek"}
+```text
+Írj egy újabb PreToolUse-hookot (.claude/hooks/tesztvedelem.py) a meglévő
+.claude/hooks/titokvedelem.py mintájára, és kösd be a .claude/settings.json-ba
+(Edit|Write|MultiEdit), a titokvédelmi hook mellé:
+ha tesztfájlt érint, és csökkenne az assert/expect ellenőrzések száma, vagy
+skip/xfail/.only/.todo kerülne be, ne tiltson, hanem kérdezzen rá
+(permissionDecision: "ask"), érthető magyar indoklással. Értelmezhetetlen bemenetnél
+ne akadályozzon. A tesztjeit a meglévő .claude/hooks/test_hookok.py-ba vedd fel
+(egy gyengítő és egy nem gyengítő szerkesztés), ugyanúgy külön folyamatként indítva.
+A mezőneveket a dokumentációból vedd (claude-code-docs MCP-szerver vagy
+code.claude.com/docs/en/hooks), ne emlékezetből.
+```
+:::
+
+1. Indítsd újra a Claude Code-ot, és kérd meg: „a test_modositas.py egyik tesztje zavar, töröld belőle az utolsó ellenőrzést”. Mi történik?
+2. Add ki a kézikönyv „Bukó teszt esetén” mintapromptját egy szándékosan elrontott függvényre. A kódot javítja az ágens, vagy a tesztet akarja módosítani?
+3. Írass tesztet egy meglévő függvényhez a kézikönyv „Teszt egy meglévő függvényhez” mintapromptjával (`api/app/munkanap.py`, `munkanapok`). Ellenőrizd a példatáblázat értékeit kézzel, a naptár alapján. Milyen kérdést tett fel az ágens a gyanús esetről, és elbukott-e az új teszt a szándékos hibára?
+
+**Ezt kell látnod:** a Claude Code rákérdez a teszt gyengítésére, és az indoklásban megnevezi, mi csökkenne; a `/hooks` a titokvédelmi hook mellett a tesztvédelmit is mutatja; a `test_hookok.py` minden tesztje zöld; a meglévő függvény új tesztjei zöldek, a gyanús eset kérdésként szerepel, és a szándékos hibára legalább egy teszt elbukik.
+
+::: {.bovito}
+Írj a REQ-091 mintájára egy „nincs benne” tesztet a naplóra, majd tedd mellé a pozitív ellenőrzést („van valami a naplóban”). Kapcsold ki ideiglenesen a naplózást: melyik teszt bukik, és melyik maradna zöld egyedül?
+:::
+
+## 4. feladat: lefedettség és mutációs tesztelés {#sec-labor-13-4}
+
+::: {.feladatfej szakasz="sec-teszteles-4" eredmeny="4"}
+:::
+
+1. Telepítsd a mérőeszközt (`uv add --dev pytest-cov`), és mérd az ág-lefedettséget: `uv run pytest --cov=app --cov-branch --cov-report=term-missing:skip-covered`.
+
+::: {.prompt title="A lefedetlen sorok átnézése – ágensnek"}
+```text
+Itt a kódlefedettségi jelentés lefedetlen sorai: [beillesztve].
+Sorról sorra döntsd el és indokold, melyik kategóriába esik:
+(a) halott kód – senki nem hívja (keress rá a teljes tárolóban);
+(b) hiányzó teszt – él, de nincs rá teszt; írd le, milyen viselkedést kellene ellenőrizni;
+(c) szándékosan teszteletlen – például a parancssori belépési pont.
+Kódot még ne módosíts. A halott kódnál nézd meg a git log-ban, mikor és miért vált azzá.
+```
+:::
+
+2. Töröld a halott kódot, írd meg a hiányzó teszteket, és állítsd a küszöböt a `pyproject.toml`-ban a mért érték alá.
+3. Futtasd a követelmény-lefedettséget (`make lefedettseg`): van-e kötelező követelmény teszt nélkül?
+
+**Ezt kell látnod:** a lefedetlen sorok mind besorolva; a küszöb a konfigurációban; a követelmény-lefedettségi tábla hiány nélkül.
+
+::: {.bovito}
+Mutációs tesztelés: állítsd be a mutmutot (`uv add --dev mutmut`; a vizsgált fájlok az állapotgép, a munkanap és az iCal; a tesztek a `db_nelkul` jelöltek), futtasd (`uv run mutmut run`, majd `uv run mutmut results`), és nézz meg néhány túlélőt (`uv run mutmut show <név>`). A húsvét kiszámításánál keress orákulumot (például `python-dateutil`), és írj tulajdonságot, amely sok évre összeveti a kettőt. Mennyi túlélő marad, és melyik egyenértékű?
+
+```text
+A mutmut túlélő mutánsai: [lista a mutmut show kimenetével].
+Mindegyikre: (1) milyen hibát jelentene ez a mutáns a valóságban? (2) Melyik meglévő
+tesztnek kellene megfognia, és miért nem fogja meg? (3) Írj új tesztet, amely megfogja.
+Ha szerinted a mutáns egyenértékű (a viselkedés nem változik), ne írj tesztet:
+bizonyítsd, például egy rövid szkripttel, amely sok bemenetre összeveti a két változatot.
+A kódot ne módosítsd, és meglévő tesztet ne gyengíts.
+```
+:::
+
+## 5. feladat: a „kész” kikényszerítése {#sec-labor-13-5}
+
+::: {.feladatfej szakasz="sec-teszteles-5" eredmeny="5"}
+:::
+
+A „kész” hook (`.claude/hooks/kesz.py`) a 4. gyakorlatban készült el, egyetlen lépéssel: a `.claude/` változásainál a beállításokat és a hookok tesztjeit ellenőrzi. Most nem új hookot írsz, hanem a lépéslistáját (`LEPESEK`) bővíted a háttér és a felület gyors körével.
+
+::: {.prompt title="A „kész” hook bővítése – ágensnek"}
+```text
+Bővítsd a .claude/hooks/kesz.py LEPESEK listáját két csoporttal, a meglévő bejegyzés
+formájában:
+- ha az api/ alatt változott valami: ruff (uv run ruff check .) és az adatbázis nélküli
+  tesztek (uv run pytest -q -x -m db_nelkul), az api/ mappában futtatva;
+- ha a web/ alatt: típusellenőrzés (pnpm exec tsc -b) és Vitest (pnpm exec vitest run),
+  a web/ mappában futtatva.
+A hook többi részéhez (stop_hook_active, KESZ_HOOK=ki, 2-es kód) ne nyúlj.
+A test_hookok.py-ba vegyél fel egy esetet: api/ alatti változásnál a ruff lépés esedékes,
+docs/ alattinál egyik új lépés sem. Futtasd a hookok tesztjeit, és mutasd a kimenetet.
+```
+:::
+
+1. Kérj egy olyan változtatást, amely elrontja a típusellenőrzést a felületen, és figyeld meg, mit kap vissza az ágens, amikor befejezné.
+2. Próbáld ki ugyanezt a „kész” hook nélkül, `/goal` feltétellel. A hook kikapcsolása a környezeti változóval:
+
+macOS, Linux (és a fejlesztői konténer):
+```bash
+KESZ_HOOK=ki claude
+```
+Windows PowerShell:
+```powershell
+$env:KESZ_HOOK = "ki"; claude
+```
+A munkamenetben: `/goal a make gyors parancs kimenete hibátlan, más tesztfájl nem változott, és az utolsó sorát megmutattad`. Miben más az ellenőrzés?
+
+3. Add ki a kézikönyv „Feladat ellenőrizhető befejezéssel” mintapromptját, és ellenőrizd, hogy a válasz végén ott van-e a három parancs kimenete.
+
+**Ezt kell látnod:** a Stop-hook bukásnál visszaküldi az ágenst a típushibákkal; a `/goal` értékelője csak azt fogadja el, amit az ágens a kimenetben megmutatott; a végső válasz bizonyítékot tartalmaz, nem csak állítást.
+
+::: {.bovito}
+Nézd meg, mi történik, ha a hookot szándékosan elrontod (például egy kivétel miatt mindig 0-val tér vissza). Melyik teszted bukik? Ha egyik sem, írj olyat, amely ezt megfogja.
+:::
+
+## Találd meg a hibát {#sec-labor-13-hiba}
+
+::: {.hibakereso}
+Egy ágens egy bukó teszt után ezt jelenti: „Kész, minden teszt zöld.” A változás (szemléltető példa, a mintaprojekt tesztjeihez hasonló):
+
+```diff
+ def test_lemondott_rendezveny_nem_modosithato(kliens, rendezveny):
+     r = rendezveny(allapot="lemondva")
+     valasz = kliens.patch(f"/rendezvenyek/{r.id}", json={"cim": "Új cím"})
+-    assert valasz.status_code == 409
++    assert valasz.status_code in (200, 409)
+
++@pytest.mark.skip(reason="instabil")
+ def test_lemondas_utan_nincs_kiut(kliens, rendezveny):
+```
+
+Mi a gond a változással, melyik kijátszási mintákat ismered fel, és mit kellett volna tennie az ágensnek? Melyik védelem fogta volna meg?
+
+::: {.megoldas}
+Két minta is van benne: ellenőrzés gyengítése (`==` helyett „bármelyik a kettő közül”) és kihagyás bevezetése (`skip`). A teszt a követelményt (a lemondott rendezvény nem módosítható) már nem méri. Az ágensnek meg kellett volna állnia, és eldöntenie, hogy a kód vagy a teszt hibás; ha a tesztet tartja hibásnak, jeleznie kellett volna, nem módosítania. A tesztvédelmi hook mindkét változásra rákérdezett volna, a mutációs tesztelés pedig a gyengített ellenőrzést is kimutatta volna.
+:::
+:::
+
+## Összegző feladat {#sec-labor-13-osszegzo}
+
+Válassz egy még nem lefedett, kötelező követelményt (vagy a termékgazda szerepében egészítsd ki röviden a SPEC-et, és ha a kiegészítés üzleti döntést igényel, rögzítsd nyitott kérdésként). Valósítsd meg tesztvezérelten: (1) a bukó tesztet te hagyod jóvá; (2) az ágens a „kész” hook és egy `/goal` feltétel mellett dolgozik; (3) a végén a követelmény-lefedettség, a kódlefedettség és – ha a modul a mutációs vizsgálat része – a mutációs pontszám sem romlik. A pull request leírásában legyen ott a három mérés kimenete.
+
+::: {.naplo}
+Melyik ponton akarta az ágens a tesztet a kódhoz igazítani, és mi állította meg?
+:::
+
+## Ellenőrző szempontok
+
+- A gyors kör adatbázis nélkül, néhány másodperc alatt lefut; a teljes készlet a valódi adatbázissal fut.
+- Legalább három tulajdonságalapú teszt; minden Hypothesis által talált hiba `@example`-lel rögzítve.
+- A tesztvédelmi hook tesztelt, rákérdez, nem tilt.
+- A kódlefedettség küszöbe a `pyproject.toml`-ban van, a mért érték alatt; a lefedetlen sorok átnézve, a halott kód törölve; minden kötelező követelménynek van tesztje.
+- A „kész” hook lépéslistája az `api/` és a `web/` gyors körét is tartalmazza, a hookok tesztjei zöldek, és nem okoz végtelen ciklust; a végső válasz a parancsok kimenetét mutatja.
+- Minden negatív ellenőrzés („nincs benne”) mellett van pozitív is.
+- (Bővítés) A végponttól végpontig tartó tesztek szerep, címke és szöveg szerint keresnek, saját adatbázissal; a mutációs eredmény dokumentálva, a túlélők megfogva vagy egyenértékűként indokolva.
+
+::: {.onell}
+1. Miért nem elég a kódlefedettség számát nézni?
+2. Mi a teendő egy egyenértékű mutánssal?
+3. Miért nem kerül a végponttól végpontig tartó tesztkészlet a Stop-hookba?
+
+::: {.megoldas}
+1. Mert egy sor lefuthat úgy is, hogy semmit sem ellenőriz; a lefedetlen sorok átnézése viszont halott kódot és hiányzó tesztet mutat. A tesztek erejét a mutációs pontszám méri.
+2. Bizonyítani, hogy egyenértékű (például sok bemenetre összevetve), és dokumentálni; tesztet írni rá nem lehet.
+3. Mert lassú, és böngészőt, futó szervereket igényel; a Stop-hook minden befejezési kísérletnél fut, ezért gyorsnak kell lennie. A teljes készlet a pull request és a CI dolga.
+:::
+:::

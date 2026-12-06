@@ -1,186 +1,212 @@
-# 6. Követelmény és specifikáció: amit az ágensnek tudnia kell
+# 6. Verziókezelés és együttműködés gittel
 
-@ sec-spec-miert
-E: Mi történik jellemzően, ha egy ágensnek adott kérésből hiányzik egy üzleti döntés (például hogy ki hagyhat jóvá valamit)?
-+ az ágens a tanult minták alapján magabiztosan dönt helyettünk
-- az ágens mindig megáll, és rákérdez
-- az ágens kihagyja a funkciót a kódból
-- az ágens hibaüzenettel leáll
-= A modell a kontextusból és a tanult mintákból dolgozik; ami nincs a kontextusban, azt a legvalószínűbb folytatással pótolja – magabiztosan, de nem a mi szándékunk szerint.
+@ sec-git-1
+E: Mire való elsősorban a verziókezelés egy közösen fejlesztett projektben?
++ a változások visszakereshető, visszavonható rögzítésére, a szerző megjelölésével
+- a program futásának gyorsítására, tömörített tárolással
+- az automatikus tesztek kiváltására kézi ellenőrzéssel
+- annak megakadályozására, hogy hibás kód készüljön
+= A verziókezelés nem előzi meg a hibát, de megmutatja, mi változott, és lehetővé teszi a visszalépést.
 
-P: Párosítsd a specifikációvezérelt fejlesztés szintjeit a jellemzőjükkel (Böckeler, 2025)!
-~ spec-first :: a feladat előtt irányít, utána elavulhat
-~ spec-anchored :: megmarad, és a funkcióval együtt változik
-~ spec-as-source :: az ember csak a specifikációt szerkeszti, a kód generált
-= A könyv a spec-anchored szintet ajánlja: a specifikációt és a kódot tesztek kötik össze.
+E: Mit tárol a git egy commitban?
++ a projekt teljes állapotának pillanatképét (egy gyökér-tree-t), a szülő commitokat, a szerzőt, az időt és az üzenetet
+- csak az előző commithoz képesti változásokat
+- a módosított fájlok listáját és a fejlesztő gépének állapotát
+- a teljes munkakönyvtárat, a nem követett fájlokkal együtt
+= A git pillanatképeket tárol; a változatlan fájlok blobjára több tree is hivatkozhat, így a pillanatkép nem foglal kétszer helyet.
 
-E: Hová kerül egy tesztfuttató parancs és a „személyes adat nem kerül naplóba” szabály?
-+ a CLAUDE.md-be, illetve az alapelvek közé, mert mindig érvényesek
-- a SPEC.md-be, mert a specifikáció része
-- egy funkció elfogadási kritériumai közé
-- sehová, az ágens úgyis kitalálja
-= A SPEC.md egyetlen funkció viselkedéséről szól; a mindig érvényes tudás az állandó projektkontextusba tartozik. A kérdés: mindig érvényes, vagy csak erre a feladatra?
+E: Mi a blob a git adatmodelljében?
++ egy fájl tartalma, a fájl neve nélkül
+- egy mappa, amely neveket rendel fájlokhoz
+- egy ág, amely egy commitra mutat
+- egy tömörített változáslista
+= A nevet a tree tárolja; a blob neve a tartalmából képzett kivonat.
 
-I+: A Claude Code dokumentációja azt javasolja, hogy a SPEC.md elkészülte után a megvalósítás új munkamenetben induljon.
-= Így a munka tiszta kontextussal és írásban rögzített „kész” fogalommal indul, és a SPEC.md lesz az átnézés mércéje.
+I+: Egy ág létrehozása a gitben olcsó, mert az ág egyetlen fájl, amely egy commit kivonatát tartalmazza.
+= A Pro Git szerint egy ág létrehozása 41 bájt kiírása: a 40 karakteres kivonat és egy sorvége.
 
-T: Mely tapasztalatokat írtak le a korai specifikációvezérelt eszközökről (Böckeler, Thoughtworks Radar)?
-+ egy kis hibajavításból túl sok történet és kritérium született
-+ a generált, hosszú specifikációk átnézése nehéz
-+ az ágens időnként figyelmen kívül hagyta a specifikáció egyes részeit
-- a specifikáció használata minden esetben fölösleges
-= A tanulság: a specifikáció mélysége legyen arányos a kockázattal, a betartását pedig tesztekkel és átnézéssel kell ellenőrizni.
+E: Mi a HEAD?
++ mutató arra az ágra (vagy commitra), amelyen éppen állunk
+- a tároló legelső commitja
+- a távoli tároló fő ága
+- az index másik neve
+= Új commitnál az az ág lép tovább, amelyre a HEAD mutat.
 
-@ sec-spec-alapok
-E: Melyik a helyes sorrend a követelmények láncában?
-+ üzleti cél → felhasználói történet → elfogadási kritérium → rendszerkövetelmény → ellenőrzés
-- felhasználói történet → teszt → üzleti cél → követelmény → elfogadási kritérium
-- követelmény → kód → teszt → üzleti cél → felhasználói történet
-- elfogadási kritérium → üzleti cél → teszt → felhasználói történet → követelmény
-= Minden állítás visszavezethető egy célra, és előre vezethető egy ellenőrzésig.
+T: Mely állítások igazak a git három munkaterületére?
++ az index a következő commit javasolt pillanatképe
++ a git add a munkakönyvtárból az indexbe visz
++ a git commit az index tartalmából készít új commitot
+- a git commit a munkakönyvtár minden változását automatikusan felveszi
+- a HEAD a munkakönyvtár szerkeszthető példánya
+= A reset fordított sorrendben írja felül a három területet: előbb az ágat (HEAD), aztán az indexet, végül a munkakönyvtárat.
 
-E: Mi teszi lehetővé, hogy a követelmények lánca mindkét irányban követhető legyen?
-+ az állandó követelmény-azonosító, amely a tesztben és a commitüzenetben is megjelenik
-- a hosszú, részletes specifikáció
-- a sok felhasználói történet
-- az, hogy az ágens emlékszik a korábbi munkamenetekre
-= Ez a nyomon követhetőség: egy tesztről kideríthető, melyik követelményt igazolja, egy követelményről pedig, hogy van-e tesztje.
+@ sec-git-2
+E: Mire jó egy külön ág?
++ arra, hogy egy változtatás a közös változat zavarása nélkül készülhessen el
+- arra, hogy a projekt egy régi változatát véglegesen elmentsük kiadásként
+- arra, hogy a fájlokat tömörítve tároljuk
+- arra, hogy a távoli tárolóhoz ne kelljen hozzáférés
+= Az állandó név egy állapotra a címke; az ág mozgó mutató, amely a munkával együtt halad.
 
-E: Melyik Given–When–Then elfogadási kritérium írja le a tiltott utat?
-+ Adott egy lezárt kérelem; amikor a beküldő módosítani próbálja; akkor a rendszer ezt nem engedi.
-- Adott egy teljes kérelem; amikor a beküldő beküldi; akkor az állapota „beküldött” lesz.
-- A rendszer legyen stabil beküldéskor.
-- Teszteljük a beküldést alaposan.
-= Az ágensek maguktól a hibátlan lefutást írják le; a hibás és a tiltott utat kifejezetten kérni kell.
+E: Mikor végez a git gyors előretolást (fast-forward) összefésüléskor?
++ ha a cél ág az elágazás óta nem mozdult, így csak a mutatót kell előrevinni
+- ha az ágak között nincs ütközés
+- ha a felhasználó a --squash kapcsolót adja meg
+- ha az ág egyetlen commitból áll
+= Ha mindkét oldalon van munka, háromutas összefésülés és kétszülős commit következik.
 
-E: Mit jelent az INVEST betűszó „T” betűje?
-+ tesztelhető: a történetnek van elfogadási kritériuma
-- technikai: a történet egy technikai feladatot ír le
-- teljes: minden részletet tartalmaz
-- tervezett: benne van a sprinttervben
-= Bill Wake 2003-as betűszava szerint a jó történet független, megtárgyalható, értéket ad, becsülhető, kicsi és tesztelhető.
+E: Mi a Pro Git aranyszabálya az átbázisolásról?
++ ne bázisolj át olyan commitot, amely már a saját tárolódon kívül is létezik, és amelyre mások építhettek
+- átbázisolni csak a fő ágon szabad
+- átbázisolás után mindig kényszerített feltöltés kell
+- az átbázisolás megőrzi a commitok kivonatát
+= Az átbázisolás új commitokat hoz létre; ami már megosztott, azt nem írjuk át.
 
-I-: Az ágensek a nem funkcionális követelményeket ritkán hagyják ki, mert a kód nélkülük nem működik.
-= Éppen fordítva: ezeket hagyják ki a leggyakrabban, mert a kérésben ritkán szerepelnek, és a kód nélkülük is „működik”.
+I-: Ha a git ütközés nélkül fésül össze két ágat, az eredmény biztosan helyes.
+= A git sorokat fésül össze, nem jelentést: például két azonos sorszámú adatbázis-módosító lépés (migráció) ütközés nélkül összefésülhető, mégis hibás. Ezt a teszt és a CI fogja meg.
 
-@ sec-spec-ears
-E: Mi az EARS-minták alapgondolata?
-+ minden követelmény néhány egyszerű mondatsablon egyikébe illeszthető, és ez kiszűri a gyakori hibák nagy részét
-- a követelményeket mindig táblázatban kell megadni
-- a követelményt programkódként kell leírni
-- minden követelményhez ábra tartozik
-= Az EARS-t a Rolls-Royce-nál dolgozták ki (Mavin és mtsai, RE'09); a kétértelműséget, a túlzott összetettséget és a homályosságot szűri.
+E: Mit kell tenni egy ütközés feloldása után a fájllal, hogy a git feloldottnak tekintse?
++ eltávolítani a jelölőket, és git add-dal az indexbe venni
+- törölni és újra létrehozni a fájlt
+- git reset --hard parancsot futtatni
+- git push --force-szal feltölteni
+= Az ütközésjelölők a <<<<<<<, ======= és >>>>>>> kezdetű sorok; a git add jelzi, hogy a feloldás kész.
 
-P: Párosítsd az EARS-mintát a kezdő szerkezetével!
-~ eseményvezérelt :: Amikor …, a rendszer …
-~ állapotvezérelt :: Amíg …, a rendszer …
-~ nem kívánt viselkedés :: Ha …, akkor a rendszer …
-~ opcionális funkció :: Ahol …, a rendszer …
-~ általános :: A rendszer …
-= A kötelező erőt a jelen idejű kijelentő mód hordozza.
+T: Melyek a trunk-alapú fejlesztés DORA által leírt gyakorlatai?
++ legfeljebb három aktív ág
++ az ágak visszafésülése a törzsbe legalább naponta
++ nincs kódfagyasztás és külön integrációs szakasz
+- minden fejlesztőnek hosszú életű saját ága van
+- kiadásonként külön, hónapokig élő ág
+= A DORA szerint ezekkel a gyakorlatokkal magasabb a szállítási és üzemeltetési teljesítmény.
 
-E: Melyik követelmény ellenőrizhető?
-+ A havi nézet 2000 tétel mellett a kérések 95%-ában 500 ms alatt töltődik be.
-- A naptár legyen gyors és felhasználóbarát.
-- A rendszer lehetőleg értesítse az érintetteket.
-- Szükség esetén a rendszer jelezze az ütközéseket.
-= Az ellenőrizhető követelményhez le lehet írni azt a tesztet, amely eldönti, teljesül-e.
+@ sec-git-3
+E: Mi a pull request?
++ kérés arra, hogy egy ág változását átnézzék és összefésüljék a cél ágba
+- a távoli tároló letöltése a saját gépre
+- egy commit visszavonása
+- a git beállításainak exportja
+= Ahogy az ágra újabb commitok kerülnek, a pull request magától frissül; a könyv keretmodelljében a J4 tárgya.
 
-I-: „A rendszer Redis-gyorsítótárat használ” jó funkcionális követelmény.
-= Ez tervezési döntés, nem megoldás-semleges viselkedésleírás: a helye a megvalósítás terve vagy egy döntésnapló.
+E: Hol érvényesülnek a védett ág szabályai?
++ a kiszolgálón (például a GitHubon), minden feltöltésre, bárki küldi
+- csak a fejlesztő gépén, a helyi git-beállításokban
+- csak az ágens munkameneteiben
+- csak a pull request leírásában, ajánlásként
+= Ezért erősebb a projektszabályban leírt kérésnél és a helyi tiltásnál.
 
-T: Mely kifejezések jelzik a homályos vagy nem kötelező erejű követelményt?
-+ felhasználóbarát
-+ szükség esetén
-+ kellene
-+ megfelelő
-- 500 ms alatt
-= A homályos kifejezéseket mérhető állítássá kell alakítani; a „kellene” óhajt csinál a követelményből.
+E: Mit tilt a GitHub alapból egy védett ágon?
++ a kényszerített feltöltést és az ág törlését
+- a pull requestek megnyitását
+- az ág olvasását a nem tagok számára
+- a CI futtatását
+= A többi szabályt (átnézés, állapotellenőrzés stb.) a tároló gazdája kapcsolja be.
 
-E: Mit tegyél, ha egy követelményben „és” köt össze két viselkedést?
-+ bontsd két követelményre, külön azonosítóval és külön teszttel
-- hagyd így, mert rövidebb
-- írj hozzá egy harmadik követelményt, amely összefoglalja a kettőt
-- töröld az egyiket
-= Az ISO/IEC/IEEE 29148 szerint a jó követelmény egyetlen állítást tartalmaz.
+E: Miben különbözik a szabálykészlet (ruleset) az ágvédelmi szabálytól?
++ több szabálykészlet is vonatkozhat ugyanarra az ágra, és ilyenkor a legszigorúbb szabály érvényes
+- a szabálykészlet csak fizetős csomagban érhető el nyilvános tárolóhoz
+- a szabálykészletet nem lehet kikapcsolni, csak törölni
+- a szabálykészlet csak címkékre vonatkozhat
+= A szabálykészlet törlés nélkül kikapcsolható, és bárki láthatja, akinek olvasási joga van.
 
-@ sec-spec-agenssel
-E: Mi a legsúlyosabb hiba egy ágenssel készült specifikációban?
-+ a forrás nélküli, kitalált üzleti szabály
-- a túl rövid célleírás
-- a táblázatok hiánya
-- az angol szakszavak használata
-= Minden szám, határidő, jogosultsági szabály és kivétel, amely nem az érintettektől jön, nyitott kérdés lesz felelőssel, vagy forrást kap.
+E: Mi történik squash összefésüléskor?
++ az ág összes commitja egyetlen commitba sűrűsödik, és az egyes lépések szerzője és ideje elvész
+- az ág commitjai változatlanul megmaradnak, és egy összefésülő commit köti őket a fő ághoz
+- a commitok egyenként újrajátszódnak összefésülő commit nélkül
+- az ág törlődik, a változások nem kerülnek át
+= Ha a kis lépések az átnézésnél és a hibakeresésnél hasznosak, az összefésülő commit a jobb választás.
 
-E: Miért kell a specifikációt friss kontextusú átnézővel ellenőriztetni?
-+ mert a vázlatot író munkamenet kontextusában ott vannak a saját korábbi feltevései
-- mert a friss átnéző mindig okosabb modellt használ
-- mert az átnéző tud kódot írni
-- mert így olcsóbb
-= A független átnéző nem azért jobb, mert okosabb, hanem mert nem látta a szerző gondolatmenetét.
+I+: A CODEOWNERS fájlban megnevezett felelősöket a GitHub automatikusan felkéri átnézésre, ha egy pull request az általuk gondozott útvonalat módosítja.
+= A védett ág ezen felül meg is követelheti a jóváhagyásukat.
 
-E: Melyik egy jó interjúkérdés?
-+ Ha felszabadul egy hely, a lista első tagja (a) automatikusan bekerül, (b) értesítést kap és egy napig elfogadhatja, (c) a tanulmányi osztály dönt?
-- Fontos-e a biztonság a várólista kezelésénél?
-- Legyen-e jó a felhasználói élmény, amikor felszabadul egy hely?
-- Kövessük-e a bevált gyakorlatokat a várólista kezelésében?
-= A jó kérdés választás elé állít, és a válasznak következménye van a tervre.
+@ sec-git-4
+E: Miért különösen fontos ágenssel a kis, atomi commit?
++ mert az ágens egy kérésre is nagy változást készít, a kis commit pedig átnézhető és visszavonható
+- mert a git nem tud több száz fájlt érintő commitot tárolni
+- mert a kis commit gyorsabban lefut a CI-ban, így olcsóbb
+- mert az ágens technikai okból csak kis commitot tud készíteni
+= A commit szerzője (J3) a változást érti és meg tudja indokolni; ez kis lépésekben lehetséges.
 
-I+: Az átnézés promptjában a „stílust hagyd ki” kitétel azért fontos, mert a hibakeresésre kért bíráló mindig talál valamit.
-= Ha minden stílusmegjegyzést elfogadunk, fölösleges absztrakciók és soha be nem következő esetek tesztjei születnek.
+E: Melyik commitfejléc jelöl a Conventional Commits 1.0.0 szerint nem visszafelé kompatibilis változást?
++ feat(karbantartas)!: közös karbantartás, jóváhagyás nélkül
+- feat(karbantartas): közös karbantartás, jóváhagyás nélkül
+- Közös karbantartás: témák, campusok, háttérdokumentumok
+- breaking(karbantartas): közös karbantartás
+= A törést a típus utáni ! vagy egy BREAKING CHANGE: lábléc jelzi; ez a főszám növelését jelenti.
 
-P: Párosítsd a munkamódot a tipikus helyzettel!
-~ interjú után az ágens ír :: nagy vagy kevéssé ismert funkció
-~ az ember ír, az ágens hiányt keres :: jól ismert terület
-~ jegyből tervezet :: kis, R1-es feladat
-~ prototípusból visszafejtett specifikáció :: felfedező prototípusból termék lesz
-= Bármelyik úton a specifikációt ember hagyja jóvá (J1).
+E: Miért nem elegendő a fő ág védelméhez a .claude/settings.json „Bash(git push origin main)” tiltása?
++ mert a szabály a parancs szövegére illeszkedik, egy másként írt parancsot nem állít meg, és a fejlesztő saját parancsait sem érinti
+- mert a Claude Code a tiltási szabályokat figyelmen kívül hagyja
+- mert a tiltás csak a webes felületen érvényes
+- mert a git push parancsot a Claude Code nem tudja futtatni
+= A dokumentáció szerint a szabályok nem biztonsági határok; a döntő védelem a kiszolgálón van.
 
-E: Mi Zadenoori és szerzőtársai (2025) szisztematikus áttekintésének egyik fő megállapítása?
-+ a kutatások többsége a követelmények feltárására és validálására használja a nyelvi modelleket
-- a nyelvi modellek a követelménymérnökségben használhatatlanok
-- a kutatások többsége a hibák osztályozásával foglalkozik
-- a modellek teljesen kiváltják a termékgazdát
-= Az áttekintés 74, 2023 és 2024 között publikált tanulmányra épül. A tanulság: a modell jó kérdező és vázlatíró, de nem ismeri a szervezet valós szabályait.
+E: Hová hozza létre a claude --worktree feature-auth parancs a munkakönyvtárat alapbeállítás szerint?
++ a tároló gyökerében a .claude/worktrees/feature-auth/ mappába, egy worktree-feature-auth nevű új ágon
+- a felhasználó saját mappájába, a main ágon
+- egy ideiglenes mappába, ág nélkül
+- a tároló mellé, egy feature-auth nevű meglévő ágon
+= Érdemes a .claude/worktrees/ sort a .gitignore-ba írni, hogy ezek a mappák ne jelenjenek meg követetlen fájlként.
 
-@ sec-spec-dokumentum
-E: Mi a SPEC.md utolsó, végponttól végpontig tartó ellenőrzési szakaszának szerepe?
-+ végrehajtható lépésekkel megadja, miből derül ki, hogy a funkció kész
-- felsorolja a specifikáció szerzőit és jóváhagyóit
-- tartalmazza a megvalósítás teljes forráskódját
-- rögzíti a projekt költségvetését és határidejét
-= Ha az ágens tudja, mit kell lefuttatnia, a saját munkáját is ellenőrizni tudja; ez teszi a „késznek látszik” helyébe a „kész” fogalmát.
+T: Mit kell tudni egy Claude Code által létrehozott worktree-ről?
++ friss másolat, ezért a függőségeket benne is telepíteni kell
++ a .gitignore által kizárt fájlokat (például .env) a .worktreeinclude másolhatja át
++ kilépéskor, ha munka maradt benne, a Claude Code megkérdezi, megtartsa-e
+- a fő munkakönyvtár indexét használja
+- ugyanazon az ágon dolgozik, mint a fő munkakönyvtár
+= A worktree saját HEAD-del és indexszel rendelkezik; a tárolót közösen használja.
 
-E: Mi a teendő, ha megvalósítás közben kiderül, hogy egy jóváhagyott követelmény nem tartható?
-+ a specifikációt pull requestben módosítjuk, és a jóváhagyó újra ránéz
-- az ágens csendben eltér, és a kódba írja a megoldást
-- töröljük a követelményt a tesztekkel együtt
-- új projektet indítunk
-= Ez a spec-anchored munkamód lényege: a specifikáció és a kód együtt változik.
+I+: A Claude Code GitHub Action @claude említésre egy pull requestben vagy hibajegyben is elindítható, de alapból csak írási joggal rendelkező felhasználó indíthatja.
+= Robot csak külön engedéllyel indíthatja, hogy ne alakuljon ki önmagát indító kör.
 
-E: Mi a különbség a nem cél és a nyitott kérdés között?
-+ a nem cél tudatos döntés arról, hogy most nem építjük meg; a nyitott kérdés még eldöntetlen, ezért felelőse van
-- a kettő ugyanazt jelenti, csak más szakaszban áll
-- a nyitott kérdést az ágens dönti el a megvalósításkor
-- a nem cél a következő kiadás kötelező része
-= A nem cél véd a hatókör-kiterjesztés ellen; a nyitott kérdésnél tudni kell, ki dönt, és melyik követelmény függ tőle.
+E: Egy fejlesztő a saját gépén vagy a fejlesztői konténerben futtatja az ágenst. Kinek a jogaival tölt fel az ágens a GitHubra?
++ a fejlesztőével: a git és a gh a fejlesztő hitelesítő adataival fut, a VS Code ezeket a konténerbe is továbbítja
+- egy külön, csak olvasó ágensfiókéval
+- a Claude GitHub-alkalmazáséval, a munkafolyamat jogosultsági blokkja szerint
+- senkiével: helyi munkamenetből feltölteni nem lehet
+= Az ágensnek helyben nincs saját fiókja; ezért kell a feltöltést tiltó szabállyal, szűk tokennel és a fő ág védelmével korlátozni.
 
-P: Párosítsd a kockázati osztályt a specifikáció mélységével!
-~ R0 – felfedező :: rövid célleírás a jegyben, külön ágon
-~ R1 – standard :: rövid SPEC.md néhány követelménnyel
-~ R2 – kritikus :: teljes SPEC.md, a tervezési döntések rögzítése, biztonsági átnézés
-= A specifikáció mélysége a kockázattal arányos: annyi kell, amennyit a kockázat indokol.
+T: Mi igaz a „ki commitol?” kérdésre ágenses munkában?
++ a commitért akkor is a fejlesztő felel (J3), ha a parancsot az ágens adta ki
++ a munkamódot feladatonként, a kockázati osztály szerint érdemes választani
++ a beolvasztásról minden munkamódban ember dönt (J4)
+- ha az ágens commitol, a társszerzői lábléc miatt a felelősség az ágensé
+- ha az ágens pull requestet nyit, az ágvédelem fölösleges
+= A commit elkészítése és a commitért vállalt felelősség két külön kérdés; a fő ág védelme minden módban a valódi határ.
 
-E: Miért kerül kritikus (R2) osztályba egy rendezvény-jóváhagyási funkció?
-+ mert szerepköröket, jogosultságokat és személyes adatot érint
-- mert sok képernyőből áll
-- mert mobilon is megjelenik
-- mert a kommunikációs iroda kérte
-= Az R2-es osztályhoz teljes specifikáció adatvédelmi és biztonsági követelményekkel, a tervezési döntések írásos rögzítése és biztonsági átnézés tartozik.
+@ sec-git-5
+E: Mi az első kérdés, mielőtt egy hibás állapotot visszacsinálnánk?
++ fel van-e már töltve, vagyis láthatták-e mások
+- melyik ágens okozta
+- hány fájlt érint
+- mennyi ideje készült
+= Ami megosztott, azt új committal ellensúlyozzuk (revert); ami csak nálunk van, átrendezhetjük.
 
-E: Mi a MoSCoW-módszer „won't (this time)” kategóriájának megfelelője a SPEC.md-ben?
-+ a Nem cél szakasz
-- a Nyitott kérdések
-- a nem funkcionális követelmények
-- az elfogadási kritériumok
-= A kimondott nem-cél véd a hatókör észrevétlen bővülése ellen, amelyre az ágensek hajlamosak.
+E: Hogyan vonjunk vissza egy már feltöltött, hibás commitot?
++ git revert, mert új commitot ír, és nem írja át a megosztott előzményt
+- git reset --hard, majd git push --force
+- git commit --amend
+- git stash
+= A feltöltött előzményt nem írjuk át; a revert az előzményben is látható, átnézhető lépés.
+
+E: Melyik reset-alak semmisíthet meg végleg nem commitolt munkát?
++ git reset --hard
+- git reset --soft
+- git reset --mixed
+- egyik sem, a reset mindig visszavonható
+= A --hard a munkakönyvtárat is felülírja; amit nem commitoltunk, az elvész.
+
+T: Mi igaz a reflogra?
++ feljegyzi, hová mutatott a HEAD és az ágak csúcsa, így egy elveszettnek hitt commit megtalálható
++ csak a helyi tárolóban létezik
++ a bejegyzései alapbeállítás szerint idővel lejárnak (90, illetve az elérhetetlen commitoknál 30 nap)
+- a GitHubon is megtekinthető a tároló beállításai között
+- a nem commitolt változásokat is megőrzi
+= A reflogból egy új ággal (git branch mentes <kivonat>) tehető újra elérhetővé a commit.
+
+E: Mi az első teendő, ha titkos kulcs került egy feltöltött commitba?
++ a titok visszavonása és cseréje
+- az előzmény átírása git-filter-repo-val
+- a commit visszavonása git reverttel
+- a tároló privátra állítása
+= Az előzmény átírása után a titok még ott lehet az elágaztatott másolatokban és mások klónjaiban.

@@ -1,0 +1,292 @@
+# Felhőbe telepítés és üzemeltetés {#sec-felho}
+
+![](../abrak/gen/terkep-16.svg){width=100%}
+
+::: {.nyito title="Minden ellenőrzés zöld – és élesben mégsem menne"}
+Egy webes alkalmazás minden ellenőrzésen átment: a tesztek zöldek voltak, a telepítőcsomagok elkészültek, a kiadás menete le volt írva. Az élesítés előtti utolsó próbán mégis négy olyan hiba bukkant fel, amelyet egyetlen addigi teszt sem mutatott ki. A tárhelyszolgáltató adatbázisának címével az alkalmazás el sem indult volna, mert a cím eleje egy apróságban eltért attól, amit a program várt. A mentőprogram megtagadta a mentést, mert régebbi változat volt, mint az adatbázis-kiszolgáló, amelyről mentenie kellett. A tervezett próbakörnyezet nem azt a kódot futtatta volna, amelyet ki akartak benne próbálni. A negyedik hiba volt a legkényesebb: a webszerver alapbeállítása minden kérés teljes címét naplózta, és a címek között egy felhasználó e-mail-címe is akadt.
+
+Egyik hiba sem a program saját logikájában volt. Mind ott jelentkezett, ahol a kód találkozik a futtató környezettel, a beállításokkal és a valódi adatokkal. Mi kell ahhoz, hogy egy alkalmazás ne csak elinduljon élesben, hanem tudjuk is, hogy jól fut – és baj esetén helyre tudjuk állítani?
+:::
+
+A felhőbe telepítés ma néhány perc munka, az üzemeltetés viszont folyamatos feladat: tudni kell, hogy fut-e a rendszer, mi lassul, mi romlik el, mennyibe kerül, és hogyan állítható helyre. Ezek a kérdések nem csupán a technikáról szólnak. Hogy mekkora kiesés fér bele, ki reagál éjjel, meddig őrizzük a mentéseket, és hol tárolódnak az adatok, azt a fejlesztő nem döntheti el egyedül.
+
+Ez a fejezet egy kis csapat által üzemeltetett webes alkalmazás élesítését és megfigyelését építi fel, és kijelöli, miben segíthet egy ágens az üzemeltetésben. A futó példa a rendezvénynaptár, amelynél a termékgazda a fejlesztő javaslatától eltérő, egyszerűbb üzemeltetést választott – a fejezet azt is megmutatja, hogyan kezeli a fejlesztő az ilyen döntéseket.
+
+::: {.cel}
+A fejezet végére képes leszel
+
+- kiválasztani a megfelelő felhőmodellt (IaaS, PaaS, konténerplatform, szerver nélküli) egy webes alkalmazáshoz, megindokolni a választást, és felismerni, mi a termékgazda döntése ([-@sec-felho-1]. szakasz);
+- leírni egy alkalmazás telepítését kódként (környezetek, titkok, adatbázis, előnézeti környezet), és biztonságos telepítési sorrendet tervezni migrációval és készenléti ellenőrzéssel ([-@sec-felho-2]. szakasz);
+- strukturált naplót, metrikákat és riasztási szabályokat kialakítani úgy, hogy a riasztásokhoz emberi teendő tartozzon, és a naplóba ne kerüljön személyes adat ([-@sec-felho-3]. szakasz);
+- megnevezni, mit végezhet egy ágens az üzemeltetésben és egy incidensben, és mit nem ([-@sec-felho-4]. szakasz);
+- mentési és visszaállítási tervet készíteni, a visszaállítást kipróbálni, és figyelembe venni a költséget és az adatvédelmi követelményeket ([-@sec-felho-5]. szakasz).
+:::
+
+::: {.mittudsz}
+:::
+
+A fejezet öt lépésben halad. Először a felhőmodellek közül választunk ([-@sec-felho-1]. szakasz), majd kódként leírjuk a telepítést, és megtervezzük a sorrendjét ([-@sec-felho-2]. szakasz). A harmadik szakasz a megfigyelhetőségről szól: napló, metrikák, riasztás ([-@sec-felho-3]. szakasz). A negyedik az ágens helyét jelöli ki az üzemeltetésben ([-@sec-felho-4]. szakasz), az ötödik a mentéssel, a költséggel és a megfeleléssel zárja a fejezetet ([-@sec-felho-5]. szakasz).
+
+## Felhőmodellek {#sec-felho-1}
+
+::: {.egysegcel}
+E szakasz után képes leszel kiválasztani a megfelelő felhőmodellt egy webes alkalmazáshoz, megindokolni a választást, és felismerni, mi a termékgazda döntése.
+:::
+
+Ebben a szakaszban azt vizsgáljuk meg, milyen szinten bérelhető infrastruktúra a felhőben, és melyik szint illik egy kis csapat által üzemeltetett webes alkalmazáshoz.
+
+A felhőszolgáltatások aszerint különböznek, hogy a szolgáltató mennyit vesz át az üzemeltetésből. Az **infrastruktúra-szolgáltatás** (*Infrastructure as a Service*, IaaS) virtuális gépet ad: az operációs rendszer, a frissítések, a TLS-tanúsítvány, a mentés és a felügyelet a csapat dolga. A **platformszolgáltatás** (*Platform as a Service*, PaaS) a futtatókörnyezetet adja: a csapat konténerképet vagy forráskódot ad át, a platform építi, futtatja és újraindítja, terheléselosztót és tanúsítványt ad hozzá, és gyakran felügyelt adatbázist is kínál. A **konténerplatform** (például Kubernetes) a kettő között áll: sok szolgáltatás összehangolt futtatására való, rugalmas, de üzemeltetési tudást kíván. A **szerver nélküli** (*serverless*) futtatásnál a kód csak egy-egy kérés idejére fut, a díj a használattal arányos.
+
+A választást a rendszer felépítése és a csapat dönti el, nem a divat. Négy kérdés segít. *Van-e folyamatosan futó része?* Ha igen (például egy háttérfolyamat, amely egy sort figyel), a szerver nélküli modell nem illik hozzá. *Hány összetevő van?* Néhány összetevőhöz a konténerplatform aránytalanul nehéz. *Ki üzemelteti?* Ha nincs külön üzemeltető, a PaaS készen adja, amit egy virtuális gépen a csapatnak kell megoldania. *Mennyire kritikus?* Egy nem üzemkritikus rendszernél az egyszerűség többet ér, mint a kényelmi szolgáltatások.
+
+A platform kiválasztása nem pusztán technikai kérdés: költséget, adatkezelést és szolgáltatási szintet is eldönt. A fejlesztő javasol és megmutatja a következményeket; a döntést a 7. fejezetben megismert módon nyitott kérdésként, felelőssel a termékgazda elé teszi.
+
+::: {.fogalom title="Kötöttség"}
+Minél többet vesz át a szolgáltató, annál erősebb a kötöttség (*vendor lock-in*): a szolgáltatóhoz igazított beállítások egy másik platformon nem működnek. A kötöttség mérsékelhető, ha az alkalmazás szabványos elemekre épül – konténerkép, környezeti változók, szabványos adatbázis, a szabványos kimenetre írt napló –, és csak a telepítés leírása függ a platformtól.
+:::
+
+::: {.eset eset="A" title="Rendezvénynaptár: a javaslat és a döntés"}
+A rendezvénynaptár négy összetevőből áll: webes API, folyamatosan futó háttérfolyamat (a munkás, amely az értesítéseket küldi), statikus felület és PostgreSQL-adatbázis. A munkás miatt a szerver nélküli modell kiesett, négy összetevőhöz a konténerplatform túl nehéz, ezért a fejlesztő PaaS-t javasolt. A SPEC 004 a platformot nyitott kérdésként (K-15) a termékgazda elé tette, aki **virtuális gépet** választott, és hozzátette: a gép helye nem szempont, a rendszer nem üzemkritikus, maradjon egyszerű (K-16), a mentéseket pedig örökre meg kell őrizni (K-17). Az ADR-0008 rögzíti a döntést, a PaaS-t pedig a mérlegelt alternatívák között tartja nyilván. A váltás olcsó volt, mert az alkalmazás szabványos elemekre épül: a konténerképek változatlanok maradtak, csak a telepítés leírása cserélődött – a PaaS-változatban a `render.yaml`, a virtuális gépen a `compose.eles.yaml`.
+:::
+
+::: {.ellenorizd szakasz="sec-felho-1"}
+:::
+
+::: {.probald feladat="1"}
+Készíts specifikációt a saját alkalmazásod üzemeltetéséhez interjúval, és a platform, a szolgáltatási szint és a megőrzés kérdését vedd fel nyitott kérdésként, felelőssel.
+:::
+
+## Telepítés kódként {#sec-felho-2}
+
+::: {.egysegcel}
+E szakasz után képes leszel leírni egy alkalmazás telepítését kódként, és biztonságos telepítési sorrendet tervezni migrációval és készenléti ellenőrzéssel.
+:::
+
+Ebben a szakaszban a telepítést egy verziókezelt fájlban írjuk le, és megtervezzük, milyen sorrendben kerül élesbe egy új változat.
+
+A **12 faktoros alkalmazás** elvei szerint a beállítások a környezetben élnek, nem a kódban, és ugyanaz a kód – ugyanaz a kép – fut minden környezetben [@wiggins2011twelve]. Egy tipikus felállásban három környezet van. A *fejlesztői* környezet a fejlesztő gépén fut mintaadattal. Az *előnézeti* környezet pull requestenként automatikusan készül saját adatbázissal, mintaadattal, valódi levélküldés nélkül, és a pull request lezárásakor megszűnik. Az *éles* környezetet ember telepíti a kiadás után.
+
+**Telepítés kódként.** A telepítés leírása egy fájl a tárolóban: milyen szolgáltatások futnak, milyen képből, milyen adatbázissal, melyik régióban, milyen környezeti változókkal, és hogyan ellenőrzi a környezet, hogy egy példány egészséges. Mivel kód, ugyanúgy átnézhető, verziózható és a CI-ban ellenőrizhető, mint bármi más.
+
+**Titkok.** A leírásban egyetlen titok sincs, csak a nevük. Háromféleképpen kaphatnak értéket: a platform állítja elő őket, a platform adja (például az adatbázis kapcsolati címét), vagy ember viszi fel a platform felületén vagy a gépen, a tárolón kívül. Egy titok, amely egyszer a tárolóba került, a verziótörténetben is ott marad; ilyenkor nem elég törölni, hanem le kell cserélni (14. fejezet).
+
+**A telepítés sorrendje.** A [-@fig-telepites-folyamat]. ábra egy új változat útját mutatja. A migráció a *telepítés előtti lépés*, amely az építés után és az indítás előtt fut; ha elbukik, a telepítés leáll, és a régi változat fut tovább. Az új példány csak akkor kap forgalmat, ha az állapot-ellenőrzés sikeres. Itt két végpontot különböztetünk meg. Az *élő* (*liveness*) ellenőrzés azt mondja meg, hogy a folyamat fut; adatbázishoz nem nyúl, mert egy adatbázis-hiba miatt fölösleges lenne újraindítani a példányt. A *készenléti* (*readiness*) ellenőrzés azt, hogy a példány *kiszolgálhat*: elérhető az adatbázis, és a séma azon a migráción áll, amelyre a kód épül. Ha nem, 503-at ad, és megnevezi a várt és a tényleges sémát – a kapcsolati címet viszont nem, mert abban jelszó lehet.
+
+![Egy új változat útja élesbe, platformszolgáltatáson. Az előnézeti környezet automatikus, az éles telepítés kézi. A migráció a telepítés előtti lépés; forgalmat csak a készenléti ellenőrzésen átjutott példány kap. A migrációk bővítő jellegűek, így a kód adatbázis-visszaállítás nélkül is visszaállítható.](../abrak/gen/telepites-folyamat.svg){#fig-telepites-folyamat width=98%}
+
+::: {.pelda title="Telepítési leírás egy platformszolgáltatásra (render.yaml, részlet)"}
+A Render platform **Blueprint** leírása egy YAML-fájl a tároló gyökerében, amely a szolgáltatásokat, az adatbázist és a környezeti változókat írja le [@render2026blueprint]. A régió szolgáltatásonként megadható, és létrehozás után nem módosítható. Az `ipAllowList: []` beállítással az adatbázis csak a platform belső hálózatáról érhető el; az előnézeti környezetek a `previews.generation` beállítással kapcsolhatók be, az `expireAfterDays` pedig megszünteti a régóta nem frissített előnézetet. A titkok három forrása itt a `generateValue`, a `fromDatabase` és a `sync: false` [@render2026blueprint]. [Állapot: 2026. december]{.allapot}
+
+```yaml
+previews:
+  generation: automatic      # pull requestenként saját előnézeti környezet
+services:
+  - type: web
+    name: rendezvenynaptar-api
+    runtime: docker
+    rootDir: api
+    autoDeployTrigger: off               # élesbe ember telepít
+    region: frankfurt
+    healthCheckPath: /api/ready          # forgalmat csak naprakész sémával kap
+    preDeployCommand: alembic upgrade head
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: { name: rendezvenynaptar-db, property: connectionString }
+      - key: SECRET_KEY
+        generateValue: true              # a platform képzi, senki sem látja
+      - key: OIDC_TITOK
+        sync: false                      # ember viszi fel a platform felületén
+databases:
+  - name: rendezvenynaptar-db
+    region: frankfurt
+    postgresMajorVersion: "17"
+    ipAllowList: []                      # csak belső hálózatról
+```
+:::
+
+::: {.eset eset="B" title="Rendezvénynaptár: ugyanez egy virtuális gépen"}
+A termékgazda döntése (K-15–K-17) után a telepítés leírása egy Compose-fájl lett (`compose.eles.yaml`, az `m16-dontesek` címkénél): PostgreSQL kifelé nyitott port nélkül, API, munkás, felület, napi mentés, és egy Caddy webszerver, amely a tartománynévre automatikusan kér és megújít TLS-tanúsítványt. A titkok a gépen, egy tárolón kívüli `.env.eles` fájlban élnek; a leírásban csak a nevük szerepel, kötelező értékként (`${SECRET_KEY:?}`), így hiányzó titokkal el sem indul. A konténerek leállás után újraindulnak. Előnézeti környezet nincs – ez a döntés ára, és a SPEC 004 ki is mondja, hogy az erről szóló követelmény megszűnt. A sorrend ugyanaz, mint a platformon, csak kézi lépésekben:
+
+```bash
+# új kiadás: RN_VALTOZAT átírása a .env.eles-ben, majd
+docker compose -f compose.eles.yaml --env-file .env.eles pull
+docker compose -f compose.eles.yaml --env-file .env.eles run --rm api alembic upgrade head
+docker compose -f compose.eles.yaml --env-file .env.eles up -d
+```
+:::
+
+::: {.eset eset="C" title="Rendezvénynaptár: amit az élesítés előkészítése talált"}
+A nyitó történet hibái a rendezvénynaptár élesítésének előkészítésekor kerültek elő. Az első: a felügyelt PostgreSQL kapcsolati címe `postgresql://` előtaggal kezdődik; az SQLAlchemy ebből a `psycopg2` meghajtót keresi, a projekt viszont a `psycopg` 3-as változatát használja. A javítás egy függvény a beállítások betöltésében, hozzá teszt (REQ-306). A második: a CI-ban a futtató gép `pg_dump` programja régebbi volt az adatbázis-kiszolgálónál, és a `pg_dump` újabb kiszolgálóról nem ment; a próba ezért a kiszolgáló konténerének saját eszközét használja. A harmadik tervezési hiba volt: ha a platform a CI által épített, kiadott képet telepítené, az előnézeti környezet is ezt kapná, nem a pull request kódját. A platform dokumentációja ezt nem tárgyalja [@render2026blueprint]; a mintaprojekt ezért a tároló Dockerfile-jaiból építtet. A negyedikről – személyes adat a naplóban – a következő szakaszban lesz szó.
+:::
+
+::: {.ellenorizd szakasz="sec-felho-2"}
+:::
+
+::: {.probald feladat="2"}
+Írj készenléti végpontot, amely a séma változatát is ellenőrzi, majd írasd meg a telepítés leírását – előbb egy platformszolgáltatásra, aztán egy virtuális gépre –, titok nélkül.
+:::
+
+## Megfigyelhetőség {#sec-felho-3}
+
+::: {.egysegcel}
+E szakasz után képes leszel strukturált naplót, metrikákat és riasztási szabályokat kialakítani úgy, hogy a riasztásokhoz emberi teendő tartozzon, és a naplóba ne kerüljön személyes adat.
+:::
+
+Ebben a szakaszban azt építjük fel, amiből élesben kiderül, mi történik a rendszerben: a naplót, a metrikákat és a riasztásokat.
+
+A **megfigyelhetőség** (*observability*) az a képesség, hogy a rendszer kimenő jeleiből meg lehessen érteni, mi történik benne. Az OpenTelemetry, a nyílt forrású, szolgáltatótól független megfigyelhetőségi keretrendszer, a jelek három fő fajtáját különbözteti meg: a *naplót* (egy esemény feljegyzése), a *metrikát* (futás közben vett mérés) és a *nyomkövetést* (egy kérés útja az alkalmazáson át) [@otel2026signals]. A nyomkövetés akkor nélkülözhetetlen, ha egy kérés több szolgáltatáson halad át; ha egy folyamaton belül marad, a napló és a metrikák elegendők, és a nyomkövetés későbbre hagyható. A három jel kapcsolatát a [-@fig-megfigyeles]. ábra mutatja.
+
+![Egy webes alkalmazás megfigyelése a mintaprojekt példáján. A napló, a metrikák és az állapot-ellenőrzés az alkalmazásból jön; riasztás csak tünetre szól, és mindegyikhez emberi teendő tartozik. Az ágens átnézett naplórészletet kap, éles hozzáférést nem.](../abrak/gen/megfigyeles.svg){#fig-megfigyeles width=98%}
+
+**Napló.** A 12 faktoros alkalmazás a naplót eseményfolyamnak tekinti: az alkalmazás a szabványos kimenetre írja, a gyűjtés, a tárolás és a keresés a környezet dolga [@wiggins2011twelve]. Élesben minden sor egy JSON-objektum (időpont, szint, naplózó, üzenet és további mezők), mert ezt a naplógyűjtő mezőnként kereshetővé teszi. Minden kéréshez tartozik egy **kérésazonosító**: ha a hívó érvényeset küld (például az `X-Request-ID` fejlécben egy előtte álló proxy), azt használjuk, különben újat képzünk; a válaszban visszaadjuk, és a kérés közben írt minden naplósorba bekerül. Így egy felhasználói hibabejelentésből egyetlen kereséssel előkerül a kérés teljes története. A naplóba nem kerül személyes adat: az útvonalnak csak a *mintája* kerül bele (`/api/rendezvenyek/{rendezvenyId}`), lekérdezési paraméter és fejléc nem.
+
+::: {.hiba title="Személyes adat a naplóban"}
+A hozzáférési napló első változata a webszerver alapbeállítását használta, amely minden kérés teljes címét rögzíti, a lekérdezési paraméterekkel együtt. Egy bejelentkezési cím (`?email=…`) így e-mail-címet vitt a naplóba. A hibát egy teszt fogta meg, amely a teljes naplóban kereste, nincs-e benne e-mail-cím vagy konkrét azonosító – és egy idegen könyvtár (a tesztkliens) naplósorában meg is találta. A javítás: a webszerver saját hozzáférési naplóját kikapcsoltuk, az alkalmazás saját naplósora pedig csak az útvonal mintáját rögzíti. A tanulság általános: a naplóba nemcsak a saját kódunk ír, hanem minden könyvtár, amelyet használunk, és mindegyiknek megvan a maga alapbeállítása. A tesztnek ezért a teljes naplót kell vizsgálnia.
+:::
+
+**Metrikák.** A Google megbízhatósági mérnökeinek (*Site Reliability Engineering*, SRE) tapasztalata szerint egy felhasználókat kiszolgáló rendszer figyeléséhez négy „aranyjel” a minimum: a *latencia* (mennyi idő alatt válaszol), a *forgalom* (mennyi kérést kap), a *hibák* (hány kérés bukik) és a *telítettség* (mennyire telt meg a szűkös erőforrás) [@beyer2016sre]. A telítettséget mindig a rendszer valódi szűk keresztmetszete mutatja, és ez nem mindig a processzor: egy értesítéseket küldő rendszerben például a kimenő sor hossza és a legrégebbi várakozó elem kora. Ha a sort az adatbázisból olvassuk a mérés pillanatában, a jel akkor is igaz, ha éppen a küldő folyamat állt le.
+
+Két részlet dönti el, hogy a metrikák használhatók-e. Az egyik a **címkék száma** (*kardinalitás*): ha az útvonal címkéje a konkrét címet tartalmazná (`/api/rendezvenyek/4711`), minden elem új idősort nyitna. Ezért a címke az útvonal mintája, az állapotkód pedig csak osztály szerint (2xx, 4xx, 5xx) kerül bele. A másik a **vödrök határa**: a latencia hisztogramként tárolódik, és egy percentilis csak akkor becsülhető pontosan egy követelmény küszöbén, ha ott vödörhatár van. A latencia átlaga erre nem használható: néhány nagyon lassú kérés eltűnik benne. A metrikák végpontja nem nyilvános: csak tokennel olvasható.
+
+**Riasztás.** A riasztás akkor jó, ha egy embernek tennie kell valamit, és tudja is, mit. Az SRE-könyv két szabálya: a riasztás *tünetre* szóljon (lassú, hibás, elérhetetlen a szolgáltatás), ne egy feltételezett okra; és legyen kevés, mert a zajos riasztást előbb-utóbb figyelmen kívül hagyják [@beyer2016sre]. A Prometheus-formátumú szabályokban a `for` záradék egy időtartamot ad meg, hogy egy pillanatnyi kiugrás ne riasszon [@prometheus2026alerting]. Minden szabályhoz tartozzon egy teendő, amely az üzemeltetési kézikönyv egy szakaszára mutat; egy teszt pedig ellenőrizheti, hogy minden szabály létező metrikára épül, és a teendője megtalálható a kézikönyvben – így a szabályok és a kézikönyv nem szakadnak el egymástól.
+
+::: {.pelda title="Egy riasztási szabály a mintaprojektből (uzemeltetes/riasztasok.yml)"}
+```yaml
+- alert: RnKimenoSorAkadozik
+  expr: rn_kimeno_legregebbi_masodperc > 1800
+  for: 5m
+  labels: {sulyossag: figyelmeztetes}
+  annotations:
+    summary: "A legrégebbi függő értesítés 30 percnél régebben vár."
+    teendo: "R4 – Akadozik az értesítések küldése"
+```
+:::
+
+A küszöbök – például 5% hibaarány vagy 30 perc várakozás – technikai javaslatok. Hogy mekkora kiesés fér bele, és ki reagál munkaidőn kívül, az a szolgáltatási szint kérdése, amelyet nem a fejlesztő dönt el. A rendezvénynaptár termékgazdája úgy döntött, hogy a rendszer nem üzemkritikus (K-16): élesben nincs megfigyelő kiszolgáló és ügyelet. A metrikák és a szabályok ettől még megmaradnak – helyben egy paranccsal (`make megfigyeles`) Prometheusszal futtathatók, és készen állnak, ha a rendszer egyszer fontosabb lesz. Nem cél, hogy „mindenre” riasszunk: egy nem üzemkritikus rendszernél a fölösleges riasztás többe kerül, mint amennyit megelőz.
+
+::: {.ellenorizd szakasz="sec-felho-3"}
+:::
+
+::: {.probald feladat="3"}
+Alakíts ki JSON-naplót kérésazonosítóval, írj tesztet, amely a teljes naplóban személyes adatot keres, majd mérd a négy aranyjelet, és írj riasztási szabályokat teendővel.
+:::
+
+## Üzemeltetés ágenssel {#sec-felho-4}
+
+::: {.egysegcel}
+E szakasz után képes leszel megnevezni, mit végezhet egy ágens az üzemeltetésben és egy incidensben, és mit nem.
+:::
+
+Ebben a szakaszban kijelöljük, miben segíthet egy ágens az üzemeltetésben, és hol húzódik a határ.
+
+Az üzemeltetés munkájának nagy része olvasás és összefoglalás: naplórészletek átnézése, egy incidens idővonalának összeállítása, hasonló korábbi hibák keresése, egy jelentés megírása. Ebben az ágens gyors és alapos segítő. A határ ugyanakkor éles: az ágens nem fér hozzá éles adathoz, éles titokhoz és éles telepítési joghoz. Az éles műveleteket a telepítési folyamat vagy egy ember végzi, saját, naplózott jogosultsággal.
+
+| Az ágens az üzemeltetésben… | Szabad? |
+|---|---|
+| kiexportált, átnézett naplórészletet elemez, hipotézist javasol | igen |
+| incidensjelentés vázlatát írja egy sablonból | igen, ember átnézi |
+| ütemezetten ellenőrzi a nyilvános végpontokat | igen, csak olvasva |
+| javítást ír pull requestben, teszttel | igen, a szokásos kapukon át |
+| éles adatbázishoz, titokhoz, telepítési joghoz hozzáfér | nem |
+| éles migrációt, visszaállítást, adatjavítást futtat | nem |
+
+A határnak két oka van. Az első a felelősség, ahogy a 15. fejezetben: a telepítés és a visszaállítás döntés. A második a biztonság. Egy napló vagy egy hibaüzenet tartalmát részben kívülről érkező adat alakítja – egy felhasználó által beírt cím, egy feltöltött fájl neve –, és ami a modell bemenetébe kerül, az befolyásolhatja a viselkedését (promptinjektálás, 2. és 14. fejezet). Egy éles jogosultsággal felruházott ágens így támadási felület volna. A naplórészletet ezért ember exportálja és nézi át, mielőtt az ágens megkapja; az ágens pedig a nem interaktív módban (15. fejezet) is csak olvasási joggal fut: `cat incidens.log | claude -p "…"`.
+
+::: {.prompt title="Naplóelemzés ágenssel"}
+```text
+Itt egy kiexportált naplórészlet az API-ból (JSON soronként, 14:05–14:40 UTC).
+Átnéztem: személyes adat nincs benne. A riasztás: magas hibaarány, 14:20 óta.
+1. Csoportosítsd az ERROR és WARNING sorokat útvonalminta és hibatípus szerint, darabszámmal.
+2. Állíts össze idővonalat: mikor jelent meg az első hiba, változott-e utána a jelleg.
+3. Adj legfeljebb három hipotézist az okra, mindegyikhez azt a naplósort (kérésazonosítóval),
+   amely mellette szól, és azt az ellenőrzést, amely eldönti. Különítsd el a tényeket
+   a feltételezésektől. Ha a napló nem elég a döntéshez, mondd meg, milyen adat hiányzik.
+4. Javaslatot tehetsz, de parancsot az éles rendszeren nem futtatsz, és nem is kérsz hozzá hozzáférést.
+```
+:::
+
+**Incidens.** Incidens minden esemény, amely a felhasználók számára rontja a szolgáltatást, vagy veszélyezteti az adatokat. A kezelés sorrendje: egy ember átveszi az irányítást; előbb a hatást csökkentjük (visszaállítás, a hibás funkció kikapcsolása), csak utána keressük az okot; a végén utólagos elemzés készül. Az elemzés hibáztatás nélküli: arra keres választ, mi tette lehetővé a hibát és mi késleltette a felismerését, nem arra, hogy ki hibázott [@beyer2016sre]. A javítás ugyanazon az úton jut élesbe, mint bármely más változás: regressziós teszttel, pull requestben, a kapukon át. Ha személyes adat sérülhetett, az incidensfelelős azonnal értesíti az adatvédelmi tisztviselőt: a GDPR 33. cikke szerint az adatkezelő az incidenst indokolatlan késedelem nélkül, lehetőleg a tudomásszerzéstől számított 72 órán belül jelenti be a felügyeleti hatóságnak, kivéve, ha az valószínűleg nem jár kockázattal az érintettekre nézve [@gdpr2016].
+
+Ha ágens segített, az utólagos elemzésnek ezt is rögzítenie kell: mit kapott bemenetként, mit javasolt, és ki ellenőrizte a javaslatát. A rendezvénynaptár elemzési sablonja (`docs/templates/incidens.md`) erre külön kérdez rá; a projekt alapelvei (`docs/alapelvek.md`, 7. pont) pedig kimondják, hogy az ágens nem fér hozzá éles adathoz és éles telepítési joghoz. Az ütemezett éles ellenőrzés (`eles-ellenorzes.yml`) is e szerint készült: naponta lekéri a készenléti végpontot, a nyilvános rendezvénylistát és a felületet, titkot nem használ, és jogosultsága sincs (`permissions: {}`); ha valami nem válaszol, a futás bukik, és a GitHub értesít.
+
+::: {.ellenorizd szakasz="sec-felho-4"}
+:::
+
+::: {.probald feladat="4"}
+Szimulálj egy incidenst – állítsd le a levélküldést –, figyeld a riasztást, majd egy átnézett naplórészletből írasd meg az ágenssel az idővonalat és az utólagos elemzés vázlatát.
+:::
+
+## Mentés, költség és megfelelés {#sec-felho-5}
+
+::: {.egysegcel}
+E szakasz után képes leszel mentési és visszaállítási tervet készíteni, a visszaállítást kipróbálni, és figyelembe venni a költséget és az adatvédelmi követelményeket.
+:::
+
+Ebben a szakaszban az üzemeltetés három, könnyen elhalasztott kérdését vesszük sorra: hogyan állítható helyre az adat, mennyibe kerül a rendszer, és mit követel meg a jog.
+
+**Mentés és visszaállítás.** A visszaállítás tervezésének két mértéke van: mennyi adat veszhet el legfeljebb (*helyreállítási pont*, *Recovery Point Objective*, RPO), és mennyi ideig lehet a rendszer elérhetetlen (*helyreállítási idő*, *Recovery Time Objective*, RTO). Egy felügyelt adatbázis ebben sokat segít. A Render például a fizetős adatbázis-példányokról folyamatos mentést készít, és egy visszaállítási ablakon belül bármely időpontra visszaállít (*point-in-time recovery*); az ablak hossza az előfizetéstől függ, a mentések az adatbázis régiójában tárolódnak, az ingyenes példányhoz pedig nincs visszaállítás; a kézzel kért logikai mentéseket a platform hét napig őrzi [@render2026backups]. [Állapot: 2026. december]{.allapot} Ha a mentésre ennél tovább vagy a platformtól függetlenül van szükség, azt magunknak kell elvinnünk. Egy virtuális gépen ez a kényelem elmarad: a mentést nekünk kell ütemeznünk, és a mentési mappát a gépen kívülre is másolni kell, különben a gép elvesztésével a mentések is elvesznek.
+
+A mentés értékét a visszaállítás bizonyítja. A **visszaállítási próba** logikai mentést készít, egy ideiglenes adatbázisba visszaállítja, táblánként összeveti a sorok számát és a séma változatát, végül kiírja, mennyi ideig tartott – ez a helyreállítási idő becslése. A próba a CI-ban a tesztadatbázison minden futáskor lefuthat; élesben rendszeresen és minden nagyobb migráció előtt ember futtatja, és az eredményt feljegyzi. A GDPR 32. cikke a megfelelő biztonsági intézkedések között kifejezetten említi, hogy fizikai vagy műszaki incidens esetén az adatokhoz való hozzáférést kellő időben vissza lehessen állítani, és hogy az intézkedések hatékonyságát rendszeresen tesztelni kell [@gdpr2016]. Egy kipróbált visszaállítás ennek a követelménynek is bizonyítéka.
+
+**Költség.** A havidíj a példányok méretétől és számától, az adatbázis méretétől és a tárhelytől függ; az előnézeti környezetek is futó példányok, és ha ágens fut a folyamatban, a tokenköltség is ide tartozik. Három szokás tartja kordában. A példányméretet mért terheléshez igazítjuk, nem becsléshez. Ami ideiglenes – például egy előnézeti környezet –, az lejár. Havonta ránézünk a számlára, és összevetjük a forgalommal; egy hirtelen ugrás ugyanúgy jel, mint egy riasztás.
+
+**Megfelelés.** Ha a rendszer személyes adatot kezel, az élesítés jogi kérdés is. A gép vagy a platform régiójának megválasztása az adatok tárolási helyét dönti el. A megőrzési idő pedig egy adatvédelmi elvvel ütközhet: a GDPR 5. cikke szerint a személyes adatot csak a cél eléréséhez szükséges ideig szabad azonosításra alkalmas formában tárolni (*korlátozott tárolhatóság*) [@gdpr2016]. Egy sokáig megőrzött mentésben az adatbázisból már törölt személyes adat is megmarad. Ezek nem a fejlesztő döntései, de a fejlesztőnek fel kell ismernie és meg kell neveznie őket.
+
+::: {.eset eset="D" title="Rendezvénynaptár: az örök mentés és az új nyitott kérdés"}
+A virtuális gépen egy Compose-szolgáltatás naponta logikai mentést készít dátummal ellátott fájlba, és a K-17 döntése szerint egyet sem töröl (REQ-309). A visszaállítási próba (`api/scripts/visszaallitas_proba.py`, `make visszaallitas-proba`) a CI-ban minden futáskor lefut; élesben havonta és minden nagyobb migráció előtt ember futtatja, és az eredményt az üzemeltetési kézikönyv (`docs/uzemeltetes.md`) próbanaplójába jegyzi. Az örök megőrzés viszont ütközhet a korlátozott tárolhatóság elvével, hiszen a rendezvénynaptár a felelősök nevét és e-mail-címét is tárolja. A fejlesztő ezt nem dönti el, de nem is hallgatja el: a SPEC 004 új nyitott kérdésként (K-18) a termékgazda és az adatvédelmi tisztviselő elé teszi. A műszaki munka nem áll meg – ha a döntés megőrzési időt ír elő, a mentési szolgáltatás egy sorral kiegészíthető.
+:::
+
+::: {.ellenorizd szakasz="sec-felho-5"}
+:::
+
+::: {.probald feladat="5"}
+Futtasd le a visszaállítási próbát, jegyezd fel az eredményét, és nevezd meg, milyen költségi és adatvédelmi kérdés vár döntésre a saját rendszeredben.
+:::
+
+::: {.osszefoglalo}
+**A módszer lépésekben.**
+
+1. **Modell a felépítéshez.** A felhőmodellt az összetevők, a csapat és a kritikusság dönti el; a kötöttség szabványos elemekkel mérsékelhető. A platform a termékgazda döntése: a fejlesztő javasol és következményt mutat.
+2. **Telepítés kódként.** Egy verziókezelt leírás: szolgáltatások, adatbázis, régió, környezeti változók. Titok nincs benne, csak a neve.
+3. **Biztonságos sorrend.** Migráció a telepítés előtt; forgalom csak a készenléti ellenőrzés után; bővítő migrációk, hogy a kód visszaállítható legyen. Előnézet automatikusan, élesítés kézzel.
+4. **Megfigyelés a négy aranyjel szerint.** JSON-napló kérésazonosítóval, személyes adat nélkül, teszttel ellenőrizve; metrikák útvonalminta szerint; a telítettséget a valódi szűk keresztmetszet mutatja.
+5. **Riasztás tünetre, teendővel.** Kevés szabály, időtartammal; mindegyikhez kézikönyvi teendő, teszttel összekötve. A küszöb szolgáltatási döntés.
+6. **Az ágens olvas és javasol.** Átnézett naplórészlet, incidensvázlat, csak olvasó ellenőrzés; éles hozzáférés nincs.
+7. **Kipróbált visszaállítás.** A mentés értékét a visszaállítási próba bizonyítja; költség és adatkezelés havi és jogi felülvizsgálattal.
+8. **A döntés a termékgazdáé.** Platform, szolgáltatási szint, megőrzés: a fejlesztő javasol és következményt mutat, a döntést nyitott kérdésként továbbítja.
+:::
+
+::: {.ismetles szakaszok="sec-cicd-3 sec-cicd-5 sec-backend-adat sec-minoseg-4"}
+:::
+
+::: {.onell}
+1. Miért nem illik egy folyamatosan futó háttérfolyamatot tartalmazó rendszerhez a szerver nélküli futtatás, és mi teszi olcsóvá a platformváltást?
+2. Mi a különbség az élő és a készenléti ellenőrzés között, és miért nem nyúl az előbbi az adatbázishoz?
+3. Miért a telepítés előtti lépésben fut a migráció, és mi történik, ha elbukik?
+4. Miért az útvonal mintája kerül a metrika címkéjébe és a naplóba, nem a konkrét cím?
+5. Mi jelezheti a telítettséget, ha nem a processzor a szűk keresztmetszet?
+6. Mi teszi jóvá a riasztást, és hogyan érhető el, hogy minden szabályhoz teendő tartozzon?
+7. Miért nem kap az ágens éles hozzáférést, ha a naplóelemzésben jól segít?
+8. Mit bizonyít a visszaállítási próba, amit a mentés megléte nem?
+9. Milyen adatvédelmi kérdést vet fel a mentések örök megőrzése, és ki dönt róla?
+
+::: {.megoldas}
+1. Mert a szerver nélküli modell rövid, kérésenkénti futásra való, a háttérfolyamat pedig folyamatosan fut. A váltást az teszi olcsóvá, ha az alkalmazás szabványos elemekre épül: csak a telepítés leírása cserélődik, a konténerképek nem.
+2. Az élő ellenőrzés azt mutatja, hogy a folyamat fut, a készenléti azt, hogy kiszolgálhat (elérhető adatbázis, naprakész séma). Ha az élő ellenőrzés az adatbázistól függne, egy adatbázis-hiba fölösleges újraindításokat okozna.
+3. Mert egyszer, ellenőrzötten kell lefutnia, mielőtt az új kód forgalmat kap; ha elbukik, a telepítés leáll, és a régi változat fut tovább.
+4. Mert a konkrét címek miatt az idősorok száma korlátlanul nőne, és a címben személyes adat vagy azonosító lehet.
+5. A valódi szűk keresztmetszet – például a kimenő értesítések sorának hossza és a legrégebbi várakozó elem kora: ha a küldés akad, a sor nő, a processzor közben szinte tétlen.
+6. Tünetre szól, időtartammal szűri a pillanatnyi kiugrást, és emberi teendő tartozik hozzá. Egy teszt ellenőrizheti, hogy minden szabály létező metrikára épül, és a teendője szerepel az üzemeltetési kézikönyvben.
+7. Mert a telepítés és a visszaállítás döntés, amelyért embernek kell felelnie, és mert a napló tartalmát részben kívülről érkező adat alakítja, így egy éles joggal felruházott ágens támadási felület volna.
+8. Azt, hogy a mentésből ténylegesen visszaállítható a teljes adat ugyanazzal a sémával, és mennyi ideig tart – ez a helyreállítási idő becslése.
+9. A korlátozott tárolhatóság elvét (GDPR 5. cikk): az adatbázisból törölt személyes adat a mentésekben megmarad. A termékgazda és az adatvédelmi tisztviselő dönt; a mintaprojektben ez a K-18.
+:::
+:::
+
+::: {.forras}
+A felhőalkalmazások beállításaihoz és naplózásához a 12 faktoros alkalmazás elvei [@wiggins2011twelve], a megfigyeléshez, a riasztáshoz és az incidensek utólagos elemzéséhez a Google SRE-könyve [@beyer2016sre], a jelek fajtáihoz az OpenTelemetry dokumentációja [@otel2026signals], a riasztási szabályokhoz a Prometheus dokumentációja [@prometheus2026alerting]. A platformszolgáltatás telepítési leírása és mentése a Render dokumentációja szerint [@render2026blueprint; @render2026backups]; a jogi követelmények a GDPR 5., 32. és 33. cikke szerint [@gdpr2016].
+:::
+
+::: {.labor}
+A [16. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/16-felho.html) specifikációt írunk az üzemeltetéshez, készenléti végpontot és telepítési leírást készítünk – előbb platformszolgáltatásra, aztán a termékgazda döntése szerint egy virtuális gépre –, majd strukturált naplót, metrikákat és riasztási szabályokat építünk. Az ágens segítségével végigkezelünk egy szimulált incidenst (leálló levelezőszervert), végül kipróbáljuk a visszaállítást.
+:::

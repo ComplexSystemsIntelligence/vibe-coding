@@ -1,6 +1,6 @@
 # Parancs- és fájlpuska {#sec-parancspuska}
 
-Ez a függelék gyors referencia: a Claude Code / parancsai témakörönként, a Claude Code fájljainak helye („mi hol él”), a mintaprojekt `make` parancsai és a leggyakoribb git-parancsok. A fogalmakat a kézikönyv 3. fejezete (Claude Code, beállítások, fejlesztői konténer, az ágens építőelemei) és 5. fejezete (git) vezeti be.
+Ez a függelék gyors referencia: a Claude Code / parancsai témakörönként, a Claude Code fájljainak helye („mi hol él”), a mintaprojekt `make` parancsai és a leggyakoribb git-parancsok. A fogalmakat a kézikönyv 3. fejezete (Claude Code, engedélyezési módok, beállítások, fejlesztői konténer), 4. fejezete (munkaciklus, CLAUDE.md, skill, alágens, hook, MCP) és 6. fejezete (git) vezeti be.
 
 ## A / parancsok {#sec-parancspuska-perjel}
 
@@ -98,7 +98,7 @@ A leggyakrabban használtak: `/clear`, `/compact`, `/context`, `/model`, `/plan`
 | `/run` | *skill:* az alkalmazás indítása és vezérlése a változtatás kipróbálásához |
 | `/run-skill-generator` | *skill:* megtanítja a projektre a `/run` és a `/verify` lépéseit |
 | `/debug [leírás]` | *skill:* hibakeresési napló bekapcsolása és elemzése |
-| `/doctor` | *skill:* a telepítés, a beállítások és a CLAUDE.md ellenőrzése, javítási javaslattal (más néven: `/checkup`) |
+| `/doctor [prompt-audit [útvonal]]` | *skill:* a telepítés, a beállítások és a CLAUDE.md ellenőrzése, javítási javaslattal; a `prompt-audit` változat a CLAUDE.md-fájlokat, skilleket és más utasításokat nézi át elavult vagy ellentmondó sorokért (más néven: `/checkup`) |
 | `/ship [szint] [PR]` | *skill:* commit és feltöltés, pull request nyitása és felügyelete |
 | `/steward [PR]` | *skill:* egy nyitott pull request figyelése, javítás az átnézési megjegyzésekre és a bukó ellenőrzésekre |
 | `/autofix-pr [prompt]` | felhős munkamenet figyeli a pull requestet, és javít, ha az ellenőrzés elbukik |
@@ -166,13 +166,36 @@ A leggyakrabban használtak: `/clear`, `/compact`, `/context`, `/model`, `/plan`
 
 | Billentyű | Mit csinál? |
 |:--|:--|
-| Shift+Tab | engedélyezési mód váltása (kézi → szerkesztések elfogadása → plan) [@anthropic2026permissions] |
+| Shift+Tab | engedélyezési mód váltása: kézi → szerkesztések elfogadása → plan, majd ahol elérhető, az ellenőrzés nélküli és az automatikus mód [@anthropic2026permissions] |
+| Ctrl+G | a prompt – plan módban a javasolt terv – megnyitása a saját szövegszerkesztőben [@anthropic2026permissions] |
+| Ctrl+O | átiratnézet: a részletes eszközhívások, köztük az MCP-hívások [@anthropicCinteractive] |
+| Esc kétszer (üres sorban), `/rewind` | a visszatekerés menüje: a kód és/vagy a beszélgetés visszaállítása egy korábbi kéréshez [@anthropic2026checkpointing] |
+| Ctrl+] | a munkamenet legutóbbi artifactjának újranyitása a böngészőben [@anthropicCartifacts] |
+| `!` az üzenet elején | a parancs közvetlenül fut, a kimenete a beszélgetésbe kerül [@anthropicCinteractive] |
 | Esc | a futó válasz megszakítása [@anthropic03terminalguide] |
 | Ctrl+D kétszer (üres sorban), `/exit` | kilépés a Claude Code-ból [@anthropic03terminalguide] |
 | Ctrl+C | a terminálban futó program (például fejlesztői kiszolgáló) leállítása |
 | Alt+K (macOS: Option+K) | VS Code: hivatkozás a kijelölt sortartományra [@anthropic2026vscode] |
 
 : Gyakori billentyűk {#tbl-pp-billentyuk}
+
+## Parancssori indítás {#sec-parancspuska-cli}
+
+Ezek a parancsok a terminálban, a munkameneten kívül futnak [@anthropicCcli]. [Állapot: 2026. december]{.allapot}
+
+| Parancs | Mit csinál? |
+|:--|:--|
+| `claude` | interaktív munkamenet az aktuális mappában |
+| `claude -c` (`--continue`) | a mappa legutóbbi munkamenetének folytatása |
+| `claude -r <név>` (`--resume`) | elnevezett vagy választott munkamenet folytatása |
+| `claude --permission-mode <mód>` | indulás a megadott engedélyezési módban (`default`, `acceptEdits`, `plan`, `auto`, `dontAsk`, `bypassPermissions`) |
+| `claude --tools "Read,Grep,Glob"` | a beépített eszközök szűkítése: így csak olvasó munkamenet indul, parancsfuttatás és szerkesztés nélkül (az MCP-eszközöket nem érinti) |
+| `claude -p "kérés"` | nem interaktív futás: egy kérés, kiírja az eredményt, és kilép; bemenet a szabványos bemenetről is jöhet |
+| `claude mcp add [--scope local\|project\|user] [--transport http] <név> <cím vagy -- parancs>` | MCP-szerver bekötése a megadott hatókörben |
+| `claude mcp list` | a bekötött szerverek és állapotuk |
+| `claude mcp reset-project-choices` | a projekt-MCP-szerverekre adott jóváhagyások törlése |
+
+: Parancssori indítás [@anthropicCcli; @anthropicCtoolsref; @anthropic2026mcp] {#tbl-pp-cli}
 
 ## Mi hol él? A fájlok helye {#sec-parancspuska-fajlok}
 
@@ -231,7 +254,7 @@ A parancsokat a tároló gyökerében futtasd; a fejlesztői konténerben mindeg
 
 ## Git-alapparancsok {#sec-parancspuska-git}
 
-A fogalmakat (commit, ág, címke, távtároló, pull request) az 5. fejezet vezeti be.
+A fogalmakat (commit, ág, címke, távtároló, pull request) a 6. fejezet vezeti be.
 
 | Parancs | Mit csinál? |
 |:--|:--|
@@ -241,7 +264,7 @@ A fogalmakat (commit, ág, címke, távtároló, pull request) az 5. fejezet vez
 | `git add <fájl>` | a változtatás kijelölése a következő commitra |
 | `git commit -m "üzenet"` | pillanatkép a kijelölt változtatásokról |
 | `git log --oneline` | a commitok listája röviden |
-| `git switch -c <ág> [kiindulás]` | új ág létrehozása és átváltás rá (például `git switch -c sajat-08 m08-start`) |
+| `git switch -c <ág> [kiindulás]` | új ág létrehozása és átváltás rá (például `git switch -c sajat-09 m09-start`) |
 | `git switch <ág>` | átváltás egy meglévő ágra |
 | `git pull` | a távtároló változásainak letöltése és beolvasztása |
 | `git push -u origin <ág>` | az ág feltöltése a távtárolóba |

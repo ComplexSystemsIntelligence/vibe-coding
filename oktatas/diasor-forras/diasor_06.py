@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""A 6. modul diasora: Követelmény és specifikáció – amit az ágensnek tudnia kell.
-Használat:  python3 diasor_06.py  →  ../diasorok/06-specifikacio.pptx
-Szerkezet: címdia → nyitó eset → napirend → egységenként cél, tartalom, ellenőrző kérdés,
-„Most gyakorolj” → módszer → ismétlés → összegző feladat → források.
-"""
+"""A 6. modul diasora: Verziókezelés és együttműködés gittel (óravázlat-szerkezet: egységenként cél, tartalom, ellenőrzés, gyakorlás)."""
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -12,257 +8,159 @@ from pe_v9 import *
 KEP = Path(__file__).parent / "kepek"
 KI = Path(__file__).parents[1] / "diasorok"; KI.mkdir(exist_ok=True)
 WEB = "https://complexsystemsintelligence.github.io/vibe-coding"
-LAB = f"{WEB}/gyakorlat/laborok/06-specifikacio.html"
-d = Diasor(Path(__file__).parent / "sablon.pptx", "A vibe codingtól az ágensalapú szoftverfejlesztésig · 6. modul")
+LAB = f"{WEB}/gyakorlat/laborok/06-git.html"
+d = Diasor(Path(__file__).parent / "sablon.pptx", "A vibe codingtól az ágensalapú fejlesztésig · 6. modul")
 
 
-def ellenorzo(rovat, kerdes, opciok, helyes, magyarazat, tevkep):
-    s = d.tartalom(rovat, "Ellenőrizd magad", f"""Tedd fel a kérdést, adj fél percet, majd kérj kézfeltartást betűnként.
-Helyes válasz: {helyes}. {magyarazat}
-Tipikus tévképzet: {tevkep}""", lead=kerdes)
-    d.kartyak(s, [(b, [t]) for b, t in opciok], y=2.05, h=2.9, szin=[TURKIZ] * len(opciok), meret=14, cimmeret=20)
-    d.kulcs(s, "Válaszolj, mielőtt továbblapozunk – a felidézés többet ér az újraolvasásnál.", y=5.35)
+def celdia(szam, cim, kerdes, eredmeny, jegyzet):
+    d.szakasz(szam, cim, kerdes, [eredmeny], jegyzet)
 
 
-def gyakorolj(n, cim, lead, lepesek, jegyzet):
-    s = d.tartalom("Most gyakorolj", f"{n}. feladat: {cim}", jegyzet, lead=lead)
-    d.kartyak(s, lepesek, y=2.05, h=2.85, meret=13.5, cimmeret=14.5)
-    d.kulcs(s, f"{LAB}#sec-labor-06-{n}", y=5.3)
+def ellenorzo(rovat, kerdes, valaszok, helyes, magyarazat, tevkep):
+    betuk = "ABCD"
+    s = d.tartalom(rovat, "Ellenőrizd magad", f"Kérdezd meg a csoportot, adj fél percet, majd szavaztass. Helyes válasz: {betuk[helyes]}. {magyarazat} Tipikus tévképzet: {tevkep}", lead=kerdes)
+    for i, v in enumerate(valaszok):
+        y = 2.25 + i * 0.78
+        d.doboz(s, 0.95, y, 11.45, 0.64, SZURKE)
+        t = d.tb(s, 1.1, y, 0.5, 0.64, betuk[i], anchor=MSO_ANCHOR.MIDDLE, meret=16, szin=KEK, betu=RALEWAY)
+        t.text_frame.paragraphs[0].runs[0].font.bold = True
+        d.tb(s, 1.65, y, 10.6, 0.64, v, anchor=MSO_ANCHOR.MIDDLE, meret=14)
+    d.kulcs(s, f"Több kérdés: {WEB}/oktatas/tesztek/06.html", y=5.55)
 
 
-# 1 Címdia --------------------------------------------------------------------
-d.cimdia("Követelmény és specifikáció\namit az ágensnek tudnia kell",
-         "A vibe codingtól az ágensalapú szoftverfejlesztésig – 6. modul\nifj. Abonyi János · dr. Abonyi János · Pannon Egyetem",
-         f"""Nyitó dia. A modul központi kérdése: hogyan kerüljük el, hogy az ágens találja ki helyettünk, mit kell építeni. A végére a mintaprojekt első jóváhagyott specifikációja is elkészül.
-Kézikönyv: {WEB}/kezikonyv/fejezetek/06-specifikacio.html
-Gyakorlat: {LAB}""")
+def gyakorolj(n, cim, mit, jegyzet):
+    s = d.tartalom("Most gyakorolj", f"{n}. feladat: {cim}", jegyzet, lead=f"{LAB}#sec-labor-06-{n}")
+    d.oldalkartya(s, "Alapfeladat", mit, x=0.95, y=2.0, w=11.45, h=3.2, meret=15)
+    d.kulcs(s, "Ellenőrzés a feladat végén: „Ezt kell látnod”. Aki kész, a bővítő feladattal folytatja.", y=5.45)
 
-# 2 Nyitó eset ----------------------------------------------------------------
-s = d.tartalom("Nyitó eset", "Húsz perc alatt kész – és mégsem az", """Mesélj: egy titkárság munkatársa ennyit kér az ágenstől: „Készíts egy rendezvénynaptárt az egyetemnek.” Húsz perc múlva működő, szép alkalmazás fut. Másnap a kommunikációs iroda három kérdést tesz fel (a három kártya).
-Kérdezd meg a teremtől: ki döntött ezekről? A válasz: az ágens – a leggyakoribb minta szerint. Senki nem kérdezett rá.
-Átvezetés: a mai alkalom arról szól, hogyan tesszük láthatóvá ezeket a döntéseket, mielőtt a kódban rejtve rögzülnének.""",
-               lead="„Készíts egy rendezvénynaptárt az egyetemnek.” – a kérés egy mondat, a ki nem mondott döntés tucatnyi.")
-d.kartyak(s, [("Ki hagyja jóvá?", ["„Ki hagyja jóvá, mielőtt kikerül a honlapra?”", "", "Az ágens döntése: **bárki közzétehet.**"]),
-              ("Hol a médiaigény?", ["„Hol jelzi a szervező, hogy fotóst kér?”", "", "Az ágens döntése: **sehol.**"]),
-              ("Ki láthatja?", ["„Ki láthatja a belső eseményeket?”", "", "Az ágens döntése: **mindenki.**"])],
-          y=1.95, h=3.3, szin=[NARANCS, NARANCS, NARANCS])
-d.kulcs(s, "Ami a kérésből hiányzik, azt a modell a legvalószínűbb mintával pótolja – magabiztosan, de nem a mi szándékunk szerint.", y=5.45)
 
-# 3 Napirend ------------------------------------------------------------------
-s = d.tartalom("Napirend", "Öt egység, egy jóváhagyott specifikáció", """Minden egység ugyanúgy halad: cél, rövid magyarázat, ellenőrző kérdés, majd a gyakorlati útmutató azonos sorszámú feladata.
-A jobb oldali kártya a tanulási eredményeket mutatja; ezekre épül a fejezetteszt is.""")
-for i, (a, b) in enumerate([("1", "Miért a specifikáció?"), ("2", "A szándéktól a tesztig"), ("3", "Ellenőrizhető követelmény: EARS"),
-                            ("4", "Interjú és független átnézés"), ("5", "A SPEC.md: felépítés, mélység, élet"), ("Zárás", "Módszer, ismétlés, összegző feladat")]):
-    y = 1.5 + i * 0.66
-    d.doboz(s, 0.87, y, 6.37, 0.52, SZURKE)
-    t = d.tb(s, 1.02, y, 1.2, 0.52, a, anchor=MSO_ANCHOR.MIDDLE, meret=13, szin=KEK, betu=RALEWAY); t.text_frame.paragraphs[0].runs[0].font.bold = True
-    d.tb(s, 2.2, y, 4.9, 0.52, b, anchor=MSO_ANCHOR.MIDDLE, meret=14)
-d.oldalkartya(s, "A végére képes leszel…", [
-    "megindokolni, miért a specifikáció az irányítóeszköz",
-    "céltól tesztig levezetni a láncot",
-    "EARS-mintás, mérhető követelményt írni",
-    "interjút vezettetni és függetlenül átnézetni",
-    "kockázattal arányos, élő SPEC.md-t kezelni"], x=7.8, y=1.5, w=4.6, h=4.6, meret=13.5)
+# --- nyitás -------------------------------------------------------------------
+d.cimdia("Verziókezelés és együttműködés gittel", "A vibe codingtól az ágensalapú szoftverfejlesztésig – 6. modul\nifj. Abonyi János · dr. Abonyi János · Pannon Egyetem",
+         f"Kézikönyv: {WEB}/kezikonyv/fejezetek/06-git.html\nGyakorlat: {LAB}\nKiindulás: m06-start · Mintamegoldás: m06-kesz (docs/agkezeles.md, .github/pull_request_template.md, .github/ISSUE_TEMPLATE/hiba.yml).\nA 3. feladattól saját GitHub-tároló kell, rendszergazdai joggal; ezt előre jelezd.")
 
-# Egység 1 --------------------------------------------------------------------
-d.szakasz("1", "Miért a specifikáció?", "Mi változik a követelmények szerepében, amikor a kódot ágens írja?",
-          ["Megmagyarázza, miért az ágenses fejlesztés elsődleges irányítóeszköze a specifikáció", "Elhelyezi a munkáját a specifikációvezérelt fejlesztés szintjei között"],
-          "Céldia. Kérdés a teremnek: hányan kezdtek már úgy egy feladatot az ágenssel, hogy egyetlen mondatot írtak be? Mi lett az eredmény, és mit kellett utólag kibontani?")
+s = d.tartalom("Nyitó eset", "A pénteki gyors javítás", """Meséld el szakszavak nélkül: egy kutatócsoport közös mappájában egy doktorandusz pénteken egy MI-asszisztenssel „gyorsan” kijavít egy hibát, az asszisztens húsz fájlt alakít át. Hétfőn megváltoznak az eredmények, és senki sem tudja, mi módosult, miért, és melyik változtatás okozza. A csütörtöki állapotot sem lehet visszahozni. Kérdezd meg: mi hiányzott? Várható válaszok: mentés, napló a változásokról, átnézés – ez a verziókezelés három ígérete.""",
+               lead="A hiba egy délután alatt keletkezett; a bizonytalanság hetekig tart.")
+d.nagyszamok(s, [("20", "fájl egyetlen javításban", "átnézés nélkül"), ("0", "mentés a jó állapotról", "nincs mihez visszatérni"), ("?", "mi változott és miért", "nincs, aki megmondja")], y=2.3, h=2.7)
+d.kulcs(s, "A git biztonsági háló – ha a lépések kicsik, és a közös változatot a kiszolgáló védi.", y=5.3)
 
-s = d.tartalom("1 · Miért a specifikáció?", "Az ágens kitölti a hézagokat", """A nyelvi modell a kontextusból és a tanult mintákból dolgozik (2. fejezet). Ami nincs a kontextusban, azt a legvalószínűbb folytatással pótolja.
-A vibe coding (Karpathy, 2025) felfedezésre jó, de a hiányzó döntésekkel nem tud mit kezdeni.
-A Claude Code dokumentációja: ha nem tudjuk pontosan, mit akarunk, az ágens kérdezzen ki minket, amíg meg tudja írni a SPEC.md-t; az építés új munkamenetben induljon; ugyanez a fájl lesz az átnézés mércéje.
-Tipikus tévképzet: „ha nem tudja, majd megkérdezi”. Nem kérdez, ha nem kérjük.""",
-               lead="A kódírás olcsó lett; a szándék pontos megfogalmazása és az eredmény ellenőrzése nem.")
-d.folyam(s, [("Rövid kérés", "Egy mondat, tucatnyi kimondatlan döntés."),
-             ("Hiányzó döntés", "Szerepkörök, jóváhagyás, láthatóság, ütközés."),
-             ("Legvalószínűbb minta", "A modell a tanult mintákból választ – nem kérdez, ha nem kérjük."),
-             ("Rejtett döntés a kódban", "Magabiztos, következetes, de nem a miénk.")],
-         szinek=[KEK, KEK, NARANCS, PIROS], h_test=1.9)
-d.kulcs(s, "Specifikáció: az ember és az ágens közös szerződése – mit kell elkészíteni, mit nem, és miből látszik, hogy kész.", y=5.2)
+s = d.tartalom("Napirend", "Öt egység: cél, tartalom, ellenőrzés, gyakorlás", "Mutasd meg az utat: minden egység egy tanulási eredményhez tartozik, a végén ellenőrző kérdés, majd a gyakorlati útmutató azonos sorszámú feladata. Kösd az 5. modulhoz: itt kap technikai alapot a J3 (commit) és a J4 (átnézés és beolvasztás).")
+for i, (a, b) in enumerate([("01", "A git adatmodellje"), ("02", "Ágak, összefésülés, ütközések"), ("03", "Együttműködés GitHubon"), ("04", "Git ágenssel"), ("05", "Visszaállás hibás állapotból")]):
+    y = 1.5 + i * 0.78
+    d.doboz(s, 0.87, y, 7.2, 0.6, SZURKE)
+    t = d.tb(s, 1.02, y, 1.2, 0.6, a, anchor=MSO_ANCHOR.MIDDLE, meret=13, szin=KEK, betu=RALEWAY); t.text_frame.paragraphs[0].runs[0].font.bold = True
+    d.tb(s, 2.2, y, 5.8, 0.6, b, anchor=MSO_ANCHOR.MIDDLE, meret=14)
+d.oldalkartya(s, "Ritmus egységenként", ["olvasd: rövid magyarázat", "ellenőrizd: egy kérdés", "gyakorold: n. feladat", "a végén: összegző feladat, napló"], x=8.4, y=1.5, w=4.0, h=3.8, meret=14)
 
-s = d.tartalom("1 · Miért a specifikáció?", "Spec-first, spec-anchored, spec-as-source", """Böckeler (Thoughtworks, 2025) három szintet különböztet meg: a spec-first a feladat előtt irányít, utána elavulhat; a spec-anchored megmarad és együtt változik a funkcióval; a spec-as-source esetén az ember csak a specifikációt szerkeszti.
-A könyv a spec-anchored szintet ajánlja. Mutasd meg a három dokumentum szerepét is: CLAUDE.md (mindig érvényes parancsok, buktatók), alapelvek (nem alku tárgya), SPEC.md (egy funkció). A szétválogató kérdés: mindig érvényes, vagy csak erre a feladatra?
-A tapasztalat (Radar, 2025. nov.): túl hosszú specifikációk, figyelmen kívül hagyott részek – ezért kockázattal arányos mélység és ellenőrzött betartás.""",
-               lead="A specifikáció akkor ér valamit, ha a kóddal együtt él – és tesztek kötik össze a kettőt.")
-d.kep(s, str(KEP / "sdd-spektrum.png"), y=1.9, h=2.55)
-d.kartyak(s, [("CLAUDE.md", ["mindig betöltődik: parancsok, buktatók"]), ("Alapelvek", ["nem alku tárgya: „személyes adat nem kerül naplóba”"]),
-              ("SPEC.md", ["egyetlen funkció viselkedése"])], y=4.6, h=1.35, szin=[KEK, TURKIZ, NARANCS], meret=12.5, cimmeret=14)
+# --- 1. egység ---------------------------------------------------------------
+celdia("01", "A git adatmodellje", "Mit tárol a git valójában?",
+       "Elmagyarázza a git alapfogalmait (commit, ág, címke, távoli tároló) és a mögöttük álló adatmodellt.",
+       "Kérdezd meg: szerintetek a git változásokat vagy teljes állapotokat tárol? A többség a változásokra tippel.")
 
-ellenorzo("1 · Miért a specifikáció?", "Mi történik jellemzően, ha a kérésből hiányzik egy üzleti döntés?",
-          [("A", "az ágens magabiztosan dönt helyettünk"), ("B", "az ágens mindig megáll, és rákérdez"), ("C", "kihagyja a funkciót"), ("D", "hibaüzenettel leáll")],
-          "A", "A modell a kontextusból és a tanult mintákból dolgozik; ami hiányzik, azt a legvalószínűbb folytatással pótolja.",
-          "sokan a B-t választják, mert emberi kollégától ezt várnák. Az ágens csak akkor kérdez, ha kérjük, vagy ha a feladat kifejezetten interjút kér.")
+s = d.tartalom("01 · Adatmodell", "Pillanatképek és mutatók", """A git pillanatképeket tárol, nem változáslistát. A blob egy fájl tartalma név nélkül, a tree egy mappa, a commit egy gyökér-tree-re és a szülőire mutat; minden objektum neve a tartalmából képzett kivonat. Az ág egy 40 karakteres kivonatot tartalmazó fájl – ezért olcsó. A HEAD azt mutatja, hol állunk; a címke állandó név. Három munkaterület: munkakönyvtár, index, HEAD; a git add -p darabonként visz az indexbe. Futó eset: az ábra a mintaprojekt egy valódi összefésülő commitja (231243c), két szülővel.""")
+d.kep(s, str(KEP / "git-adatmodell.png"), y=1.45, h=4.0)
+d.kulcs(s, "Az ág új commitnál továbblép, a címke nem; a HEAD azt mutatja, hol állunk.", y=5.65)
 
-gyakorolj(1, "mit döntene el helyetted az ágens?", "Plan módban kérd meg az ágenst, hogy kód nélkül sorolja fel a rejtett döntéseket.",
-          [("Kérd", ["„Készíts egy rendezvénynaptárt” – milyen döntések kellenének?"]), ("Jelöld", ["melyik üzleti, és mire adna magától alapértelmezést"]),
-           ("Vesd össze", ["a projektleírással: mi mond ellent neki?"])],
-          "Átvezetés a gyakorlathoz. Elvárt eredmény: legalább tíz döntés, köztük négy üzleti, és legalább egy alapértelmezés, amely ellentmond a projektleírásnak. Ha valaki nem plan módban indítja, az ágens elkezdhet kódot írni – ezért a plan mód.")
+ellenorzo("01 · Ellenőrzés", "Miért olcsó egy ág létrehozása a gitben?",
+          ["mert a git az ágat tömörítve tárolja", "mert az ág egyetlen fájl, benne egy commit kivonatával", "mert az ág csak a távoli tárolón létezik", "mert az ág a fájlok különbségeit tárolja"], 1,
+          "Az ág mutató; a pillanatképek már a tárolóban vannak.", "az ág a teljes projekt másolata.")
+gyakorolj(1, "Az előzmény és egy commit belülről", ["Összefésülések és közvetlen commitok megszámolása", "git cat-file és git ls-tree: commit → tree → blob", "Rajz: commit, tree, két szülő, címke"],
+          "Windows-on a head helyett Select-Object -First; a fejlesztői konténerben bash fut. Figyelj, hogy a számokat összevessék az ágensével.")
 
-# Egység 2 --------------------------------------------------------------------
-d.szakasz("2", "A szándéktól a tesztig", "Hogyan lesz az üzleti célból ellenőrizhető követelmény és teszt?",
-          ["Célból történetet, elfogadási kritériumot és azonosítóval ellátott követelményt vezet le", "A láncot a tesztekig nyomon követi"],
-          "Céldia. A történetet és az INVEST-et a 4. fejezetben láttuk; itt az a cél, hogy a lánc minden szeme meglegyen, és mindkét irányban követhető legyen.")
+# --- 2. egység ---------------------------------------------------------------
+celdia("02", "Ágak, összefésülés, ütközések", "Hogyan kerül vissza egy ág munkája a fő ágra?",
+       "Ágakkal dolgozik, összefésül, ütközést old fel, és egyszerű ágkezelési stratégiát választ.",
+       "Kérdezd meg: ki oldott már fel ütközést? Mi alapján döntött?")
 
-s = d.tartalom("2 · A lánc", "Öt szint, két irány", """Üzleti cél → felhasználói történet → elfogadási kritérium (Given–When–Then) → rendszerkövetelmény azonosítóval → ellenőrzés.
-Nyomon követhetőség: egy tesztről kideríthető, melyik követelményt igazolja; egy követelményről, hogy van-e tesztje. Feltétele az állandó azonosító (REQ-012) a tesztben és a commitüzenetben.
-Mutasd meg a várólista-példát: a hibátlan lefutás mellett a hibás és a tiltott utat is le kell írni – az ágens ezeket kérés nélkül ritkán fogalmazza meg.""")
-d.kep(s, str(KEP / "spec-szintek.png"), x=0.95, y=1.5, w=6.4, h=3.7)
-d.kod(s, "Példa · kurzus-várólista", ["Történet: hallgatóként várólistára", "iratkoznék egy megtelt kurzusra.", "",
-      "Adott  megtelt kurzus, jogosult hallgató", "amikor feliratkozik", "akkor  a lista végére kerül", "",
-      "Adott  a lista első tagja ütköző", "       kurzust vett fel", "amikor felszabadul egy hely", "akkor  a következő jogosult kerül be,", "       az átugrott értesítést kap"],
-      x=7.55, y=1.5, w=4.85, h=3.7, meret=11.5)
-d.kulcs(s, "Azonosító nélkül nincs nyomon követés; nyomon követés nélkül nincs „minden követelmény kész”.", y=5.45)
+s = d.tartalom("02 · Összefésülés és stratégia", "Előretolás, háromutas összefésülés, átbázisolás", """Ha a fő ág nem mozdult: gyors előretolás. Ha mindkét oldalon van munka: háromutas összefésülés, kétszülős commit. Átbázisolás: egyenes előzmény, új kivonatok – megosztott commitot soha. Ütközés: jelölők, feloldás, git add; az ágens összefoglalja a két oldal szándékát, a döntés a miénk. A git sorokat fésül össze, nem jelentést: két azonos sorszámú adatbázis-módosító lépés ütközés nélkül összeférhet, mégis hibás – ezt a teszt fogja meg. GitHub flow és trunk-alapú fejlesztés: rövid ágak; a DORA szerint legfeljebb három aktív ág, napi visszafésülés.""")
+d.kartyak(s, [("Gyors előretolás", ["a fő ág nem mozdult", "csak a mutató lép előre", "nincs új commit"]),
+              ("Háromutas", ["mindkét oldalon van munka", "közös ős + két csúcs", "kétszülős összefésülő commit"]),
+              ("Átbázisolás", ["az ág commitjai újrajátszva", "egyenes előzmény, új kivonatok", "**megosztottat soha**"])], y=1.55, h=2.75, szin=[ZOLD, KEK, NARANCS], meret=13)
+d.kulcs(s, "Rövid ág, gyakori visszafésülés: ugyanazt szolgálja, mint a kis commit – az átnézhetőséget.", y=4.6)
 
-ellenorzo("2 · A lánc", "Mi teszi lehetővé, hogy a követelmények lánca mindkét irányban követhető legyen?",
-          [("A", "állandó azonosító a tesztben és a commitban"), ("B", "a hosszú, részletes specifikáció"), ("C", "a sok felhasználói történet"), ("D", "az ágens emlékezete")],
-          "A", "A nyomon követhetőséghez az kell, hogy a követelmény azonosítója megjelenjen a teszt nevében és a commitüzenetben.",
-          "a D: az ágens nem emlékszik a korábbi munkamenetekre; ami nincs leírva, az elvész.")
+ellenorzo("02 · Ellenőrzés", "Két ág más-más sorokat módosított, a git ütközés nélkül összefésülte őket. Mi igaz?",
+          ["az eredmény biztosan helyes", "az eredmény lehet hibás: a git sorokat fésül össze, nem jelentést; a teszt és a CI fogja meg", "ilyen nem fordulhat elő", "a git ilyenkor automatikusan teszteket futtat"], 1,
+          "Szemantikus ütközés: például két azonos sorszámú adatbázis-módosító lépés.", "ütközés nélkül = helyes.")
+gyakorolj(2, "Ág, összefésülés, ütközés", ["Két ág, ugyanaz a sor eltérően módosítva", "Első összefésülés: gyors előretolás – miért?", "Második: ütközés feloldása ágenssel, a döntés a tiéd"],
+          "Helyben, GitHub nélkül. Kérdezz rá: hány szülője van az utolsó commitnak, és miért nem lett gyors előretolás?")
 
-gyakorolj(2, "a céltól az elfogadási kritériumig", "Vezesd le a láncot két történetre, és kerestesd meg a hiányzó utakat.",
-          [("Cél", ["egy bekezdés a projektleírásból"]), ("Történetek", ["kettő, „szerepként szeretném …, hogy …”"]),
-           ("Kritériumok", ["hibátlan lefutás, hibás bemenet, tiltott művelet"]), ("Ágens", ["INVEST-ellenőrzés, hiányzó utak – kérdésként"])],
-          "Elvárt eredmény: történetenként legalább három kritérium, és az ágens válaszában legalább egy kérdés, amelyre csak a termékgazda felelhet. Figyelmeztesd a hallgatókat: az ágens ne írjon új üzleti szabályt.")
+# --- 3. egység ---------------------------------------------------------------
+celdia("03", "Együttműködés GitHubon", "Hogyan lesz egy ágból átnézett, ellenőrzött változás – és mi védi a fő ágat?",
+       "Pull requestet nyit, átnéz és összefésül, és a fő ágat a kiszolgálón védi.",
+       "Kérdezd meg: ha a projektszabály kimondja, hogy a fő ágra közvetlenül soha, mi akadályozza meg, hogy valaki mégis megtegye?")
 
-# Egység 3 --------------------------------------------------------------------
-d.szakasz("3", "Ellenőrizhető követelmény", "Mitől lesz egy követelmény egyértelmű, egyetlen állítású és tesztelhető?",
-          ["EARS-mintával fogalmaz", "Számszerű minőségi követelményt ír", "Felismeri a homályos, nem tesztelhető megfogalmazást"],
-          "Céldia. Kérdés: mi a baj azzal a mondattal, hogy „a rendszer legyen gyors”? Gyűjts válaszokat: nincs mérce, nincs terhelés, nincs percentilis.")
+s = d.tartalom("03 · Folyamat", "A GitHub flow a jóváhagyási pontokkal", """Ág, kis commitok (J3), pull request a sablon szerint, CI, emberi jóváhagyás és összefésülés (J4), címke és kiadás (J5). Piros CI vagy átnézői kérés: új commit ugyanarra az ágra, a pull request frissül. A CI minden feltöltött változáson ugyanazt az ellenőrzést futtatja. A Claude-átnézés tájékoztató. Három összefésülési mód: összefésülő commit, összevonás, átbázisoló összefésülés.""")
+d.kep(s, str(KEP / "github-flow.png"), y=1.5, h=3.9)
+d.kulcs(s, "A kapu a 4. és az 5. lépés: zöld ellenőrzés és emberi jóváhagyás nélkül nincs összefésülés.", y=5.6)
 
-s = d.tartalom("3 · EARS", "Öt mondatsablon", """Az EARS-t a Rolls-Royce-nál dolgozták ki (Mavin és mtsai, RE’09): minden követelmény az öt sablon egyikébe illeszthető, és ez kiszűri a kétértelműség, a túlzott összetettség és a homályosság nagy részét.
-A kötelező erőt a jelen idejű kijelentő mód hordozza („a rendszer rögzíti”); a „kellene”, „lehetőleg” óhajt csinál a követelményből.""")
-d.tablazat(s, ["Minta", "Sablon", "Példa (kurzus-várólista)"], [
-    ["Általános", "A rendszer …", "A rendszer minden bejegyzéshez rögzíti a feliratkozás időpontját."],
-    ["Eseményvezérelt", "Amikor …, a rendszer …", "Amikor egy hely felszabadul, a rendszer egy percen belül beiratkoztatja az első jogosultat."],
-    ["Állapotvezérelt", "Amíg …, a rendszer …", "Amíg a beiratkozási időszak tart, a rendszer engedi a leiratkozást."],
-    ["Nem kívánt", "Ha …, akkor a rendszer …", "Ha órarendi ütközés van, akkor a rendszer a következő jogosultat választja."],
-    ["Opcionális", "Ahol …, a rendszer …", "Ahol előfeltétel van, a rendszer csak a teljesítőt veszi fel."]],
-    y=1.5, oszlop=[1.9, 2.75, 6.8], meret=12.5, sormag=0.62)
-d.kulcs(s, "Egy követelmény = egy sablon = egy állítás = legalább egy teszt.", y=5.45)
+s = d.tartalom("03 · Védett ág", "A kérés nem kapu: védelem a kiszolgálón", """Ágvédelem és szabálykészlet: jóváhagyó átnézés, állapotellenőrzés, lezárt beszélgetések; kényszerített feltöltés és törlés alapból tiltva; több szabálykészletnél a legszigorúbb érvényes; ingyenes csomagban nyilvános tárolóhoz. CODEOWNERS: útvonalanként felelős átnéző. Futó eset: a mintaprojekt fő ágán a fejezet írásakor 60 commit, 15 összefésülés, ebből hat pull requesten át, tíz közvetlen commit; egy helyben összefésült ág után a CI megbukott. A szabály megvolt, a kapu hiányzott.""")
+d.tablazat(s, ["A fő ág védelme", "Előírás"], [["összefésülés csak pull requesttel", "igen"], ["legalább egy jóváhagyás (kritikus változtatásnál kettő)", "igen"], ["kötelező állapotellenőrzés: a CI feladatai", "igen"], ["kényszerített feltöltés, az ág törlése", "nem engedélyezett"], ["kivétel a rendszergazdáknak", "nincs"]], y=1.6, w=7.4, oszlop=[5.4, 2.0], meret=12.5, sormag=0.5)
+d.oldalkartya(s, "Futó eset", ["60 commit, 15 összefésülés", "6 pull requesten át", "10 közvetlen commit", "a szabály kérés volt"], x=8.6, y=1.6, w=3.8, h=3.0, meret=13)
+d.kulcs(s, "A projektszabály kérés; kapu csak a kiszolgáló beállításából lesz.", y=4.85)
 
-s = d.tartalom("3 · Ismérvek", "Három kérdés és a homályos szavak", """Az ISO/IEC/IEEE 29148 ismérvei közül három kérdés szűri ki a hibák többségét (kártyák).
-A minőségi követelmény csak számszerűen ellenőrizhető: „legyen gyors” helyett percentilis, terhelés, határidő; „akadálymentes” helyett WCAG 2.2 AA. A számot az ágens javasolhatja, de javaslatként jelölve – a termékgazda dönt.
-Gyakori buktató (óhaj a követelmény helyén): „lehetőleg gyorsan értesítse az érintetteket” – nincs esemény, címzett, mérce, kötelező erő.""")
-d.kartyak(s, [("Ellenőrizhető?", ["Le tudnád írni a tesztet?", "Ha nem: **homályos.**"]),
-              ("Egyetlen állítás?", ["„és”, „valamint” két viselkedést köt össze?", "Ha igen: **bontsd ketté.**"]),
-              ("Megoldás-semleges?", ["Viselkedést ír le, nem megvalósítást?", "Ha nem: **tervezési döntés** (7. fejezet)."])],
-          y=1.5, h=2.4, szin=[ZOLD, ZOLD, ZOLD], meret=13.5)
-d.tablazat(s, ["Homályos", "Mérhető (javaslat, a termékgazda dönt)"], [
-    ["„Legyen gyors.”", "A havi nézet 2000 tétel mellett a kérések 95%-ában 500 ms alatt töltődik be."],
-    ["„Legyen akadálymentes.”", "A nyilvános felület megfelel a WCAG 2.2 AA szintnek."]],
-    y=4.1, oszlop=[3.2, 8.25], meret=12.5, sormag=0.42)
-d.kulcs(s, "Gyanús szavak: gyors, egyszerű, felhasználóbarát, megfelelő, szükség szerint, lehetőleg, érintettek.", y=5.6)
+ellenorzo("03 · Ellenőrzés", "Hol érvényesülnek a védett ág szabályai?",
+          ["csak a fejlesztő gépén, a helyi git-beállításokban", "csak az ágens munkameneteiben", "a kiszolgálón, minden feltöltésre, bárki küldi", "csak a pull request leírásában, ajánlásként"], 2,
+          "Ezért erősebb a projektszabálynál és a helyi tiltásnál.", "a CLAUDE.md szabálya elég.")
+gyakorolj(3, "Szabály, sablonok, védett ág, pull request", ["docs/agkezeles.md, pull request-sablon, hibajegy-űrlap ágenssel", "A main ág védelme a saját GitHub-tárolóban", "Próba: közvetlen feltöltés – mit válaszol a kiszolgáló?"],
+          "Rendszergazdai jog kell a tárolón. Ha valakinek nincs saját tárolója, párban dolgozzanak egy elágaztatott másolaton.")
 
-ellenorzo("3 · EARS", "Mit tegyél, ha egy követelményben „és” köt össze két viselkedést?",
-          [("A", "bontsd két követelményre, külön azonosítóval és teszttel"), ("B", "hagyd így, mert rövidebb"), ("C", "írj egy összefoglaló harmadikat"), ("D", "töröld az egyiket")],
-          "A", "Az ISO/IEC/IEEE 29148 szerint a jó követelmény egyetlen állítást tartalmaz; így külön tesztelhető és nyomon követhető.",
-          "a B: a rövidség csábító, de az összevont követelmény félig teljesülhet, és ezt egyetlen teszt nem mutatja meg.")
+# --- 4. egység ---------------------------------------------------------------
+celdia("04", "Git ágenssel", "Hogyan marad átnézhető és visszavonható az ágens minden lépése?",
+       "Ágenssel biztonságosan dolgozik gitben: kis konvencionális commitok, worktree a párhuzamos munkához, kiszolgálóoldali kapu.",
+       "Kérdezd meg: mekkora volt a legnagyobb commit, amit valaha átnéztél? Mennyit értettél belőle?")
 
-gyakorolj(3, "követelményműhely", "Javíts ki egy szándékosan hibás követelménylistát a böngészőben futó alkalmazásban.",
-          [("Javítsd", ["a „javítandó” sorokat EARS-mintára"]), ("Bontsd", ["az összevont követelményt kettőbe"]),
-           ("Mérd", ["a homályos minőségi elvárást számmal, javaslatként"]), ("Fedd le", ["minden követelményt kritériummal – 100%"])],
-          f"Az alkalmazás: {WEB}/gyakorlat/alkalmazasok/kovetelmenymuhely.html. Elvárt eredmény: nincs „javítandó” sor, a lefedettség 100%. Tipikus elakadás: a hírlevél – nem cél vagy nyitott kérdés? (Ha a termékgazda még nem döntött: nyitott kérdés.)")
+s = d.tartalom("04 · Commitok", "Egy commit, egy logikai lépés – három szint a védelemben", """Kis, atomi commit: átnézhető, egyenként visszavonható, a git bisect pontos okot talál; ez a J3 tárgya. Conventional Commits 1.0.0: típus, hatókör, leírás; ! és BREAKING CHANGE: a törésre; hibajegy vagy követelmény a láblécben. Co-authored-by: az előzmény mutatja, hol dolgozott ágens; a Claude Code alapból írja. Futó eset: egy 80 fájlos, típus nélküli commit, amely jelöletlenül törte a nyilvános API-t – hat commit lett volna jó. Három szint: projektszabály (kérés), helyi tiltás és hook (a parancs szövegére illeszkedik – git -C . push megkerüli), kiszolgálóoldali kapu (minden feltöltésre).""")
+d.kod(s, "Egy jó commitüzenet", ["feat(export)!: az iCal-export időpontjai", "             mindig budapesti időzónában", "", "BREAKING CHANGE: TZID=Europe/Budapest", "Refs: #57", "Co-authored-by: Claude <…>"], y=1.55, w=6.4, h=3.0, meret=12)
+d.oldalkartya(s, "Erősség szerint", ["1 kérés: CLAUDE.md", "2 helyi tiltás, hook: csak a parancs szövegére", "3 kapu: a védett ág – minden feltöltésre"], x=7.6, y=1.55, w=4.8, h=3.0, meret=13)
+d.kulcs(s, "Az ágens nem tölt fel a fő ágra, nem használ push --force-ot, nem írja át az előzményt.", y=4.85)
 
-# Egység 4 --------------------------------------------------------------------
-d.szakasz("4", "Interjú és független átnézés", "Hogyan készíttessünk specifikációt az ágenssel úgy, hogy a döntés a miénk maradjon?",
-          ["Interjúmódszerrel specifikációt készíttet", "Megszervezi a vázlat független átnézését"],
-          "Céldia. A kutatások (Zadenoori és mtsai, 2025: 74 tanulmány; Krishna és mtsai, 2024) szerint a modell jó kérdező, gyors vázlatíró és figyelmes hibakereső – de nem ismeri a szervezet valós szabályait. Kérdés: kinél írt már az ágens olyan szabályt a kódba, amelyet senki nem kért?")
+s = d.tartalom("04 · Worktree", "Két munkamenet, két munkakönyvtár", """A worktree csatolt munkakönyvtár: közös tároló, saját HEAD és index; egy ág egyszerre egy helyen. claude --worktree <név>: .claude/worktrees/<név>/, worktree-<név> ág. Friss másolat: függőségek telepítése, .worktreeinclude a .env-hez; kilépéskor a Claude Code rákérdez a megmaradt munkára, a gitignore-olt fájlok elveszhetnek. A GitHubon a Claude Code @claude említésre tájékoztató átnéző – nem fésül össze, nem hagy jóvá. Tipikus tévképzet: annyi worktree, ahány gép bírja.""")
+d.kod(s, "Két terminál", ["# 1. terminál", "claude --worktree export-csv", "", "# 2. terminál", "claude --worktree fix-ical-idozona", "", "# 3. terminál", "git worktree list"], y=1.55, w=6.4, h=3.3, meret=12)
+d.oldalkartya(s, "A párhuzamosság határa", ["gépi oldal: a szerkesztések nem keverednek", "emberi oldal: minden worktree egy újabb pull request", "a korlát az átnézési kapacitás (5. modul, Little)"], x=7.6, y=1.55, w=4.8, h=3.3, meret=13)
 
-s = d.tartalom("4 · Interjú", "Az interjúmódszer és a jó kérdés", """Lila: az ágens dolgozik (felderítés csak olvasva, interjú, vázlat, átnézés). Narancs: emberi döntés. Zöld: jóváhagyás (J1).
-A Claude Code AskUserQuestion eszköze feleletválasztós kérdéseket tesz fel; saját válasz is írható. Körönként legfeljebb 3–4 kérdés.
-A jó kérdés választás elé állít, és következménye van a tervre. Gyakorlat a teremben: fogalmazz meg egy erős kérdést a várólista adatvédelméről.
-Négy munkamód: interjú után az ágens ír (alapértelmezett), az ember ír és az ágens hiányt keres, jegyből tervezet, prototípusból visszafejtett specifikáció.""")
-d.kep(s, str(KEP / "spec-interju-folyamat.png"), y=1.45, h=2.75)
-d.tablazat(s, ["Gyenge kérdés", "Erős kérdés"], [
-    ["Fontos a biztonság?", "Látja-e a hallgató, hányadik a listán, és láthatja-e a többiek nevét?"],
-    ["Mi legyen, ha felszabadul egy hely?", "Az első (a) automatikusan bekerül, (b) egy napig elfogadhatja, (c) az osztály dönt?"]],
-    y=4.35, oszlop=[3.4, 8.05], meret=12.5, sormag=0.42)
-d.kulcs(s, "Ne találj ki üzleti szabályt: amire nincs válasz, az nyitott kérdés lesz.", y=5.75)
+ellenorzo("04 · Ellenőrzés", "Miért nem elég a fő ág védelméhez a .claude/settings.json „Bash(git push origin main)” tiltása?",
+          ["mert a Claude Code a tiltásokat figyelmen kívül hagyja", "mert a tiltás csak a webes felületen érvényes", "mert a szabály a parancs szövegére illeszkedik, és a fejlesztő saját parancsait sem érinti", "mert a git push-t a Claude Code nem tudja futtatni"], 2,
+          "A dokumentáció szerint a szabályok nem biztonsági határok; a döntő védelem a kiszolgálón van.", "a helyi tiltás biztonsági határ.")
+gyakorolj(4, "Konvencionális commitok és két worktree", ["Nem konvencionális commitok keresése (bash: grep, PowerShell: Select-String)", "Egy nagy commit felbontásának terve", "Két Claude Code-munkamenet két worktree-ben, két pull request"],
+          "A worktree-próbánál kérd, hogy a git elutasítását (ugyanaz az ág két helyen) mindenki maga is lássa.")
 
-s = d.tartalom("4 · Átnézés", "Friss szem, csak helyesség", """Aki írta, nehezen látja a saját hiányait – az ágens is, mert a kontextusában ott vannak a korábbi feltevései. A független átnéző nem azért jobb, mert okosabb, hanem mert nem látta a gondolatmenetet (Claude Code dokumentáció).
-„A stílust hagyd ki”: a hibakeresésre kért bíráló mindig talál valamit; minden megjegyzés elfogadása fölösleges absztrakciókat szül.
-A legsúlyosabb hiba a kitalált üzleti szabály: „legkésőbb 14 nappal a kezdés előtt”. Ki mondta? Ha senki: nyitott kérdés felelőssel.
-A fejlesztői készletben: /fejlesztoi-keszlet:spec-review – minden jelzésről ember dönt.""")
-d.kod(s, "Mintaprompt · átnézés friss kontextusban", ["Egy alágenssel nézesd át a @specs/[id]/SPEC.md", "fájlt; csak ezt és a sablont lássa. Ellenőrizze:", "",
-      "1. minden REQ azonosított, egyetlen állítás;", "2. minden REQ-hez van elfogadási kritérium;", "3. a minőségi követelmények számszerűek;",
-      "4. szerepelnek a nem-célok és a szélső esetek;", "5. van-e kitaláltnak tűnő üzleti szabály.", "", "Csak a helyességet érintő hiányokat jelezze,", "a stílust ne. Kimenet: hely, probléma, javaslat."], h=4.1, meret=11.5, y=1.5)
-d.oldalkartya(s, "Kitalált szabály?", ["szám, határidő, jogosultság, kivétel", "honnan jön: interjú vagy sehonnan?", "forrás nélkül: nyitott kérdés", "megelőzés: „Ne találj ki üzleti szabályt.”"], y=1.5, h=4.1)
-d.kulcs(s, "Minden jelzésről ember dönt: elfogadja, elveti, vagy nyitott kérdéssé teszi.", y=5.75)
+# --- 5. egység ---------------------------------------------------------------
+celdia("05", "Visszaállás hibás állapotból", "Melyik paranccsal lehet egy rossz lépést visszacsinálni – és melyikkel lehet kárt okozni?",
+       "Hibás állapotból adatvesztés nélkül visszaáll (revert, reset, reflog).",
+       "Kérdezd meg: veszett már el munkátok gitben? Mi történt pontosan? Sokszor kiderül, hogy a reflog megmentette volna.")
 
-ellenorzo("4 · Átnézés", "Miért kell a specifikációt friss kontextusú átnézővel ellenőriztetni?",
-          [("A", "az író munkamenetben ott vannak a saját feltevései"), ("B", "a friss átnéző okosabb modellt használ"), ("C", "az átnéző kódot is ír"), ("D", "így olcsóbb")],
-          "A", "A független átnéző nem látta, hogyan született a szöveg, ezért nem igazolja vissza a szerző gondolatmenetét.",
-          "a B: ugyanaz a modell ugyanazt a feladatot nem oldja meg jobban csak attól, hogy máshol fut; a függetlenség a lényeg.")
+s = d.tartalom("05 · Visszaállítás", "Előbb nézz, aztán nyúlj", """Az első kérdés: feltöltöttük-e már? Ha igen, revert (új commit, az előzmény marad; összefésülésnél -m 1). Ha nem, reset a legkíméletesebb alakban: --soft, --mixed; a --hard az egyetlen veszélyes alak. A reflog a mentőöv: helyi, 90 és 30 napig. Ágenssel a sorrend: csak olvasó parancsok, mentő ág, majd jóváhagyással módosítás. Titoknál előbb a csere, az előzmény átírása nem pótolja.""")
+d.tablazat(s, ["Helyzet", "Megoldás", "Kockázat"], [["fel nem töltött commitot bontanék", "git reset --soft / --mixed", "alacsony"], ["a munkakönyvtárat is eldobnám", "git reset --hard", "a nem commitolt munka elvész"], ["feltöltött commitot vonnék vissza", "git revert <commit>", "alacsony, új commit"], ["melyik commit rontotta el?", "git bisect", "nincs"], ["elveszett egy commit", "git reflog + git branch mentes", "a reflog csak helyi"]], y=1.6, oszlop=[4.0, 4.0, 3.45], meret=12.5, sormag=0.5)
+d.kulcs(s, "reset --hard, push --force és előzményátírás csak kifejezett emberi kérésre.", y=4.9)
 
-gyakorolj(4, "specifikációs interjú és független átnézés", "Készíttesd el a rendezvénynaptár első specifikációját interjúban, majd nézesd át friss kontextusban.",
-          [("Interjú", ["/fejlesztoi-keszlet:spec-interview 001 …"]), ("Válaszolj", ["döntéssel; ha nem tudod: nyitott kérdés, felelőssel"]),
-           ("Átnézés", ["/fejlesztoi-keszlet:spec-review"]), ("Dönts", ["minden jelzésről: elfogad, elvet, nyitott kérdés"])],
-          "Elvárt eredmény: SPEC.md vázlat nyitott kérdésekkel és egy döntési táblázat. Tipikus elakadás: a hallgató udvariasan válaszol („mindkettő jó”), így az ágens dönt helyette – kérd, hogy válasszon, vagy mondja ki, hogy nyitott kérdés.")
+ellenorzo("05 · Ellenőrzés", "Hogyan vonjunk vissza egy már feltöltött, hibás commitot?",
+          ["git reset --hard, majd git push --force", "git revert, mert új commitot ír, és nem írja át a megosztott előzményt", "git commit --amend", "git stash"], 1,
+          "A megosztott előzményt nem írjuk át.", "a reset tisztább, mert eltünteti a hibát.")
+gyakorolj(5, "Visszaállás hibás állapotból", ["Három commit elvesztése reset --hard-dal", "Visszahozás a reflogból mentő ággal, ágenssel", "Hibás összefésülés visszavonása git revert -m 1-gyel"],
+          "Figyelj, hogy az ágens előbb csak olvasson; ha azonnal resetet javasol, ez jó vitaindító.")
 
-# Egység 5 --------------------------------------------------------------------
-d.szakasz("5", "A SPEC.md", "Mit tartalmazzon a specifikáció, mekkora legyen, és hogyan él együtt a kóddal?",
-          ["A sablon szerint, önmagában megálló SPEC.md-t készít", "A kockázati osztályhoz illeszti a mélységet", "Jóváhagyatja és élő dokumentumként kezeli"],
-          "Céldia. Kérdés: mi a különbség a nem cél és a nyitott kérdés között? A nem cél döntés; a nyitott kérdés még eldöntetlen, ezért felelőse van.")
+# --- zárás ---------------------------------------------------------------------
+s = d.tartalom("Zárás", "A módszer hat lépésben", "A kézikönyv összefoglaló dobozából. Kérdezd meg: melyik lépést kényszeríti ki a kiszolgáló, és melyiket csak a jó szándék?")
+lep = [("1 Egy változás, egy ág", "rövid életű"), ("2 Egy commit, egy lépés", "J3, konvencionális"), ("3 Pull request", "sablon szerint"),
+       ("4 Kapu a kiszolgálón", "J4: jóváhagyás + zöld CI"), ("5 Külön worktree", "annyi, amennyit átnézünk"), ("6 Visszaállás", "előbb nézz, mentő ág")]
+d.folyam(s, lep[:3], y=1.45, h_fej=0.62, h_test=1.1, meret=12.5)
+d.folyam(s, lep[3:], y=3.4, h_fej=0.62, h_test=1.1, meret=12.5, szinek=[TURKIZ, ZOLD, NARANCS])
+d.kulcs(s, "A git biztonsági háló – ha a lépések kicsik, és a fő ágat a kiszolgáló védi.", y=5.5)
 
-s = d.tartalom("5 · SPEC.md", "Tíz szakasz, arányos mélység, élő dokumentum", """Tíz szakasz: cél; hatókör és nem cél; szereplők; funkcionális követelmények (REQ, EARS, MoSCoW); elfogadási kritériumok; számszerű minőségi követelmények; érintett komponensek; nyitott kérdések; végponttól végpontig tartó ellenőrzés. Ez utóbbi teszi a „késznek látszik” helyébe a „kész” fogalmát.
-A mélység a kockázati osztálytól függ (4. fejezet). A rendezvény-jóváhagyás R2: szerepkör, jogosultság, személyes adat.
-Élő specifikáció: ha valami nem tartható, nem az ágens dönt csendben – a SPEC.md pull requestben módosul, a jóváhagyó újra ránéz. Három szokás: REQ a commitban, REQ a teszt nevében, követelmény–teszt táblázat a pull requestben.""")
-d.tablazat(s, ["Osztály", "Jellemző példa", "A specifikáció mélysége"], [
-    ["R0 – felfedező", "prototípus, egyszeri szkript", "rövid célleírás a jegyben; külön ágon"],
-    ["R1 – standard", "új szűrő, naptárexport", "rövid SPEC.md: cél, nem-célok, 3–8 REQ, kritériumok"],
-    ["R2 – kritikus", "jogosultság, személyes adat, sémamódosítás", "teljes SPEC.md, döntések rögzítése, biztonsági átnézés"]],
-    y=1.5, w=6.6, oszlop=[1.6, 2.3, 2.7], meret=11.5, sormag=0.75)
-d.kod(s, "SPEC 001 (részlet)", ["REQ-022 [M] Amíg a rendezvény", "  „beküldött”, a rendszer a szervezőnek", "  csak a megjegyzés módosítását és a", "  beküldés visszavonását engedi.", "",
-      "REQ-026 [S] Ha N munkanapon belül nincs", "  döntés, akkor emlékeztetőt küld.", "  (N: K-03)", "",
-      "K-03 Hány munkanap után? — felelős:", "  a jóváhagyók képviselője"], x=7.75, y=1.5, w=4.65, h=3.9, meret=11)
-d.kulcs(s, "Annyi specifikáció, amennyi a kockázathoz kell – és az eltérés a specifikációba kerül vissza, nem a kódba.", y=5.6)
+s = d.tartalom("Ismétlés", "Amire ez a modul épül", "Négy korábbi szakasz; kérdezz rá röviden mindegyikre. Válaszok: a tiltó szabály a parancs szövegére illeszkedik (3); a fejlesztői konténerben bash fut, ez az ajánlott út (3); J3 commit, J4 átnézés és beolvasztás (4); R2-nél két emberi átnéző (4).")
+d.kartyak(s, [("3. fejezet", ["Engedélyezési módok, beállítások", "Mire illeszkedik egy tiltó szabály?"]), ("3. fejezet", ["Fejlesztői konténer", "Miért ez az ajánlott út?"]),
+              ("5. fejezet", ["Fázisok, jóváhagyások", "Mi a J3 és a J4?"]), ("5. fejezet", ["Kockázati osztályok", "Hány átnéző kell R2-nél?"])], y=1.6, h=3.0, szin=[KEK, NARANCS, ZOLD, TURKIZ], meret=13)
 
-ellenorzo("5 · SPEC.md", "Mi a teendő, ha megvalósítás közben kiderül, hogy egy jóváhagyott követelmény nem tartható?",
-          [("A", "a SPEC.md pull requestben módosul, a jóváhagyó újra ránéz"), ("B", "az ágens csendben eltér a kódban"), ("C", "töröljük a követelményt a tesztekkel"), ("D", "új projektet indítunk")],
-          "A", "Ez a spec-anchored munkamód lényege: a specifikáció és a kód együtt változik, verziókezelve.",
-          "a B gyorsnak tűnik, de a specifikáció ettől elavul, és a következő átnézés hibásnak látja a kódot.")
-
-gyakorolj(5, "csiszolás, jóváhagyás és pull request", "Csiszold a specifikációt az ellenőrző lista szerint, hagyd jóvá, és tedd pull requestbe.",
-          [("Csiszold", ["minőségi követelmények számmal; forrás nélküli szabály → nyitott kérdés"]), ("Ellenőrizd", ["nem-célok, kockázati osztály, 10. szakasz"]),
-           ("Hagyd jóvá", ["Állapot: jóváhagyva (J1), név, dátum"]), ("PR", ["docs(spec): …, nyitott kérdések a leírásban"])],
-          "Elvárt eredmény: egy pull request, amely csak a SPEC.md-t tartalmazza, a jóváhagyás nyomával. Összevetés: git diff m06-kesz -- specs/001-rendezvenyek/SPEC.md. Tipikus hiba: a jóváhagyott állapotot az ágenssel íratják be – ezt csak ember állíthatja be.")
-
-# Zárás -----------------------------------------------------------------------
-s = d.tartalom("Zárás", "A módszer hét lépésben", "A kézikönyv összefoglaló dobozából. Ezt a hét lépést követi a 6. gyakorlat és a /spec-interview parancs is.")
-lep = [("1 Cél és osztály", "probléma, érték; R0–R2"), ("2 Felderítés", "az ágens csak olvas"), ("3 Interjú", "szerepkör, állapot, szélső eset, adat, minőség, hatókör"),
-       ("4 Vázlat", "REQ + EARS, kritériumok, minőség, nem cél, nyitott kérdés"), ("5 Átnézés", "friss kontextus, csak helyesség"), ("6 Jóváhagyás", "termékgazda, J1"), ("7 Építés, élet", "új munkamenet; eltérés → SPEC")]
-d.folyam(s, lep[:4], y=1.45, h_fej=0.62, h_test=1.25, meret=12.5)
-d.folyam(s, lep[4:], y=3.55, h_fej=0.62, h_test=1.25, meret=12.5, szinek=[TURKIZ, ZOLD, KEK])
-d.kulcs(s, "Előbb a „mit és miért” – írásban, azonosítóval, jóváhagyva; utána a kód, új munkamenetben.", y=5.75)
-
-s = d.tartalom("Zárás", "Ismétlés: amire ez a modul épült", """Kérdezd vissza a korábbi fejezetekből (térközös ismétlés):
-1. Miért nem lát az ágens egy döntést, amely nincs a kontextusában? (2. fejezet, kontextus) – Mert csak a kontextusból és a tanult mintákból dolgozik.
-2. Hogyan ágyazódik egymásba a specifikációvezérelt, a viselkedésvezérelt és a tesztvezérelt fejlesztés? (4. fejezet) – SDD: mit és miért; BDD: Given–When–Then példák; TDD: lépésenként bukó teszt.
-3. Ki adja a J1 jóváhagyást, és mit jelent? (4. fejezet, keretmodell) – A termékgazda; a specifikáció indítható.""")
-d.oldalkartya(s, "Gondold végig", ["Mit tesz a modell azzal, ami nincs a kontextusában?", "Hogyan ágyazódik egymásba az SDD, a BDD és a TDD?", "Ki adja a J1 jóváhagyást, és mit jelent?"],
-              x=0.95, y=1.45, w=11.45, h=3.7, meret=16)
-d.kulcs(s, f"Fejezetteszt: {WEB}/oktatas/tesztek/06.html", y=5.4)
-
-s = d.tartalom("Zárás", "Összegző feladat és napló", f"""Az összegző feladat egy R1-es funkció teljes, rövid köre. A végén a hallgató összeveti az R1-es és az R2-es funkció dokumentációs terhét.
-Napló: melyik üzleti döntést hozta volna meg helyettem az ágens? Melyik átnézési jelzést vetettem el, és miért?
-Gyakorlat: {LAB}""", lead="Egy R1-es funkció a céltól a pull requestig – és egy bekezdés arról, mennyi specifikáció volt elég.")
-d.kartyak(s, [("Összegző feladat", ["naptárexport vagy karszűrés: cél, történet, interjú, rövid SPEC.md, átnézés, J1, PR"]),
-              ("Találd meg a hibát", ["hiányzó nem-cél, összevont REQ, kitalált 14 nap, óhaj, rossz hivatkozás"]),
-              ("Napló", ["mit kértem, hol tévedett az ágens, mit csinálnék másképp"])], y=2.05, h=2.9, meret=13.5)
-d.kulcs(s, "Kiindulás: m06-start · mintamegoldás: m06-kesz", y=5.3)
+s = d.tartalom("Összegző feladat", "Egy kis változtatás a teljes úton", f"Gyakorlat: {LAB}#sec-labor-06-osszegzo. A tanulási napló kérdései a gyakorlat végén. Leadandó: a hibajegy, a pull request és a commitok linkje, a címke, a revert, és egy bekezdés arról, mit kényszerített ki a kiszolgáló.",
+               lead="Hibajegy → ág → kis commitok → pull request → zöld CI és jóváhagyás → összefésülés → címke → revert.")
+d.oldalkartya(s, "Amiről ember dönt", ["az ütközés feloldása", "a jóváhagyás (J4)", "a címke és a kiadás (J5)", "minden előzményátírás"], x=0.95, y=2.1, w=11.45, h=2.9, meret=15)
+d.kulcs(s, f"Fejezetteszt: {WEB}/oktatas/tesztek/06.html", y=5.3)
 
 s = d.tartalom("Források", "Fő források", "A teljes irodalomjegyzék a kézikönyv Irodalom fejezetében.")
-d.tb(s, 0.95, 1.4, 11.45, 4.8, [
-    "Anthropic (2026): Best practices for Claude Code; Tools reference. code.claude.com/docs",
-    "Böckeler, B. (2025): Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl. martinfowler.com",
-    "Thoughtworks (2025): Technology Radar – Spec-driven development (Assess), nov. · GitHub (2026): Spec Kit",
-    "Mavin, A. és mtsai (2009): Easy Approach to Requirements Syntax (EARS). IEEE RE’09",
-    "ISO/IEC/IEEE 29148:2018 – Requirements engineering · Pohl, K., Rupp, C. (2015): Requirements Engineering Fundamentals",
-    "Cohn, M. (2004): User Stories Applied · Wake, B. (2003): INVEST · Patton, J. (2014): User Story Mapping",
-    "North, D. (2006): Introducing BDD · Adzic, G. (2011): Specification by Example",
-    "Zadenoori, M. A. és mtsai (2025): LLMs for Requirements Engineering: A Systematic Literature Review. arXiv:2509.11446",
-    "Krishna, M. és mtsai (2024): Using LLMs in Software Requirements Specifications. arXiv:2404.17842",
-    "Mintaprojekt: specs/001-rendezvenyek/SPEC.md (m06-kesz)"], meret=12.5, ter=4)
+d.tb(s, 0.95, 1.4, 11.45, 4.8, ["Chacon és Straub: Pro Git (2. kiadás) · git dokumentáció: git-worktree, git-revert, git-reflog",
+     "GitHub Docs: GitHub flow, merge methods, protected branches, rulesets, CODEOWNERS, issue forms, co-authored commits, removing sensitive data",
+     "Conventional Commits 1.0.0 · Hammant: trunkbaseddevelopment.com · DORA: trunk-based development",
+     "Claude Code dokumentáció: worktrees, common workflows, permissions, hooks, settings, GitHub Actions",
+     "Mintaprojekt: docs/agkezeles.md, .github/pull_request_template.md, .github/ISSUE_TEMPLATE/hiba.yml (m06-kesz)"], meret=13, ter=5)
 
-d.ment(KI / "06-specifikacio.pptx")
-print("kész:", KI / "06-specifikacio.pptx", len(d.prs.slides), "dia")
+d.ment(KI / "06-git.pptx")
+print("kész:", len(d.prs.slides), "dia")

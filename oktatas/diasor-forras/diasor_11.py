@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A 11. modul diasora: Mobil – PWA és natív alkalmazás (az óravázlat szerkezetében)."""
+"""A 11. modul diasora: Middleware és integráció (az óravázlat szerkezetében)."""
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -8,7 +8,7 @@ from pe_v9 import *
 KEP = Path(__file__).parent / "kepek"
 KI = Path(__file__).parents[1] / "diasorok"; KI.mkdir(exist_ok=True)
 WEB = "https://complexsystemsintelligence.github.io/vibe-coding"
-LAB = f"{WEB}/gyakorlat/laborok/11-mobil.html"
+LAB = f"{WEB}/gyakorlat/laborok/11-middleware.html"
 d = Diasor(Path(__file__).parent / "sablon.pptx", "A vibe codingtól az ágensalapú szoftverfejlesztésig · 11. modul")
 
 
@@ -34,141 +34,159 @@ def gyakorolj(n, cim, mit, jegyzet):
 
 
 # --- Címdia, nyitó eset, napirend -------------------------------------------
-d.cimdia("Mobil: a progresszív webalkalmazástól a natív appig", "A vibe codingtól az ágensalapú szoftverfejlesztésig – 11. modul\nifj. Abonyi János · dr. Abonyi János · Pannon Egyetem",
-         f"Kézikönyv: {WEB}/kezikonyv/fejezetek/11-mobil.html\nGyakorlat: {LAB}\nKiindulás: m11-start; mintamegoldás: m11-kesz és a mintaprojekt 8. pull requestje; SPEC 005, ADR-0009.")
+d.cimdia("Middleware és integráció", "A vibe codingtól az ágensalapú szoftverfejlesztésig – 11. modul\nifj. Abonyi János · dr. Abonyi János · Pannon Egyetem",
+         f"Kézikönyv: {WEB}/kezikonyv/fejezetek/11-middleware.html\nGyakorlat: {LAB}\nKiindulás: m11-start; mintamegoldás: m11-kesz, a változáskéréshez m11-dontesek → m11-kozos-karbantartas.")
 
-s = d.tartalom("Nyitó eset", "Az ötéves útikönyv",
-               """Indítsd a kérdéssel: járt-e már valaki úgy, hogy egy régi útikönyv vagy térkép alapján indult el, és a busz már másképp járt? Az útikönyv nem hazudott – csak elavult. Az jár jól, aki a fontos dolgokat a helyszínen ellenőrzi. Vezesd át: a mobilfejlesztésben az ágens tudása ilyen útikönyv – széles, magabiztos, helyenként elavult. A modul végére tudni fogják, mikor és miből ellenőrizzék.""",
-               lead="A mobil eszközei gyorsabban változnak, mint a róluk szóló tudás.")
-d.kartyak(s, [("Az útikönyv", ["magabiztos és részletes", "öt éve igaz volt", "", "**A helyszínen ellenőrizzük.**"]),
-              ("Az ágens", ["magabiztos és széles tudású", "a tanításakor volt igaz", "", "**A telepített változat dokumentációja dönt.**"])],
-          y=1.95, h=3.0, szin=[NARANCS, KEK], meret=14.5)
-d.kulcs(s, "A kérdés: hogyan jut el a szolgáltatás a telefonra – és hogyan nem kerül elavult tudás a kódba?", y=5.25)
+s = d.tartalom("Nyitó eset", "Visszaigazolás egy meg nem történt vásárlásról",
+               """Indítsd a kérdéssel: kapott-e már valaki visszaigazoló levelet olyan vásárlásról, amely végül nem sikerült? Hagyj két-három történetet. Az eset: egy jegyrendszer a levelet a vásárlás közben, közvetlenül küldte; lassú levelezőszervernél a vevő várt, meghiúsult fizetésnél a levél már elment. Vezesd át: a program logikája hibátlan volt – a gond a rendszer határán keletkezett. Ez a modul erről a határról szól.""",
+               lead="A belső logika kiszámítható – a levelezőszerver, a fizetési szolgáltató és a böngésző nem.")
+d.kartyak(s, [("„Fél percig nem történik semmi”", ["a vevő vár a levelezőszerverre", "", "**Bizonytalan lépés a kérés útjában.**"]),
+              ("Levél meghiúsult vásárlásról", ["a levél elment, a vásárlás visszagörgetődött", "", "**Az értesítés és az állapot szétvált.**"])],
+          y=1.95, h=3.0, szin=[NARANCS, PIROS], meret=14.5)
+d.kulcs(s, "A kérdés: hogyan építsük meg a határréteget, hogy a környezet hibái ne a felhasználó bajává váljanak?", y=5.25)
 
-s = d.tartalom("Napirend", "Öt egység", "Mutasd meg a napirendet: minden egység egy tanulási eredmény, ellenőrző kérdéssel és gyakorlati feladattal. A 3. egységben mindenki a saját telefonján próbálja ki az alkalmazást – kérd, hogy legyen náluk telefon az Expo Go alkalmazással.")
-for i, (a, b) in enumerate([("1", "Web, PWA vagy natív alkalmazás"), ("2", "PWA a webes felületből"), ("3", "Natív alkalmazás a telefonon"), ("4", "Értesítés és közzététel"), ("5", "Tesztelés mobilon")]):
-    y = 1.5 + i * 0.78
+s = d.tartalom("Napirend", "Hat egység", "Mutasd meg a napirendet: minden egység egy tanulási eredmény, a végén ellenőrző kérdéssel és gyakorlati feladattal. A szakasz és a laborfeladat sorszáma egyezik.")
+for i, (a, b) in enumerate([("1", "Middleware és az integráció specifikációja"), ("2", "Háttérfolyamat és kimenő sor"), ("3", "Kapcsolódás a külvilághoz"),
+                            ("4", "A nyilvános felület védelme"), ("5", "Saját MCP-szerver"), ("6", "Változáskérés")]):
+    y = 1.4 + i * 0.7
     d.doboz(s, 0.87, y, 6.37, 0.6, SZURKE)
     t = d.tb(s, 1.02, y, 1.2, 0.6, a, anchor=MSO_ANCHOR.MIDDLE, meret=13, szin=KEK, betu=RALEWAY); t.text_frame.paragraphs[0].runs[0].font.bold = True
     d.tb(s, 2.2, y, 4.9, 0.6, b, anchor=MSO_ANCHOR.MIDDLE, meret=14)
 d.oldalkartya(s, "Egységenként", ["cél", "rövid magyarázat", "ellenőrző kérdés", "gyakorlati feladat"], x=7.8, y=1.5, w=4.6, h=4.0, meret=15)
 
 # --- 1. egység --------------------------------------------------------------
-d.szakasz("1", "Web, PWA vagy natív alkalmazás", "Melyik mobilút illik az igényhez?",
-          ["Összeveti a reszponzív web, a PWA és a natív alkalmazás előnyeit és korlátait, és egy adott igényhez választ"],
-          "Kérdezd meg: hány alkalmazást telepítettek az elmúlt hónapban, és hány weboldalt nyitottak meg telefonon? A válasz mutatja, miért nem mindig kell natív alkalmazás.")
+d.szakasz("1", "Middleware és az integráció specifikációja", "Mi tartozik a rendszer határára, és hogyan lesz belőle specifikáció?",
+          ["Megkülönbözteti a middleware két jelentését, és a külső kapcsolatokra önálló specifikációt ír, a nyitott kérdéseket beállításként kezelve"],
+          "Olvasd fel a célt. Kérdezd meg: ki hallotta már a middleware szót, és mit értett rajta? Tipikusan csak az egyik jelentést ismerik.")
 
-s = d.tartalom("1 · Választás", "Kérdésről kérdésre", """Reszponzív web: nincs telepítés, azonnal frissül, hálózat nélkül üres. PWA: ugyanaz a webhely manifesttel és service workerrel – telepíthető, hálózat nélkül is olvasható. Natív: áruház, minden képesség, megbízható push; cserébe aláírás és áruházi folyamat. Az iOS a webes pusht csak a kezdőképernyőre tett webalkalmazásnak adja, felhasználói műveletre. A rendezvénynaptár mindhárom utat bejárja (ADR-0009). React Native + Expo: a React- és TypeScript-tudás átvihető.""",
-               lead="Egy pillantás: web. Rendszeres olvasás, hálózat nélkül is: PWA. Értesítés és áruház: natív.")
-d.kep(s, str(KEP / "mobil-valasztas.png"), y=1.95, h=3.4)
-d.kulcs(s, "A három út nem zárja ki egymást – egy szolgáltatás többet is bejárhat.", y=5.6)
+s = d.tartalom("1 · Elv", "Nyitott kérdés = beállítás, nem kitalált érték", """Két jelentés: szűkebben a kérés útjába illesztett réteg (sebességkorlát, CORS), tágabban minden, ami a környezettel köt össze (sor, munkás, azonosítás, levelezés). Az integráció saját specifikációt kap: megbízhatóság, kifelé menő adat, nyitott kérdések. Hangsúlyozd: az ágens a réseket magabiztosan kitölti – ezért a nyitott részlet beállítás legyen, alapérték nélkül. A rendezvénynaptárban három ilyen kérdés volt (K-03, K-08, K-09); a döntés egyetlen pull request lett.""",
+               lead="A döntés után a sorrend: specifikáció → szerződés → kód és tesztek.")
+d.kep(s, str(KEP / "integraciok.png"), x=0.95, y=1.95, w=7.3, h=3.6)
+d.oldalkartya(s, "A specifikációban", ["mi történik kiesésnél?", "mi látszik kifelé?", "ki dönt a nyitott kérdésről?", "amíg nincs döntés: kikapcsolva vagy legszűkebb mód"], x=8.6, y=1.95, w=3.8, h=3.6, meret=13)
 
-ellenorzo("1 · Ellenőrizd magad", "Melyik igényhez illik leginkább a natív alkalmazás?",
-          ["egy-egy pillantásnyi, alkalmi használathoz", "hálózat nélküli olvasáshoz, ha a webes kód már megvan",
-           "megbízható értesítéshez és áruházi jelenléthez", "ahhoz, hogy minden kiadás azonnal mindenkihez eljusson"], 2,
-          "Alkalmi használatra a reszponzív web, hálózat nélküli olvasásra a PWA elég.",
-          "„mobilon mindenhez app kell” – a legtöbb igényt a web és a PWA kevesebb munkával kiszolgálja.")
-gyakorolj(1, "specifikáció", "Interjú a mobil igényekről; összevetés a SPEC 005-tel: mi feltételezés, és miért nem követelmény?",
-          "Hívd fel a figyelmet a mintaprompt mondatára: amit nem mondok ki, azt ne döntsd el.")
+ellenorzo("1 · Ellenőrizd magad", "Hogyan kezeljük a specifikációban azt az üzleti részletet, amelyről még nincs döntés?",
+          ["az ágens által javasolt ésszerű értékkel", "beállításként, üzleti alapérték nélkül; addig kikapcsolva vagy a legszűkebb módon",
+           "a funkció kihagyásával, amíg valaki nem kéri", "egy gyakori iparági értékkel, amelyet később módosítunk"], 1,
+          "Így a kérdésnek kijelölt helye van, és a döntés később egyetlen, körülhatárolt változtatás lesz.",
+          "„az ésszerű érték jobb, mint a semmi” – de az ésszerű érték is üzleti döntés, amelyet nem az ágens hoz meg.")
+gyakorolj(1, "specifikáció az integrációkhoz", "Specifikációs interjú az integrációkról, összevetés a SPEC 002-vel, ADR a kimenő sorról.",
+          "Mutasd meg a mintaprompt utolsó mondatát („ami nem tőlem jön, az nyitott kérdés”), és kérd, hogy ezt figyeljék az ágens válaszában.")
 
 # --- 2. egység --------------------------------------------------------------
-d.szakasz("2", "PWA a webes felületből", "Hogyan lesz a webhely telepíthető és hálózat nélkül olvasható?",
-          ["Telepíthető, hálózat nélkül is olvasható PWA-t készít, úgy, hogy személyes adat ne kerüljön a gyorsítótárba"],
-          "Kérdezd meg: mit kezeljen a service worker? A tipikus válasz: mindent, ami GET. Ez a 2. egység fő tévképzete.")
+d.szakasz("2", "Háttérfolyamat és kimenő sor", "Mi kerüljön a kérés útjába, és hogyan lesz megbízható az értesítés?",
+          ["Eldönti, mi tartozik a kérés útjába és mi a háttérbe, és megbízható értesítést épít kimenő sorral"],
+          "Kérdezd meg: mi a baj azzal, ha a levelet „a válasz után, a háttérben” küldjük? Várható válasz: semmi. Vezesd rá: folyamatleállás, visszagörgetés.")
 
-s = d.tartalom("2 · Stratégia", "Mit kezel a service worker – és mit nem", """Telepíthetőség (Chromium): HTTPS, manifest névvel, 192 és 512 képpontos ikonnal, kezdőcímmel, megjelenítési móddal; iOS-en a Safari menüjéből. A stratégia tiszta függvényekben, egységtesztekkel. A gyorsítótár neve építésenként változik, a service worker fájlja gyorsítótár nélkül megy. Hálózat nélkül szöveges jelzés, amelyet a felolvasó is bemond.""",
-               lead="A legfontosabb kérdés: mit nem kezel a service worker?")
-d.tablazat(s, ["Kérés", "Stratégia"], [["az alkalmazás oldalai", "hálózat előbb, tartalék: a mentett kezdőoldal"], ["hashelt fájlok", "gyorsítótár előbb"],
-           ["nyilvános, bejelentkezés nélküli adat", "hálózat előbb, tartalék: utolsó válasz"], ["bejelentkezett és módosító kérés", "érintetlen"]], y=2.1, oszlop=[5.6, 5.85], meret=13, sormag=0.52)
-d.kulcs(s, "Engedélylista, nem tiltólista: ami nincs megnevezve, az érintetlen marad.", y=5.0)
+s = d.tartalom("2 · Kimenő sor", "Az értesítés a tranzakcióban születik", """Az értesítést nem küldjük el, hanem a kérés tranzakciójában egy táblába írjuk; egy külön munkás a véglegesítés után küldi. Három részlet: zárolás kihagyással (FOR UPDATE SKIP LOCKED – két munkás sem küld kétszer), újrapróbálkozás növekvő várakozással, legalább egyszeri kézbesítés. A tesztben az idő paraméter, nem sleep. Helyben a levelek a Mailpitbe mennek.""",
+               lead="Visszagörgetés → nincs sor → nincs levél. Lassú levelezőszerver → a felhasználó nem vár.")
+d.kep(s, str(KEP / "kimeno-sor.png"), y=1.95, h=3.0)
+d.kulcs(s, "Az időfüggő függvény paraméterként kapja a „mostot” – a teszt egy másodpercet sem vár.", y=5.15)
 
-ellenorzo("2 · Ellenőrizd magad", "Melyik kérést ne kezelje gyorsítótárral a service worker?",
-          ["a nyilvános, bejelentkezés nélküli lista lekérését", "a hashelt JavaScript-fájl letöltését",
-           "az alkalmazás egy oldalára navigálást", "a bejelentkezett felhasználó adatait lekérő kérést"], 3,
-          "Bejelentkezett és személyes adat nem kerülhet a böngésző gyorsítótárába.",
-          "„minden GET-et gyorsítótárazhatunk” – a GET is hozhat személyes adatot.")
-gyakorolj(2, "PWA", "Manifest és service worker az Application lapon; újratöltés lekapcsolt hálózattal; a böngészős PWA-teszt.",
-          "Élő bemutató: Chrome fejlesztői eszközök, Network → Offline, újratöltés. Tartalék: git diff m11-start m11-kesz -- web/src/pwa")
+ellenorzo("2 · Ellenőrizd magad", "Mi a kimenő sor (transactional outbox) lényege?",
+          ["a levelet a böngésző küldi el", "az értesítés a kérés tranzakciójában egy táblába kerül, és egy háttérfolyamat a véglegesítés után küldi",
+           "az értesítést egy külső üzenetközvetítő tárolja a tranzakción kívül", "a levelet a címzett tölti le kézzel"], 1,
+          "Így az értesítés pontosan akkor létezik, amikor az állapotváltás is.",
+          "„elég a háttérben küldeni” – a háttérben küldés a visszagörgetés gondját nem oldja meg.")
+gyakorolj(2, "kimenő sor, munkás és emlékeztető", "Munkás zárolással és újrapróbálkozással; a Mailpit leállítása és újraindítása; emlékeztető teszttel előre.",
+          "Élő bemutatóként állítsd le a Mailpitet (docker compose stop mail), küldj be egy rendezvényt, indítsd újra: a levél pontosan egyszer érkezik meg. Tartalék: git diff m11-start m11-kesz -- api/app/munkas.py")
 
 # --- 3. egység --------------------------------------------------------------
-d.szakasz("3", "Natív alkalmazás a telefonon", "Mit veszünk át a webből – és hogyan jut el az alkalmazás a telefonra?",
-          ["Expo-alapú alkalmazást épít egy meglévő API-ra, és a fejlesztő gépéről valódi telefonon kipróbálja"],
-          "Kérdezd meg: mit jelent a localhost egy telefonon? Sokan a fejlesztő gépére gondolnak – ez a 3. egység fő tévképzete.")
+d.szakasz("3", "Kapcsolódás a külvilághoz", "Hogyan kötünk be azonosítási szolgáltatót, naptárprogramokat és más honlapokat?",
+          ["Szabvánnyal kapcsolódik: OpenID Connect, iCalendar, beágyazható elem CORS-szabályokkal"],
+          "Két szabály vezet: szabvánnyal kapcsolódjunk, és a biztonsági protokollt bevált könyvtár kezelje.")
 
-s = d.tartalom("3 · Felépítés", "Szűk hatókör, átvitt gondolkodás", """Kicsi első alkalmazás: két nézet, navigációs könyvtár nélkül, csak a nyilvános API (bejelentkezés nélkül nem kell a munkamenetet átültetni). Átkerül: rögzített időzóna, szöveges állapot, hozzáférhetőség (accessibilityRole, 44 pontos érintési felület). Függőség: npx expo install, vagy az SDK bundledNativeModules listája – nem a legfrissebb változat. A rendezvénynaptárban az Expo 58-as SDK-ja (2026. október).""")
-d.kartyak(s, [("Szűk hatókör", ["két nézet", "csak nyilvános API", "**tudatos, a specifikáció kimondja**"]), ("Átvitt gondolkodás", ["Europe/Budapest", "szöveges állapot", "**hozzáférhetőség**"]), ("Függőség", ["npx expo install", "vagy bundledNativeModules", "**nem a legfrissebb**"])], y=1.6, h=2.9, szin=[KEK, NARANCS, ZOLD], meret=13)
-d.kulcs(s, "A webből a gondolkodás kerül át, nem a kód.", y=4.85)
+s = d.tartalom("3 · Három kapcsolat", "Szabvány és bevált könyvtár", """OIDC: átirányítás state-tel, nonce-szal, PKCE-vel, kódcsere, tokenellenőrzés – könyvtárral; a saját szabály: csak ellenőrzött e-mail, csak helyi visszatérési cím. iCalendar: 75 oktettes sorok, jelölt elválasztók, állandó UID, STATUS:CANCELLED. Beágyazás: egyedi HTML-elem árnyék-DOM-mal, a cím szövegként. CORS *: csak GET, süti nélkül – de nem jogosultsági eszköz. Futó eset: egy "\\;" a kódban csak figyelmeztetést adott; azóta a figyelmeztetés hiba.""")
+d.kartyak(s, [("OpenID Connect", ["bevált könyvtár", "ellenőrzött e-mail", "nincs nyitott átirányítás"]),
+              ("iCalendar", ["állandó UID", "lemondás: CANCELLED", "UTF-8-at nem vág ketté"]),
+              ("Beágyazott elem", ["árnyék-DOM", "a cím szövegként", "CORS *: csak GET, süti nélkül"])], y=1.5, h=3.1, szin=[KEK, TURKIZ, NARANCS], meret=13.5)
+d.kulcs(s, "A figyelmeztetést ugyanúgy olvasni kell, mint a hibát – és ami lehet, legyen hiba.", y=4.9)
 
-s = d.tartalom("3 · A telefon és a gép", "Nem localhost: a gép hálózati címe", """Három szabály. A localhost a telefonon a telefon maga – az API címe a gép hálózati címe (Windows: ipconfig, macOS: ipconfig getifaddr en0), EXPO_PUBLIC_API_CIM változóban; PowerShellben $env:-vel. Ugyanaz a Wi-Fi. Egyetemi hálózaton az eszközök gyakran nem látják egymást: npx expo start --tunnel a kódhoz, az API-hoz közös hálózat, például a telefon hotspotja. Konténerből: alagút, az API Compose-zal; részletek a „Ha elakadsz” függelékben. Az API-t --host 0.0.0.0 kapcsolóval kell indítani.""")
-d.kep(s, str(KEP / "telefonos-teszt.png"), y=1.45, h=3.7)
-d.kulcs(s, "Ha elakadsz: gyakorlat/fuggelek/ha-elakadsz.html", y=5.4)
-
-ellenorzo("3 · Ellenőrizd magad", "Mit jelent a localhost egy telefonon futó alkalmazásban?",
-          ["a fejlesztő gépét", "magát a telefont – a gépet a hálózati címén kell megadni", "az Expo felhőszolgáltatását", "a legközelebbi Wi-Fi-routert"], 1,
-          "Az API címe például http://192.168.1.23:8000, a gép saját címével.",
-          "„a localhost mindig a fejlesztő gépe” – csak azon a gépen, ahol a program fut.")
-gyakorolj(3, "Expo-alkalmazás a saját telefonodon", "Az alkalmazás megépítése, a gép címének megkeresése, indítás bash- vagy PowerShell-változóval, szükség esetén alagúttal.",
-          "Számíts rá, hogy egyetemi Wi-Fi-n a gépek nem látják egymást: legyen kész a hotspot és a --tunnel. Járj körbe, és nézd meg, mindenkinél megjelent-e a lista.")
+ellenorzo("3 · Ellenőrizd magad", "Miért biztonságos az Access-Control-Allow-Origin: * egy nyilvános, csak olvasható API-n?",
+          ["mert a csillag minden jogosulatlan hozzáférést kizár", "mert a CORS megakadályozza a túlterhelést",
+           "mert csak GET-re és süti nélkül szól, és ezt bárki bejelentkezés nélkül is megkapja", "mert a böngésző a csillagot figyelmen kívül hagyja"], 2,
+          "A CORS nem jogosultsági eszköz, szerverről érkező kérést nem korlátoz; a terhelés ellen a sebességkorlát véd.",
+          "„a CORS véd a támadóktól” – a CORS csak azt szabályozza, hogy a böngészőben futó szkript megkapja-e a választ.")
+gyakorolj(3, "iCal és beágyazható naptár", "iCal-végpont és előfizetés, beágyazható elem, két CORS-beállítás a böngésző konzoljában.",
+          "Kérd, hogy a két CORS-beállításnál készítsenek képernyőképet a konzolról – ez lesz a bizonyíték a pull requestben.")
 
 # --- 4. egység --------------------------------------------------------------
-d.szakasz("4", "Értesítés és közzététel", "Hogyan jut el az értesítés a telefonra – és az alkalmazás az áruházba?",
-          ["Push-értesítést tervez a szerver és az eszköz oldalán, és ismeri az áruházi közzététel lépéseit"],
-          "Kérdezd meg: ki juttatja el a push-értesítést a telefonra? Tipikus válasz: a mi szerverünk. Valójában a platform szolgáltatása.")
+d.szakasz("4", "A nyilvános felület védelme", "Hogyan védjük a bejelentkezés nélkül elérhető API-t a túlterheléstől?",
+          ["Sebességkorlátot tesz a nyilvános felületre szabványos 429-es válasszal, és leírja a megoldás határait"],
+          "Kérdezd meg: mi történik, ha egy hibás szkript másodpercenként százszor kérdez? És véd-e ellene a CORS?")
 
-s = d.tartalom("4 · Push", "Egy értesítés útja", """FCM és APNs, előttük az Expo push szolgáltatása. Token a kérés törzsében, nem az URL-ben. A változás és az üzenet sorba állítása ugyanabba a tranzakcióba tartozik – ugyanaz a kimenő sor, mint a 10. modulban; a küldés a munkásé, legfeljebb 100 üzenet kérésenként. Jegy: az Expo átvette; nyugta 15 perc után: mi lett vele. DeviceNotRegistered: a token feliratkozásai törlődnek. Expo Go az SDK 53 óta nem tud pusht: fejlesztői build kell. Közzététel: EAS Build és Submit; a Google Play új magánfióknál zárt tesztet kér (12 tesztelő, 14 nap) – ezért intézményi fiók.""")
-d.kep(s, str(KEP / "push-folyamat.png"), y=1.45, h=3.5)
-d.kartyak(s, [("Jegy és nyugta", ["átvette ≠ kézbesítette"]), ("Expo Go", ["nincs push: fejlesztői build"]), ("Közzététel", ["intézményi fiók, adatkezelési nyilatkozat"])], y=5.05, h=0.9, szin=[KEK, PIROS, ZOLD], meret=11.5, cimmeret=12.5)
+s = d.tartalom("4 · Tokenvödör", "Kliensenként egy vödör", """Minden kérés elvesz egy tokent, a tokenek folyamatosan visszatöltődnek; üres vödörnél 429 Too Many Requests, szabványos hibaleírással és Retry-After fejléccel. A middleware csak a nyilvános útvonalakra vonatkozik (teszt). Tiszta függvény a „most” paraméterével. Tudatos határ: memóriában, egy példányra; több példánynál proxy vagy közös tár – leírva.""")
+d.kartyak(s, [("Tiszta függvény", ["enged(kulcs, most) → várakozás", "", "**A teszt nem vár.**"]),
+              ("Tudatos határ", ["memóriában, egy példányra", "több példány: proxy vagy közös tár", "", "**Leírva a kódban és a telepítési döntésben.**"])], y=1.5, h=3.3, szin=[ZOLD, NARANCS], meret=14)
+d.kulcs(s, "Próba: 130 kérés egymás után – hányadiknál jön a 429?", y=5.1)
 
-ellenorzo("4 · Ellenőrizd magad", "Mit jelent az Expo push szolgáltatásának „ok” jegye?",
-          ["hogy a felhasználó elolvasta az üzenetet", "hogy a telefon megkapta az üzenetet",
-           "hogy az Expo átvette az üzenetet; a kézbesítés eredményét a nyugta mutatja", "hogy a token örökre érvényes"], 2,
-          "Az Expo a nyugtát 15 perc után javasolja lekérdezni, és 24 óra után törli.",
-          "„ok = megérkezett” – a jegy csak az átvételt igazolja.")
-gyakorolj(4, "push a szerveren és közzétételi terv", "Feliratkozás és küldés kimenő sorral és nyugtakezeléssel, helyettesített Expóval; egyoldalas közzétételi terv.",
-          "Kérdezd meg a terv megbeszélésénél: melyik lépést nem bíznák ágensre? Várható válasz: az aláírást és a fiók kezelését.")
+ellenorzo("4 · Ellenőrizd magad", "Mit ad vissza a nyilvános API, ha egy kliens túllépi a sebességkorlátot?",
+          ["403-as állapotkódot", "500-as állapotkódot", "429-es állapotkódot szabványos hibaleírással és Retry-After fejléccel", "200-as állapotkódot üres válasszal"], 2,
+          "A Retry-After megmondja, hány másodperc múlva érdemes újra próbálkozni.",
+          "„403, hiszen tiltott” – a 403 a jogosultság hiányát jelzi, a 429 a túl sok kérést.")
+gyakorolj(4, "sebességkorlát", "Tokenvödör a nyilvános API-ra; 130 kérés bash- és PowerShell-ciklussal.",
+          "Windowsos hallgatóknak mutasd meg a PowerShell-változatot is; a konténerben a bash-ciklus fut.")
 
 # --- 5. egység --------------------------------------------------------------
-d.szakasz("5", "Tesztelés mobilon", "Milyen szinteken ellenőrizhető egy mobilalkalmazás, és mit nem lát belőle az ágens?",
-          ["Mobilfelületet tesztel szintenként és valódi eszközön, és felismeri az ágens elavult válaszát"],
-          "Kérdezd meg: mit nem lát az ágens a mobilfelületből? Vezesd rá: a képernyőt és a valódi eszköz szolgáltatásait.")
+d.szakasz("5", "Az ágens és a rendszer: saját MCP-szerver", "Hogyan adhat a saját rendszerünk eszközt egy MI-ágensnek – biztonságosan?",
+          ["Saját, csak olvasó MCP-szervert ír Pythonban, kipróbálja, a Claude Code-ban beköti, és integrációs teszttel ellenőrzi"],
+          "Fordítsd meg a nézőpontot: eddig az ágens írta a rendszert, most a rendszer ad eszközt az ágensnek. Fogalmak röviden: az MCP nyílt protokoll (specifikáció: 2026-07-28); a gazda (Claude Code) szerverekhez kapcsolódik; a szerver eszközt (a modell hívja), erőforrást (csatolható adat) és promptot adhat. Helyben stdio, a fejlesztő jogosultságaival; távolról Streamable HTTP, hitelesítéssel és korláttal. Hatókörök: helyi (alap), projekt (.mcp.json, jóváhagyással), felhasználói. Két kérdés minden szervernél: mit láthat az ágens, és hol fut?")
 
-s = d.tartalom("5 · Szintek és elavult tudás", "A tesztpiramis mobilon", """Egység: API-kliens, időformázás, service worker döntései. Komponens: szerep, felirat, szöveg szerint, helyettesített hálózattal és tárolóval. Böngészős végponttól végpontig: PWA offline. Valódi eszköz: push, engedélykérés, érintési felület, felolvasó – ember, ellenőrzőlistával. Futó eset: a rendezvénynaptár első mobil tesztjeiből négy bukott, egyik sem a logikában – a tesztkönyvtár 14-es változatában a render és a fireEvent aszinkron lett. A telepített változat változásnaplója dönt.""",
-               lead="Elavult API gyanújánál: változásnapló, típusok, hibaüzenet – nem az ágens emlékezete.")
-d.tablazat(s, ["Szint", "Eszköz", "Mit ellenőriz"], [["egység", "Jest, Vitest", "tiszta logika"], ["komponens", "React Native Testing Library", "a felület viselkedése"],
-           ["végponttól végpontig", "Playwright", "PWA hálózat nélkül"], ["valódi eszköz", "telefon, felolvasó", "push, VoiceOver, TalkBack – kézi"]], y=2.05, oszlop=[2.6, 3.9, 4.95], meret=12.5, sormag=0.5)
-d.kulcs(s, "Az ágens nem látja a képernyőt: képernyőkép és ember kell.", y=4.75)
+s = d.tartalom("5 · Lépésenként", "Saját MCP-szerver néhány sorban", """Élő bemutató: uv add "mcp[cli]", a konyvtar.py a kézikönyvből, uv run mcp dev konyvtar.py (Inspector), claude mcp add konyvtar -- uv run konyvtar.py, /mcp, kérdés. A bekötés, a hatókörök és a jóváhagyás a 4. fejezetből ismert (ott a távoli dokumentációs szervert kötötték be); itt csak a helyi programként induló szerver az új. A projekt .mcp.json-jában a claude-code-docs mellé kerül a rendezvenynaptar szerver. Figyelmeztesd őket: az SDK 2.x-ben az osztály MCPServer; a régi leírások és az ágens emlékezete FastMCP-t írhat (1.x). Tipikus hiba: print() a stdio-szerverben – összezavarja az üzeneteket; logging kell. Tartalék, ha a bemutató elakad: a kézikönyv kész kódja.""")
+d.kep(s, str(KEP / "sajat-mcp-szerver.png"), y=1.4, h=2.75)
+d.kod(s, "konyvtar.py (részlet)", ["from mcp.server import MCPServer", 'mcp = MCPServer("konyvtar")', "@mcp.tool()", "def konyv_keresese(kifejezes: str) -> list[dict]:",
+      '    """Könyvek keresése címben és szerzőben."""'], x=0.95, y=4.3, w=7.55, h=1.55, meret=11)
+d.oldalkartya(s, "Ne felejtsd", ["docstring = eszközleírás", "stdio: nincs print()", "első változat: csak olvas"], x=8.8, y=4.3, w=3.6, h=1.55, meret=12)
 
-ellenorzo("5 · Ellenőrizd magad", "A mobil tesztek egy könyvtárfrissítés után bukni kezdtek, a kód nem változott. Mi az első lépés?",
-          ["a bukó tesztek törlése", "a telepített könyvtár változásnaplójának vagy típusainak átnézése",
-           "a könyvtár visszaállítása a legrégebbi változatra", "az ágens első javaslatának elfogadása"], 1,
-          "Elavult API gyanújánál a telepített változat dokumentációja dönt.",
-          "„ha az ágens magabiztos, akkor igaza van” – a magabiztosság nem bizonyíték.")
-gyakorolj(5, "tesztek, elavult API és valódi eszköz", "make test-mobil; a változásnapló idézése; nincs gyengített teszt; felolvasó és képernyőkép a telefonon.",
-          "Kérd, hogy a git diff kimenetében keressék meg, eltűnt-e expect vagy került-e be skip – ez a tesztgyengítés jele.")
+ellenorzo("5 · Ellenőrizd magad", "Mi a szerepe a docstringnek egy @mcp.tool() dekorátorral jelölt függvényben?",
+          ["csak a fejlesztőknek szóló megjegyzés, a modell nem látja", "ebből lesz az eszköz leírása, ez alapján dönti el a modell, mikor és hogyan hívja",
+           "a függvény visszatérési értékét határozza meg", "az eszköz jogosultságait állítja be"], 1,
+          "A paraméterek típusaiból a bemenet leírása, a docstringből az eszköz leírása készül.",
+          "„a docstring csak dokumentáció” – itt a modell ebből választ eszközt.")
+gyakorolj(5, "saját MCP-szerver lépésenként", "A könyvtári példa Inspectorral, majd a rendezvénynaptár szervere helyben és távolról, a Claude Code-ból kérdezve.",
+          "Futó eset a megbeszéléshez: a rendezvénynaptár szerverének egységtesztjei zöldek voltak, stdio-n indítva mégis hibával leállt – hiányzó modellbetöltés miatt. Kérdezd meg, milyen teszt fogta volna meg.")
+
+# --- 6. egység --------------------------------------------------------------
+d.szakasz("6", "Változáskérés", "Mi történik, ha a döntés nem egy beállítást, hanem a folyamatot írja át?",
+          ["Egy folyamatot átíró döntést változáskérésként vezet végig: felváltott követelmények, nem visszafelé kompatibilis szerződés, adatmigráció"],
+          "Kérdezd meg: mi a különbség egy nyitott kérdés lezárása és egy változáskérés között?")
+
+s = d.tartalom("6 · Négy új dolog", "Felváltott követelmények, adatok, szerződés, felelősség", """A sorrend ugyanaz, mint egy új funkciónál. Új: (1) saját specifikáció, elején, mit vált fel; a régiek áthúzva maradnak; (2) adatmigráció a meglévő adatokra, a veszteség kimondva; (3) nem visszafelé kompatibilis szerződés – a fordító hibalistája munkalista; (4) ha bárki szerkeszthet, a felelősséget a pontos napló adja. Futó eset: a rendezvénynaptár közös karbantartása; minden teszt zöld volt, a napló képernyőképe mégis tíz mezőt mutatott egy helyett.""",
+               lead="Ami a döntésből nem következik, az kimondott feltételezés vagy új nyitott kérdés.")
+d.kep(s, str(KEP / "valtozaskeres.png"), y=1.95, h=2.6)
+d.kep(s, str(KEP / "rn-kozos-naplo.png"), y=4.7, h=1.0)
+d.kulcs(s, "A felületet a felhasználó szemével is meg kell nézni: képernyőkép a végén.", y=5.85)
+
+ellenorzo("6 · Ellenőrizd magad", "Miért kap a változáskérés saját specifikációt, ahelyett hogy a régit átírnánk?",
+          ["mert a régi specifikáció már túl hosszú", "mert a régit nem lehet módosítani",
+           "mert így látszik, mit és miért vált fel, a régi követelmények áthúzva megmaradnak", "mert minden új funkcióhoz új specifikáció kell"], 2,
+          "Így a követelmények története nem vész el, és a lefedettség ellenőrzése nem kér tesztet a megszűnt követelményekhez.",
+          "„a specifikáció a jelen állapotot írja le, a régi felesleges” – a felváltás oka és hatóköre csak így követhető.")
+gyakorolj(6, "változáskérés – közös karbantartás", "SPEC 003, oda-vissza kipróbált migráció, a fordító hibalistája, dokumentumfeltöltés, a napló képernyőképe.",
+          "Tartalék: git diff m11-dontesek m11-kozos-karbantartas --stat. Kérd, hogy a migrációt oda-vissza próbálják ki, és írják le, mi vész el visszafelé.")
 
 # --- Zárás ------------------------------------------------------------------
-s = d.tartalom("Zárás", "A módszer hét lépésben", "Foglald össze a hét lépést; kérdezd meg, melyik lépésnél adott az ágens elavult választ a gyakorlatban.")
-lep = [("1 Igényből indulj", "web, PWA, natív"), ("2 PWA tesztelten", "nincs személyes adat a tárban"), ("3 Szűk natív app", "SDK-hoz illő függőség"), ("4 Hálózati cím", "nem localhost; alagút"),
-       ("5 Push sorból", "nyugta, érvénytelen token"), ("6 Közzététel tervvel", "intézményi fiók"), ("7 Szintenként tesztelj", "valódi eszközön is")]
+s = d.tartalom("Zárás", "A módszer nyolc lépésben", "Foglald össze a nyolc lépést; kérdezd meg, melyik volt új, és melyiket alkalmazták már korábban más formában (például a tiszta függvényt a „most” paraméterével).")
+lep = [("1 Specifikáció", "nyitott kérdés = beállítás"), ("2 Kérés vagy háttér", "bizonytalan lépés a háttérbe"), ("3 Kimenő sor", "tranzakció, zár, újrapróbálás"), ("4 Szabvány + könyvtár", "OIDC, RFC 5545, egyedi elem, CORS"),
+       ("5 Védett nyilvános API", "429 + Retry-After, határok"), ("6 Szűk MCP", "pontos leírás, csak olvas"), ("7 Valódi indítás is", "helyettesítés + integrációs teszt"), ("8 Változáskérés", "SPEC, ADR, migráció, képernyőkép")]
 d.folyam(s, lep[:4], y=1.45, h_fej=0.62, h_test=1.2, meret=12.5)
-d.folyam(s, lep[4:], y=3.5, h_fej=0.62, h_test=1.2, meret=12.5, szinek=[TURKIZ, ZOLD, KEK])
-d.kulcs(s, "Ugyanaz a tudás, más eszközök – és a dokumentáció a mai változatról szóljon.", y=5.6)
+d.folyam(s, lep[4:], y=3.5, h_fej=0.62, h_test=1.2, meret=12.5, szinek=[TURKIZ, ZOLD, KEK, NARANCS])
+d.kulcs(s, "A rendszer határán a környezet hibázik – a mi dolgunk, hogy ez ne legyen a felhasználó baja.", y=5.6)
 
-s = d.tartalom("Ismétlés", "Amire ez a modul épít", "Térközös ismétlés, gyors válaszokkal a csoporttól. Válaszok: 1. a tanítóadatok egy időpontig tartanak; 2. címkézett elemek, szöveges állapot, fókusz; 3. szerep, felirat és szöveg szerint; 4. a változás tranzakciójában, a munkás küldi.")
-d.oldalkartya(s, "Korábbi fejezetekből", ["2. Miért lehet elavult egy nyelvi modell tudása?", "9. Mitől hozzáférhető egy felület?",
-                                          "9. Hogyan keresünk elemet egy felhasználói szemmel írt tesztben?", "10. Hogyan lesz megbízható egy értesítés?"], x=0.95, y=1.45, w=11.45, h=4.0, meret=15)
+s = d.tartalom("Ismétlés", "Amire ez a modul épít", "Térközös ismétlés: tedd fel a kérdéseket gyorsan, válaszokat a csoporttól kérj. Válaszok: 1. nyitott kérdésként, felelőssel; 2. a szerződés módosításával; 3. ugyanabban a tranzakcióban, egységesen; 4. claude mcp add, a csapat közös, titok nélküli szerverét projekt-hatókörben, a .mcp.json-ba, jóváhagyással.")
+d.oldalkartya(s, "Korábbi fejezetekből", ["7. Mi a teendő, ha a specifikációs interjúban egy szám nem a termékgazdától jön?", "8. Mi a teendő, ha el kell térni az API-szerződéstől?",
+                                          "9. Hogyan kezeljük a hibákat és a tranzakciót a backendben?", "4. Hogyan kötöttünk be MCP-szervert, és melyik hatókörbe?"], x=0.95, y=1.45, w=11.45, h=4.0, meret=15)
 d.kulcs(s, f"Önellenőrző teszt: {WEB}/oktatas/tesztek/11.html", y=5.75)
 
-s = d.tartalom("Gyakorlat", "Összegző feladat és napló", f"Az összegző feladat a mobil út bemutatása bizonyítékokkal. A napló két saját kérdése: hol adott az ágens elavult választ, és mi okozta a legtöbb gondot a telefonos kipróbálásnál. Gyakorlat: {LAB}",
-               lead="A mobil út bizonyítékokkal: PWA hálózat nélkül, app a saját telefonon, push-tesztek, ellenőrzőlista, közzétételi terv.")
-d.kartyak(s, [("PWA", ["telepítve, offline", "böngészős teszt"]), ("Telefon", ["gép címe vagy alagút", "a választás indoka"]), ("Push", ["nyugta és törlés tesztje"]),
-              ("Valódi eszköz", ["ellenőrzőlista", "felolvasó"]), ("Elavult API", ["a forrás, amely alapján javítottál"])], y=2.1, h=2.4, meret=12, cimmeret=13)
-d.kulcs(s, "Ami csak valódi eszközön ellenőrizhető, annál az is szerepeljen, ki ellenőrizte.", y=4.85)
+s = d.tartalom("Gyakorlat", "Összegző feladat és napló", f"Az összegző feladat egy integrációs jelentés a pull requesthez, bizonyítékokkal. A napló két saját kérdése: hol próbált az ágens értéket kitalálni, és mit mutatott meg az Inspector vagy az integrációs teszt. Gyakorlat: {LAB}",
+               lead="Integrációs jelentés bizonyítékokkal: megbízhatóság, kifelé menő adat, védelem, az ágens szemszöge.")
+d.kartyak(s, [("Megbízhatóság", ["Mailpit le-föl", "pontosan egy levél"]), ("Kifelé menő adat", ["iCal = elem = MCP", "név, e-mail nincs"]),
+              ("Védelem", ["429 és Retry-After"]), ("Az ágens szemszöge", ["kérdés MCP-n át", "miért nincs írás?"])], y=2.0, h=2.5, meret=13, cimmeret=14)
+d.kulcs(s, "Ahol nincs bizonyíték, a jelentés ezt kimondja – nem állítja, hogy kész.", y=4.85)
 
 s = d.tartalom("Források", "Fő források", "A teljes irodalomjegyzék a kézikönyv Irodalom fejezetében.")
-d.tb(s, 0.95, 1.4, 11.45, 4.8, ["MDN: Making PWAs installable · web.dev: Learn PWA (2026)", "WebKit: Web Push for Web Apps on iOS and iPadOS (2023)",
-     "Expo: SDK 58 kiadási jegyzet; Start developing; Expo CLI (tunneling); Send notifications with the Expo Push Service (2026)", "Google Play Console Help: App testing requirements for new personal developer accounts (2026)",
-     "Mintaprojekt: specs/005-mobil, docs/adr/0009, web/src/pwa, mobile/, api/app/push_kuldes.py (m11-kesz)"], meret=13, ter=5)
+d.tb(s, 0.95, 1.4, 11.45, 4.8, ["Richardson, C.: Pattern: Transactional outbox · PostgreSQL: Explicit Locking", "OpenID Connect Core 1.0 · RFC 7636 (PKCE) · RFC 9700 (OAuth 2.0 Security BCP)",
+     "RFC 5545: iCalendar · WHATWG HTML: Custom elements · WHATWG Fetch: CORS · RFC 6585: 429 Too Many Requests", "Model Context Protocol Specification 2026-07-28 · MCP Python SDK 2.x · Build an MCP server",
+     "Anthropic: Connect Claude Code to tools via MCP · OWASP: File Upload Cheat Sheet", "Mintaprojekt: specs/002-integraciok, docs/adr/0005, api/app/munkas.py, api/app/mcp_szerver.py (m11-kesz); specs/003-kozos-karbantartas, docs/adr/0006 (m11-kozos-karbantartas)"], meret=12.5, ter=4)
 
-d.ment(KI / "11-mobil.pptx")
+d.ment(KI / "11-middleware.pptx")
 print("kész:", len(d.prs.slides), "dia")

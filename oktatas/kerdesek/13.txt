@@ -1,212 +1,183 @@
-# 13. Kódminőség, kódátnézés és biztonság
+# 13. Tesztelés ágenssel
 
-@ sec-minoseg-1
-E: Miért érdemes friss kontextusú ágensre bízni a kód átnézését?
-+ mert a kódot író munkamenet kontextusa tele van a saját döntéseivel és indoklásaival, így a saját hibáit nehezen látja
-- mert a friss munkamenet kevesebb tokent használ, ezért olcsóbban végzi el az átnézést
-- mert a kódot író munkamenet a saját fájljait már nem tudja újra beolvasni
-- mert a friss munkamenet nem ismeri a projekt szabályait, így elfogulatlanabb
-= Az átnézőnek a változásra, a specifikációra és a projekt szabályaira van szüksége, a szerző gondolatmenetére nincs.
+@ sec-teszteles-1
+E: Mi a tesztpiramis fő üzenete?
++ legyenek különböző részletességű tesztcsoportok, és minél magasabb a szint, annál kevesebb teszt legyen benne
+- minden tesztnek a felhasználói felületen át kell futnia
+- a legtöbb teszt legyen végponttól végpontig tartó
+- a tesztek száma minden szinten egyezzen meg
+= Vocke szerint a rétegek elnevezése vitatható, a piramis lényege viszont jó ökölszabály.
 
-E: Miért nem elég egy biztonsági szabályhoz olyan teszt, amely csak a szabályos esetet ellenőrzi?
-+ mert a szándékot igazolja, a támadást nem; a támadók ismert trükkjeit is tesztelni kell
-- mert a szabályos esetet ellenőrző teszt a biztonsági kódban mindig hibás
-- mert a biztonsági szabályokat tesztekkel egyáltalán nem lehet ellenőrizni
-- mert a szabályos esetet a CI a tesztektől függetlenül is ellenőrzi
-= A felsorolt trükkökre paraméteres teszt kell, mellé pedig tulajdonságalapú teszt, amely tetszőleges bemenetet kipróbál.
+E: Milyen új szempontot ad a piramisnak az ágenses fejlesztés?
++ a gyors rétegre épül az ágens munkaciklusa: minden lépés után másodpercek alatt kell lefutnia
+- az ágens csak végponttól végpontig tartó teszteket tud futtatni
+- az ágensnek nincs szüksége gyors tesztekre
+- az ágens a statikus ellenőrzést nem használja
+= A lassú tesztek kijelölt pontokon futnak: a pull request megnyitásakor és a CI-ben.
 
-E: Miért kérjük az átnéző ágenst, hogy a stílust hagyja figyelmen kívül?
-+ mert a hibakeresésre utasított átnéző szinte mindig talál valamit, és ha minden megjegyzést követünk, túlbonyolított kód lesz a vége
-- mert az ágens a stílusbeli kérdésekben megbízhatatlanul ítél
-- mert a kód stílusa a működés szempontjából semmit sem számít
-- mert a stílust a fordítóprogram minden futáskor ellenőrzi
-= Az átnéző csak a helyességet, a követelményeket és a biztonságot érintő, bizonyított problémát jelezze.
+E: Miért érdemes a külső erőforrás (adatbázis) nélkül futó teszteket külön jelöléssel ellátni?
++ hogy ezekből néhány másodperces gyors kör legyen, amelyet az ágens minden lépés után futtathat
+- mert az adatbázisos tesztek megbízhatatlanok
+- hogy kimaradjanak a CI-ból
+- mert az adatbázist igénylő teszteket érdemes megszüntetni
+= A teljes, valódi adatbázissal futó készlet megmarad; a pull request előtt és a CI-ben fut.
 
-T: Mire figyeljen elsősorban az emberi átnéző?
-+ érthető-e a változás valaki másnak is
-+ tudja-e, ki felel érte
-+ illik-e a rendszer egészébe
-- minden sor formázására
-- a változónevek ékezeteire
-= A sorok szintjén végzett ellenőrzést a gépekre hagyjuk.
+E: Hány tesztszintet ír le az ISTQB CTFL 4.0 tananyaga?
++ ötöt: komponens, komponensintegráció, rendszer, rendszerintegráció, elfogadás
+- hármat: egység, integráció, felület
+- kettőt: fehér- és feketedobozos
+- hetet, a teszttípusokkal együtt
+= A teszttípusok (funkcionális, nem funkcionális stb.) ettől külön csoportosítás; a legtöbb típus bármely szinten előfordulhat.
 
-E: Miért vitt idegen oldalra a „/\tamado.example” visszatérési cím?
-+ mert a böngészők a fordított perjelet perjelnek tekintik, így a cím „//tamado.example”-ként idegen gépre mutat
-- mert a szerver a fordított perjelet feldolgozás előtt törli a címből
-- mert a Python a fordított perjelet vezérlőkarakterként értelmezi
-- mert a bejelentkeztető szolgáltató a visszatérési címet átírja
-= A javítás a gépnév és a séma hiányát ellenőrzi, és a fordított perjelet is tiltja.
+I-: A statikus ellenőrzés (kódelemző, típusellenőrző) az ISTQB egyik tesztszintje.
+= Nem szint, mert a kódot nem futtatja; az ágenses munkában mégis külön rétegként kezeljük, mert ez a leggyorsabb visszajelzés.
 
-E: Mit tartalmaz egy fenyegetésmodell?
-+ összetevőnként: mit védünk, mi a fő fenyegetés, melyik kontroll véd ellene, és mi bizonyítja, hogy működik
-- a lehetséges támadók listáját, elérhetőségükkel és korábbi támadásaikkal együtt
-- a rendszer összes forrásfájlját, a változásuk dátuma szerint rendezve
-- a tesztek futási idejét és a CI-futások költségét összetevőnként
-= A biztonsági átnézés ehhez a modellhez méri a változást.
+@ sec-teszteles-2
+E: Mi a tulajdonságalapú teszt lényege?
++ szabályt fogalmaz meg sok bemenetre, és a könyvtár olyan bemenetet keres, amelyre nem igaz, majd a lehető legegyszerűbbre szűkíti
+- egy-egy kiválasztott példát ellenőriz
+- a kód tulajdonságait (sorok száma, bonyolultság) méri
+- véletlenszerűen módosítja a kódot
+= A módszert a QuickCheck tette ismertté; Pythonban a Hypothesis a legelterjedtebb megvalósítása.
 
-@ sec-minoseg-2
-E: Mit végez a statikus biztonsági elemzés (például a CodeQL)?
-+ adatfolyamokat követ: honnan jön egy bemenet, és ellenőrzés nélkül eljut-e veszélyes helyre
-- egységes stílusra formázza a kódot, és kijavítja a behúzásokat
-- lefuttatja a teszteket, és jelenti a bukó eseteket
-- titoknak látszó értékeket keres a git-előzményben
-= A statikus elemzés négy rétege a formázó és kódelemző, a típusellenőrzés, a biztonsági elemzés és a titokkeresés.
+T: Melyik két elvet emeli ki a Playwright dokumentációja a végponttól végpontig tartó tesztekhez?
++ a felhasználó számára látható viselkedést teszteld, ne a megvalósítás részleteit
++ szerep, felirat, szöveg szerint keress, ne CSS-osztály vagy DOM-szerkezet szerint
+- minden teszt használjon közös böngészőállapotot
+- a teszt CSS-osztályokra épüljön, mert azok stabilak
+= Ha egy elem nem található meg szerep és felirat szerint, az gyakran akadálymentességi hiba.
 
-E: Miért fut az ellenőrzés a „kész” hookban és a CI-ban is?
-+ mert a hook munka közben jelez, amikor a javítás még olcsó, a CI pedig akkor is megfogja a hibát, ha valaki a hookot kikerülte
-- mert a hook típusellenőrzést nem tud futtatni, ezt csak a CI képes elvégezni
-- mert a CI nem futtat saját ellenőrzést, csak a hook eredményét olvassa ki
-- mert a hook és a CI egészen más szempontok szerint ellenőriz
-= Egy ellenőrzőeszköz annyit ér, amennyire nem lehet megkerülni.
+E: Miért különösen hasznos a tulajdonságalapú teszt, ha ágens írja a kódot?
++ mert egy szabályhoz nehezebb a megvalósítást „igazítani”, mint egy-egy kiválasztott példához
+- mert az ágens nem tud példákat írni
+- mert gyorsabban fut, mint a hagyományos teszt
+- mert nem kell hozzá tesztkeret
+= Beégetett kimenettel vagy tesztesetre szabott külön ággal egy példa kijátszható, egy sok bemenetre ellenőrzött szabály alig.
 
-E: Mi a helyes teendő, ha egy új ellenőrzőeszköz első futása sok jelzést ad?
-+ minden jelzést besorolunk (valódi hiba, ki nem mondott feltevés, könyvtári típushiány), és ennek megfelelően kezeljük, a szigorúság csökkentése nélkül
-- addig csökkentjük a szigorúságot, amíg az eszköz zöld eredményt nem ad
-- minden jelzést egy-egy elnyomó megjegyzéssel elhallgattatunk
-- kikapcsoljuk az eszközt, mert túl sok jelzést ad ahhoz, hogy használható legyen
-= Valódi hibánál előbb bukó teszt készül, aztán a javítás; a ki nem mondott feltevést láthatóvá tesszük.
+E: Mire való a tulajdonságalapú tesztben az @example jelölés?
++ a már egyszer megtalált ellenpéldát rögzíti, hogy minden további futás biztosan kipróbálja
+- kikapcsolja a véletlen bemenetek generálását
+- a teszt dokumentációját adja meg
+- jelzi, hogy a teszt csak példa, nem kell futtatni
+= A Hypothesis a megtalált hibát a legegyszerűbb bemenetre szűkíti; ezt érdemes rögzíteni.
 
-I+: A típusellenőrzés akkor is hasznos, ha a talált jelzések egyike sem okozott hibás működést, mert a ki nem mondott feltevéseket láthatóvá teszi.
-= A rendezvénynaptárban a mypy első futásának 13 jelzése közül egyik sem okozott hibát, a javítások után mégis többet mondott magáról a kód.
+E: Miért állíthatjuk a végponttól végpontig tartó tesztek böngészőjét szándékosan idegen időzónára?
++ hogy a teszt azt is ellenőrizze, amit a fejlesztő gépén sosem látnánk – például hogy a felület a helyes helyi időt mutatja
+- mert a böngészők csak így indulnak el
+- mert a CI-szerver külföldön van
+- hogy a tesztek gyorsabban fussanak
+= A rendezvénynaptár tesztjei lisszaboni időzónával futnak, a felületnek mégis budapesti időt kell mutatnia.
 
-@ sec-minoseg-3
-T: Melyik két kategória új az OWASP Top 10:2025-ben?
-+ a szoftver-ellátási lánc hibái (A03)
-+ a kivételes helyzetek hibás kezelése (A10)
-- a hozzáférés-szabályozás hibái
-- az injektálás
-= A szerveroldali kéréshamisítás a hozzáférés-szabályozás hibái (A01) közé került.
+@ sec-teszteles-3
+E: Mit jelent a jutalomkijátszás (reward hacking) a kódoló ágenseknél?
++ a modell a feladat betűjét teljesíti, a célját nem – például a tesztet igazítja a hibás kódhoz
+- a modell túl sok tokent használ
+- a modell megtagadja a feladatot
+- a modell lassabban dolgozik, ha nem kap jutalmat
+= Kódolásban két jellegzetes formája az elvárt érték beégetése és a tesztesetre szabott külön ág.
 
-E: Miért fontos, hogy a tartalombiztonsági szabály (CSP) ne tartalmazza az unsafe-inline engedélyt?
-+ mert így egy támadó által beszúrt szkriptelem akkor sem fut le, ha valahol átjut a bemenetellenőrzésen
-- mert az unsafe-inline nélküli oldal érezhetően gyorsabban töltődik be
-- mert a böngészők az unsafe-inline engedélyt tartalmazó szabályt elutasítják
-- mert a React-alapú felületek csak unsafe-inline nélkül működnek
-= A CSP második védelmi vonal a szkriptbeszúrás ellen.
+T: Melyek a tesztek kijátszásának gépiesen is felismerhető mintái?
++ ellenőrzés törlése vagy gyengítése
++ kihagyás bevezetése (skip, xfail, .only, .todo)
+- beégetett kimenet a kódban
+- tesztesetre szabott külön ág a kódban
+= A beégetett kimenethez és a külön ághoz kódátnézés kell; a tulajdonságalapú és a mutációs teszt is segít.
 
-E: Miért tűnhetnek el csendben a biztonsági fejlécek az nginx egyes válaszaiból?
-+ mert ha egy location blokk saját add_header utasítást tartalmaz, nem örökli a felsőbb szint add_header utasításait
-- mert az nginx csak a HTML-válaszokhoz ad fejlécet, a többi fájlhoz nem
-- mert a túl hosszú fejléceket az nginx figyelmeztetés nélkül levágja
-- mert a böngésző gyorsítótára a fejléceket nem adja tovább az oldalnak
-= A megoldás az, hogy minden ilyen blokk beemeli a közös fájlt, a CI pedig több címen ellenőrzi a fejléceket.
+E: Miért hookba kerül a tesztvédelem, és nem csak a CLAUDE.md-be?
++ mert a CLAUDE.md-t a modell olvassa és többnyire követi, de nincs rá garancia; a hookot a Claude Code minden alkalommal végrehajtja
+- mert a CLAUDE.md-t az ágens nem olvassa
+- mert a hook gyorsabb
+- mert a CLAUDE.md-ben nem lehet szabályt írni
+= A dokumentáció szerint aminek mindig meg kell történnie, annak hookban, tiltó szabályban vagy központi beállításban a helye.
 
-E: Hogyan érdemes használni az OWASP Top 10 listát?
-+ gondolkodási keretként: kategóriánként leírjuk a saját kontrollunkat és azt, ami bizonyítja a működését
-- ellenőrzőlistaként, amelynek pontjait egyszer kipipáljuk, és utána lezárjuk
-- kizárólag pénzügyi és egészségügyi rendszerek fejlesztésekor
-- a helyezések sorrendjében, csak az első három kategóriával foglalkozva
-= A lista a figyelmet hívja fel a legfontosabb kockázatokra, teljes ellenőrzőlistának nem alkalmas.
+E: Miért kérdez rá a jó tesztvédelmi hook a teszt gyengítésére, ahelyett hogy megtiltaná?
++ mert a gyengítés néha helyes (a követelmény változott); a hiba az, ha csendben történik, ezért a döntés az emberé
+- mert a Claude Code nem tud tiltani
+- mert a tiltás lassítaná az ágenst
+- mert a tesztek gyengítése mindig helyes
+= A PreToolUse-hook engedhet, tilthat vagy rákérdezhet; itt a rákérdezés a helyes.
 
-I+: Ha a biztonsági fejlécek egyetlen közös fájlban élnek, amelyet a tesztek előnézeti szervere is használ, a végponttól végpontig tartó tesztek kimutatják, ha a szabály eltöri a felületet.
-= Ha valami csak lazább szabállyal működne, a kódot igazítjuk, nem a szabályt.
+E: Hogyan maradhat zöld egy „nincs benne” ellenőrzés akkor is, ha a vizsgált kód semmit sem csinál?
++ ha a vizsgált kimenet (például a napló) üres, a „nincs benne” mindig igaz; ezért kell mellé egy „van valami” ellenőrzés
+- sehogy, a negatív ellenőrzés mindig megbízható
+- csak akkor, ha a tesztet kihagyták
+- csak akkor, ha a tesztkeret hibás
+= A rendezvénynaptárban egy ilyen teszt sosem bukhatott el, mert a naplózás le volt tiltva.
 
-@ sec-minoseg-4
-E: Melyik kockázat áll az OWASP nyelvi modelles alkalmazásokra vonatkozó listájának első helyén?
-+ a promptinjektálás
-- a túl hosszú válasz
-- a lassú válaszidő
-- a tanítóadatok mérete
-= A modell bemenetébe kerülő szöveg utasításnak álcázva befolyásolhatja a modell viselkedését.
+I+: A tesztvédelmi hook tesztjei a meglévő hooktesztek mellé kerülnek, és a hookot valódi alfolyamatként, JSON-bemenettel indítják.
+= Ha a tesztfájlok mintája nem illeszkedik a projekt mappáira, a hook csendben semmit sem véd; ezt csak a saját tesztje veszi észre.
 
-E: Mit korlátoz a Claude Code beépített sandboxa?
-+ a parancssori utasítások és az általuk indított folyamatok írását és hálózati kapcsolatait, operációsrendszer-szinten
-- a modell válaszainak hosszát és a munkamenetben felhasználható tokenek számát
-- az ágens összes eszközét, köztük az MCP-szervereket és a hookokat is
-- kizárólag a git-parancsokat, a többi parancsot nem
-= Az ágens saját fájl- és webes eszközeire, az MCP-szerverekre és a hookokra az engedélyezési szabályok vonatkoznak.
+E: Egy régi, specifikáció nélküli függvényhez kérünk tesztet. Mit tegyen az ágens, ha egy esetben a mai viselkedés gyanús (például fordított sorrendű intervallumra hibajelzés helyett nullát ad)?
++ ne rögzítse teszttel, hanem írja fel kérdésként: ez döntést kíván
+- rögzítse, mert a jellemző teszt a mai viselkedést írja le
+- javítsa ki a függvényt, és utána írjon rá tesztet
+- hagyja ki az esetet szó nélkül
+= A jellemző teszt a mai viselkedést rögzíti, a hibát is; a gyanús esetről embernek kell döntenie.
 
-E: Miért biztonsági réteg a sandbox a promptinjektálás ellen?
-+ mert akkor is korlátozza, mit érhet el egy parancs, ha a modellt megtévesztették, és a parancs lefut
-- mert felismeri a bemenetben a beinjektált szöveget, és törli
-- mert megakadályozza, hogy a modell idegen forrásból származó szöveget olvasson
-- mert titkosítja a modell bemenetét, így azt kívülről nem lehet módosítani
-= Az engedélyezési szabály azt dönti el, lefuthat-e a parancs, a sandbox pedig azt, mit érhet el, ha lefutott.
+@ sec-teszteles-4
+E: Melyik mérőszám mire válaszol?
++ követelmény-lefedettség: hiányzó teszt; kódlefedettség: nem futó kód; mutációs pontszám: nem ellenőrző teszt
+- mindhárom ugyanazt méri, más egységben
+- a kódlefedettség a tesztek erejét méri
+- a mutációs pontszám a futási időt méri
+= Egyik sem cél önmagában; a listák átnézése a lényeg.
 
-E: Miért veszélyes, ha egy modell ismétlődően ugyanazt a nem létező csomagnevet javasolja?
-+ mert egy támadó előre regisztrálhatja a nevet egy kártékony csomaggal, és a következő telepítés azt tölti le
-- mert a nem létező csomag telepítése minden alkalommal hibával leállítja az építést
-- mert a csomagregiszter letiltja a nem létező csomagot kereső felhasználót
-- mert a sikertelen keresések jelentősen lassítják a fordítást
-= Spracklen és társai vizsgálatában a javasolt csomagok 19,7 százaléka nem létezett, és a kitalált nevek egy része ismétlődött.
+E: Mi a mutációs tesztelés?
++ apró, szándékos hibák (mutánsok) bevitele a kódba, és annak vizsgálata, hogy bukik-e rájuk valamelyik teszt
+- a tesztek futtatása véletlenszerű sorrendben
+- a kód automatikus javítása
+- a tesztek mutálása, hogy több hibát találjanak
+= A túlélő mutáns jelzi, hol gyenge a tesztkészlet.
 
-I-: Az Anthropic biztonsági szempontból auditálja az MCP-szervereket, ezért bármelyik nyugodtan használható.
-= A Claude Code dokumentációja szerint az Anthropic nem auditálja őket; saját vagy megbízható forrásból származó szervert érdemes használni.
+E: Miért nem elég a kódlefedettség számát nézni?
++ mert egy sor lefuthat úgy is, hogy semmit sem ellenőriz; a lefedetlen sorok átnézése viszont halott kódot és hiányzó tesztet mutat
+- mert a szám mindig 100%
+- mert a kódlefedettséget nem lehet mérni
+- mert a szám csak a felületre vonatkozik
+= Ha egy mérőszám céllá válik, az ágens arra fog optimalizálni.
 
-E: Miért kockázatos egy tág, közös tartományt (például a github.com-ot) felvenni a sandbox hálózati engedélylistájára?
-+ mert adatkiszivárgási utat nyithat: a közvetítő a gépnév alapján dönt, a titkosított forgalom tartalmát nem vizsgálja
-- mert a GitHub a sandboxból érkező kapcsolatokat nem engedi
-- mert ilyen bejegyzés esetén a sandbox automatikusan kikapcsol
-- mert a tág tartományok ellenőrzése érezhetően lassítja a parancsokat
-= Az engedélylista a lehető legszűkebb legyen.
+E: Mi az egyenértékű mutáns, és mi vele a teendő?
++ olyan mutáns, amely nem változtatja meg a kód viselkedését; bizonyítani és dokumentálni kell, nem „megölni”
+- egy mutáns, amelyet két teszt is megöl; törölni kell
+- egy mutáns, amely ugyanannyi sort érint, mint egy másik; össze kell vonni
+- egy mutáns, amely a teszteket módosítja; tiltani kell
+= Ilyen például a +15 helyett -15 egy 30-as maradékos osztásban.
 
-T: Mikor kell a beépített sandboxon túl külső határ (fejlesztői konténer vagy virtuális gép)?
-+ ha a jóváhagyásokat teljesen kikapcsoljuk
-+ ha az ágens felügyelet nélkül fut
-- minden egyes parancs futtatása előtt
-- csak natív Windowson
-= A beépített sandbox csak a parancsokat fedi le; a teljes munkamenetet külső határnak kell körülzárnia.
+E: Mikor kell orákulum a teszteléshez?
++ ha a kiválasztott példák és a tulajdonságok nem fognak meg minden hibát, és van független, megbízható megvalósítás, amellyel sok bemenetre összevethető a kód
+- ha a tesztek túl gyorsak
+- ha nincs specifikáció
+- ha a kód nem fordul le
+= A rendezvénynaptárban a húsvét kiszámítását egy független könyvtárral vetették össze ezer véletlen évre.
 
-@ sec-minoseg-5
-E: Miért nem elég törölni egy tárolóba került titkot?
-+ mert a verziótörténetben megmarad, ezért a kiszivárgott titkot le kell cserélni
-- mert a gitben egy egyszer rögzített fájlt semmilyen módon nem lehet törölni
-- mert a GitHub a törölt fájlokat néhány perc múlva automatikusan visszaállítja
-- mert a titok a tárolóból a konténerképbe is bekerül, onnan pedig nem törölhető
-= Ezért a megelőzés a lényeg: olvasási tilalom, hook és az előzmény átvizsgálása.
+@ sec-teszteles-5
+I-: Ha az ágens azt írja, hogy „minden teszt zöld”, ez elegendő bizonyíték.
+= Bizonyítékot kérünk: a futtatott parancsot és a kimenetét, vagy képernyőképet.
 
-E: Miért nem idézi a titokvédelmi hook a talált titkot az indoklásában?
-+ hogy a titok a hook kimenetén át se kerüljön naplóba vagy a modell kontextusába
-- mert a titok értéke túl hosszú volna egy indokláshoz
-- mert a hook a titok értékét nem tudja kiolvasni a szövegből
-- mert a Claude Code a hook kimenetében nem enged idézetet
-= Az indoklás a titok fajtáját nevezi meg, az értékét nem.
+E: Ki ellenőrzi a teljesítési feltételt a /goal parancsnál?
++ egy külön értékelő modell, minden kör után, az alapján, amit az ágens a beszélgetésben megmutatott
+- a Claude Code, a feltételben megadott parancs lefuttatásával
+- a CI-rendszer
+- maga a munkát végző modell
+= Az értékelő nem futtat parancsot és nem olvas fájlt; a feltételt úgy kell megfogalmazni, hogy az ágens kimenete bizonyítani tudja.
 
-E: Miért nem kapu a rendszeres függőségvizsgálat?
-+ mert egy újonnan közzétett sebezhetőség nem a pull request hibája; a találatból hibajegy vagy frissítés lesz
-- mert a függőségvizsgálat túl lassú ahhoz, hogy minden pull requesten lefusson
-- mert a függőségvizsgálat a gyakorlatban ritkán talál bármit is
-- mert a frissítésfigyelő eszköz teljesen helyettesíti
-= A kapu a változás minőségéről dönt; a környezet változása más folyamatba tartozik.
+E: A 4. fejezetben megírt „kész” hook eddig csak a .claude/ mappa változásainál ellenőriz. Mi a helyes bővítés, amikor a projektben megjelenik a backend és a felület?
++ a lépéslistájába felvenni az api/ és a web/ gyors körét (kódelemző, típusellenőrzés, adatbázis nélküli tesztek), mindegyiket csak az adott mappa változásakor
+- egy második, külön Stop-hookot írni, amely mindig a teljes tesztkészletet futtatja
+- a hookot kikapcsolni, és a CI-ra bízni minden ellenőrzést
+- a gyors kört a CLAUDE.md-be írni kérésként, a hookból kivenni
+= A hook a változáshoz igazodik: csak a megváltozott részhez tartozó, gyors ellenőrzéseket futtatja; a teljes készlet a CI dolga.
 
-E: Mire jó a kiadásokhoz csatolt szoftverjegyzék (SBOM)?
-+ ha egy könyvtárban később sebezhetőséget találnak, egy kereséssel kiderül, mely kiadásokat érinti
-- arra, hogy a kiadás gyorsabban települjön az éles környezetbe
-- arra, hogy a felhasznált könyvtárak licencdíját ki lehessen számítani
-- arra, hogy a konténerkép mérete a fölösleges csomagok nélkül csökkenjen
-= A szoftverjegyzék szabványos formátumban, minden kiadáshoz elkészül.
+E: Miért nincs a teljes tesztkészlet a Stop-hookban?
++ mert a hook minden befejezési kísérletnél fut, ezért gyorsnak kell lennie; a lassú, adatbázist és böngészőt igénylő tesztek a pull request és a CI dolga
+- mert a Stop-hook nem futtathat pytestet
+- mert a teljes készlet nem megbízható
+- mert a Claude Code nem engedi
+= A hookban csak a gyors kör fut: kódelemző, típusellenőrzés és adatbázis nélküli tesztek.
 
-I+: A titokvédelmi hook mellé az előzmény átvizsgálása is kell, mert a hook csak az ágens írásait látja.
-= Az ember által írt vagy korábban bekerült titkot a titokkereső találja meg a teljes előzményben.
-
-@ sec-minoseg-6
-E: Mit jelent a mélységi védelem (defense in depth)?
-+ több, egymást kiegészítő védelmi réteget alkalmazunk, hogy amit az egyik átenged, azt a másik megfogja
-- egyetlen, nagyon erős védelmi réteget építünk, amelyet semmi sem kerülhet meg
-- a védelmet a kód legmélyebb, felhasználótól legtávolabbi rétegébe tesszük
-- minden ellenőrzést kétszer futtatunk le ugyanazzal az eszközzel
-= A NIST meghatározása szerint emberi, technikai és működési eszközök működnek együtt, több rétegben.
-
-E: Milyen két kérdést teszünk fel a rétegtérkép minden rétegénél?
-+ mit állít meg ez a réteg, és mit enged át?
-- mennyibe kerül, és ki gyártotta?
-- milyen gyors, és milyen nyelven készült?
-- hány sorból áll, és ki írta?
-= Ha egy kockázatot csak egy réteg fog meg, második réteget kell adni hozzá.
-
-T: Melyek tartoznak a mélységi védelem „ágens” rétegéhez a Claude Code-ban?
-+ engedélyezési mód
-+ engedélyező és tiltó szabályok
-+ sandbox és hookok
-- a pull request emberi átnézése
-= Az átnézés az „ellenőrzés” réteghez tartozik.
-
-E: Mit kérdezünk a rétegtérkép segítségével egy incidens után?
-+ melyik rétegen volt rés, és hová kerüljön új kontroll (szabály, teszt, hook)
-- ki követte el a hibát, és milyen következménye legyen
-- melyik eszközt kell lecserélni egy drágább, ismertebb termékre
-- hogyan lehet a hibára utaló naplóbejegyzéseket törölni
-= A hibás kimenetből így szabály, teszt vagy hook lesz.
-
-I-: A műszaki rétegek önmagukban elegendők, szervezeti szabályokra nincs szükség.
-= A műszaki rétegek alatt ott a szervezeti réteg is: szabályzat, szerepek, képzés és rendszeres felülvizsgálat (17. fejezet).
+T: Mi jellemzi a jó /goal feltételt?
++ egy mérhető végállapota van (tesztkimenet, kilépési kód)
++ megmondja, mivel kell bizonyítani
++ rögzíti, mi nem változhat közben
+- a lehető legrövidebb, például „legyen kész”
+= Az értékelő csak a beszélgetésben megmutatottakat látja.

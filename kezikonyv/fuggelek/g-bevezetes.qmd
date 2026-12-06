@@ -1,0 +1,246 @@
+# Bevezetés csapatban: gyakori kérdések és módszertani mankó {#sec-bevezetes}
+
+Ez a függelék azoknak a kollégáknak szól, akik a könyv módszerét a saját csapatukban, a saját technológiájukban vezetnék be – más programnyelven, más keretrendszerrel, akár más kódtárhely-szolgáltatónál vagy más ágenssel. Az első megbeszéléseken szinte mindig ugyanaz a négy kérdés hangzik el: hozzáfér-e az ágens a tárolóhoz, és ha igen, milyen jogokkal; hogyan mondjuk meg neki, mit teszteljen, és mi az elvárt eredmény; ki commitol, az ágens vagy a fejlesztő; és van-e olyan lépésenkénti, technológiától független mankó, amelyre a csapat támaszkodhat.
+
+A négy kérdésre egy-egy szakasz felel. Mindegyik tömör választ, összevető táblázatot és mintapromptot ad, a végén pedig a „Részletesen:” sor megmondja, hol fejtettük ki a könyvben az indoklást. A negyedik szakasz öt lépésenkénti eljárást gyűjt össze folyamatábrával; ezeket úgy fogalmaztuk meg, hogy bármely nyelvre, keretrendszerre és eszközre átvihetők legyenek. A jelölések az 5. fejezetből valók: J1–J5 a jóváhagyási pontok (követelmény, terv, commit, átnézés és beolvasztás, kiadás), R0, R1 és R2 a felfedező, a standard és a kritikus kockázati osztály ([-@tbl-jovahagyasok]. és [-@tbl-kockazat]. táblázat).
+
+## Hozzáfér-e az ágens a tárolóhoz, és milyen jogokkal? {#sec-bevezetes-1}
+
+**A válasz röviden.** Igen, ha megengedjük – és pontosan annyi joggal, amennyit az az út ad, amelyen keresztül dolgozik. A helyi gépen az ágensnek nincs saját fiókja: a munkakönyvtárban dolgozik, a parancsai a fejlesztő nevében, a fejlesztő jogaival futnak, a verziókezelő is a fejlesztő hitelesítő adataival tölt fel. A felhőben és az automatikus folyamatokban egy kapcsolat vagy egy alkalmazás jogaival dolgozik, amelyet mi adunk meg és mi szűkíthetünk. Bármelyik úton jár, a fő ágra csak az kerülhet, amit a kiszolgálón beállított ágvédelem átenged.
+
+| Hozzáférési út | Mihez fér hozzá, kinek a nevében? | Fő kockázat | Ajánlás |
+|:--|:--|:--|:--|
+| helyi munkamenet a saját gépen | a munkakönyvtár és a kifejezetten hozzáadott mappák; a parancsok a fejlesztő fiókjával, a `git` és a `gh` a fejlesztő hitelesítő adataival fut | egy tévedés vagy egy beinjektált utasítás a fejlesztő teljes jogával fut | ismeretlen kódon kézi vagy tervezési mód; tiltó szabály a titkokra és a fő ágra; sandbox a parancsok írására és hálózatára |
+| helyi munkamenet fejlesztői konténerben | ami a konténerben van: a csatolt projekt és a konténer eszközei; a VS Code a git-hitelesítést és az SSH-ügynököt a konténerbe is továbbítja | ami a konténerben elérhető, az kiszivároghat | a gazdagép titkait nem csatoljuk; ha nem kell feltöltés, ne legyen a konténerben hitelesítő adat; a kimenő hálózat szűkítése |
+| felhős munkamenet | a GitHub-kapcsolat (alkalmazás vagy átadott `gh`-token) tárolói; a hitelesítő adat a szolgáltatónál marad, a munkamenet rövid életű, rá szóló azonosítót kap | minden ágra feltölthet, amelyre a kapcsolat engedi | ágvédelem vagy szabálykészlet, amelynek megkerülésére a kapcsolat nem jogosult; az eredmény pull request |
+| automatikus folyamat (GitHub Actions) | a Claude GitHub-alkalmazás jogai és a munkafolyamat `permissions:` blokkja; hibajegy- és pull request-eseményre csak írási joggal rendelkező felhasználó indíthatja | bárki által írható szöveg (hibajegy, pull request) a bemenet; az alkalmazás jogkészlete tág | a munkafolyamat legszűkebb jogai; tájékoztató átnézéshez olvasás és megjegyzésírás; idegen kódra nincs `pull_request_target`; a kulcs titokként él; szükség esetén saját, szűkebb alkalmazás |
+
+: A hozzáférési utak, jogosultságaik, kockázatuk és az ajánlás [@anthropic2026permrules; @anthropic2026ccsecurity; @vscodeGgitcred; @anthropic2026web; @anthropic2026githubactions; @githubGworkflowsyntax] {#tbl-bevezetes-hozzaferes}
+
+Néhány részlet, amelyet a bevezetéskor érdemes pontosan tudni. A munkakönyvtár határa a fájleszközöknél engedélykérés, nem fal: egy jóváhagyott parancs mindenhová írhat, ahová a felhasználói fiók [@anthropic2026ccsecurity]; az írást és a hálózatot operációsrendszer-szinten a sandbox korlátozza, a teljes munkamenetet pedig a konténer vagy a virtuális gép zárja körül. A felhős munkamenet közvetítője elutasítja az ágak törlését és a címkék feltöltését, a többi ágról a tároló ágvédelme dönt [@anthropic2026ccsecurity]. A Claude GitHub-alkalmazás jogkészletét csak egészben lehet elfogadni; aki szűkebbet akar, a tartalom, a hibajegyek és a pull requestek írásával saját alkalmazást készíthet [@anthropic2026githubactions]. Az automatikus folyamat `permissions:` blokkjában minden meg nem nevezett jog tiltott lesz [@githubGworkflowsyntax]. Személyes hozzáférési tokenből a GitHub a finomhangoltat ajánlja, mert kiválasztott tárolókra és jogokra korlátozható [@githubGpat]. [Állapot: 2026. december]{.allapot}
+
+Az adatkezelés a hozzáférés másik oldala: ami a kontextusba kerül – beolvasott fájlrész, parancskimenet, útmutató –, az a szolgáltatóhoz jut, és hogy ott mire használható, az a csomagtól függ ([-@sec-cc-beallitasok]. szakasz). Ezért titok, jelszó és valódi személyes adat nem kerülhet a munkamenetbe, és ezt nem a jó szándék, hanem a tiltó szabály és az elszigetelés garantálja.
+
+::: {.ellenorzolista title="A legkisebb jogosultság hat szabálya"}
+1. **Az ágens annyi jogot kap, amennyi a feladathoz kell.** Ismeretlen kódon csak olvasás vagy tervezés; a jogot a munka közben, indokkal bővítjük.
+2. **Titok nem jut el hozzá.** A titkokat tartalmazó fájlok olvasása tiltva; a CI-ban a kulcs a titoktárból jön.
+3. **Ami kivétel nélküli, azt a rendszer kényszeríti ki.** Tiltó szabály, kikényszerített ellenőrzés, sandbox – nem az útmutató egy sora.
+4. **Felügyelet nélkül csak elszigetelve.** A jóváhagyások kikapcsolása csak konténerben vagy virtuális gépen, szűk hálózattal.
+5. **A fő ág védelméből senki sem kap kivételt.** Az ágens kapcsolata, a rendszergazda és a siető kolléga sem.
+6. **A beállítás a tárolóban él, és van gazdája.** A közös szabályok verziókezeltek; a szervezeti szint felülírhatatlan központi beállításokkal dolgozik.
+:::
+
+::: {.prompt title="Hozzáférési átvilágítás – ágensnek"}
+```text
+Térképezd fel, milyen úton és milyen joggal érheti el egy ágens ezt a tárolót.
+Olvasd el az ágens beállításait (projekt- és helyi szint), a fejlesztői konténer
+leírását, az automatikus munkafolyamatokat és az ágkezelési szabályt.
+Készíts táblázatot: hozzáférési út (helyi, konténer, felhő, automatikus folyamat);
+kinek a nevében dolgozik; mit olvashat és írhat; hol tud feltölteni; mi korlátozza
+(szabály, sandbox, jogosultsági blokk, ágvédelem). Jelöld külön, ami csak kérés
+(útmutató-sor), és ami kikényszerített. Titkot ne olvass, ne módosíts semmit;
+ami a tárolóból nem derül ki (például a kiszolgálón beállított ágvédelem), azt
+kérdésként írd fel.
+```
+:::
+
+**Részletesen:** engedélyezési módok, a munkakönyvtár és a tiltó szabály, mi hagyja el a gépet: [-@sec-cc-beallitasok]. szakasz; fejlesztői konténer és sandbox: [-@sec-cc-kornyezet]. és [-@sec-minoseg-4]. szakasz; a fő ág védelme: [-@sec-git-3]. szakasz; a tárolóhoz vezető utak: [-@sec-git-4]. szakasz, [-@tbl-hozzaferes]. táblázat; a munkafolyamat jogai és az ágens a CI-ban: [-@sec-cicd-2]. és [-@sec-cicd-4]. szakasz; titkok: [-@sec-minoseg-5]. szakasz; a rétegek együtt: [-@sec-minoseg-6]. szakasz; központi beállítások: [-@sec-halado-5]. szakasz; szervezeti szabályzat: [-@sec-felelos-3]. szakasz; a bekapcsolás ellenőrzőlistája: [-@sec-ellenorzolistak-bekapcsolas]. szakasz.
+
+## Hogyan adjuk meg, mit teszteljen, és mi az elvárt eredmény? {#sec-bevezetes-2}
+
+**A válasz röviden.** Úgy, ahogy egy új kollégának adnánk ki: pontosan megnevezzük az egységet, megmondjuk, honnan tudható a helyes viselkedés, néhány kézzel ellenőrzött példával és a határesetekkel rögzítjük, kimondjuk, mit nem szabad megváltoztatni, és futtatható kész-kritériumot adunk. Az ágens ugyanis a kódból csak azt tudja kiolvasni, mit *csinál* a függvény, azt nem, mit *kellene* csinálnia. Új kódnál a teszt a követelményből születik, és a bukó tesztet ember hagyja jóvá, mielőtt a kód elkészül; meglévő, specifikáció nélküli kódnál a reális cél a jellemző teszt, amely a mai viselkedést rögzíti, a gyanús eseteket pedig kérdésként jelzi.
+
+| Elem | A kérdés, amelyre felel | Hogyan adjuk meg? |
+|:--|:--|:--|
+| egység | mit tesztel? | a fájl és a függvény (osztály, végpont) pontos neve, fájlhivatkozással; egy feladat, egy egység |
+| az elvárás forrása | honnan tudjuk, mi a helyes? | követelmény azonosítóval, elfogadási kritérium, dokumentáció; ha nincs, azt is kimondjuk |
+| példatáblázat | mi a helyes kimenet konkrétan? | bemenet és elvárt kimenet néhány jellemző esetre, kézzel ellenőrizve |
+| határesetek | hol szokott elromlani? | üres, határon álló, fordított sorrendű, hibás és szélsőséges bemenet |
+| tulajdonság | mi igaz minden bemenetre? | visszafordíthatóság, korlát, összeadódás, invariáns |
+| korlát | mit nem szabad? | a vizsgált kód nem változik; meglévő teszt nem gyengül; a projekt tesztmintáját követi |
+| kész-kritérium | miből látszik, hogy kész? | futtatott parancs és kimenete; egy ideiglenes, szándékos hibára legalább egy új teszt elbukik |
+
+: A tesztfeladat elemei {#tbl-bevezetes-teszt}
+
+A két leggyakoribb hiba a feladat megadásában: a túl tág egység („írj teszteket a modulhoz”), amelyre az ágens sok, a megvalósítást ismétlő tesztet ír, és a forrás nélküli elvárás, amelyre a kód mai viselkedését rögzíti, a hibáival együtt. Az első ellen a pontos név és az egy feladat – egy egység szabály, a második ellen a példatáblázat és az az utasítás véd, hogy a gyanús esetet ne rögzítse, hanem kérdezzen.
+
+::: {.prompt title="Sablon: teszt egy meglévő egységhez"}
+```text
+Feladat: tesztek a(z) [fájl] [függvény / osztály / végpont] egységhez.
+Az elvárt viselkedés forrása: [követelmény azonosítója / elfogadási kritérium /
+dokumentáció]. Amire nincs forrás, azt ne találd ki: írd fel kérdésként.
+Példák (bemenet → elvárt kimenet), kézzel ellenőrizve:
+  [bemenet] → [kimenet]
+  [bemenet] → [kimenet]
+Határesetek: [üres, határon álló, fordított sorrendű, hibás bemenet …]
+Tulajdonság, amely minden bemenetre igaz: [ … ]
+Korlátok: a vizsgált kódot ne módosítsd; a meglévő tesztek mintáját kövesd ([fájl]);
+minden teszt leírása hivatkozzon a követelményre; meglévő tesztet ne gyengíts.
+Kész akkor vagy, ha a(z) [tesztparancs] zöld, és egy ideiglenes, szándékos hibára
+([melyik pont]) legalább egy új teszt elbukik; a hibát utána vond vissza.
+A végén mutasd a parancsok kimenetét, és sorold fel a nyitott kérdéseket.
+```
+:::
+
+Új funkciónál a sorrend fordított: a követelményből elfogadási kritérium, abból bukó teszt, a bukó tesztet ember hagyja jóvá, és csak utána készül a kód; a jóváhagyott tesztet a zöld eredményért nem szabad átírni. Ennek mintapromptja „Egy lépés tesztvezérelten” címmel a [-@sec-backend-tdd]. szakaszban áll.
+
+**Részletesen:** elfogadási kritérium és a követelmények lánca: [-@sec-spec-alapok]. és [-@sec-spec-ears]. szakasz; tesztvezérelt lépés emberi jóváhagyással: [-@sec-backend-tdd]. szakasz; tulajdonságalapú teszt: [-@sec-teszteles-2]. szakasz; teszt meglévő függvényhez, jellemző teszt, a tesztek kijátszása: [-@sec-teszteles-3]. szakasz, [-@tbl-teszt-feladat]. táblázat; a tesztek ereje: [-@sec-teszteles-4]. szakasz; a „kész” kikényszerítése: [-@sec-teszteles-5]. szakasz; a jó prompt kész-kritériuma: [-@sec-modell-3]. szakasz; további mintapromptok: [-@sec-mintapromptok-megvalositas]. és [-@sec-mintapromptok-ellenorzes]. szakasz.
+
+## Ki commitol: az ágens vagy a fejlesztő? {#sec-bevezetes-3}
+
+**A válasz röviden.** Mindkettő lehetséges, és mindkettő helyes lehet – a lényeg, hogy a commitért mindig a fejlesztő felel (J3), a beolvasztásról pedig mindig ember dönt (J4). A commit parancsát kiadhatja a fejlesztő a saját környezetéből, kiadhatja helyben az ágens egy munkaágon, és az ágens fel is töltheti a munkaágat egy pull requesttel; felhős vagy automatikus futásnál az ágens saját ágon dolgozik, és pull requestet ad vissza. A csapat feladatonként, a kockázati osztály szerint választ, és a választást a beállításokban rögzíti.
+
+| Munkamód | Mikor? | Ki felel? | Mi tartja a határt? |
+|:--|:--|:--|:--|
+| 1. az ágens szerkeszt, a fejlesztő commitol a saját környezetéből | tanulás, ismeretlen kód, R2-es változás kényes része | a fejlesztő (J3), aki a változást soronként átnézi | tiltó szabály a commitra és a feltöltésre; a fejlesztő saját átnézése |
+| 2. az ágens helyben, munkaágon commitol, nem tölt fel | mindennapi R1-es munka | a fejlesztő (J3): a commitot jóváhagyja, feltöltés előtt átnézi | commit csak jóváhagyással, feltöltés tiltva; kikényszerített „kész” ellenőrzés |
+| 3. az ágens a munkaágra tölt fel és pull requestet nyit | jól körülírt R1-es feladat, párhuzamos munka | a fejlesztő (J3) a pull requestért; az átnéző (J4) a beolvasztásért | a fő ág védelme: jóváhagyás és zöld automatikus kapu |
+| 4. az ágens felhőben vagy automatikus folyamatban dolgozik, és pull requestet ad vissza | hosszabb, jól körülírt feladat; hibajegyből pull request | aki a feladatot kiadta (J3), és az átnéző (J4) | a kapcsolat jogai, a munkafolyamat jogosultsági blokkja, a fő ág védelme |
+
+: Commitolási munkamódok: mikor melyik, ki felel érte {#tbl-bevezetes-commit}
+
+Mind a négy módban közös: az ágens a fő ágra közvetlenül nem ír; a commitüzenet a csapat formáját követi, és társszerzői lábléc jelzi, hol dolgozott ágens; a pull request leírása a sablonból készül; és a jóváhagyó el tudja mondani, mit hagyott jóvá. Az ágens helyi tiltó szabályai a parancs szövegére illeszkednek, ezért kényelmi korlátok, nem biztonsági határok; a valódi határ az 1. és a 2. módban a fejlesztő átnézése, mielőtt a változás elhagyja a gépét, a 3. és a 4. módban a kiszolgálón élő ágvédelem.
+
+::: {.pelda title="A 2. munkamód beállítása a Claude Code-ban"}
+```json
+{
+  "permissions": {
+    "ask":  ["Bash(git commit *)"],
+    "deny": ["Bash(git push *)", "Bash(gh pr create *)"]
+  }
+}
+```
+Az 1. módhoz a commit is a tiltó listára kerül; a 3. módhoz a feltöltés és a pull request nyitása jóváhagyással engedhető, a fő ágra való feltöltés tiltása marad. Más ágensnél ugyanezt az ágens engedélyrendszere adja; ahol ilyen nincs, ott a kiszolgálóoldali ágvédelem az egyetlen határ – ezért az minden esetben kötelező.
+:::
+
+::: {.prompt title="Egy lépés lezárása a 2. munkamódban – ágensnek"}
+```text
+A lépés kész. Mielőtt commitolnál:
+1. futtasd a gyors ellenőrzéseket, és mutasd a kimenetüket;
+2. mutasd a `git diff --stat` kimenetét; ha olyan fájl is változott, amely nem tartozik
+   a lépéshez, állj meg, és kérdezz;
+3. javasolj commitüzenetet a csapat formája szerint, a követelmény azonosítójával és
+   társszerzői lábléccel, és várd meg a jóváhagyásomat.
+Feltölteni ne próbálj; azt én végzem, miután átnéztem a commitokat.
+```
+:::
+
+**Részletesen:** kis commitok, konvencionális üzenet, társszerzői lábléc, a négy munkamód: [-@sec-git-4]. szakasz, [-@tbl-commit-modok]. táblázat; a fő ág védelme: [-@sec-git-3]. szakasz, [-@tbl-agvedelem]. táblázat; a J3 és a J4 tartalma: [-@sec-modszertanok-5]. szakasz; kockázati osztályok: [-@sec-modszertanok-6]. szakasz; az ágens a CI-ban: [-@sec-cicd-4]. szakasz; szerepek és felelősség: [-@sec-felelos-2]. szakasz; a pull request sablonja: [-@sec-sablon-pr]. szakasz.
+
+## Technológiafüggetlen mankó: öt eljárás lépésenként {#sec-bevezetes-4}
+
+A könyv a Claude Code-ot, a GitHubot és egy Python–TypeScript webalkalmazást használ, de a módszer elemei nem ezekhez kötődnek. Minden elemnek van szerepe, és ugyanez a szerep bármely más környezetben is betölthető ([-@tbl-bevezetes-elemek]. táblázat). Az alábbi öt eljárás ezekkel a szerepekkel dolgozik; a lépések sorrendet jelölnek, nem időbeosztást.
+
+| Elem | Szerepe | A könyvben | Más környezetben |
+|:--|:--|:--|:--|
+| útmutató fájl | amit az ágens a kódból nem tud kiolvasni | `CLAUDE.md`, szabályfájlok | az ágens projektszintű utasításfájlja |
+| követelmény | mit és miért építünk, ellenőrizhetően | `SPEC.md`, azonosított követelmények, elfogadási kritériumok | hibajegy elfogadási kritériummal, követelménydokumentum |
+| terv | hogyan, kis lépésekben | `PLAN.md`, `TASKS.md`, döntésnapló | tervdokumentum, feladatlista |
+| teszt mint szerződés | a „kész” jelentése | pytest, Vitest, Playwright | a nyelv tesztkerete |
+| kikényszerített ellenőrzés | ami alól nincs kivétel | hook, tiltó szabály, sandbox | az ágens engedélyrendszere, git-hook, ellenőrző szkript |
+| átnézés és kapu | a beolvasztás feltétele | pull request, ágvédelem, GitHub Actions | összevonási kérelem, védett ág, bármely CI-rendszer |
+| tanulság | a visszatérő hiba megelőzése | útmutató-sor, skill, hook, teszt | útmutató, eljárásleírás, ellenőrzés, teszt |
+
+: A módszer elemei és szerepük {#tbl-bevezetes-elemek}
+
+Egy-egy feladat végigvitelének belső ritmusát – felderítés, terv, megvalósítás, ellenőrzés, rögzítés – a 4. fejezet munkaciklusa adja ([-@fig-munkaciklus]. ábra); az alábbi eljárások ezt a ritmust építik be nagyobb egységekbe.
+
+### Új funkció az ötlettől a beolvasztásig
+
+1. **Igény és besorolás.** Az igényt felhasználói történetként írjuk le, és kockázati osztályba soroljuk: felfedező, standard vagy kritikus. Az osztály dönti el, mely lépések és jóváhagyások kötelezők.
+2. **Követelmény (J1).** Ellenőrizhető állítások, mindegyikhez elfogadási kritérium; a nem-célok kimondva, a nyitott kérdések felírva. Az ágens kikérdez és vázlatot ír, a jóváhagyás a termékgazdáé.
+3. **Terv (J2).** Kis, önállóan ellenőrizhető lépések, tesztstratégia, kockázat és visszaállítás. Az ágens javasol, a vezető fejlesztő hagyja jóvá.
+4. **Lépésenként (J3).** Bukó teszt, amelyet ember hagy jóvá; a legkisebb kód, amitől zöld; minden ellenőrzés lefut; a fejlesztő érti és rögzíti a változást. Ez annyiszor ismétlődik, ahány lépésből a terv áll.
+5. **Független átnézés.** Friss kontextusú ágens a követelmény ellen, majd ember; a talált hiány új lépés lesz.
+6. **Automatikus kapu.** Minden ellenőrzés semleges környezetben fut, és zöld.
+7. **Beolvasztás (J4).** A fő ágba csak emberi jóváhagyással és zöld kapuval.
+8. **Kiadás és tanulság (J5).** A kiadásról ember dönt; a tanulság szabály, teszt vagy ellenőrzés lesz, és visszakerül az útmutatóba.
+
+![Új funkció az ötlettől a beolvasztásig. Nyolc lépés öt emberi jóváhagyással: a követelmény, a terv, minden lépés commitja, az átnézés és beolvasztás, végül a kiadás; a független átnézés hiánya új lépést indít, a tanulság az útmutatóba tér vissza.](../abrak/gen/bevezetes-funkcio.svg){#fig-bevezetes-funkcio width=100%}
+
+### Teszt elkészíttetése egy meglévő függvényhez
+
+1. **Nevezd meg az egységet.** Fájl és függvény, fájlhivatkozással; egy feladat, egy egység.
+2. **Keresd meg az elvárás forrását.** Követelmény, elfogadási kritérium, leírás. Ha nincs, a cél jellemző teszt: a mai viselkedés rögzítése.
+3. **Írj példatáblázatot.** Néhány jellemző eset kézzel ellenőrzött elvárt kimenettel, a határesetek és – ahol van – egy tulajdonság.
+4. **Szabd meg a korlátot és a kész-kritériumot.** A függvény nem változik, a meglévő tesztek mintáját követi, a bizonyíték a futtatott parancs.
+5. **Az ágens megírja.** A gyanús eseteket nem rögzíti, hanem kérdésként jelzi.
+6. **Ellenőrizd a teszt erejét.** Zöld-e, és elbukik-e egy ideiglenes, szándékos hibára? Ha nem bukik, a teszt gyenge: új eset kell.
+7. **Dönts a gyanús esetekről.** Hiba (javítás külön feladatként) vagy elvárt viselkedés (új teszt).
+8. **Nézd át és rögzítsd.** A tesztek a követelményre hivatkoznak; a fejlesztő érti és rögzíti őket.
+
+![Teszt elkészíttetése egy meglévő függvényhez. Leírt elvárás híján jellemző teszt készül; a teszt akkor elfogadható, ha zöld, és egy szándékos hibára elbukik; a gyanús esetekről ember dönt.](../abrak/gen/bevezetes-teszt.svg){#fig-bevezetes-teszt width=100%}
+
+A feladatleírás sablonja a [-@sec-bevezetes-2]. szakaszban áll.
+
+### Ágens által írt változás átnézése
+
+1. **Átlátható-e a méret?** Ha a változás túl nagy ahhoz, hogy egy ülésben megértsük, előbb bontjuk: kisebb, önálló változásokra.
+2. **Bizonyíték.** A futtatott ellenőrzések kimenete, és a leírás, amely megmondja, melyik követelményt valósítja meg.
+3. **Független ágens.** Friss kontextusban, csak olvasási joggal, a követelmény ellen néz át; tájékoztat, nem dönt.
+4. **Emberi átnézés öt kérdéssel.** Megfelel-e a követelménynek, és csak annak? Gyengült-e teszt? Van-e hatókörön kívüli módosítás, új függőség, beállításváltozás? Rendben van-e a jogosultság, a személyes adat, a titok, a bemenet ellenőrzése? Karbantartható-e?
+5. **Szóbeli próba és döntés.** Ha el tudom mondani, mit hagyok jóvá: jóváhagyás, majd beolvasztás zöld kapuval. Ha nem: változtatást kérek vagy kérdezek, és az ágens javítása után új kör indul a bizonyítéktól.
+
+![Ágens által írt változás átnézése. A túl nagy változás bontással kezdődik; a bizonyítékot független ágensátnézés és emberi átnézés követi, a döntés előtt pedig a szóbeli próba: el tudom-e mondani, mit hagyok jóvá.](../abrak/gen/bevezetes-atnezes.svg){#fig-bevezetes-atnezes width=100%}
+
+::: {.prompt title="Független átnézés – ágensnek"}
+```text
+Nézd át ezt a változást úgy, hogy nem láttad, hogyan készült. Mérd a(z) [követelmény
+vagy hibajegy] elfogadási kritériumaihoz. Jelezd: (1) melyik kritérium nincs vagy csak
+részben van megvalósítva; (2) gyengült-e teszt (eltűnt ellenőrzés, kihagyás, átírt
+elvárt érték); (3) van-e hatókörön kívüli módosítás, új függőség vagy beállításváltozás;
+(4) jogosultsági, adatvédelmi, titokkezelési vagy bemenet-ellenőrzési gond. Minden
+megállapításhoz fájl- és sorhivatkozás. Stílust ne kifogásolj, és ne módosíts semmit.
+```
+:::
+
+### Hibából szabály
+
+1. **A hiba leírása.** Mi történt, hol vettük észre (átnézés, teszt, felhasználó, éles üzem).
+2. **Reprodukálás.** Bukó teszt, amely a hibát előidézi.
+3. **Javítás.** A gyökérokot kezeli; a bukó teszt és a többi is zöld.
+4. **Miért nem fogta meg semmi?** Melyik védelmi rétegen volt rés: követelmény, terv, teszt, átnézés, jogosultság, kapu.
+5. **A tanulság helye.** A legenyhébb, amely biztosan elég: egy sor az útmutatóban, egy leírt eljárás, egy automatikus teszt, egy kikényszerített ellenőrzés, a jogosultság szűkítése vagy egy kiszolgálóoldali kapu. Ami kivétel nélkül kötelező, annak nem elég az útmutató egy sora.
+6. **Próba.** A hibát újra előidézve megfogja-e a frissített védelem? Ha nem, erősebb helyet kell választani.
+7. **Rögzítés.** Változásnapló vagy utólagos elemzés; a tanulságnak gazdája van.
+
+![Hibából szabály. A javítás után azt kérdezzük, miért nem fogta meg semmi; a tanulság a legenyhébb, de biztosan elégséges helyre kerül, és csak az a tanulság számít beépítettnek, amely a hiba újbóli előidézésekor működik.](../abrak/gen/bevezetes-tanulas.svg){#fig-bevezetes-tanulas width=100%}
+
+::: {.prompt title="Hibából szabály – ágensnek"}
+```text
+Ezt a hibát most javítottuk: [rövid leírás, a javító commit vagy pull request].
+Ne módosíts semmit. Válaszolj:
+1. Melyik védelmi rétegen csúszott át (követelmény, terv, teszt, átnézés,
+   jogosultság, automatikus kapu), és miért?
+2. Hová kerüljön a tanulság: útmutató-sor, eljárásleírás, automatikus teszt,
+   kikényszerített ellenőrzés, jogosultság szűkítése vagy kiszolgálóoldali kapu?
+   Válaszd a legenyhébbet, amely biztosan elég, és indokold.
+3. Hogyan próbáljuk ki, hogy a hiba újbóli előidézésekor működik?
+```
+:::
+
+### Bevezetés egy csapatban: első lépések
+
+1. **Keret.** Milyen adat, eszköz és csomag használható; ki felel a közös beállításokért; mi a szervezeti szabály ([-@sec-felelos-3]. szakasz).
+2. **Kísérleti projekt.** Egy valódi, de nem kritikus tároló, egy kis csapat és egy megnevezett gazda.
+3. **Közös alap a tárolóban.** Rövid útmutató fájl, közös szabályok, reprodukálható fejlesztői környezet, sablonok a követelményhez, a tervhez és a pull requesthez.
+4. **Jogosultságok.** A legkisebb jogosultság elve ([-@sec-bevezetes-1]. szakasz), titok nélkül; a fő ág védelme és az automatikus kapu bekapcsolva.
+5. **Munkamód rögzítése.** Ki commitol ([-@sec-bevezetes-3]. szakasz), ki néz át, mi a kész-kritérium, hol vannak a jóváhagyási pontok.
+6. **Első feladatok alacsony kockázattal.** Tesztek meglévő kódhoz, dokumentáció, kis hibajavítás – olyan munka, amelyen a módszer kipróbálható, és egy tévedés nem okoz kárt.
+7. **Mérés és visszatekintés.** Átfutási idő, hibák, az átnézés terhe és a csapat tapasztalata; a tanulság a közös alapot javítja.
+8. **Bővítés jel alapján.** Magasabb kockázati osztály, további tárolók, új elemek a munkarendben – akkor, amikor a mérés és a tapasztalat alátámasztja.
+
+![Bevezetés egy csapatban. A keret és a jogosultságok az első valódi feladat előtt készen állnak; az első feladatok alacsony kockázatúak, a mérés tanulsága a közös alapot javítja, a bővítést a tapasztalat indokolja, nem a naptár.](../abrak/gen/bevezetes-csapat.svg){#fig-bevezetes-csapat width=100%}
+
+::: {.prompt title="Egy tároló felkészültsége – ágensnek"}
+```text
+Vizsgáld meg, mennyire áll készen ez a tároló a csapatos ágenses munkára. Ne módosíts
+semmit. Nézd meg: van-e rövid útmutató fájl, közös ágensbeállítás tiltó szabályokkal,
+reprodukálható fejlesztői környezet, követelmény-, terv- és pull request-sablon,
+automatikus ellenőrzés legszűkebb jogokkal, és leírt ágkezelési szabály. Minden ponthoz:
+megvan / részben / hiányzik, fájlhivatkozással. Ami a tárolóból nem látszik (például a
+kiszolgálón beállított ágvédelem vagy a szervezeti szabályzat), azt kérdésként írd fel.
+```
+:::
+
+**Részletesen:** a munkaciklus: [-@sec-munkarend-2]. szakasz; a keretmodell fázisai és jóváhagyásai: [-@sec-modszertanok-5]. szakasz; a teljes munkarend és a jel alapján bővítés: [-@sec-munkarend-8]. szakasz; átnézés ágenssel és emberrel: [-@sec-minoseg-1]. szakasz; a mélységi védelem rétegei: [-@sec-minoseg-6]. szakasz; amikor az egyéni munkarend kevés: [-@sec-halado-1]. szakasz; szerepek, szabályzat, mérés és képzés: [-@sec-felelos-2]., [-@sec-felelos-3]., [-@sec-felelos-5]. és [-@sec-felelos-6]. szakasz; ellenőrzőlisták: [-@sec-ellenorzolistak]. függelék; mintapromptok fázisonként: [-@sec-mintapromptok]. függelék.

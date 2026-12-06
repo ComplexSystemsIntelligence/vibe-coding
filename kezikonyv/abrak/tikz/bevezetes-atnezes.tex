@@ -1,0 +1,36 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  l/.style={font=\scriptsize, text=peSzurke, align=center},
+  j/.style={doboz=36mm, font=\scriptsize, minimum height=19mm},
+  s/.style={circle, fill=peKek, text=white, font=\scriptsize\bfseries, minimum size=5.5mm, inner sep=0},
+  d/.style={diamond, aspect=2.2, draw=peKiemel, fill=peKiemelH, line width=0.9pt, font=\scriptsize, align=center, inner sep=1pt}]
+  \node[d] (a1) at (0,0) {átlátható\\méretű?};
+  \node[j] (a2) at (4.7,0) {\textbf{Bizonyíték}\\[2pt]a futtatott ellenőrzések\\kimenete; a leírás a\\követelményre hivatkozik};
+  \node[j] (a3) at (9.4,0) {\textbf{Független ágens}\\[2pt]friss kontextusban, csak\\olvasva, a követelmény\\ellen; tájékoztat};
+  \node[sotetdoboz=36mm, font=\scriptsize, minimum height=19mm] (a4) at (14.1,0) {\textbf{Emberi átnézés}\\[2pt]öt kérdés (lent);\\a megjegyzések a\\változáskérelemben};
+  \node[pirosdoboz=30mm, font=\scriptsize, minimum height=11mm] (bont) at (0,-2.6) {\textbf{bontás} kisebb,\\önálló változásokra};
+  \node[d] (dont) at (14.1,-3.3) {el tudom\\mondani, mit\\hagyok jóvá?};
+  \node[zolddoboz=34mm, font=\scriptsize, minimum height=11mm] (jo) at (9.4,-3.3) {\textbf{jóváhagyás}, majd\\beolvasztás zöld kapuval};
+  \node[kiemeltdoboz=34mm, font=\scriptsize, minimum height=11mm] (kerd) at (14.1,-5.6) {\textbf{változtatást kér}\\vagy kérdez};
+  \node[s] at ([xshift=-9mm,yshift=-1mm]a1.north) {1};
+  \foreach \x/\t in {a2/2,a3/3,a4/4} \node[s] at (\x.north west) {\t};
+  \node[s] at ([xshift=-10mm,yshift=-1mm]dont.north) {5};
+  \draw[nyil] (a1) -- node[l, above] {igen} (a2);
+  \draw[nyil] (a1) -- node[l, right=1pt] {nem} (bont);
+  \draw[nyil] (bont.west) -- ++(-0.4,0) |- ([yshift=4mm]a1.west);
+  \draw[nyil] (a2) -- (a3); \draw[nyil] (a3) -- (a4);
+  \draw[nyil] (a4) -- (dont);
+  \draw[nyil] (dont) -- node[l, above] {igen} (jo);
+  \draw[nyil] (dont) -- node[l, right=1pt] {nem} (kerd);
+  \draw[nyil, szaggatott] (kerd.west) -| node[l, pos=0.3, above] {az ágens javít; új kör a 2. lépéstől} (a2.south);
+  \node[szurkedoboz=100mm, font=\scriptsize, anchor=north west, align=left, text width=96mm] at (-1.9,-6.6)
+    {\textbf{Az emberi átnézés öt kérdése}\\[2pt]
+     1. Megfelel-e a követelménynek és az elfogadási kritériumoknak, és csak annak?\\
+     2. Gyengült-e teszt: eltűnt ellenőrzés, kihagyás, átírt elvárt érték?\\
+     3. Van-e hatókörön kívüli módosítás, új függőség, beállításváltozás?\\
+     4. Biztonság: jogosultság, személyes adat, titok, bemenet ellenőrzése.\\
+     5. Érthető-e a kód úgy, hogy fél év múlva más is karban tudja tartani?};
+\end{tikzpicture}
+\end{document}

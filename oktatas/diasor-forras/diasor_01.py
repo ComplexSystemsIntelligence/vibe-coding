@@ -77,8 +77,8 @@ d.szakasz("02", "Mit mutatnak a vizsgálatok?", "Gyorsabbak vagyunk-e MI-vel –
           ["Értelmezi a független vizsgálatok eredményeit, és felismeri az egyenetlen képességhatárt"],
           "Egységcél. Kérdezd meg: hány százalékkal gyorsít szerintetek az MI? Írd fel a becsléseket, a végén visszatérünk rájuk.")
 
-s = d.tartalom("02 · Kísérletek", "Két kísérlet, két ellentétes eredmény – és egy tanulság", """Peng és munkatársai (2023): 95 fejlesztő, egy önálló, jól körülhatárolt feladat, a Copilottal 55,8%-kal gyorsabban. METR (2025): 16 tapasztalt nyílt forrású fejlesztő, saját, átlagosan több mint egymillió soros kódbázisuk, 246 valódi feladat, véletlen besorolás: MI-vel 19%-kal lassabban – miközben 24%-os gyorsulást vártak, és utólag 20%-osat véltek. A 2026-os folytatás már gyorsulást becsült, de a szerzők szerint a szelekció miatt ez nagyon gyenge bizonyíték.
-Vesd össze az elején felírt becslésekkel. Tanulság: a benyomás nem mérés; a szállítás mutatói a kiadások gyakorisága, az átfutási idő, a hibás változtatások aránya és a helyreállítás ideje (14. fejezet).
+s = d.tartalom("02 · Kísérletek", "Két kísérlet, két ellentétes eredmény – és egy tanulság", """Peng és munkatársai (2023): 95 fejlesztő, egy önálló, jól körülhatárolt feladat, a Copilottal 55,8%-kal gyorsabban. METR (2025): 16 tapasztalt nyílt forrású fejlesztő, saját, átlagosan több mint egymillió soros kódbázisuk, 246 valódi feladat, véletlen besorolás: MI-vel 19%-kal lassabban – miközben 24%-os gyorsulást vártak, és utólag 20%-osat véltek. A 2026-os folytatás már gyorsulást becsült, de a szerzők szerint a szelekció miatt ez nagyon gyenge bizonyíték. Más területek nagy mintás kísérletei: Noy és Zhang (Science, 2023) írásfeladatokon 40% időmegtakarítás, 18%-kal jobb minőség; Brynjolfsson és mtsai (QJE, 2025) ügyfélszolgálaton átlagosan 15%, a kevésbé tapasztaltaknál nagyjából 30%; Cui és mtsai (Management Science, 2025) három cég 4867 fejlesztőjénél 26% több befejezett feladat – itt is a kevésbé tapasztaltak nyertek többet.
+Vesd össze az elején felírt becslésekkel. Tanulság: a benyomás nem mérés; a szállítás mutatói a kiadások gyakorisága, az átfutási idő, a hibás változtatások aránya és a helyreállítás ideje (15. fejezet).
 Zárásként mutasd meg, mire figyeljünk, ha termelékenységi vizsgálatról olvasunk – a kézikönyv öt kérdése: kik dolgoztak, milyen feladaton, mit mértek, volt-e kontrollcsoport, és mi maradt ki a mérésből.""")
 d.nagyszamok(s, [("+55,8%", "önálló, ismerős feladat (Peng et al. 2023)", "Peng et al. 2023"), ("+20%", "vélt gyorsulás a kísérlet után", "Becker et al. 2025 (METR)"), ("−19%", "mért eredmény: lassulás saját nagy kódbázison", "Becker et al. 2025 (METR)")], y=1.6, h=2.9)
 d.kulcs(s, "A hatás a feladattól, a kódbázistól és a fejlesztő tapasztalatától függ – mérj, ne higgy a benyomásnak.", y=4.85)
@@ -140,7 +140,7 @@ d.szakasz("05", "A könyv útja", "Hogyan jut el egy ötlet biztonságosan az ü
           ["Elhelyez egy fejlesztési lépést a könyv útján, és megtalálja a részletesen tárgyaló fejezetet"],
           "Egységcél. Kérdezd meg: milyen lépések maradtak ki a nyitó történetből? Gyűjtsd össze őket, és a következő dián vesd össze az úttal.")
 
-s = d.tartalom("05 · Az út", "Az ötlettől az üzemeltetésig, hét lépésben", """Megfogalmazzuk, mit akarunk (6. fejezet) – jóváhagyjuk (6.) – megtervezzük (7.) – megírjuk és teszteljük (8–12.) – más is átnézi (5., 13., 14.) – kiadjuk (14–15.) – üzemeltetjük és tanulunk (15–17.). Alatta az alapok: a modell és a prompt (2.), az eszköz és a környezet (3.), a munka rendje (4.), a verziókezelés (5.). A zöld pontokon ember dönt. A szürke címkék a 4. alkalom rövid jelölései – most csak mutasd meg, hogy léteznek.
+s = d.tartalom("05 · Az út", "Az ötlettől az üzemeltetésig, hét lépésben", """Megfogalmazzuk, mit akarunk (7. fejezet) – jóváhagyjuk (6.) – megtervezzük (7.) – megírjuk és teszteljük (8–12.) – más is átnézi (5., 13., 14.) – kiadjuk (14–15.) – üzemeltetjük és tanulunk (15–17.). Alatta az alapok: a modell és a prompt (2.), az eszköz és a környezet (3.), a munka rendje (4.), a verziókezelés (5.). A zöld pontokon ember dönt. A szürke címkék a 4. alkalom rövid jelölései – most csak mutasd meg, hogy léteznek.
 Térj vissza a nyitó esethez: a valódi naptárban egy írásos követelmény, egy projektszabály és egy teszt zárja ki a hibát – az 1., a 3. és a 4. lépés eredménye.""")
 d.kep(s, str(KEP / "munkafolyamat.png"), y=1.45, h=3.9)
 d.kulcs(s, "Ha a leírás nem tartható, nem az ágens dönt csendben: a leírás módosul, és újra jóváhagyják.", y=5.6)
@@ -155,7 +155,7 @@ ellenorzo("05", "Mi történik, ha megvalósítás közben kiderül, hogy a jóv
           "Helyes válasz: A. Magyarázat: az eltérésről nem az ágens dönt csendben; a visszacsatolás a leírást is módosíthatja, utána újra jóváhagyják. Kapcsold a mintaprojekt közös karbantartásos változáskéréséhez.")
 
 gyakorolj(5, "Összevetés a valódi naptárral és a könyv útjával", ["Összevető táblázat a két körről.", "A valódi időkezelés és tesztje a GitHubon.", "Melyik lépés hiányzott az első körből?"],
-          "A mintaprojekt fájljait a böngészőben, a GitHubon nézik meg (m09-kesz címke); git nem kell hozzá. A várt válasz: az első körből hiányzott a leírás, a jóváhagyás, a teszt és az átnézés.")
+          "A mintaprojekt fájljait a böngészőben, a GitHubon nézik meg (m10-kesz címke); git nem kell hozzá. A várt válasz: az első körből hiányzott a leírás, a jóváhagyás, a teszt és az átnézés.")
 
 # Módszer
 s = d.tartalom("Zárás", "A módszer hét lépésben", "A lépések a kézikönyv összefoglaló dobozából valók. Kérd meg a résztvevőket, hogy válasszanak ki egyet, amelyet a saját munkájukban holnaptól másképp csinálnak.")
@@ -185,7 +185,7 @@ d.tb(s, 0.95, 1.4, 11.45, 4.8, ["Karpathy: bejegyzés az X platformon (2025. feb
      "DORA: Accelerate State of DevOps 2024; State of AI-assisted Software Development 2025; AI Capabilities Model",
      "Veracode: 2025 GenAI Code Security Report · Spracklen et al.: We Have a Package for You! (USENIX Security 2025) · GitGuardian: State of Secrets Sprawl 2026",
      "OWASP Top 10 for LLM Applications 2025 · Shen és Tamkin: How AI Impacts Skill Formation (2026) · Fortune: a Replit-eset (2025) · Claude Code: Permission modes",
-     "Mintaprojekt: docs/alapelvek.md, specs/001–006, web/src/ido.ts és tesztje (m09-kesz)"], meret=12.5, ter=5)
+     "Mintaprojekt: docs/alapelvek.md, specs/001–006, web/src/ido.ts és tesztje (m10-kesz)"], meret=12.5, ter=5)
 
 d.ment(KI / "01-vibe-coding.pptx")
 print("kész:", len(d.prs.slides), "dia")

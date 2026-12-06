@@ -104,7 +104,7 @@ jelol(2)
 s = d.tartalom("02 · Elemek", "Beszélgetés, projekt, artifact, konnektor",
                "Beszélgetés: kérdés–válasz egy kontextusban; az inkognitó beszélgetés nem kerül az előzményekbe és az emlékezetbe. Projekt: utasítás, tudásbázis, saját beszélgetések; ingyenes fiókkal legfeljebb öt. "
                "Artifact: minden, amit mások elé tennénk; a beszélgetés mellett nyílik, szerkeszthető, megosztható, eleinte csak a készítőé. Konnektor: külső szolgáltatás a felhasználó jogosultságaival – csak megbízható és szükséges. "
-               "A skillt itt csak említjük (áttekintés: 3. fejezet, részletesen: 16. fejezet). Állapot: 2026. december; a felület gyorsan változik, ezért élőben mutasd.")
+               "A skillt itt csak említjük (saját skill írása a fejlesztőeszközben: 4. fejezet). Állapot: 2026. december; a felület gyorsan változik, ezért élőben mutasd.")
 d.kartyak(s, [("Beszélgetés", ["egy kontextus", "fájlfeltöltés, kódfuttatás", "inkognitó: nincs előzmény, nincs emlékezet"]),
               ("Projekt", ["projektutasítás", "tudásbázis minden beszélgetéshez", "saját emlékezet"]),
               ("Artifact", ["önálló, szerkeszthető eredmény", "eleinte csak a készítőé", "megosztás csomag szerint"]),
@@ -125,12 +125,12 @@ jelol(2)
 
 s = d.tartalom("02 · Adatok és mesterprompt", "Mit hová írunk – és mit soha",
                "Egyéni csomag (Free, Pro, Max): 2025. augusztus 28. óta a felhasználó dönt a tanításról; hozzájárulással legfeljebb öt év megőrzés, anélkül harminc nap. Üzleti feltételek (csapat, vállalati, oktatási, API): alapértelmezésben nincs tanítás. Inkognitó: nem tanítanak rajta, alapból harminc nap megőrzés. "
-               "Az, hogy a tanítás kikapcsolható, még nem szabályzat; részletek a 17. fejezetben. A mesterprompt rétegei: fiókszintű utasítás, projektutasítás, feladatprompt. "
+               "Az, hogy a tanítás kikapcsolható, még nem szabályzat; részletek a 18. fejezetben. A mesterprompt rétegei: fiókszintű utasítás, projektutasítás, feladatprompt. "
                "Kérdezd meg: mi az, amit minden beszélgetés elején újra leírtok? Az kerüljön a mesterpromptba.")
 d.oldalkartya(s, "Adatkezelés", ["szintek: nyilvános, belső, bizalmas, tilos", "gyakorláshoz szintetikus adat", "titok soha nem kerül a promptba", "a szervezet dönt, nem az egyéni beállítás"], x=0.95, y=1.5, w=4.3, h=3.7, meret=13)
 d.kod(s, "Mesterprompt-váz (projektutasítás)", ["# Rólam és a munkáról", "Szerep: [...]. Amit nem kell magyarázni: [...]", "# Hogyan dolgozz velem", "- Magyarul; szakszó elsőre angolul is.", "- Először a lényeg, utána a részletek.", "- Feltevés esetén: „Feltevés:”", "- Tényállításnál forrás; bizonytalanságot mondd ki.", "# Mielőtt befejezed", "Vesd össze a választ a fenti elvárásokkal."],
       x=5.5, y=1.5, w=6.9, h=3.7, meret=11.5)
-d.kulcs(s, "Ami mindig igaz, azt egyszer írd meg jól – a fejlesztőeszközben a projekt szabályfájlja (3. fejezet).", y=5.4)
+d.kulcs(s, "Ami mindig igaz, azt egyszer írd meg jól – a fejlesztőeszközben a projekt írásos szabályai (4. fejezet).", y=5.4)
 jelol(2)
 
 ellenorzo_gyakorlo(2, "Mi a mesterprompt három rétege a böngészős Claude-ban?",
@@ -157,7 +157,7 @@ jelol(3)
 
 s = d.tartalom("03 · Kidolgozott példa", "Homályos kérésből specifikáció",
                "Az erős prompt nem öncélúan hosszabb: minden mondata egy döntést vesz le a modellről. Kérdezd meg a hallgatókat: hány döntést kell a modellnek meghoznia a gyenge változatnál? (Felhasználók, adatok, technológia, mi a kész…) "
-               "Ha még magunk sem tudjuk, mit akarunk: interjú – a modell kérdez, amíg a specifikáció meg nem írható (6. fejezet).")
+               "Ha még magunk sem tudjuk, mit akarunk: interjú – a modell kérdez, amíg a specifikáció meg nem írható (7. fejezet).")
 d.kod(s, "Gyenge", ["Csinálj egy eszköznyilvántartó oldalt."], x=0.95, y=1.45, w=11.45, h=0.85, meret=12.5)
 d.kod(s, "Erős – minden mondat egy döntés", ["Cél: egy 25 fős tanszék eszközeinek kiadása és éves leltára.", "Kontextus: Python-webszolgáltatás, relációs adatbázis; a bejelentkezés kész.", "Feladat: az eszköz és a kiadás adatszerkezete, a szükséges műveletek.", "Korlát: új külső függőség nélkül, a meglévő modulok felépítése szerint.", "Kész, ha: minden művelethez teszteset (jó és hibás bemenettel),", "és külön lista a kérdésekről, amelyekről nem tudtál dönteni."],
       x=0.95, y=2.45, w=11.45, h=2.75, meret=12.5)
@@ -223,7 +223,7 @@ jelol(5)
 s = d.tartalom("05 · Romlás", "Több kontextus nem jobb kontextus",
                "Összetevők: rendszerprompt, eszközleírások, tartós tudás, beszélgetés, eszközkimenetek, az új üzenet. A leggyorsabban a beszélgetés és az eszközkimenetek nőnek. "
                "Kontextusromlás: a tokenek számával romlik a pontosság és a felidézés (Anthropic). Chroma (2025): 18 modell, egyetlen zavaró részlet is ront, a tömör prompt jobb a teljes előzménynél. Liu és mtsai (2024): a kontextus közepén lévő információt rosszabbul használják. "
-               "A böngészőben: a hosszú beszélgetést a Claude összefoglalja, ez több keretet fogyaszt; a konnektorok sok tokent igényelnek. A fejlesztőeszköz kategóriánként mutatja a kontextust (3. fejezet).")
+               "A böngészőben: a hosszú beszélgetést a Claude összefoglalja, ez több keretet fogyaszt; a konnektorok sok tokent igényelnek. A fejlesztőeszköz kategóriánként mutatja a kontextust (4. fejezet).")
 d.nagyszamok(s, [("18", "nyelvi modellen mérte a Chroma a kontextusromlást", "Hong–Troynikov–Huber 2025"), ("n²", "páros kapcsolat n token között: a figyelem felhígul", "Anthropic: context engineering"), ("közép", "ott „vész el” leginkább a lényeges információ", "Liu és mtsai, TACL 2024")], y=1.45, h=2.6)
 d.tablazat(s, ["Tünet", "Ellenszer"], [["visszatér egy elvetett megoldáshoz", "új beszélgetés a tanulságokkal"], ["összekever két feladatot", "új feladat, új beszélgetés"], ["lassul, fogy a keret", "a fölösleges konnektorok és fájlok kikapcsolása"]],
            y=4.2, oszlop=[5.2, 6.25], meret=12, sormag=0.36)

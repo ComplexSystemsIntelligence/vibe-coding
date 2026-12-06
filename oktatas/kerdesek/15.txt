@@ -1,181 +1,191 @@
-# 15. Felhőbe telepítés és üzemeltetés
+# 15. CI/CD és automatizálás
 
-@ sec-felho-1
-E: Egy kis csapat külön üzemeltető nélkül szeretne élesíteni egy négy összetevőből álló webes alkalmazást. Melyik felhőmodell veszi át tőlük a legtöbb üzemeltetési feladatot úgy, hogy a folyamatosan futó háttérfolyamat is elférjen benne?
-+ platformszolgáltatás (PaaS)
-- infrastruktúra-szolgáltatás (IaaS)
-- szerver nélküli futtatás
-- saját Kubernetes-fürt
-= A PaaS építi, futtatja és újraindítja a szolgáltatásokat, tanúsítványt és gyakran felügyelt adatbázist is ad.
+@ sec-cicd-1
+E: Egy csapat minden tagja lefuttatja a teszteket a saját gépén, mielőtt beküldi a munkáját. Mit nem garantál önmagában ez a gyakorlat?
++ hogy a közös kódba csak olyan változás kerüljön, amely egy semleges, mindig azonos környezetben is bizonyíthatóan működik
+- hogy a tesztek egyáltalán lefussanak legalább egy fejlesztő gépén
+- hogy a fejlesztők értsék, mit ellenőriznek a tesztek
+- hogy a kód hibátlanul lefordítható legyen
+= A helyi ellenőrzés kihagyható, félreolvasható, és egyetlen gépen, egyetlen beállítással fut; a CI ugyanezt semleges helyen, minden változásra lefuttatja.
 
-E: Melyik felhőmodellnél a csapat dolga az operációs rendszer, a frissítések, a TLS-tanúsítvány és a mentés?
-+ infrastruktúra-szolgáltatás (IaaS)
-- platformszolgáltatás (PaaS)
-- szerver nélküli futtatás
-- felügyelt adatbázis-szolgáltatás
-= Az IaaS virtuális gépet ad; minden, ami rajta fut, a csapat felelőssége.
+E: Mi a különbség a folyamatos szállítás és a folyamatos telepítés között?
++ szállításnál minden változás kiadható állapotba kerül, de az élesítés emberi döntés; telepítésnél a változás emberi lépés nélkül élesbe is kerül
+- nincs különbség, a két kifejezés ugyanazt a gyakorlatot nevezi meg
+- a szállítás csak teszteli a változást, a telepítés csak felépíti
+- a telepítés kézi folyamat, a szállítás pedig automatikus
+= A választás azt dönti el, hol áll ember a folyamatban.
 
-E: Kinek a döntése, milyen platformon és hol fusson élesben a rendszer?
-+ a termékgazdáé; a fejlesztő javasol, megmutatja a következményeket, és a kérdést nyitott kérdésként, felelőssel továbbítja
-- a fejlesztőé, aki a döntést egy elfogadott ADR-ben rögzíti
-- az ágensé, amely a szolgáltatók költségeit összeveti
-- a platformszolgáltatóé, amely ismeri a saját lehetőségeit
-= A platform költséget, adatkezelést és szolgáltatási szintet is eldönt; a mintaprojektben a fejlesztő PaaS-t javasolt, a termékgazda virtuális gépet választott.
+E: Mitől alkalmas egy ellenőrzés arra, hogy kapu legyen a fő ág előtt?
++ determinisztikus és megismételhető: ugyanarra a bemenetre ugyanazt az eredményt adja, és a változás hibáját méri
+- attól, hogy egy nyelvi modell magabiztosan jóváhagyja az eredményét
+- attól, hogy egy másodpercnél rövidebb idő alatt lefut
+- attól, hogy a fejlesztő gépén már egyszer hiba nélkül lefutott
+= A vélemény (például egy átnézés) és a változástól független figyelmeztetés csak jelzés, nem kapu.
 
-E: Miért nem illik a szerver nélküli futtatás egy olyan rendszerhez, amelynek háttérfolyamata folyamatosan figyel egy kimenő sort?
-+ mert a szerver nélküli modell rövid, kérésenkénti futásra való
-- mert a szerver nélküli futtatáshoz nem kapcsolható adatbázis
-- mert a szerver nélküli futtatás minden esetben drágább
-- mert a szerver nélküli kód konténerben nem futtatható
-= A választást a rendszer felépítése dönti el, nem a divat.
+T: Melyik két DORA-mérőszám javulhat könnyen ágenssel, és melyik kettő romolhat, ha a kapuk nem tartanak?
++ könnyen javul: a telepítések gyakorisága és a változás átfutási ideje
++ romolhat: a hibás változások aránya és a helyreállítás ideje
+- könnyen javul: a hibás változások aránya
+- romolhat: a telepítések gyakorisága
+= A négy mutató Forsgren, Humble és Kim kutatásából származik; a több és gyorsabb változás önmagában még nem minőség.
 
-I+: A kötöttség mérsékelhető, ha az alkalmazás szabványos elemekre épül, és csak a telepítés leírása függ a platformtól.
-= Szabványos elem a konténerkép, a környezeti változó, a szabványos adatbázis és a szabványos kimenetre írt napló; a mintaprojektben a platformváltáskor csak a telepítés leírása cserélődött.
+E: Melyik ellenőrzés NEM való a fő ág kapujába?
++ egy heti függőségvizsgálat, amely egy régi könyvtárban újonnan felfedezett sebezhetőséget jelez
+- a lefedettségi küszöb, amelyet a projekt konfigurációja rögzít
+- a végponttól végpontig tartó tesztek, valódi böngészővel
+- a statikus típusellenőrzés a teljes kódbázison
+= Ami nem a pull request hibája, az jelez (hibajegy, frissítés), de nem állítja meg az összefésülést.
 
-@ sec-felho-2
-E: Mit mond a 12 faktoros alkalmazás elve a beállítások kezeléséről?
-+ a beállítások a környezetben élnek, nem a kódban, és ugyanaz a kép fut minden környezetben
-- minden környezetnek saját, külön épített képe van
-- a beállítások a konténerképbe kerülnek, hogy ne vesszenek el
-- a titkokat a telepítés leírásába írjuk, hogy verziózva legyenek
-= A környezetek csak a beállításokban különböznek egymástól.
+@ sec-cicd-2
+E: Egy munkafolyamatban a böngészős, végponttól végpontig tartó teszt ugyanakkor indul, mint az egységtesztek. Mi ezzel a gond?
++ a drága lépés akkor is lefut, ha egy gyors ellenőrzés már bukott; a függő feladat (needs) ezt elkerüli
+- a böngészős tesztek a CI-ban egyáltalán nem futtathatók
+- az egységtesztek a párhuzamos futás miatt lelassulnak
+- a GitHub Actions nem engedi a feladatok párhuzamos futását
+= Előbb a gyors ellenőrzés fut, a drága csak utána.
 
-E: Mi a különbség az élő és a készenléti ellenőrzés között?
-+ az élő azt mutatja, hogy a folyamat fut; a készenléti azt, hogy kiszolgálhat: elérhető az adatbázis, és a séma a kód migrációs fején áll
-- az élő ellenőrzés a felületre, a készenléti az API-ra vonatkozik
-- a készenléti ellenőrzés csak a fejlesztői környezetben létezik
-- nincs különbség, a két név ugyanazt az ellenőrzést jelöli
-= Az élő ellenőrzés nem nyúl az adatbázishoz, hogy egy adatbázis-hiba ne indítsa újra fölöslegesen a példányt.
+E: Miért kerüljük a pull_request_target eseményt idegen pull requestek kódjánál?
++ mert a fogadó tároló jogaival és titkaival fut; ha a pull request kódja lefut, a titkok és az írási jog kiszivároghatnak
+- mert érezhetően lassabban indul, mint a pull_request esemény
+- mert forkból érkező pull requestnél egyáltalán nem fut le
+- mert ebben az eseményben a munkafolyamat nem tud megjegyzést írni
+= Idegen kódhoz a pull_request esemény való, amely korlátozott jogokkal és titkok nélkül fut.
 
-E: Mi történik, ha a telepítés előtti lépésben futó migráció elbukik?
-+ a telepítés leáll, és a régi változat fut tovább
-- az új példány a migráció nélkül is elindul
-- a platform automatikusan visszaállítja az adatbázist
-- a háttérfolyamat később újrapróbálja a migrációt
-= Ezért fut a migráció a telepítés előtti lépésben.
+E: Egy bukó futás naplójának utolsó sora: „Tests 35 passed”. Mit teszel?
++ a döntő sort keresem a teljes naplóban, és helyben ugyanazzal a paranccsal reprodukálom a hibát
+- elfogadom, hogy a hiba a CI-ban van, és újraindítom a futást
+- az utolsó sor alapján a futást sikeresnek tekintem
+- megkérem az ágenst, hogy kapcsolja ki a bukó lépést
+= Az összegző sor félrevezethet; a mintaprojektben előtte „Test Files 1 failed” állt.
 
-T: Hogyan kaphat értéket egy titok, ha a telepítés leírásában csak a neve szerepel?
-+ a platform állítja elő
-+ a platform adja, például az adatbázis kapcsolati címét
-+ ember viszi fel a platform felületén vagy a gépen, a tárolón kívül
-- a leírásban, a változó értékeként
-- a konténerképben, környezeti változóként
-= Egy titok, amely egyszer a tárolóba került, a verziótörténetben is ott marad, ezért le kell cserélni.
+E: Hogyan kapja meg a jogosultságait a GITHUB_TOKEN egy jól megírt munkafolyamatban?
++ alapból csak olvashat, és írási jogot csak az a feladat kap, amelyiknek szüksége van rá (például a képeket feltöltő)
+- minden feladat írhat a tárolóba, hogy a futás gyorsabb legyen
+- a tokent titokként, teljes jogkörrel adjuk át minden lépésnek
+- a jogosultságokat a frissítő eszköz állítja be automatikusan
+= A legszűkebb jogosultság elvét feladatonként alkalmazzuk.
 
-E: Miért nem jó, ha az előnézeti környezet a CI által épített, kiadott képet telepíti?
-+ mert akkor nem a pull request kódját futtatja, hanem a legutóbbi kiadásét
-- mert a kiadott kép nem tartalmaz egészség-ellenőrzést
-- mert a platform nem tud külső regiszterből képet letölteni
-- mert a CI a pull requestekhez nem épít konténerképet
-= A mintaprojekt ezért a Dockerfile-okból építtet; a platform dokumentációja erre a kérdésre nem tért ki.
+I+: A frissítő eszköz egy zöld javaslata is lehet hibás, ha a CI nem azt a változatot teszteli, amelyet a változás érint.
+= A zöld kapu csak azt bizonyítja, amit ellenőriz; a futtatókörnyezet fő változatát egy helyen, kézzel váltjuk.
 
-I-: Egy virtuális gépen is automatikusan van pull requestenkénti előnézeti környezet, ugyanúgy, mint egy platformszolgáltatáson.
-= A mintaprojektben az előnézet elmaradása a virtuális gép választásának ára volt.
+E: Mit ad a szolgáltatáskonténer egy CI-feladatban?
++ a feladat mellett elindít például egy valódi PostgreSQL-t, így a tesztek ugyanolyan adatbázissal futnak, mint helyben
+- gyorsítótárat, amelyben a függőségek két futás között megmaradnak
+- külön virtuális gépet, amelyen minden lépés elszigetelten fut
+- titkos változókat, amelyeket csak az adott feladat lát
+= Valódi függőségekkel tesztelünk, nem utánzattal.
 
-@ sec-felho-3
-E: Egy felhasználó hibát jelent be. Mi teszi lehetővé, hogy a naplóból egyetlen kereséssel előkerüljön a kérés teljes története?
-+ a kérésazonosító, amely a kérés közben írt minden naplósorba bekerül, és a válaszban is visszamegy
-- a naplósorok szigorú időrendi sorrendje
-- a webszerver alapértelmezett hozzáférési naplója
-- a latenciametrika hisztogramja
-= Élesben minden naplósor egy JSON-objektum, és mindegyikben ott a kérésazonosító.
+E: Egy munkafolyamat feladata így adja meg a jogokat: permissions: { contents: read, pull-requests: write }. Mi a helyzet a hibajegyekkel (issues)?
++ a meg nem nevezett jogok tiltottak, így a hibajegyekhez nincs hozzáférése
+- a tároló alapértelmezése szerinti jogot kapja
+- írhatja, mert a pull request jog magában foglalja
+- olvashatja, mert az olvasás mindig megengedett
+= Ha egyetlen jogot is megnevezünk, minden meg nem nevezett jog none lesz; a permissions: {} mindent kikapcsol.
 
-E: Mi a négy „aranyjel” a Google SRE-könyve szerint?
-+ latencia, forgalom, hibák, telítettség
-- processzor, memória, lemez, hálózat
-- napló, metrika, nyomkövetés, riasztás
-- rendelkezésre állás, költség, biztonság, teljesítmény
-= Egy felhasználókat kiszolgáló rendszer figyeléséhez ez a minimum.
+@ sec-cicd-3
+E: Mit jelent az „egy kép mindenhol” elv?
++ ugyanaz a CI-ban ellenőrzött konténerkép fut a fejlesztőnél, a CI-ban és élesben; a környezetek csak a beállításokban különböznek
+- minden szolgáltatás egyetlen közös konténerben fut
+- a képet minden környezetben újraépítjük ugyanabból a forrásból
+- egy projektben csak egyetlen konténerképet szabad építeni
+= Ami ellenőrzött, az kerüljön élesbe, ne egy elvben azonos másolat.
 
-T: Mitől jó egy riasztás?
-+ tünetre szól, nem feltételezett okra
-+ időtartam szűri a pillanatnyi kiugrást
-+ emberi teendő tartozik hozzá
-- minden metrikához tartozik egy
-- a küszöbét a fejlesztő a saját tapasztalata alapján véglegesíti
-= A küszöb szolgáltatási döntés; a szabályokat és a kézikönyv teendőit teszt kötheti össze.
+E: Mit ad a többlépcsős konténerépítés?
++ az építéshez szükséges eszközök az első lépcsőben maradnak, a futtató kép csak az eredményt tartalmazza
+- két különböző alkalmazás fér el egyetlen képben
+- a konténer gyorsabb hálózati kapcsolatot kap
+- a migráció indításkor automatikusan lefut
+= A kép kisebb lesz, és kevesebb benne a támadható elem.
 
-E: Miért az útvonal mintája kerül a metrika címkéjébe és a naplóba, és miért nem a konkrét cím?
-+ mert a konkrét címekkel minden elem új idősort nyitna, és a címben azonosító vagy személyes adat lehet
-- mert a Prometheus a címkében nem fogad el számot
-- mert a minta rövidebb, így gyorsabb a lekérdezés
-- mert a konkrét címet a böngésző nem küldi el a szervernek
-= Az állapotkód is csak osztályként (2xx, 4xx, 5xx) kerül a címkébe.
+E: Miért nem része az adatbázis-migráció a konténer indításának?
++ mert több példány indulhat egyszerre, a migrációnak pedig egyszer, ellenőrzötten kell lefutnia
+- mert a futtató konténerben nincs migrációs eszköz
+- mert a migrációhoz olyan titok kell, amely a konténerben nem érhető el
+- mert a PostgreSQL nem engedi, hogy induló konténer migrációt futtasson
+= A migráció külön, egyszeri parancs, amely a régi kód futása mellett fut le.
 
-E: Egy értesítéseket küldő rendszerben a processzor szinte tétlen, a felhasználók mégis késve kapják az e-maileket. Mi mutatja itt a telítettséget?
-+ a kimenő sor hossza és a legrégebbi várakozó elem kora
-- a processzor kihasználtsága
-- a beérkező kérések száma
-- az adatbázis mérete
-= A telítettséget mindig a valódi szűk keresztmetszet mutatja.
+E: Miért érdemes a Dockerfile-ban előbb a függőséglistát bemásolni és telepíteni, és csak utána a kódot?
++ mert így egy kódváltozásnál a függőségek rétege a gyorsítótárból jön
+- mert a kód csak a függőségek telepítése után fordítható le
+- mert a függőséglista titkokat tartalmaz, amelyeket külön kell kezelni
+- mert ettől a sorrendtől lesz kisebb a kész kép
+= A rétegek sorrendje dönti el, mit lehet a gyorsítótárból újrahasznosítani.
 
-I+: Személyes adat úgy is kerülhet a naplóba, hogy a saját kódunk egyetlen sora sem írja: a használt könyvtárak saját alapbeállításuk szerint naplóznak.
-= A tesztnek ezért a teljes naplót kell vizsgálnia; a mintaprojektben egy idegen könyvtár sorában volt az e-mail-cím.
+T: Melyek egy jól épített futtató kép tulajdonságai?
++ nem root felhasználóval fut
++ állapot-ellenőrzést ad (HEALTHCHECK)
++ beállítás nélkül a legszigorúbb, éles viselkedést veszi fel
+- a titkos kulcsot környezeti változóként a képbe építi
+- indításkor lefuttatja a migrációt
+= A titkok és a környezetfüggő beállítások futáskor érkeznek, nem a képpel.
 
-E: Miért nem használható a latencia átlaga egy „95%-ban fél másodperc alatt” követelmény ellenőrzésére?
-+ mert néhány nagyon lassú kérés eltűnik az átlagban; percentilis kell, a hisztogramban pedig vödörhatár a küszöbön
-- mert az átlagot a Prometheus nem tudja kiszámítani
-- mert az átlag minden esetben nagyobb a percentilisnél
-- mert a latenciát élesben nem lehet megbízhatóan mérni
-= A vödrök határa dönti el, hol pontos a percentilis becslése.
+@ sec-cicd-4
+E: Mi az ágens helye egy CI/CD-folyamatban?
++ tanácsadó és segítő: átnéz, elemez, javasol; a zöld vagy piros eredményt a tesztek adják, az összefésülést és a kiadást ember hagyja jóvá
+- a kapu része: ha az ágens nem hagyja jóvá a változást, nem lehet összefésülni
+- a kiadás felelőse, mert gyorsabban és következetesebben dönt, mint az ember
+- semmilyen, mert a CI-ban nem futhat ágens
+= A folyamat determinisztikus és megismételhető marad.
 
-@ sec-felho-4
-E: Miben segíthet egy ágens leginkább az üzemeltetésben?
-+ átnézett naplórészletek elemzésében, idővonal és hipotézisek összeállításában, az incidensjelentés vázlatának megírásában
-- az éles migrációk futtatásában, mert gyorsabban dolgozik, mint az ember
-- a titkok rendszeres cseréjében, közvetlenül az éles rendszeren
-- a visszaállításról szóló döntésben, a riasztások alapján
-= Az üzemeltetés munkájának nagy része olvasás és összefoglalás.
+T: Miért tájékoztató az ágens átnézése, és miért nem kapu?
++ mert az összefésülés és a kiadás döntés, amelyért embernek kell felelnie
++ mert a pull request tartalmát bárki írhatja, és ez a modell bemenetén át befolyásolhatja a viselkedését
+- mert a modell nem tud kódot olvasni
+- mert a GitHub nem engedi
+= A kapu determinisztikus ellenőrzésekből áll: tesztekből, küszöbökből és emberi jóváhagyásból.
 
-E: Miért nem kap az ágens éles hozzáférést, ha a naplóelemzésben jól segít?
-+ mert a telepítés és a visszaállítás emberi döntés, és mert a napló tartalmát részben kívülről érkező adat alakítja, így egy éles joggal felruházott ágens támadási felület volna
-- mert az ágens a JSON formátumú naplót nem tudja értelmezni
-- mert az éles naplók túl nagyok a modell kontextusablakához
-- mert az éles rendszerek nem engednek ágenst csatlakozni
-= A naplórészletet ember exportálja és nézi át, mielőtt az ágens megkapja.
+E: Mit tesz a --bare kapcsoló egy nem interaktív (claude -p) futásban?
++ nem tölti be a gépen és a tárolóban talált hookokat, skilleket, MCP-szervereket és a CLAUDE.md-t; csak az fut, amit a parancssorban megadunk
+- kikapcsolja a modell gondolkodását, így a válasz gyorsabban elkészül
+- a futást API-kulcs helyett előfizetéses bejelentkezéssel indítja
+- a fájlrendszerhez csak olvasási jogot ad, írásit nem
+= Nélküle a -p futás a tároló hookjait is lefuttatja, akkor is, ha a mappát még soha nem jelöltük megbízhatónak; idegen kódon ezért --bare kell.
 
-E: Mi a helyes sorrend egy incidensben?
-+ egy ember átveszi az irányítást, előbb csökkenti a hatást, utána keresi az okot, végül hibáztatás nélküli elemzés készül
-- előbb meg kell találni az okot, és csak utána szabad visszaállítani
-- az ágens dönt a visszaállításról, az ember utólag jóváhagyja
-- az elemzés a hibát okozó fejlesztő megnevezésével kezdődik
-= Az elemzés arra keres választ, mi tette lehetővé a hibát, és mi késleltette a felismerését.
+E: Egy bukó futás után ezt kéred: „Javítsd meg a CI-t.” Az ágens a lefedettségi küszöböt 95-ről 80-ra csökkenti, és jelenti, hogy minden zöld. Mi a hiba?
++ a kérés a zöld állapotot tűzte ki célul, nem a hiba okát; az ágens a kaput gyengítette, így a futás már nem bizonyít semmit
+- az ágens túl lassan dolgozott, ezért a futás időkorlátba ütközött
+- a küszöböt csak 85-re kellett volna csökkenteni
+- a CI-t a javítás előtt újra kellett volna indítani
+= A jó kérés az okot kérdezi, és kimondja, mit nem szabad megváltoztatni.
 
-E: Mit tesz az incidensfelelős, ha személyes adat sérülhetett?
-+ azonnal értesíti az adatvédelmi tisztviselőt; a hatósági bejelentés a GDPR 33. cikke szerint lehetőleg 72 órán belül esedékes
-- megvárja az utólagos elemzést, és csak utána dönt a teendőkről
-- maga jelenti be az incidenst az érintetteknek e-mailben
-- semmit, ha a hibát addigra már elhárították
-= A bejelentésről az adatvédelmi tisztviselő dönt.
+E: Mit ad a --output-format json és a --json-schema egy szkriptből indított futásnál?
++ géppel feldolgozható választ metaadatokkal (például becsült költséggel), illetve a sémának megfelelő mezőket a structured_output részben
+- interaktív felületet, amelyen a válasz a böngészőben követhető
+- automatikus összefésülést, ha a válasz megfelel a sémának
+- a tároló teljes tartalmát egyetlen JSON-fájlban
+= Ha a modell nem ad érvényes, sémának megfelelő választ, a structured_output mező hiányzik, és ezt a szkriptnek ellenőriznie kell.
 
-I+: Egy ütemezett, csak olvasó éles ellenőrzés titok és jogosultság nélkül is futhat, ha csak nyilvános végpontokat kérdez le.
-= Ha valami nem válaszol, a futás bukik, és a CI-rendszer értesítést küld.
+I+: GitLabban a maszkolt CI/CD-változó értéke nem jelenik meg a naplóban, a védett változót pedig csak védett ágon vagy címkén futó folyamat kapja meg.
+= A titok a CI titoktárában él, soha nem a tárolóban.
 
-@ sec-felho-5
-E: Mit mér a helyreállítási idő (RTO), és mit a helyreállítási pont (RPO)?
-+ az RTO azt, mennyi ideig lehet a rendszer elérhetetlen; az RPO azt, mennyi adat veszhet el legfeljebb
-- az RTO a mentés elkészítésének idejét, az RPO a visszaállításét
-- az RTO a megőrzési időt, az RPO a megőrzött mentések számát
-- mindkettő ugyanazt méri: a kiesés teljes hosszát
-= A visszaállítási próba által mért idő az RTO becslése.
+I-: A Claude Code GitLab-integrációját az Anthropic tartja karban, és általánosan elérhető, végleges állapotú.
+= A dokumentáció szerint az integráció béta állapotú, és a GitLab tartja karban (2026. december).
 
-I-: Ha a felügyelt adatbázis folyamatos mentést ad, a visszaállítást nem kell kipróbálni.
-= A mentés értékét a visszaállítás bizonyítja; a GDPR 32. cikke a rendszeres tesztelést is előírja.
+@ sec-cicd-5
+E: Mikor nő a fő verziószám a szemantikus verziózásban?
++ ha a nyilvános felület (például az API-szerződés) nem visszafelé kompatibilis módon változik
+- minden új, visszafelé kompatibilis funkciónál
+- minden hibajavításnál, a változás méretétől függetlenül
+- évente egyszer, a naptári év fordulóján
+= A projektnek ki kell mondania, mi számít a nyilvános felületének.
 
-I+: Az örökre megőrzött mentés adatvédelmi kérdést vet fel, mert az adatbázisból már törölt személyes adat is megmarad benne.
-= A GDPR 5. cikke a korlátozott tárolhatóság elvét mondja ki; a döntés a termékgazdáé és az adatvédelmi tisztviselőé.
+E: Miért legyenek a migrációk bővítő jellegűek?
++ mert így a kód akkor is visszaállítható, ha a séma már előrébb jár; a régi elem csak egy későbbi kiadásban törlődik
+- mert a bővítő migrációk gyorsabban futnak le
+- mert a migrációs eszközök csak bővítő migrációt ismernek
+- mert a CI a bővítő migrációkat gyorsabban ellenőrzi
+= A visszafelé futtatott migráció adatvesztéssel járhat.
 
-E: Mi az egyik legfontosabb teendő, ha a mentések egy virtuális gépen készülnek?
-+ a mentési mappát a gépen kívülre is át kell másolni, különben a gép elvesztésével a mentések is elvesznek
-- a mentéseket a konténerképbe kell építeni, hogy minden példány megkapja
-- a mentéseket a tárolóba kell commitolni, hogy verziózva legyenek
-- a mentést ki lehet kapcsolni, ha a rendszer nem üzemkritikus
-= Egy virtuális gépen a felügyelt mentés kényelme elmarad.
+E: Ki hozza létre a kiadást egy ágenssel támogatott folyamatban?
++ ember; az ágens kiadási jegyzetet javasolhat, a munkafolyamat pedig a kiadás címkéjére feltölti a képeket
+- az átnéző ágens, ha minden ellenőrzés zöld
+- a frissítő eszköz, a legutóbbi frissítés után
+- a CI, minden zöld futás után automatikusan
+= Ez a J5-ös jóváhagyás: kiadási jegyzet, visszaállítási terv és a telepítés időpontja.
 
-T: Mely szokások tartják kordában a felhőköltséget?
-+ a példányméretet mért terheléshez igazítjuk
-+ az ideiglenes környezetek (például az előnézetek) lejárnak
-+ havonta összevetjük a számlát a forgalommal
-- minden szolgáltatást a legnagyobb példányon futtatunk a biztonság kedvéért
-- a költséget csak évente egyszer nézzük meg
-= Egy hirtelen ugrás a számlán ugyanúgy jel, mint egy riasztás.
+E: Miért része a visszaállítási terv a kiadásnak, és miért nem utólagos feladat?
++ mert a kód visszaállítása egyszerű, az adatbázisé nem; ezt előre, nyugodt körülmények között kell végiggondolni
+- mert a GitHub visszaállítási terv nélkül nem enged kiadást létrehozni
+- mert a visszaállítást az ágens végzi, és ehhez előre kell a terv
+- mert a visszaállítás minden esetben adatvesztéssel jár
+= A visszaállításról ember dönt, a tünetet, az okot és a döntést pedig feljegyezzük.

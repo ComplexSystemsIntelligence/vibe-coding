@@ -1,73 +1,75 @@
 modul: 15
-cim: "Felhőbe telepítés és üzemeltetés"
-fejezet: 15-felho
+cim: "CI/CD és automatizálás"
+fejezet: 15-cicd
 kiindulas: m15-start
-mintamegoldas: m15-dontesek
+mintamegoldas: m15-kesz
 elofeltetelek:
-  - "a 14. fejezet: konténerképek, kiadás és visszaállítás"
-  - "a 8. fejezet: adatbázis és migráció"
-  - "a 10. fejezet: háttérfolyamat és kimenő sor"
-  - "működő fejlesztői konténer vagy Dockert futtató gép (0. gyakorlat)"
-nyito: "Egy minden ellenőrzésen átment alkalmazás az élesítés előtti próbán négy hibán akadt fenn – mind a kód és a környezet határán, köztük egy e-mail-cím a naplóban."
+  - "a 6. fejezet: pull request és a fő ág védelme"
+  - "a 4. fejezet: nem interaktív futtatás (claude -p)"
+  - "a 13. fejezet: a „kész” kikényszerítése és a tesztkészlet"
+  - "a 14. fejezet: titkok és függőségek"
+  - "saját GitHub-tároló a kiinduló állapottal, működő fejlesztői konténer (0. gyakorlat)"
+nyito: "Egy csapat gépein minden teszt zöld volt, az első külső, semleges futás mégis három régi hibát talált – a helyi ellenőrzést emberek és ágensek olvassák, és rosszul is olvashatják."
 egysegek:
-  - szakasz: sec-felho-1
-    cim: "Felhőmodellek"
-    eredmeny: "kiválasztani a megfelelő felhőmodellt egy webes alkalmazáshoz, megindokolni a választást, és felismerni, mi a termékgazda döntése"
+  - szakasz: sec-cicd-1
+    cim: "Alapfogalmak"
+    eredmeny: "megmagyarázni a CI, a folyamatos szállítás és a folyamatos telepítés fogalmát, és megtervezni egy webes alkalmazás kapuját"
     feladat: 1
     diak: [4, 5, 6, 7]
-    magyarazat: "Négy modell, négy kérdés (folyamatosan futó rész, az összetevők száma, az üzemeltető, a kritikusság). A platform költséget, adatkezelést és szolgáltatási szintet is eldönt, ezért a választás a termékgazdáé; a fejlesztő javasol és következményt mutat."
-    bemutato: "SPEC-interjú az üzemeltetésről a mintaprompttal („Szolgáltatási szintet, riasztási küszöböt, megőrzési időt és a platform kiválasztását NE találd ki…”)."
+    magyarazat: "A három fogalom különbsége azon múlik, hol áll ember a folyamatban. A kapu determinisztikus, és a változás hibáját méri; a vélemény és a változástól független figyelmeztetés csak jelzés."
+    bemutato: "Élőben az ágenssel leltár a mintaprojekt helyi ellenőrzéseiről: „Gyűjtsd össze a tároló összes helyi ellenőrzését…”, majd közös besorolás kapura, jelzésre és helyi gyors körre."
     elakadasok:
-      - "Az ágens kitalálja a szolgáltatási szintet: a prompt tiltja; a hallgató vegye fel nyitott kérdésként, felelőssel."
-  - szakasz: sec-felho-2
-    cim: "Telepítés kódként"
-    eredmeny: "leírni egy alkalmazás telepítését kódként, és biztonságos telepítési sorrendet tervezni migrációval és készenléti ellenőrzéssel"
+      - "Mindent kapuba akarnak tenni, ami fontos: emlékeztesd őket, hogy a kapu a pull request hibáját méri, egy új sebezhetőség egy régi függőségben nem az."
+      - "A fő ág védelmében a kötelező ellenőrzés nem választható ki: a feladat neve csak az első futás után jelenik meg, ezért előbb fusson le egyszer a munkafolyamat (2. feladat), és utána kell visszatérni a szabályhoz."
+  - szakasz: sec-cicd-2
+    cim: "GitHub Actions"
+    eredmeny: "GitHub Actions munkafolyamatot írni szolgáltatáskonténerrel, függő feladatokkal, gyorsítótárral és a legszűkebb jogosultságokkal, és egy bukó futás naplójából megtalálni a döntő sort"
     feladat: 2
     diak: [8, 9, 10, 11, 12]
-    magyarazat: "A 12 faktoros alkalmazás elvei; a leírásban a titkoknak csak a neve szerepel; migráció a telepítés előtt; élő és készenléti ellenőrzés különbsége; ugyanaz a sorrend platformon és virtuális gépen."
-    bemutato: "alembic downgrade -1, majd a /api/ready lekérése: 503 a várt és a tényleges sémával, kapcsolati adat nélkül."
+    magyarazat: "Öt elv (valódi függőség, előbb a gyors, gyorsítótár, mátrix és párhuzamossági csoport, olvasható eredmény) és három biztonsági szabály. A bukó futásban a döntő sort keressük, nem az utolsót."
+    bemutato: "A mintaprojekt 1. pull requestjének bukó futásai: a döntő sor megkeresése, majd helyi reprodukció – „Idézd a döntő sort… mutasd a teljes kimenetet, ne szűrd.”"
     elakadasok:
-      - "A config a kitöltetlen mintafájllal bukik: ez szándékos, hiányzó titokkal a leírás el sem indul; próbaértékekkel lefut."
-      - "Az ágens a Render-mezőket emlékezetből írja: a dokumentációból kell venni."
-  - szakasz: sec-felho-3
-    cim: "Megfigyelhetőség"
-    eredmeny: "strukturált naplót, metrikákat és riasztási szabályokat kialakítani úgy, hogy a riasztásokhoz emberi teendő tartozzon, és a naplóba ne kerüljön személyes adat"
+      - "Nem létező akcióváltozatra hivatkozik az ágens: a változatot az akció kiadási oldaláról kell ellenőrizni, nem emlékezetből."
+      - "Csak az utolsó sort olvassák („Tests 35 passed”): kérd, hogy keressék meg a „failed” szót a teljes naplóban."
+  - szakasz: sec-cicd-3
+    cim: "Konténerek"
+    eredmeny: "konténerizálni az alkalmazást többlépcsős építéssel, nem root felhasználóval, titok nélkül, és a teljes rendszert Compose-zal elindítani"
     feladat: 3
-    diak: [13, 14, 15, 16, 17]
-    magyarazat: "Napló kérésazonosítóval és útvonalmintával; a teljes naplót vizsgáló teszt; négy aranyjel, a telítettség a valódi szűk keresztmetszet; riasztás tünetre, időtartammal, teendővel."
-    bemutato: "A személyes adatot kereső teszt futtatása – elsőre egy idegen könyvtár naplósorában találja meg az e-mail-címet."
+    diak: [13, 14, 15, 16]
+    magyarazat: "Egy kép mindenhol; a jó kép öt tulajdonsága; a migráció külön lépés; a változatok egy helyen rögzítve."
+    bemutato: "docker compose --profile teljes up -d --build, majd a migráció és a mintaadatok; a második építésnél a gyorsítótárból jövő rétegek megmutatása."
     elakadasok:
-      - "A teszt csak a saját naplózók sorait nézi, ezért zöld: a Találd meg a hibát feladat erről szól."
-      - "A metrikavégpont 404-et ad: nincs beállítva METRIKA_TOKEN – ez a kívánt viselkedés."
-  - szakasz: sec-felho-4
-    cim: "Üzemeltetés ágenssel"
-    eredmeny: "megnevezni, mit végezhet egy ágens az üzemeltetésben és egy incidensben, és mit nem"
+      - "A Docker Desktop nem fut Windowson, vagy a WSL 2 nincs bekapcsolva: a 0. gyakorlat hibaelhárítása."
+      - "A 8080-as port foglalt: másik helyi port a compose.yaml-ban, vagy a foglaló folyamat leállítása."
+  - szakasz: sec-cicd-4
+    cim: "Az ágens a folyamatban"
+    eredmeny: "a Claude Code-ot nem interaktív módban, GitHub Actionként vagy más CI-rendszerben saját szkriptből tájékoztató szerepben használni, és megnevezni, mit nem bízunk rá"
     feladat: 4
-    diak: [18, 19, 20, 21]
-    magyarazat: "Az ágens átnézett naplórészletet kap, éles jogot nem – a felelősség és a kívülről alakított bemenet miatt. Incidensben: egy ember átveszi az irányítást, előbb a hatást csökkentjük, utána keressük az okot, végül hibáztatás nélküli elemzés készül; ha személyes adat sérülhetett, értesítjük az adatvédelmi tisztviselőt."
-    bemutato: "make megfigyeles, a levélfogó leállítása, a riasztás állapotváltása a Prometheus felületén; utána az átnézett napló átadása az ágensnek a mintaprompttal."
+    diak: [17, 18, 19, 20, 21, 22]
+    magyarazat: "Az ágens tanácsol, a tesztek döntenek, az ember jóváhagy – a felelősség és a promptinjektálás veszélye miatt. A nem interaktív futás kapcsolói: -p, --output-format json, --json-schema, --allowedTools, --permission-mode dontAsk, --bare. Kitekintés: GitLab CI/CD és saját szkript."
+    bemutato: "cat hiba.log | claude -p \"Magyarázd el röviden a CI-hiba okát. Idézd a döntő sort.\" --output-format json – a JSON mezőinek (result, becsült költség) megmutatása."
     elakadasok:
-      - "A riasztás nem vált „firing” állapotba: a helyi küszöböt és a for időt csökkenteni kell (és nem commitolni)."
-      - "A napló személyes adatot tartalmaz: átadás előtt át kell nézni, és ki kell takarni belőle."
-  - szakasz: sec-felho-5
-    cim: "Mentés, költség és megfelelés"
-    eredmeny: "mentési és visszaállítási tervet készíteni, a visszaállítást kipróbálni, és figyelembe venni a költséget és az adatvédelmi követelményeket"
+      - "Nincs API-kulcs: a --bare lépés kimarad, a sima -p futás előfizetéses bejelentkezéssel is kipróbálható."
+      - "Az ágenst arra kérik, „javítsa meg a CI-t”, és az a kaput gyengíti: a Találd meg a hibát feladat éppen erről szól."
+  - szakasz: sec-cicd-5
+    cim: "Kiadás"
+    eredmeny: "kiadást kezelni szemantikus verzióval, átnézett kiadási jegyzettel és előre leírt visszaállítási tervvel"
     feladat: 5
-    diak: [22, 23, 24, 25]
-    magyarazat: "RPO és RTO; a mentés értékét a visszaállítás bizonyítja (GDPR 32. cikk); költségszokások; korlátozott tárolhatóság (GDPR 5. cikk) és a K-18."
-    bemutato: "make visszaallitas-proba; ha a helyi pg_dump régebbi, PG_ESZKOZ=\"docker compose exec -T db\"."
+    diak: [23, 24, 25, 26]
+    magyarazat: "Szemantikus verzió a nyilvános felülethez mérve; a kiadást ember hozza létre (J5); a visszaállítás a kiadás része, bővítő migrációkkal."
+    bemutato: "Kiadási jegyzet kérése a mintaprompttal, a nem visszafelé kompatibilis változás és a migráció közös megkeresése."
     elakadasok:
-      - "A próba a pg_dump változata miatt bukik: a kiszolgáló konténerének eszközével kell futtatni (bash és PowerShell változat a gyakorlatban)."
-osszegzo: "Egyoldalas részlet az üzemeltetési kézikönyvbe egy kitalált új funkcióhoz: élesítés, napló, aranyjel, riasztás, az ágens szerepe, mentés – a döntések nyitott kérdésként, felelőssel."
-hibakereso: "Egy személyes adatot kereső naplóteszt zöld, mert csak a saját naplózók sorait vizsgálja – fel kell ismerni, hogy a könyvtárak is naplóznak, és a teljes naplót kell nézni."
-tartalek: "git diff m15-start m15-dontesek -- compose.eles.yaml uzemeltetes docs/uzemeltetes.md specs/004-uzemeltetes"
+      - "A jegyzet kitalált változást tartalmaz: a prompt tiltja; vessék össze a commitokkal."
+      - "A visszaállítást az adatbázis visszafordításával akarják megoldani: mutasd meg a 0006-os migráció adatvesztését."
+osszegzo: "Egy kis, valódi javítás végigvitele a teljes folyamaton – pull request, kapu és tájékoztató megjegyzés, jóváhagyás, JAVÍTÁS szintű kiadás – és fél oldalas feljegyzés a döntésekről és a visszaállításról."
+hibakereso: "Egy ágens a „javítsd meg a CI-t” kérésre a lefedettségi küszöböt csökkenti, egy lépést hibatűrővé tesz és egy tesztet kihagy – fel kell ismerni, hogy a kapu szűnt meg, és át kell fogalmazni a kérést."
+tartalek: "git diff m15-start m15-kesz -- .github/workflows api/Dockerfile web/Dockerfile docs/kiadas.md"
 valtozatok:
-  jelenleti: "A szimulált incidens közösen, kivetítve fut; a csoport egy része a riasztást figyeli, a másik az ágens elemzését nézi át."
-  online: "Az incidenst párokban futtatják; a Prometheus riasztási oldaláról és az elemzés vázlatáról képernyőképet osztanak meg."
-  forditott: "Előre: a fejezet 1–2. szakasza és az 1. feladat (SPEC és javaslat). Az órára marad a megfigyelhetőség, az incidens és a visszaállítási próba."
+  jelenleti: "Az élő bemutató a mintaprojekt bukó futásaival indul; a csoport közösen keresi a döntő sort, utána mindenki a saját tárolójában dolgozik."
+  online: "A bukó futás naplóját képernyőmegosztással olvassátok; a pull requesteket a hallgatók egymásnak nézik át, a kapu állapotát képernyőképpel igazolják."
+  forditott: "Előre: a fejezet 1–3. szakasza és a kapu megtervezése (1. feladat). Az órára marad az ágens szerepe, a GitLab-kitekintés és a kiadás, élő bemutatóval."
 bizonyitekok:
   - "kérdéssor: a 15. fejezetteszt legalább 80%"
-  - "a saját üzemeltetési SPEC a nyitott kérdésekkel"
-  - "a kitöltött incidenselemzés „Az ágens szerepe” szakasszal"
-  - "a visszaállítási próba eredménye a próbanaplóban"
+  - "zöld CI a saját tárolóban, védett fő ággal (képernyőkép vagy hivatkozás a pull requestre)"
+  - "a saját kiadás jegyzettel és visszaállítási tervvel"
   - "az összegző feladat ellenőrző szempontjai teljesülnek"

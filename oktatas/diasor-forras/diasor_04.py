@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A 4. modul diasora: Szoftverfejlesztési módszertanok ágenssel (óravázlat-szerkezet: egységenként cél, tartalom, ellenőrzés, gyakorlás)."""
+"""A 4. modul diasora: Rendszerezett munka ágenssel – CLAUDE.md, skillek, hookok (az óravázlat szerkezetében)."""
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -8,170 +8,228 @@ from pe_v9 import *
 KEP = Path(__file__).parent / "kepek"
 KI = Path(__file__).parents[1] / "diasorok"; KI.mkdir(exist_ok=True)
 WEB = "https://complexsystemsintelligence.github.io/vibe-coding"
-LAB = f"{WEB}/gyakorlat/laborok/04-modszertanok.html"
-d = Diasor(Path(__file__).parent / "sablon.pptx", "A vibe codingtól az ágensalapú fejlesztésig · 4. modul")
+LABOR = f"{WEB}/gyakorlat/laborok/04-munkarend.html"
+d = Diasor(Path(__file__).parent / "sablon.pptx", "A vibe codingtól az ágensalapú szoftverfejlesztésig · 4. modul")
 
 
-def celdia(szam, cim, kerdes, eredmeny, jegyzet):
-    d.szakasz(szam, cim, kerdes, [eredmeny], jegyzet)
-
-
-def ellenorzo(rovat, kerdes, valaszok, helyes, magyarazat, tevkep):
+def ellenorizd_gyakorold(n, rovat, kerdes, valaszok, helyes, magyarazat, tevkep, feladat, mit, oktatoi):
+    """Egy kérdés a kérdésbankból és a hozzá tartozó laborfeladat egy dián; a válasz a jegyzetben."""
     betuk = "ABCD"
-    s = d.tartalom(rovat, "Ellenőrizd magad", f"Kérdezd meg a csoportot, adj fél percet, majd szavaztass. Helyes válasz: {betuk[helyes]}. {magyarazat} Tipikus tévképzet: {tevkep}", lead=kerdes)
+    jegyzet = (f"Ellenőrző kérdés: hagyj időt, kérj szavazást. Helyes válasz: {betuk[helyes]}. {magyarazat} "
+               f"Tipikus tévképzet: {tevkep} Utána: {n}. feladat ({feladat}). {oktatoi}")
+    s = d.tartalom(rovat, "Ellenőrizd magad – és gyakorold", jegyzet, lead=kerdes)
     for i, v in enumerate(valaszok):
-        y = 2.25 + i * 0.78
-        d.doboz(s, 0.95, y, 11.45, 0.64, SZURKE)
-        t = d.tb(s, 1.1, y, 0.5, 0.64, betuk[i], anchor=MSO_ANCHOR.MIDDLE, meret=16, szin=KEK, betu=RALEWAY)
+        y = 2.05 + i * 0.78
+        d.doboz(s, 0.95, y, 7.3, 0.66, SZURKE)
+        d.doboz(s, 0.95, y, 0.07, 0.66, [KEK, TURKIZ, NARANCS, SOTET][i])
+        t = d.tb(s, 1.15, y, 0.5, 0.66, betuk[i], anchor=MSO_ANCHOR.MIDDLE, meret=16, szin=KEK, betu=RALEWAY)
         t.text_frame.paragraphs[0].runs[0].font.bold = True
-        d.tb(s, 1.65, y, 10.6, 0.64, v, anchor=MSO_ANCHOR.MIDDLE, meret=14)
-    d.kulcs(s, f"Több kérdés: {WEB}/oktatas/tesztek/04.html", y=5.55)
+        d.tb(s, 1.65, y, 6.5, 0.66, v, anchor=MSO_ANCHOR.MIDDLE, meret=13)
+    d.oldalkartya(s, f"Most gyakorolj: {n}. feladat", [feladat] + mit + ["", LABOR + f"#sec-labor-04-{n}"],
+                  x=8.55, y=2.05, w=3.85, h=3.05, meret=11.5)
+    d.kulcs(s, "Előbb egyedül, aztán párban; a feladat eredményét az „Ezt kell látnod” pont alapján ellenőrizd.", y=5.45)
 
 
-def gyakorolj(n, cim, mit, jegyzet):
-    s = d.tartalom("Most gyakorolj", f"{n}. feladat: {cim}", jegyzet, lead=f"{LAB}#sec-labor-04-{n}")
-    d.oldalkartya(s, "Alapfeladat", mit, x=0.95, y=2.0, w=11.45, h=3.2, meret=15)
-    d.kulcs(s, "Ellenőrzés a feladat végén: „Ezt kell látnod”. Aki kész, a bővítő feladattal folytatja.", y=5.45)
+# 1 ---------------------------------------------------------------- cím
+d.cimdia("Rendszerezett munka ágenssel:\nCLAUDE.md, skillek, hookok",
+         "A vibe codingtól az ágensalapú szoftverfejlesztésig – 4. modul\nifj. Abonyi János · dr. Abonyi János · Pannon Egyetem",
+         f"""A modul a 3. modul alapfelszerelésére épít: hogyan dolgozzunk rajta rendszerezetten. Az ágens építőelemeinek térképe, a munkaciklus (felderítés, terv, megvalósítás, ellenőrzés, rögzítés) és a munkamenet gondozása, majd sorra a munkarend elemei: CLAUDE.md és szabályfájl, az első skill, független átnéző alágens, három hook és egy MCP-szerver, végül a teljes munkarend.
+Előfeltétel: a 3. gyakorlat (működő fejlesztői konténer, engedélyezési módok, tiltó szabály).
+Kézikönyv: {WEB}/kezikonyv/fejezetek/04-munkarend.html
+Gyakorlat: {LABOR}""")
 
+# 2 ---------------------------------------------------------------- nyitó eset
+s = d.tartalom("Nyitó eset", "A gyakornok és a házirend", """Meséld el: egy könyvelőiroda gyakornoka ügyes, de minden reggel újra el kell mondani neki ugyanazt; hibázik a mappákkal, és elküld egy félkész bevallást, mert késznek látszott. A vezető minden hibánál egy sorral bővíti a levelet, amely három oldalra nő.
+Kérdezd meg: mit tennétek a helyében? Gyűjts válaszokat, és rendezd négy csoportba: rövid házirend (mindig), külön lap a havi záráshoz (néha), zár a széfen (soha nem mérlegelhető), második ember az elküldés előtt (független átnézés). Vezesd át: ugyanez a négy eszköz az ágensnél a CLAUDE.md, a skill, a hook és az átnéző alágens.""",
+               lead="Ugyanaz a gyakornok – más munkarend.")
+d.kartyak(s, [("Házirend", ["Egy oldal, ami", "minden nap kell.", "", "**→ CLAUDE.md**"]),
+              ("Zárási lap", ["Akkor kell elő-", "venni, ha zárunk.", "", "**→ skill**"]),
+              ("Zár a széfen", ["Nincs mit mérlegelni.", "", "", "**→ hook, tiltó szabály**"]),
+              ("Második ember", ["Nem látta, hogyan", "készült.", "", "**→ átnéző alágens**"])],
+          y=1.95, h=3.2, szin=[KEK, TURKIZ, PIROS, SOTET])
+d.kulcs(s, "A kérdés nem az, mit írjunk még a levélbe, hanem hogy melyik tudás hová való.", y=5.45)
 
-# --- nyitás -------------------------------------------------------------------
-d.cimdia("Szoftverfejlesztési módszertanok ágenssel", "A vibe codingtól az ágensalapú szoftverfejlesztésig – 4. modul\nifj. Abonyi János · dr. Abonyi János · Pannon Egyetem",
-         f"Kézikönyv: {WEB}/kezikonyv/fejezetek/04-modszertanok.html\nGyakorlat: {LAB}\nKiindulás: m04-start · Mintamegoldás: m04-kesz (docs/tortenetterkep.md, docs/backlog.md, docs/kanban-tabla.md, docs/definition-of-done.md).\nEz a modul vezeti be a könyv közös jelöléseit: F0–F7, J1–J5, R0–R2. A további modulok mind ezekre hivatkoznak, ezért szánj időt a 4–6. egységre.")
+# 3 ---------------------------------------------------------------- napirend
+s = d.tartalom("Napirend", "Nyolc egység: olvasd → ellenőrizd → gyakorold", """Az óra nyolc egységből áll, mindegyikhez egy tanulási eredmény, egy rövid magyarázat, egy ellenőrző kérdés és a gyakorlati útmutató azonos sorszámú feladata tartozik. Az 1. feladat a mintaprojekt fő ágán fut, a 2–8. a m04-start címkéről indul, és a hallgatók lépésenként felépítik a munkarendet.""")
+egysegek = ["Az ágens építőelemei", "A munkaciklus és a munkamenet", "CLAUDE.md és szabályfájl", "Az első skill",
+            "Alágensek: felderítő és átnéző", "Hookok", "MCP-szerver bekötése", "A teljes munkarend"]
+for i, b in enumerate(egysegek):
+    y = 1.5 + i * 0.47
+    d.doboz(s, 0.95, y, 6.6, 0.4, SZURKE)
+    t = d.tb(s, 1.1, y, 0.6, 0.4, str(i + 1), anchor=MSO_ANCHOR.MIDDLE, meret=14, szin=KEK, betu=RALEWAY); t.text_frame.paragraphs[0].runs[0].font.bold = True
+    d.tb(s, 1.7, y, 5.8, 0.4, b, anchor=MSO_ANCHOR.MIDDLE, meret=13.5)
+d.oldalkartya(s, "Minden egységben", ["egy cél", "rövid magyarázat", "egy ellenőrző kérdés", "egy gyakorlati feladat", "", "A végén: összegző feladat (szójegyzék a teljes munkarenddel), napló, fejezetteszt"],
+              x=8.1, y=1.5, w=4.3, h=3.75)
 
-s = d.tartalom("Nyitó eset", "A kód elkészült. A szoftver nem.", """Meséld el szakszavak nélkül: négy hallgató, mindenki elindít egy-egy ágenst, ketten kettőt is. Szerdára hat kész változtatás vár átnézésre, pénteken egyetlen új funkció sem működik a közös változatban: az átnézők nem győzték, két változtatás ugyanazt a fájlt írta át, és a jóváhagyás menetét két ágens kétféleképpen valósította meg. Kérdezd meg: mi volt a szűk keresztmetszet? Tipikus első válasz: „kevés volt az ágens” – a valódi ok a közös leírás és az átnézési kapacitás hiánya.""",
-               lead="Ahol a kódírás olcsó, ott a közös szándék, az ellenőrzés és a visszacsatolás lesz drága.")
-d.nagyszamok(s, [("6", "változtatás vár átnézésre", "szerdára"), ("0", "új funkció a közös változatban", "a pénteki bemutatón"), ("2", "eltérő jóváhagyási menet", "közös leírás nélkül")], y=2.3, h=2.7)
-d.kulcs(s, "A módszertan nem lassít: megmondja, hol a szűk keresztmetszet.", y=5.3)
+# ================================================================= 1
+d.szakasz("1", "Az ágens építőelemei", "Melyik építőelem milyen gondot old meg, és hol él?",
+          ["Megnevezi az építőelemeket és a helyüket", "Helyzethez illő elemet választ"],
+          "Az egység célja: a hallgató megnevezze a Claude Code építőelemeit, megmondja, melyik milyen gondot old meg és hol él, és helyzethez válasszon. Áttekintés: az elkészítés a további egységekben következik; az összehangolás, az ütemezés és a pluginok a 17. modulban. Kérdezd meg: ki írt már ugyanazt a promptot harmadszor?")
+s = d.tartalom("1 · Térkép", "Ki dönt, és hol dolgozik az elem?", """Két kérdés rendezi a térképet. Ki dönt? Felül a modell (kérés: CLAUDE.md, skill, eszköz, alágens, MCP-szerver), alul szabály, szkript vagy időzítés (kikényszerítés: tiltó szabály, hook, ütemezés). Hol dolgozik? A fő beszélgetésben, külön kontextusban vagy a munkameneten kívül.
+Kösd vissza a 3. modulhoz: a nem determinisztikus és determinisztikus utasítás különbsége az első szempont. A dokumentáció szerint a CLAUDE.md-be vagy skillbe írt „soha ne szerkeszd a .env-et” kérés, nem garancia.
+A jeltáblázatot ne bevásárlólistaként mutasd: minden elem kontextust foglal (kontextusköltség), a CLAUDE.md-vel kezdünk, a többit a jel megjelenésekor vesszük fel. Az eszközhívásokat a Ctrl+O átiratnézet mutatja.""",
+               lead="Felülről lefelé nő a garancia, balról jobbra a távolság a fő beszélgetéstől.")
+d.kep(s, str(KEP / "cc-epitoelemek.png"), y=1.85, h=3.45)
+d.kulcs(s, "Kétszer ugyanaz a hiba: CLAUDE.md · harmadszor ugyanaz: skill · másolsz: MCP · elárasztja: alágens · mindig: hook", y=5.45)
+ellenorizd_gyakorold(1, "1 · Építőelemek", "Hetente ugyanazt a négylépéses ellenőrzési eljárást gépeled be. Melyik építőelem való erre?",
+                     ["Hook, amely minden fájlírás előtt lefut.", "Skill, amelyet a modell betölt, vagy te indítasz.", "MCP-szerver egy külső rendszerhez.", "Plugin, egyetlen skillhez is."],
+                     1, "Az ismétlődő eljárás skillbe való; csak a neve és a leírása foglal helyet, a szöveg használatkor töltődik be.",
+                     "minden ismétlődő dolog hook – pedig a hook eseményre fut, és nem gondolkodik.",
+                     "a fő ág építőelemeinek felderítése", ["/memory, /skills, /hooks, /mcp", "eszközök és Ctrl+O", "besorolás, négy helyzet"],
+                     "A feladat a fő ágon fut; ha a Claude Code MCP-jóváhagyást kér, beszéljétek meg, mit indítana.")
 
-s = d.tartalom("Napirend", "Hat egység: cél, tartalom, ellenőrzés, gyakorlás", "Mutasd meg az utat: minden egység egy tanulási eredményhez tartozik, a végén ellenőrző kérdés, majd a gyakorlati útmutató azonos sorszámú feladata. Jelezd előre, hogy az 5. és a 6. egység a könyv közös jelöléseit vezeti be.")
-for i, (a, b) in enumerate([("01", "Életciklusmodellek"), ("02", "Agilis ritmus: Scrum és Kanban"), ("03", "TDD, BDD, SDD"), ("04", "DevOps és DORA-mérőszámok"), ("05", "Keretmodell: fázisok, jóváhagyások"), ("06", "Kockázat, indíthatóság, készültség")]):
-    y = 1.45 + i * 0.68
-    d.doboz(s, 0.87, y, 7.2, 0.55, SZURKE)
-    t = d.tb(s, 1.02, y, 1.2, 0.55, a, anchor=MSO_ANCHOR.MIDDLE, meret=13, szin=KEK, betu=RALEWAY); t.text_frame.paragraphs[0].runs[0].font.bold = True
-    d.tb(s, 2.2, y, 5.8, 0.55, b, anchor=MSO_ANCHOR.MIDDLE, meret=14)
-d.oldalkartya(s, "Ritmus egységenként", ["olvasd: rövid magyarázat", "ellenőrizd: egy kérdés", "gyakorold: n. feladat", "a végén: összegző feladat, napló"], x=8.4, y=1.45, w=4.0, h=3.9, meret=14)
+# ================================================================= 2
+d.szakasz("2", "A munkaciklus és a munkamenet", "Hogyan jutunk el egy feladaton a megértéstől az ellenőrzött eredményig?",
+          ["Felderítés, terv, megvalósítás, ellenőrzés, rögzítés", "Gondozza a munkamenetet és a kontextust"],
+          "Az egység célja: a hallgató egy feladatot a munkaciklusban vigyen végig, és tudatosan gondozza a munkamenetet. A munkamenetek két okból mennek félre: hiányzó információ, vagy nincs mit lefuttatni a „kész” ellenőrzésére.")
+s = d.tartalom("2 · Munkaciklus", "Felderítés → terv → megvalósítás → ellenőrzés → rögzítés", """Plan mód (3. modul): Shift+Tab, /plan előtag, claude --permission-mode plan. A terv jóváhagyásakor választunk: automatikus mód (ahol nem érhető el: szerkesztések elfogadása), minden szerkesztés kézi jóváhagyása, vagy további tervezés; Ctrl+G: a terv a saját szerkesztőben. Terv kell: bizonytalan megközelítés, több fájl, ismeretlen kód; egy mondatban leírható változáshoz nem.
+Ellenőrzés négy erősséggel: promptban, /goal feltétellel, Stop-hookkal, független átnézővel – mindig bizonyítékkal (parancs és kimenet). A modell és az erőfeszítés a munka elején dől el (2. modul); a közepes szint a mindennapi munkára elég (2026. decemberi állapot).
+Munkamenet: /context, /clear, /compact fókusszal, Esc és /rewind (az ellenőrzőpont csak az ágens szerkesztéseit követi, a git nem helyettesíthető vele), /btw, /rename és claude --resume; két sikertelen javítás után /clear és jobb prompt. Hat hibaminta: mindent egy munkamenetben, javítgatás körbe, túlírt CLAUDE.md, bízz-majd-ellenőrizz, végtelen felderítés, kései korrekció.""",
+               lead="A megértés megelőzi a változtatást; a „kész” helyett bizonyíték áll.")
+d.kep(s, str(KEP / "munkaciklus.png"), y=1.85, h=3.45)
+d.kulcs(s, "Új feladat: /clear · fogy a hely: /compact · rossz irány: Esc, /rewind · kétszer rossz: /clear + jobb prompt · holnap: --resume", y=5.45)
+ellenorizd_gyakorold(2, "2 · Munkaciklus", "Kétszer javíttattad ugyanazt a hibát, és még mindig rossz. Mi a legjobb lépés?",
+                     ["Egy harmadik, nagybetűs javítási kérés.", "/compact, majd ugyanaz a kérés.", "/clear, és új prompt a tanulságokkal.", "Automatikus módra váltás."],
+                     2, "A harmadik javítás csak duzzasztja a sikertelen kísérletekkel teli előzményt.",
+                     "„ha erősebben fogalmazok, megérti”.",
+                     "egy feladat a munkaciklusban", ["README „Indítás” plan módban", "Ctrl+G, /rewind, /context", "/rename és --resume"],
+                     "Figyelj a visszatekerés lépésére: sokan a git restore-t keverik a /rewind-dal.")
 
-# --- 1. egység ---------------------------------------------------------------
-celdia("01", "Életciklusmodellek", "Milyen sorrendben és milyen visszacsatolással követik egymást a tevékenységek?",
-       "Összehasonlítja a fő életciklusmodelleket, és a helyzethez illőt választja.",
-       "Kérdezd meg: ki hallott már a vízesésmodellről, és mit gondol róla? A legtöbben Royce-nak tulajdonítják – ez lesz a fordulópont.")
+# ================================================================= 3
+d.szakasz("3", "CLAUDE.md és szabályfájl", "Mi kerüljön az ágens állandó útmutatójába, és mi ne?",
+          ["Jó CLAUDE.md-t ír és karbantart", "Útvonalhoz kötött szabályfájlt használ"],
+          "Az egység célja: a hallgató jó CLAUDE.md-t írjon, a ritkán kellő tudást szabályfájlba szervezze, és ellenőrizze, mi töltődött be. Mutasd a rossz és a jó változatot egymás mellett.")
+s = d.tartalom("3 · CLAUDE.md", "Rövid, konkrét, ellentmondás nélkül", """Mi kerüljön bele: a munka ellenőrzésének parancsai, félrevezető helyek a kódban, a tárolóban nem rögzített döntések, ami már kétszer hibát okozott. Mi ne: ami kiolvasható, a hosszú eljárás (skill), a csak egy mappában érvényes szabály (szabályfájl), a kivétel nélküli szabály (hook, tiltó szabály). Próba: ha törölném, hibázna-e? 200 sor alatt; a nagybetűs FONTOS a mai modelleknél nem segít.
+Szintek: szervezeti, felhasználói (~/.claude/CLAUDE.md), projekt (CLAUDE.md), helyi (CLAUDE.local.md, .gitignore); kiegészítik egymást. @útvonal beemelés: rendezettebb, de a költség ugyanaz. Automatikus memória: az ágens saját jegyzete; /memory. /init: kezdő javaslat – a munka nagyrészt törlés. Ellenőrzés: /memory és /context all.
+Szabályfájl: .claude/rules/, paths fejléccel csak illeszkedő fájlnál töltődik be; ára, hogy máshol nem látszik.""")
+d.kod(s, "CLAUDE.md – a mintaprojekt szerkezete", ["# Rendezvénynaptár", "Projektleírás: @docs/mintaprojekt.md", "", "## Parancsok", "- minden a konténerben (bash)",
+                                                 "- ellenőrzés: json.tool, unittest", "## Munkarend", "- terv plan módban; „kész” = kimenet",
+                                                 "- átnézés: atnezo; /commit-uzenet", "## Szabályok", "- üzleti szabályt nem találunk ki",
+                                                 "- .env: tiltó szabály + hook", "## Buktatók", "- JSON: nincs megjegyzés, záró vessző"], h=3.95, meret=11)
+d.oldalkartya(s, "Rossz jelek", ["kiolvasható mappaleírás", "„írj jó kódot”", "FONTOS!!! SOHA…", "lépésenkénti eljárás", "egymásnak ellentmondó sorok", "140 sor régi jegyzet"], h=3.95, meret=12)
+ellenorizd_gyakorold(3, "3 · CLAUDE.md", "Egy szabály csak a docs/ mappa fájljainál számít. Hová kerüljön?",
+                     ["A CLAUDE.md elejére, nagybetűvel.", "paths mezős szabályfájlba a .claude/rules/ alatt.", "Hookba.", "A .claude/settings.json engedélylistájába."],
+                     1, "Az útvonalhoz kötött szabály csak illeszkedő fájlnál töltődik be.",
+                     "minél több szabály a CLAUDE.md-ben, annál pontosabb az ágens.",
+                     "CLAUDE.md és szabályfájl", ["/init és összevetés", "átírás négy szakaszra, CLAUDE.local.md", "rules/dokumentacio.md, /memory"],
+                     "A hallgatók a /init javaslatát változatlanul hagynák: kérd a 40 sor alatti változatot.")
 
-s = d.tartalom("01 · Modellek", "Amit Royce valójában írt – és mikor melyik modell illik", """Royce 1970-es cikkének első ábrája egymást követő lépéseket mutat, a szöveg azonban ezt kockázatosnak nevezi: a hibák csak a tesztelésnél derülnek ki. Visszacsatolást, kétszeri (előbb kísérleti) megvalósítást, tervezett tesztelést és megrendelői bevonást javasolt; a „vízesés” szó nem szerepel a cikkben. V-modell: a bal ág minden szintjéhez ellenőrzés tartozik. Spirál: előbb a legnagyobb kockázat. Agilis kiáltvány: a bal oldali értékeket többre tartjuk, a jobb oldaliaknak is van értéke. Ágenssel a kísérleti változat olcsó lett, a követelmény–teszt pár pedig felértékelődött.""",
-               lead="Két kérdés választ modellt: mennyire ismert a cél, és mennyibe kerül egy későn felfedezett hiba?")
-d.tablazat(s, ["Helyzet", "Illő modell", "Miért"], [["tanúsítandó, szabályozott rendszer", "V-modell, iteratív elemekkel", "igazolt ellenőrzés minden követelményhez"], ["kutatási prototípus", "rövid kísérleti körök", "a kérdés még nyitott"], ["termékfejlesztés, változó igények", "agilis (Scrum, Kanban)", "a használatból tanulunk"], ["nagy kockázatú új technológia", "spirál", "előbb a legbizonytalanabb rész"]], y=2.15, oszlop=[3.6, 3.4, 4.45], meret=13, sormag=0.55)
-d.kulcs(s, "A modellt nem a név választja ki, hanem a cél bizonytalansága és a hiba ára.", y=5.25)
+# ================================================================= 4
+d.szakasz("4", "Az első skill", "Hogyan lesz egy ismétlődő eljárásból skill, és honnan tudjuk, hogy jó?",
+          ["Skillt ír: leírás, utasítás, szűk jog", "Friss munkamenetben, skillel és nélküle mér"],
+          "Az egység célja: a hallgató egy ismétlődő eljárásból skillt készítsen, és mérje. Kösd a 2. modul promptkönyvtárához: a skill a bevált prompt következő lépése.")
+s = d.tartalom("4 · Skill", "A leírás dönt, a mérés igazol", """Felépítés: mappa + SKILL.md; YAML-fejléc (name, description, argument-hint, allowed-tools, disable-model-invocation, context: fork), alatta utasítások. Hely: .claude/skills/<név>/ (projekt), ~/.claude/skills/ (személyes). Fokozatos betöltés: induláskor csak név és leírás; a szöveg meghíváskor; 500 sor alatt.
+A leírás: mit csinál, aztán mikor kell – a felhasználó szavaival. Mellékhatásnál disable-model-invocation: true. Az allowed-tools engedélyt ad: a legszűkebb lista. Dinamikus tartalom: !`git diff --staged`.
+Mérés: valószerű kérések friss munkamenetben, skillel és nélküle (skillOverrides: off); nem tölt be → a leírás hibás; rossz az eredmény → az utasítás. /reload-skills. A gépi mérés (skill-creator) a 17. modulban.""")
+d.kod(s, ".claude/skills/commit-uzenet/SKILL.md", ["---", "name: commit-uzenet", "description: Commitüzenetet javasol az", "  előkészített változásokból … Használd,",
+                                                  "  ha commitüzenet … kell.", "allowed-tools: Bash(git diff *) Bash(git status)", "---",
+                                                  "!`git diff --staged`", "## Formátum", "- típus(hatókör): leírás, max. 72 kar.", "## Ha valami nincs rendben", "- nincs staged változás → állj meg"],
+      x=0.95, w=6.2, h=3.95, meret=11)
+d.kep(s, str(KEP / "skill-kor.png"), x=7.35, y=1.95, w=5.1, h=3.95)
+ellenorizd_gyakorold(4, "4 · Skill", "Miért friss munkamenetben teszteljük az új skillt?",
+                     ["Mert a skill csak új munkamenetben érvényes.", "Mert az írás közben felgyűlt kontextus elfedi a hiányokat.", "Mert a friss munkamenet olcsóbb.", "Mert a régi munkamenet nem látja a .claude mappát."],
+                     1, "A régi munkamenetben a skill akkor is jól működhet, ha a szövege önmagában nem elég.",
+                     "„ha egyszer betöltődött, jó is”.",
+                     "az első skill", ["commit-uzenet a minta szerint", "5 + 3 kérés, friss munkamenetben", "skillel és nélküle"],
+                     "A mérési táblázat a bizonyíték; kérd be.")
 
-ellenorzo("01 · Ellenőrzés", "Mit javasolt Winston Royce 1970-es, a vízesésmodell forrásaként idézett cikke?",
-          ["a lépések szigorú, visszalépés nélküli egymásutániságát, előzetes teljes tervezéssel", "visszacsatolást, kétszeri (előbb kísérleti) megvalósítást és a megrendelő bevonását", "kéthetes iterációkat, napi egyeztetést és rendszeres visszatekintést", "a tesztelés elhagyását a részletes dokumentáció javára"], 1,
-          "A lineáris olvasat a cikk első ábrájának későbbi leegyszerűsítése.", "a vízesés Royce javaslata volt.")
-gyakorolj(1, "Életciklusmodell választása", ["Három helyzet: kutatási kísérlet, gyógyszeradagoló, rendezvénynaptár", "Saját választás a két döntő kérdéssel", "Az ágens ördögügyvédként érvel az ellenkezője mellett"],
-          "Figyelj arra, hogy a hallgató előbb maga döntsön, és csak utána kérdezze az ágenst; a cél a saját érvelés, nem az ágens válaszának átvétele.")
+# ================================================================= 5
+d.szakasz("5", "Alágensek", "Mikor dolgozzon egy mellékfeladaton külön ágens, és hogyan lesz független az átnézés?",
+          ["Explore-ral derít fel", "Csak olvasó átnéző alágenst definiál"],
+          "Az egység célja: a hallgató a beépített Explore-t felderítésre használja, és saját, csak olvasó átnéző alágenst definiáljon. Hangsúlyozd: az alágens nem okosabb, hanem független és szűk jogú.")
+s = d.tartalom("5 · Alágens", "Friss kontextus, szűk eszközkör, önálló feladatleírás", """Az alágens saját kontextusban dolgozik: nem látja az előzményeket és a már olvasott fájlokat, csak a feladatleírást, a saját utasítását és (az Explore és a Plan kivételével) a CLAUDE.md-t; az eredményét adja vissza. Megéri: zajos kimenet (széles keresés, hosszú teszt), szűkebb eszközkör, független átnézés. Nem éri meg: sok oda-vissza, gyors célzott változás; tokenbe kerül, és nem ad okosabb választ.
+Saját alágens: .claude/agents/<név>.md; kötelező name és description („használd proaktívan”); tools: Read, Grep, Glob → a Claude Code kényszeríti ki, hogy ne írjon. model: inherit vagy haiku egyszerű munkára. Hívás: magától, név szerint, @agent-név. „Stílust ne jelezz”: a hibát kereső átnéző mindig talál valamit.
+Tévképzet: „nézd át, amit megbeszéltünk” – az alágens nem látta.""")
+d.kod(s, ".claude/agents/atnezo.md", ["---", "name: atnezo", "description: Független átnéző … Használd", "  proaktívan minden commit előtt …", "tools: Read, Grep, Glob",
+                                     "model: inherit", "---", "Független átnéző vagy. A megírás", "menetét nem láttad, és ez így van jól.", "Mérce: CLAUDE.md, docs/alapelvek.md",
+                                     "Kimenet: fájl:sor | probléma | súlyosság", "Stílust ne jelezz. Fájlt ne módosíts."], h=3.95, meret=11)
+d.oldalkartya(s, "Három út", ["Explore: „alágenssel derítsd fel…”", "név szerint: „az atnezo alágenssel…”", "@agent-atnezo", "", "/tasks: a futó alágensek"], h=3.95, meret=12)
+ellenorizd_gyakorold(5, "5 · Alágens", "Miért a tools mezővel tesszük csak olvasóvá az átnézőt, nem a rendszerpromptjával?",
+                     ["Mert a rendszerprompt legfeljebb egy sor lehet.", "Mert az eszközkört a Claude Code kényszeríti ki.", "Mert így gyorsabb.", "Nincs különbség."],
+                     1, "A promptot csak a modell olvassa; egy átnézett szövegbe rejtett utasítás felülírhatja, az eszközkört nem.",
+                     "„ha leírom, hogy ne írjon, nem fog írni”.",
+                     "független átnéző alágens", ["Explore felderítés", "atnezo.md csak olvasó eszközökkel", "szándékos hiba egy próbaágon"],
+                     "A diffet a feladatleírásba kell tenni: az átnéző parancsot sem futtathat.")
 
-# --- 2. egység ---------------------------------------------------------------
-celdia("02", "Agilis ritmus: Scrum és Kanban", "Mit építünk, milyen sorrendben – és hol torlódik a munka?",
-       "Alkalmazza a Scrum és a Kanban alapelemeit, felhasználói történetekből backlogot ír, és kijelöli az ágens helyét.",
-       "Kérdezd meg: mi a különbség egy feladatlista és egy rendezett backlog között? A válasz: a sorrend és a gazdája.")
+# ================================================================= 6
+d.szakasz("6", "Hookok", "Hogyan tesszük megkerülhetetlenné, aminek mindig meg kell történnie?",
+          ["Hookot ír, bekötöz és tesztel", "Tudja, mit jelent a 0, a 2 és az 1-es kód"],
+          "Az egység célja: a hallgató hookkal kényszerítse ki a kivétel nélküli szabályt, és tesztelje JSON-bemenettel. Hangsúlyozd: ízlésbeli kérdés nem kerül hookba.")
+s = d.tartalom("6 · Hook", "Esemény, szűrő, kezelő – és a kilépési kód", """Három esemény: PreToolUse (előtte, megakadályozhat), PostToolUse (utána: javít vagy jelez, visszavonni nem tud), Stop (a kör vége: folytatásra kényszeríthet). Szűrő: matcher (Edit|Write|MultiEdit). Kezelő: parancs a .claude/settings.json hooks kulcsában; $CLAUDE_PROJECT_DIR.
+Kilépési kód: 0 = nincs kifogás (nem engedély!), 2 = blokkol, ok a stderr, minden más (az 1 is) = nem blokkoló hiba. JSON-döntés: permissionDecision allow/deny/ask/defer; a legszigorúbb nyer, a deny minden módban érvényes.
+A mintaprojekt három hookja: titokvedelem.py (deny a .env és .env.* írására, kivéve .example), formazas.py (érvényes JSON-e a beállítás; ruff/Prettier, ha van), kesz.py (a változáshoz tartozó gyors ellenőrzések, stop_hook_active ellen védve). A hook is kód: saját tesztje van (test_hookok.py).""")
+d.kod(s, ".claude/settings.json – hooks (részlet)", ['"PreToolUse": [{ "matcher": "Edit|Write|MultiEdit",', '  "hooks": [{ "type": "command",', '    "command": "python3 …/titokvedelem.py" }] }],',
+                                                 '"PostToolUse": [{ "matcher": "Edit|Write|MultiEdit",', '  "hooks": [{ … formazas.py }] }],', '"Stop": [{ "hooks": [{ … kesz.py,', '  "timeout": 600 }] }]',
+                                                 "", "# kézi próba", "echo '{\"tool_name\":\"Edit\",…\".env\"…}' \\", "  | python3 .claude/hooks/titokvedelem.py"], h=3.95, meret=10.5)
+d.oldalkartya(s, "Kilépési kód", ["0: nincs kifogás", "2: blokkol, ok a stderr", "1: NEM blokkol", "", "deny: minden módban", "Stop: stop_hook_active"], h=3.95, meret=12)
+ellenorizd_gyakorold(6, "6 · Hook", "Egy PreToolUse-hook 1-es kóddal lép ki. Mi történik?",
+                     ["A művelet elmarad.", "A művelet folytatódik, csak hibajelzés marad.", "A Claude Code leáll.", "Az ágens rákérdez."],
+                     1, "Az 1-es kód nem blokkoló hiba; tiltásra a 2-es kód vagy a JSON deny döntése való.",
+                     "„shellben az 1 a hiba, tehát tilt”.",
+                     "három hook", ["megírás és bekötés", "kézi próba bash/PowerShell", "a munkamenetben: .env, hibás JSON"],
+                     "A tíz tesztnek zöldnek kell lennie; a hibás JSON-ra a PostToolUse azonnal jelez.")
 
-s = d.tartalom("02 · Történet, Scrum, Kanban", "Felhasználói történet, backlog, WIP-korlát", """Felhasználói történet: szerepként szeretném …, hogy …; INVEST (független, megtárgyalható, értéket ad, becsülhető, kicsi, tesztelhető). Történettérkép: vízszintesen a felhasználó útja, függőlegesen a kiadások; MoSCoW: kell, kellene, lehetne, most nem. Scrum Guide 2020: három felelősség, öt esemény, három termék három vállalással (termékcél, iterációcél, Definition of Done). A Definition of Ready nem a Scrum Guide része, a gyakorlatban kialakult kiegészítés. Kanban: hat gyakorlat, WIP-korlát. Little törvénye: átfutási idő = folyamatban lévő munka / átbocsátás. A GitHub-projekt korlátja csak jelzés. Futó eset: a rendezvénynaptár térképe hét tevékenységgel, a backlog huszonkét történettel és „Most nem” listával.""")
-d.kep(s, str(KEP / "kanban-tabla.png"), x=0.95, y=1.5, w=7.4, h=3.9)
-d.oldalkartya(s, "Az ágens a ritmusban", ["történetet bont, kritériumot javasol: igen", "párhuzamos munkamenet: az átnézéshez igazítva", "sorrend, prioritás: nem – a termékgazdáé", "visszatekintés: szabály- és hookjavaslat"], x=8.6, y=1.5, w=3.8, h=3.9, meret=12.5)
-d.kulcs(s, "Ágenssel a korlát az átnézési kapacitáshoz igazodik, nem a gépekhez.", y=5.6)
+# ================================================================= 7
+d.szakasz("7", "MCP-szerver bekötése", "Hogyan lát rá az ágens egy rendszerre, amelyet a gépen nem ér el?",
+          ["Szervert köt be a megfelelő hatókörben", "Jóváhagyja és használja"],
+          "Az egység célja: a hallgató egy MCP-szervert a megfelelő hatókörben bekössön, jóváhagyjon és használjon. Saját szervert a 11. modulban írunk.")
+s = d.tartalom("7 · MCP", "Kötsd be, ne másold – a megfelelő hatókörben", """Ha a rendszernek van parancssori eszköze (gh), az gyakran elég; ha nincs, MCP-szerver. Távoli: --transport http <név> <url>; helyi: a parancs a -- után. A bekötés a terminálban, munkameneten kívül.
+Hatókör: local (alap, ~/.claude.json, csak te, itt), project (.mcp.json, a csapaté, jóváhagyással), user (csak te, mindenhol); a helyi erősebb a projektnél, az a felhasználóinál. A hatókör utólag nem módosítható: törlés, újrafelvétel.
+Jóváhagyás: a .mcp.json szervereit a Claude Code csak jóváhagyás után használja; claude mcp reset-project-choices. Titok: ${VAR}. Promptinjektálás: a szerver által hozott külső szöveg adat, nem utasítás. A példa a Claude Code dokumentációs szervere (https://code.claude.com/docs/mcp), bejelentkezés nélkül (2026. decemberi állapot).""")
+d.kod(s, "Terminál és .mcp.json", ["claude mcp add --transport http \\", "  claude-code-docs https://code.claude.com/docs/mcp", "claude mcp list", "",
+                                  "claude mcp add --scope project --transport http \\", "  claude-code-docs https://code.claude.com/docs/mcp", "",
+                                  "{ \"mcpServers\": { \"claude-code-docs\": {", "    \"type\": \"http\",", "    \"url\": \"https://code.claude.com/docs/mcp\" } } }"], h=3.95, meret=11)
+d.oldalkartya(s, "Hatókör", ["local: csak te, itt", "project: .mcp.json, csapat", "user: csak te, mindenhol", "", "/mcp: állapot, bejelentkezés"], h=3.95, meret=12)
+ellenorizd_gyakorold(7, "7 · MCP", "Egy szerverhez API-token kell. Hogyan kerüljön a .mcp.json-ba?",
+                     ["Közvetlenül a headers mezőbe.", "Környezeti változóként: ${VAR}.", "A CLAUDE.md-be.", "A szerver nevébe."],
+                     1, "A .mcp.json a tárolóba kerül, ezért titkot nem tartalmazhat.",
+                     "„a .mcp.json csak az enyém”.",
+                     "MCP-szerver bekötése", ["claude-code-docs helyi hatókörben", "projekt-hatókör, .mcp.json", "jóváhagyás és használat"],
+                     "Ha a hálózat nem engedi, a parancsokat és a .mcp.json-t akkor is be lehet mutatni; a Connected állapotot a mintamegoldásból.")
 
-ellenorzo("02 · Ellenőrzés", "Mi történik Little törvénye szerint, ha az átnézés átbocsátása változatlan, de a csapat kétszer annyi munkát indít párhuzamosan?",
-          ["az átfutási idő a felére csökken", "az átbocsátás megduplázódik", "az átlagos átfutási idő nagyjából megduplázódik", "semmi nem változik, mert az ágens dolgozik"], 2,
-          "Átfutási idő = folyamatban lévő munka / átbocsátás.", "több ágens több kész funkciót jelent.")
-gyakorolj(2, "Történettérkép, backlog és tábla", ["Térkép a projektleírásból, az első szelet végigfut", "Backlog MoSCoW-prioritással, független átnézés új munkamenetben", "GitHub-projekt: oszlopok, korlátok, automatizmusok"],
-          "A tipikus hiba: a térkép gerince technikai réteg (adatbázis, API, felület) lesz a felhasználói út helyett. Kérdezz rá: mit tud a termékgazda az első szeleten végigpróbálni?")
+# ================================================================= 8
+d.szakasz("8", "A teljes munkarend", "Mi közös, mi személyes – és mikor bővítsünk?",
+          ["Összeállítja a projekt munkarendjét", "Jel alapján bővít"],
+          "Az egység célja: a hallgató összeállítsa a teljes munkarendet, és tudja, mi kerül a tárolóba, mi marad személyes, és mikor bővítsen.")
+s = d.tartalom("8 · Munkarend", "Közös a tárolóban, személyes a helyi fájlokban", """Közös (verziókezelt): CLAUDE.md, .mcp.json, .claude/settings.json, rules/, skills/, agents/, hooks/. Személyes: CLAUDE.local.md, .claude/settings.local.json (a Claude Code kizárja a verziókezelésből), ~/.claude/. Elsőbbség: szervezeti > parancssori > helyi > közös projekt > felhasználói; a listák összeadódnak.
+Munkaterület-bizalom: a klónozott tároló tiltó szabályai azonnal, az engedélyei és a hookjai a mappa megbízhatónak jelölése után élnek; az MCP-szervereket külön jóvá kell hagyni.
+Jel alapján bővíts: kétszer ugyanaz → CLAUDE.md; harmadszor ugyanaz → skill; másolsz → MCP; elárasztja → alágens; mindig → hook; második tároló → plugin (17. modul). A kikényszerített elemekből maradjon kevés. A könyv fejlesztői készlete (plugin) a munkafolyamat lépéseit adja – a további modulokban kerülnek elő.""")
+d.kod(s, "rendezvenynaptar/", ["CLAUDE.md               közös", "CLAUDE.local.md         személyes", ".mcp.json               közös, titok nélkül", ".claude/",
+                              "  settings.json         engedélyek, hookok", "  settings.local.json   személyes", "  rules/dokumentacio.md",
+                              "  skills/commit-uzenet/", "  agents/atnezo.md", "  hooks/  titokvedelem, formazas,", "          kesz, test_hookok"], h=3.95, meret=11)
+d.oldalkartya(s, "Új csapattárs", ["klónoz, megbízhatónak jelöl", "jóváhagyja az MCP-t", "kitölti a .env-et", "", "minden más a tárolóval jön"], h=3.95, meret=12)
+ellenorizd_gyakorold(8, "8 · Munkarend", "Melyik fájl NEM kerül a közös tárolóba?",
+                     [".claude/settings.json", ".mcp.json", ".claude/settings.local.json", ".claude/agents/atnezo.md"],
+                     2, "A helyi beállítási fájl személyes; a Claude Code az első írásakor kizárja a verziókezelésből.",
+                     "„ami a .claude mappában van, az mind közös”.",
+                     "a teljes munkarend", ["friss klón: mit kér induláskor?", "személyes felülírás, /status", "jeltáblázat"],
+                     "Kérd, hogy minden jel egy megtörtént eseményre hivatkozzon.")
 
-# --- 3. egység ---------------------------------------------------------------
-celdia("03", "TDD, BDD, SDD", "Hogyan rögzítjük előre, mit várunk – lépésre, történetre, funkcióra?",
-       "Elhelyezi a tesztvezérelt, a viselkedésvezérelt és a specifikációvezérelt fejlesztést egy változtatás életében.",
-       "Kérdezd meg: írt-e már valaki tesztet a kód előtt? Mi volt nehéz benne?")
+# ---------------------------------------------------------------- módszer
+s = d.tartalom("Összegzés", "A módszer lépésekben", """Foglald össze a kilenc lépést, és kérdezd meg, melyik elem fogott meg ténylegesen hibát a gyakorlatban. Hangsúlyozd: a munkarend nem egyszeri beállítás – a jelekből nő, és a meglévő elemek is a jelek alapján javulnak.
+Ismétlés (térközös): a 2. modulból a kontextusromlás és a szervező–végrehajtó minta; a 3. modulból az engedélyezési módok és a tiltó szabály. Kérdezd meg: melyik módban folytatnád egy jóváhagyott, jól körülírt terv megvalósítását, és miért?""")
+d.folyam(s, [("1 Térkép", "kérés vagy kényszer"), ("2 Ciklus", "terv, ellenőrzés"), ("3 Munkamenet", "/clear, /rewind"), ("4 CLAUDE.md", "rövid, konkrét"),
+             ("5 Skill", "leírás, mérés"), ("6 Alágens", "független, szűk"), ("7 Hook", "2 blokkol, teszt"), ("8 MCP", "hatókör, titok nélkül"), ("9 Bővítés", "jel alapján")],
+         y=1.8, h_fej=0.7, h_test=2.3, meret=10)
+d.kulcs(s, "Ami mindig kell: CLAUDE.md. Ami néha: skill. Ami soha nem mérlegelhető: hook.", y=5.4)
 
-s = d.tartalom("03 · Egymásba ágyazva", "Funkció – történet – lépés", """SDD: egy funkció elsődleges terméke a specifikáció (Spec Kit: alapelvek, specifikáció, tisztázás, terv, feladatok, megvalósítás); a könyv a spec-anchored szintet követi. BDD (North, 2006): a viselkedés Given–When–Then példákban. TDD (Beck): piros, zöld, átszervezés. Ágenssel a bukó tesztet ember nézi át, és a jóváhagyott tesztet a zöld eredmény kedvéért tilos átírni; ha hibás, az ágens megáll és jelez. Futó eset: a rendezvénynaptár első specifikációja követelményenként Given–When–Then kritériummal, a tesztek nevében a követelmény azonosítója.""")
-d.tablazat(s, ["Módszer", "Mit rögzít előre?", "Elsődleges termék", "Lépték"], [["SDD", "mit és miért, nem-célok", "specifikáció, terv, feladatlista", "funkció"], ["BDD", "viselkedés példákon", "Given–When–Then", "történet"], ["TDD", "a következő kis lépést", "bukó teszt", "lépés"]], y=1.6, oszlop=[1.6, 3.6, 4.0, 2.25], meret=13, sormag=0.55)
-d.kod(s, "Elfogadási kritérium", ["Adott  egy beküldött rendezvény,", "amikor a jóváhagyó indoklással visszaküldi,", "akkor  nem jelenik meg a nyilvános naptárban,", "és     a szervező látja az indoklást."], y=4.0, w=7.4, h=1.6, meret=12)
-d.oldalkartya(s, "Buktató", ["a specifikáció nem új vízesés:", "egy funkcióról szól,", "mélysége a kockázattal arányos"], x=8.6, y=4.0, w=3.8, h=1.6, meret=12.5)
+# ---------------------------------------------------------------- gyakorlat
+s = d.tartalom("Gyakorlat", "Összegző feladat és napló", f"""Az összegző feladat: a projekt szójegyzéke (docs/szojegyzek.md) a teljes munkarenddel – terv plan módban, kész-kritérium grep-pel, a szabályfájl betöltődése, független átnézés, commitüzenet a skillel, a commit emberi.
+Találd meg a hibát: egy exit 1-es, csak a pontos .env névre illeszkedő hook és egy túl tág, mellékhatásos skill Bash-engedéllyel – négy hiba.
+Napló: melyik elem fogott meg hibát, és hol javasolt az ágens a dokumentációval ellentétes mezőnevet?
+Gyakorlat: {LABOR}
+Tartalék, ha az élő bemutató elakad: git diff m04-start m04-kesz""")
+d.oldalkartya(s, "Összegző feladat", ["docs/szojegyzek.md", "terv → megvalósítás → átnéző", "→ /commit-uzenet → commit", "", "kész-kritérium: grep, git diff --stat"],
+              x=0.95, y=1.6, w=5.6, h=3.7, meret=14)
+d.oldalkartya(s, "Találd meg a hibát", ["exit 1 a tiltáshoz", "csak „.env”-re illeszkedik", "túl tág skill-leírás", "mellékhatás + allowed-tools: Bash"], x=6.9, y=1.6, w=5.5, h=3.7, meret=14)
 
-ellenorzo("03 · Ellenőrzés", "Hogyan viszonyul egymáshoz az SDD, a BDD és a TDD?",
-          ["versengő módszerek, egy projektben csak egy használható", "egymásba ágyazódnak: funkció – történet – lépés", "mindhárom ugyanazt a dokumentumot állítja elő", "a TDD a legfelső szint, az SDD a legalsó"], 1,
-          "Az SDD a mit és miért, a BDD a miből látszik, a TDD a lépésenkénti kikényszerítés.", "választani kell közülük.")
-gyakorolj(3, "Elfogadási kritérium és tesztsorrend", ["Három Given–When–Then kritérium: szokásos, szélső, tiltott eset", "Az ágens átnézi, és levezeti a tesztek sorrendjét", "Kód nincs; a nyitott kérdés a termékgazdáé"],
-          "Ellenőrizd, hogy minden kritérium egyetlen ellenőrizhető állítás-e; a túl tág kritérium a leggyakoribb hiba.")
+# ---------------------------------------------------------------- források
+s = d.tartalom("Források", "Források és további olvasnivaló", """A tényeket a 2026. decemberi hivatalos dokumentációból ellenőriztük. A Claude Code gyorsan változik: a mezőneveket és parancsokat mindig az aktuális dokumentációval (vagy a bekötött dokumentációs MCP-szerverrel) vesd össze.""")
+d.tb(s, 0.95, 1.6, 11.45, 3.8, ["Claude Code dokumentáció (code.claude.com/docs/en/…):",
+                               "    features-overview · best-practices · common-workflows · permission-modes · checkpointing · commands",
+                               "    memory · skills · sub-agents · hooks · hooks-guide · mcp · mcp-quickstart · settings · claude-directory · tools-reference",
+                               "A 17. modul forrásai: workflows · agent-teams · advisor · scheduled-tasks · plugins",
+                               "A könyv fejlesztői készlete: eszkoztar/fejlesztoi-keszlet (github.com/ComplexSystemsIntelligence/vibe-coding)",
+                               "A mintaprojekt: github.com/ComplexSystemsIntelligence/rendezvenynaptar · m04-start, m04-kesz"], meret=13)
 
-# --- 4. egység ---------------------------------------------------------------
-celdia("04", "DevOps és DORA-mérőszámok", "Hogyan jut el a változtatás élesbe – és honnan tudjuk, hogy jól megy?",
-       "Megmagyarázza a DevOps és a folyamatos szállítás elveit, és a szállítást DORA-mérőszámokkal értékeli.",
-       "Kérdezd meg: hogyan mérnéd, hogy az ágens tényleg gyorsít-e? A kódsorok száma a tipikus első ötlet – ezt fogjuk szétszedni.")
-
-s = d.tartalom("04 · DORA", "Öt mérőszám – és amit nem érdemes mérni", """CI: minden változtatáson ugyanaz az automatikus ellenőrzés; folyamatos szállítás: a közös változat mindig kiadható. A DORA-készlet 2024 óta öt mutató két csoportban. DORA 2024: az MI-használat növekedése az átbocsátás 1,5%-os és a stabilitás 7,2%-os becsült csökkenésével járt együtt. DORA 2025 (közel 5000 válaszadó): 90% használ MI-t; az átbocsátással pozitív, a stabilitással negatív a kapcsolat – az MI felerősítő. Thoughtworks Radar 2026: a kódsorok és a pull requestek száma, az MI által írt kód aránya és a tokenszám mint termelékenységi mutató – „tartózkodj tőle” (Hold).""")
-d.tablazat(s, ["Csoport", "Mutató", "Mit mér?"], [["Átbocsátás", "változás átfutási ideje", "commit → éles telepítés"], ["", "telepítési gyakoriság", "telepítések egy időszakban"], ["", "helyreállítás hibás telepítés után", "mennyi idő alatt áll helyre"], ["Instabilitás", "változtatási hibaarány", "azonnali beavatkozást igénylő telepítések"], ["", "újramunka aránya (2024)", "nem tervezett, éles hiba miatti telepítések"]], y=1.55, oszlop=[2.2, 3.9, 5.35], meret=13, sormag=0.5)
-d.kulcs(s, "Ha egy mutató cél lesz, megszűnik jó mutató lenni (Goodhart).", y=4.85)
-
-ellenorzo("04 · Ellenőrzés", "Mi a DORA 2025-ös jelentésének fő megállapítása az MI-ről?",
-          ["az MI minden szervezetben javítja a stabilitást", "az MI-használat nincs kapcsolatban a szállítással", "az MI kiváltja a verziókezelést", "az MI felerősítő: a jól működő szervezet erősségeit és a küszködő gyengeségeit is felnagyítja"], 3,
-          "Az átbocsátással pozitív, a stabilitással negatív a kapcsolat.", "az MI önmagában javítja a szállítást.")
-gyakorolj(4, "Szállítási mutatók egy valódi tárolóból", ["A mintaprojekt címkéi mint kiadások", "Commitszám, átfutási idő, javítások kiadásonként – csak olvasva", "Egy szám kézi ellenőrzése; a hiányzó adatok listája"],
-          "Figyelj arra, hogy az ágens ne becsüljön hiányzó adatot (például éles telepítési időt); a mintaprompt ezt tiltja.")
-
-# --- 5. egység ---------------------------------------------------------------
-celdia("05", "Keretmodell: fázisok és jóváhagyások", "Hogyan áll össze a módszertanokból egyetlen munkarend?",
-       "A háromrétegű keretmodellt, a fázisokat (F0–F7) és a jóváhagyási pontokat (J1–J5) egy projektre alkalmazza.",
-       "Ez a modul legfontosabb egysége: a jelöléseket a könyv végéig használjuk. Kérdezd meg: ki dönt arról nálatok, hogy egy változtatás bekerülhet-e a közös változatba?")
-
-s = d.tartalom("05 · Keretmodell", "Három réteg, nyolc fázis", """Agilis ritmus (hét): mit építünk, milyen sorrendben. Specifikációvezérelt mag (óra, nap): hogyan készül el ellenőrizhetően – F1–F4. DevOps-szállítás (perc): hogyan jut élesbe, mit tanulunk – F5–F7. Az F0 az alapozás, ide tér vissza a tanulság. Az F3 ismétlődő kör: piros teszt, kód, zöld teszt, commit. Vezesd végig az ábrán egy történet útját balról jobbra, majd a visszacsatolást.""")
-d.kep(s, str(KEP / "keretmodell.png"), y=1.45, h=4.0)
-d.kulcs(s, "F0 alapozás · F1 specifikáció · F2 terv · F3 megvalósítás · F4 átnézés · F5 CI és beolvasztás · F6 kiadás · F7 üzemeltetés", y=5.6)
-
-s = d.tartalom("05 · Jóváhagyások", "Öt emberi döntés – és ami kikényszeríti őket", """Minden pontnál pontosan egy ember felel. A J4 kettős: az átnézés a mag része (ember dönt a helyességről), a beolvasztás a szállítás kapuja (csak zöld CI-vel); egyik sem pótolja a másikat. Tipikus tévképzet: a zöld CI jóváhagyás. Buktató: a jóváhagyás mint pecsét – átolvasatlan szövegre adott igen. Futó eset: a beküldés és jóváhagyás története J1-től J4-ig, majd a közös karbantartásról szóló döntés mindhárom rétegen átfutott.""")
-d.tablazat(s, ["Pont", "Lezárja", "Ki dönt", "Mi kényszeríti ki"], [["J1 specifikáció", "F1", "termékgazda", "jóváhagyó és dátum a fejlécben"], ["J2 terv", "F2", "vezető fejlesztő", "megvalósítás csak jóváhagyott tervből"], ["J3 commit", "F3, lépésenként", "a commit szerzője", "hook: piros teszttel nincs „kész”"], ["J4 átnézés és beolvasztás", "F4–F5", "átnéző", "védett fő ág: jóváhagyás + zöld CI"], ["J5 kiadás", "F6", "kiadásért felelős", "kiadást csak ember hoz létre"]], y=1.6, oszlop=[3.0, 1.9, 2.5, 4.05], meret=12.5, sormag=0.52)
-d.kulcs(s, "Ami csak kérés, az a határidő szorításában elmarad: minden jóváhagyáshoz kikényszerítő eszköz tartozik.", y=4.95)
-
-ellenorzo("05 · Ellenőrzés", "Miért áll a J4 két fázis (F4 és F5) határán?",
-          ["mert két ágens adja egymás után", "mert az átnézés a mag része, a beolvasztás a szállítás kapuja – a kettő együtt adja", "mert a J4 csak felfedező munkánál kötelező", "mert a zöld CI kiváltja az emberi átnézést"], 1,
-          "Az ember a helyességről dönt, a CI azt ellenőrzi, amire teszt van.", "zöld CI = jóváhagyás.")
-gyakorolj(5, "Egy történet útja a fázisokon", ["Egy backlogtétel útja F1-től F6-ig, három rétegben", "Minden jóváhagyási pontnál: döntéshozó és kikényszerítő eszköz", "Mi változna, ha kétszer annyi ágens futna?"],
-          "Kérdezz rá arra a pontra, ahol az ágens nem nevezett meg kikényszerítő eszközt – ez a leggyakoribb hiány.")
-
-# --- 6. egység ---------------------------------------------------------------
-celdia("06", "Kockázat, indíthatóság, készültség", "Mennyi folyamat kell egy változtatáshoz – és mikor kezdhető, mikor kész?",
-       "Egy feladatot kockázati osztályba (R0–R2) sorol, és megfogalmazza az indíthatóság és a készültség feltételeit.",
-       "Az 1. modul munkamódjai (felfedező, standard, kritikus) itt kapnak pontos tartalmat. Kérdezd meg: mi a legrosszabb, ami egy naptáralkalmazásban történhet?")
-
-s = d.tartalom("06 · Osztályok", "R0 felfedező, R1 standard, R2 kritikus", """R0: tanulás, ötletpróba, prototípus; rövid célleírás, külön ág, a fő ágra nem kerül. R1: átlagos funkció, hibajavítás; F1–F6, J1–J5, friss ágens és egy emberi átnéző. R2: jogosultság, hitelesítés, személyes adat, adatszerkezet, külső rendszer, nyilvános végpont; teljes út, két átnéző (egyik biztonsági), biztonsági jóváhagyás a J1-nél, a J2-nél és a J4-nél, kipróbált visszaállítás. Az osztály a feladathoz tartozik; a J1-nél a termékgazda és a vezető fejlesztő rögzíti; bizonytalanságnál a magasabb. Buktató: a túl jól sikerült prototípus.""")
-d.kep(s, str(KEP / "kockazati-osztalyok.png"), y=1.45, h=3.55)
-d.kulcs(s, "DoR (J1–J2): történet, osztály, elfogadási kritérium, nem-célok, jóváhagyott terv. DoD (J3–J5): teszt, zöld, átnézés, dokumentáció.", y=5.25)
-
-ellenorzo("06 · Ellenőrzés", "Egy változtatás egységgazdák számára szerepkörök kiosztását teszi lehetővé. Melyik osztályba tartozik?",
-          ["R0, mert kicsi", "R1, mert csak egy új űrlap", "R2, mert jogosultságot érint", "nem kell osztályba sorolni"], 2,
-          "Az osztályt a lehetséges kár dönti el, nem a méret.", "a kis változtatás mindig alacsony kockázatú.")
-gyakorolj(6, "Kockázati osztály, indíthatóság, készültség", ["Három tétel besorolása a két döntő kérdéssel", "docs/definition-of-done.md: minden feltétel mellett az ellenőrző", "Mi kerülhet később hookba vagy CI-ba?"],
-          "A tipikus hiba az ellenőrizhetetlen feltétel („jó minőségű kód”). Kérdezd: milyen bizonyíték dönti el, hogy teljesült?")
-
-# --- zárás ---------------------------------------------------------------------
-s = d.tartalom("Zárás", "A módszer nyolc lépésben", "A kézikönyv összefoglaló dobozából. Kérdezd meg: melyik lépés emberi döntés, és kié?")
-lep = [("1 Életciklus", "a helyzethez"), ("2 Láthatóvá tenni", "térkép, backlog, tábla"), ("3 WIP-korlát", "az átnézéshez"), ("4 Előbb a szándék", "SDD, BDD, TDD"),
-       ("5 Fázisok, jóváhagyások", "F0–F7, J1–J5"), ("6 Arányosítás", "R0–R2"), ("7 Közös feltételek", "DoR, DoD"), ("8 Mérés, tanulság", "DORA, a tanulság beépítése")]
-d.folyam(s, lep[:4], y=1.45, h_fej=0.62, h_test=1.1, meret=12)
-d.folyam(s, lep[4:], y=3.4, h_fej=0.62, h_test=1.1, meret=12, szinek=[TURKIZ, ZOLD, KEK, NARANCS])
-d.kulcs(s, "A kód olcsó lett; a szándék, az ellenőrzés és a tanulás nem.", y=5.5)
-
-s = d.tartalom("Ismétlés", "Amire ez a modul épül", "Négy korábbi szakasz; kérdezz rá röviden mindegyikre. Válaszok: a munkamódot a lehetséges kár választja ki (1); a könyv munkafolyamata szavakban (1); az engedélyezési módok közül a teljes kikapcsolás csak elszigetelt konténerben (3); a meggyőző hangvétel nem ellenőrzés, bizonyítékot kérünk (2).")
-d.kartyak(s, [("1. fejezet", ["Munkamódok", "Mi választja ki a munkamódot?"]), ("1. fejezet", ["A könyv munkafolyamata", "Milyen lépésekből áll?"]),
-              ("3. fejezet", ["Engedélyezési módok", "Mikor kapcsolható ki minden jóváhagyás?"]), ("2. fejezet", ["Ellenőrizhető kimenet", "Mit kérünk állítás helyett?"])], y=1.6, h=3.0, szin=[KEK, NARANCS, ZOLD, TURKIZ], meret=13)
-
-s = d.tartalom("Összegző feladat", "Egy kis saját projekt teljes munkarendje", f"Gyakorlat: {LAB}#sec-labor-04-osszegzo. A tanulási napló kérdései a gyakorlat végén. Leadandó: egy dokumentum az életciklussal, a térképpel és a backloggal, két tétel elfogadási kritériumaival, a DoR- és DoD-listával, egy R2-es tétel útjával és a mérési tervvel.",
-               lead="Életciklus, backlog, kritériumok, DoR és DoD, egy R2-es tétel útja, mérés – egy dokumentumban.")
-d.oldalkartya(s, "Amiről ember dönt", ["prioritás és sorrend", "kockázati osztály", "WIP-korlát", "minden jóváhagyási pont"], x=0.95, y=2.1, w=11.45, h=2.9, meret=15)
-d.kulcs(s, f"Fejezetteszt: {WEB}/oktatas/tesztek/04.html", y=5.3)
-
-s = d.tartalom("Források", "Fő források", "A teljes irodalomjegyzék a kézikönyv Irodalom fejezetében.")
-d.tb(s, 0.95, 1.4, 11.45, 4.8, ["Royce (1970) · Forsberg és Mooz (1991) · Larman és Basili (2003) · Boehm (1988) · Manifesto for Agile Software Development (2001)",
-     "Schwaber és Sutherland: The Scrum Guide (2020) · Scrum Guide Expansion Pack (2025) · Cohn (2004) · Wake: INVEST (2003) · Patton (2014) · Clegg és Barker (1994)",
-     "Anderson: Kanban (2010) · Kanban University: The Official Kanban Guide · Little (1961)",
-     "Beck (2002) · North (2006) · Adzic (2011) · GitHub Spec Kit · Böckeler (2025) · Humble és Farley (2010)",
-     "Forsgren, Humble, Kim: Accelerate (2018) · DORA: metrics, history, 2024 és 2025 jelentés, MI-képességmodell · Thoughtworks Radar (2026)",
-     "Mintaprojekt: docs/tortenetterkep.md, docs/backlog.md, docs/kanban-tabla.md, docs/definition-of-done.md (m04-kesz)"], meret=13, ter=5)
-
-d.ment(KI / "04-modszertanok.pptx")
-print("kész:", len(d.prs.slides), "dia")
+d.ment(KI / "04-munkarend.pptx")

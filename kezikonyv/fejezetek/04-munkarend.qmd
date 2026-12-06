@@ -1,0 +1,686 @@
+# Rendszerezett munka ágenssel: útmutató, eljárások, védőkorlátok {#sec-munkarend}
+
+![](../abrak/gen/terkep-04.svg){width=100%}
+
+::: {.nyito title="A gyakornok és a házirend"}
+Egy kis könyvelőiroda gyakornokot vesz fel. Ügyes és gyors, de minden reggel újra el kell mondani neki, hol vannak az ügyfelek mappái, melyik nyomtatványt hová kell iktatni, és hogy a havi zárást milyen sorrendben végezzük. Kedden egy ügyfél adatait rossz mappába teszi, csütörtökön egy félkész bevallást küld el, mert „késznek látszott”. A vezető minden hibánál hozzáír egy sort egy egyre hosszabb levélhez, amelyet a gyakornok minden reggel végigolvas – egy hónap múlva a levél három oldal, és a legfontosabb szabályok elvesznek benne.
+
+Egy tapasztalt kolléga rendet tesz. A levélből egyoldalas házirend lesz: csak az, ami minden nap kell. A havi zárás lépései egy külön lapra kerülnek, amelyet akkor vesz elő, amikor zárni kell. Az ügyfelek irataihoz a gyakornok nem kap kulcsot: ott nincs mit mérlegelni, ott zár van. Ami pedig kimegy az irodából, azt elküldés előtt egy második ember is átnézi – olyan, aki nem látta, hogyan készült. A gyakornok ugyanaz maradt; a munkarend változott meg.
+:::
+
+Az előző fejezetben az ágens alapfelszerelését állítottuk össze: a felületet, a környezetet, az engedélyezési módokat és a tiltó szabályokat. Ez a fejezet arról szól, hogyan dolgozzunk ezen a felszerelésen rendszerezetten, nap mint nap. Az ágens nem emlékszik az előző munkamenetre, nem tudja, mit tart fontosnak a csapat, és akkor áll meg, amikor a munka késznek látszik. Hogy mit tudjon mindig, mit csak szükség esetén, mit kell a rendszernek magának kikényszerítenie, és hogyan haladjunk egy feladaton a megértéstől az ellenőrzött eredményig – ezt a projekt **munkarendje** rögzíti: a munkaciklus szokásai és a tárolóban élő, verziókezelt beállítások együtt.
+
+A fejezet a demonstrációk fejezete: minden elemhez teljes, működő mintát adunk, és a mintaprojektben lépésről lépésre fel is építjük. Amit itt megalapozunk, arra a könyv minden további fejezete épít: a specifikáció interjúja, a tervezés plan módban, a tesztvezérelt lépések, az átnézések és a „kész” ellenőrzése mind ezt a munkarendet használják.
+
+::: {.cel}
+A fejezet végére képes leszel
+
+- megnevezni a Claude Code építőelemeit, megmondani, melyik milyen gondot old meg és hol él a projektben, és egy adott helyzethez kiválasztani a megfelelőt ([-@sec-cc-epitoelemek]. szakasz);
+- egy feladatot a felderítés, terv, megvalósítás, ellenőrzés, rögzítés ciklusában végigvinni, és közben a munkamenetet és a kontextust tudatosan gondozni ([-@sec-munkarend-2]. szakasz);
+- jó CLAUDE.md-t írni és karbantartani, a ritkábban kellő tudást útvonalhoz kötött szabályfájlba szervezni, és ellenőrizni, mi töltődött be ([-@sec-munkarend-3]. szakasz);
+- egy ismétlődő eljárásból skillt készíteni, és friss munkamenetben, skillel és nélküle kipróbálni ([-@sec-munkarend-4]. szakasz);
+- a beépített Explore alágenst felderítésre használni, és saját, csak olvasó átnéző alágenst definiálni ([-@sec-munkarend-5]. szakasz);
+- hookkal kikényszeríteni, aminek kivétel nélkül meg kell történnie, és a hookot JSON-bemenettel tesztelni ([-@sec-munkarend-6]. szakasz);
+- egy MCP-szervert a megfelelő hatókörben bekötni, jóváhagyni és használni ([-@sec-munkarend-7]. szakasz);
+- egy projekt teljes munkarendjét összeállítani: mi kerül a tárolóba, mi marad személyes, és mikor bővítsük ([-@sec-munkarend-8]. szakasz).
+:::
+
+::: {.mittudsz}
+:::
+
+A fejezet nyolc lépésben halad. Először térképet adunk az ágens építőelemeiről ([-@sec-cc-epitoelemek]. szakasz), majd a munka ritmusáról, a munkaciklusról és a munkamenet gondozásáról lesz szó ([-@sec-munkarend-2]. szakasz). Ezután sorra elkészítjük a munkarend elemeit: a CLAUDE.md-t és a szabályfájlt ([-@sec-munkarend-3]. szakasz), az első skillt ([-@sec-munkarend-4]. szakasz), egy független átnéző alágenst ([-@sec-munkarend-5]. szakasz), három hookot ([-@sec-munkarend-6]. szakasz), és bekötünk egy MCP-szervert ([-@sec-munkarend-7]. szakasz). Végül összeállítjuk a teljes munkarendet, és megnézzük, hogyan bővítsük tovább ([-@sec-munkarend-8]. szakasz). A több ágens összehangolása, az ütemezett és felhős futtatás, a skillek mérése és a pluginok terjesztése a 17. fejezet témája.
+
+## Az ágens építőelemei {#sec-cc-epitoelemek}
+
+::: {.egysegcel}
+E szakasz után képes leszel megnevezni a Claude Code építőelemeit, megmondani, melyik milyen gondot old meg és hol él a projektben, és egy adott helyzethez kiválasztani a megfelelőt.
+:::
+
+A 3. fejezetben az ágens alapfelszerelését ismertük meg: a felületeket, az engedélyezési módokat, a CLAUDE.md-t és a tiltó szabályt. Egy kis projekthez ennyi elég. Ahogy azonban a munka nő, újfajta gondok jelennek meg: ugyanazt a hosszú kérést hétről hétre újra begépeljük, egy mellékes keresés teleírja a beszélgetést, egy külső rendszer adatait kézzel másoljuk át, és van szabály, amelynek kivétel nélkül teljesülnie kell. A Claude Code mindegyik helyzetre külön építőelemet kínál; a dokumentáció ezeket bővítéseknek nevezi, és mindegyikhez megadja, milyen jel mutatja, hogy szükség van rá [@anthropic16features].
+
+**Két kérdés rendezi a térképet** ([-@fig-cc-epitoelemek]. ábra). Az első: ki dönt? A 3. fejezetben láttuk ([-@sec-cc-beallitasok]. szakasz), hogy a nem determinisztikus utasítást a modell értelmezi, a determinisztikusat a Claude Code hajtja végre. Az építőelemek egy része *kérés*: a modell dönti el, mikor és hogyan használja. A másik része *kikényszerítés*: egy szabály, egy szkript vagy az időzítés dönt, a modell véleményétől függetlenül. A második kérdés: hol dolgozik az elem? A fő beszélgetés kontextusában, egy külön kontextusban (másik ágensben vagy modellben), vagy a munkameneten kívül, egy külső rendszerben vagy időzítve.
+
+![Az ágens építőelemeinek térképe. A felső sávban a modell dönt, az alsóban szabály, szkript vagy időzítés; balról jobbra haladva az elem egyre távolabb dolgozik a fő beszélgetéstől. A plugin mindezt egy telepíthető csomagba fogja.](../abrak/gen/cc-epitoelemek.svg){#fig-cc-epitoelemek width=100%}
+
+**Eszközök.** A modell önmagában csak szöveget ír. Cselekedni **eszközökkel** (*tools*) tud: egy eszköz névvel, leírással és paraméterekkel megadott művelet, amelyet a modell kér, a Claude Code pedig az engedélyek ellenőrzése után végrehajt, és az eredményt visszaadja a kontextusba – ez a 2. fejezet ágenshurka. A beépített eszközöket nem kell telepíteni: ilyen a fájlolvasás (`Read`), a szerkesztés (`Edit`, `Write`), a parancsfuttatás (`Bash`), a webes keresés és letöltés (`WebSearch`, `WebFetch`), az alágens indítása (`Agent`) és a skill betöltése (`Skill`) [@anthropic06tools]. Az eszközök neve ugyanaz, mint a jogosultsági szabályokban: a `Read(./.env)` tiltás is egy eszközre vonatkozik [@anthropic06tools]. Hogy egy kérés közben milyen eszközhívások történtek, azt a terminálban a Ctrl+O nyitotta átiratnézet mutatja [@anthropic04mhooksguide]. Az összes többi építőelem az eszközökre épül: új tudást, új eszközt vagy új munkaszervezést ad hozzájuk.
+
+**CLAUDE.md és szabályfájlok.** A CLAUDE.md a mindig érvényes projekttudás helye, minden munkamenet elején betöltődik. Ha egy része csak bizonyos mappákban számít, témánkénti szabályfájlba költözhet ([-@sec-munkarend-3]. szakasz).
+
+**Skill.** A **skill** egy mappa, benne egy `SKILL.md` fájllal: egy rövid fejléc mondja meg, mire való, utána következnek az utasítások, mellette sablonok és szkriptek is állhatnak. A modell magától betölti, ha a kérés illik a leírására, de mi is elindíthatjuk `/név` alakban [@anthropic2026skills]. Azt a gondot oldja meg, hogy ugyanazt az eljárást ne kelljen újra és újra begépelni, és ne foglalja feleslegesen a kontextust: a munkamenet elején csak a neve és a leírása kerül a modell elé, a teljes szövege csak használatkor [@anthropic16features]. Az elkészítését a [-@sec-munkarend-4]. szakasz mutatja be.
+
+**MCP.** Az **MCP** (*Model Context Protocol*) nyílt szabvány MI-eszközök és külső rendszerek összekapcsolására [@anthropic2026mcp]. Egy **MCP-szerver** egy rendszer – adatbázis, hibajegykezelő, dokumentáció, böngésző – eszközeit és adatait kínálja fel az ágensnek; a modell ugyanúgy kéri őket, mint a beépített eszközöket, csak a végrehajtás a szerverben történik. Akkor kell, ha olyan rendszerből másolunk adatot a beszélgetésbe, amelyet az ágens nem lát [@anthropic16features]. A bekötést a [-@sec-munkarend-7]. szakasz mutatja be; saját szervert a 11. fejezetben írunk.
+
+**Alágens.** Az **alágens** (*subagent*) szakosodott segéd: saját kontextusablakban, saját utasítással és szűkíthető eszközkörrel dolgozik, és a munkája végén csak az eredményét adja vissza [@anthropic16subagents]. Egy terjedelmes mellékfeladat így nem tölti meg a fő beszélgetést, egy átnézés pedig független lesz, mert az alágens nem látta, hogyan született a kód ([-@sec-munkarend-5]. szakasz).
+
+**Hook.** A **hook** a munkamenet egy meghatározott eseményénél – például minden fájlírás előtt vagy a munka befejezésekor – lefutó parancs, amely egy műveletet meg is akadályozhat [@anthropic2026hooks]. A térképen ő a kikényszerítés fő eszköze: a dokumentáció szerint a CLAUDE.md-be vagy egy skillbe írt „soha ne szerkeszd a `.env`-et” kérés, nem garancia; ha egy szabálynak minden alkalommal teljesülnie kell, hookba kell tenni [@anthropic16features]. Elkészítését a [-@sec-munkarend-6]. szakasz mutatja be.
+
+**Összehangolás, tanácsadó, ütemezés, plugin.** A 2. fejezet szervező–végrehajtó mintája ([-@sec-modell-4]. szakasz) a Claude Code-ban három formában él: a fő munkamenet maga indít néhány alágenst; az **agent team** (ágenscsapat) önálló munkamenetek közös feladatlistán; a **dynamic workflow** (dinamikus munkafolyamat) pedig egy szkript, amely akár több száz alágenst vezényel [@anthropic16workflows; @anthropic16agentteams]. Az **advisor** (tanácsadó) egy második, jellemzően erősebb modell, amellyel a munkát végző modell a döntési pontokon konzultál [@anthropic16advisor]. Az **ütemezett feladat** egy elmentett prompt, amely időre vagy eseményre fut le, a `/loop` pedig a nyitott munkamenetben ismétel [@anthropic16scheduled]. A **plugin** mindezek telepíthető csomagja, a **marketplace** a pluginok katalógusa [@anthropic2026plugins]. Ezeket a 17. fejezet tárgyalja ([-@sec-halado]. fejezet); ebben a fejezetben csak a helyüket jelöljük ki.
+
+| Építőelem | A jel: mikor válaszd? | Ki dönt? | Hol él? |
+|:--|:--|:--|:--|
+| CLAUDE.md, szabályfájl | az ágens kétszer hibázik ugyanabban a parancsban vagy szokásban | a modell | `CLAUDE.md`, `.claude/rules/` |
+| skill | harmadszor gépeled be ugyanazt az eljárást | a modell (vagy te, `/név`) | `.claude/skills/<név>/SKILL.md` |
+| MCP-szerver | adatot másolsz egy rendszerből, amelyet az ágens nem lát | a modell | `.mcp.json` |
+| alágens | egy mellékfeladat elárasztaná a beszélgetést, vagy független átnézés kell | a modell | `.claude/agents/<név>.md` |
+| hook | valaminek minden alkalommal meg kell történnie, vagy soha | a Claude Code | `hooks` kulcs a `.claude/settings.json`-ban |
+| agent team, dynamic workflow | a munka kinő néhány alágensből | a vezető ágens, illetve a szkript | 17. fejezet |
+| ütemezett feladat, `/loop` | a munkának nélküled, időre kell lefutnia | időzítés vagy esemény | 17. fejezet |
+| plugin | egy második tárolónak vagy csapatnak is ugyanez kell | – (terjesztés) | 17. fejezet |
+
+: Melyik építőelemet mikor? [@anthropic16features; @anthropic16workflows; @anthropic16scheduled] {#tbl-cc-epitoelemek}
+
+::: {.fogalom title="Kontextusköltség"}
+Minden építőelem foglal valamennyit a modell kontextusából, de nem egyformán. A **kontextusköltség** a CLAUDE.md-nél a teljes szöveg minden kérésben; a skilleknél a munkamenet elején csak a név és a leírás, a szöveg meghíváskor; az MCP-szervereknél az eszközök neve, a részletes leírás használatkor; az alágens külön kontextusban dolgozik; a hook pedig semmit sem foglal, hacsak nem ad vissza szöveget [@anthropic16features].
+:::
+
+::: {.hiba title="Minden építőelem egyszerre"}
+Aki először látja ezt a listát, könnyen mindegyiket be akarja vezetni. A sok építőelem azonban nem ingyenes: mindegyik foglal valamennyit a kontextusból, és egy elmosódott leírású skill rossz helyen is betöltődhet, zajjal töltve meg a beszélgetést [@anthropic16features]. A dokumentáció azt javasolja, hogy a CLAUDE.md-vel kezdjünk, és a többit csak akkor vegyük fel, amikor a jele megjelenik [@anthropic16features]. A táblázat második oszlopa ezért nem bevásárlólista, hanem tünetjegyzék.
+:::
+
+::: {.prompt title="A projekt építőelemeinek feltérképezése (plan mód)"}
+Sorold fel, milyen építőelemek vannak ebben a projektben: CLAUDE.md és szabályfájlok, skillek, alágensek, hookok, MCP-szerverek, bekapcsolt pluginok. Mindegyiknél add meg a fájl helyét, egy mondatban azt, hogy mire való, és hogy kérés-e (a modell dönt) vagy kikényszerítés (a Claude Code hajtja végre). Ne módosíts semmit.
+:::
+
+::: {.eset eset="A" title="Rendezvénynaptár: honnan hová?"}
+A mintaprojekt a 3. fejezet végén egy rövid CLAUDE.md-vel és egy engedély- és tiltólistával indul; a `.claude/` mappában csak a `settings.json` áll. Ebben a fejezetben ehhez tesszük hozzá a munkarend alapjait: egy átdolgozott CLAUDE.md-t, egy dokumentációs szabályfájlt, egy commitüzenet-skillt, egy független átnéző alágenst, három hookot és egy dokumentációs MCP-szervert. A tároló fő ágán, a könyv végére, minden építőelemre van példa; ezt a gyakorlat első feladata fel is deríti.
+:::
+
+::: {.ellenorizd szakasz="sec-cc-epitoelemek"}
+:::
+
+::: {.probald feladat="1"}
+Derítsd fel a mintaprojekt fő ágán a `.claude/` mappát a `/memory`, `/skills`, `/hooks` és `/mcp` paranccsal, és sorold be mindegyik elemet a térkép két kérdése szerint.
+:::
+
+## A munkaciklus és a munkamenet gondozása {#sec-munkarend-2}
+
+::: {.egysegcel}
+E szakasz után képes leszel egy feladatot a felderítés, terv, megvalósítás, ellenőrzés, rögzítés ciklusában végigvinni, és közben a munkamenetet és a kontextust tudatosan gondozni.
+:::
+
+Az ágens magától is elvégez egy kérést. A kérdés az, hogy azt végzi-e el, amit akartunk, és tudjuk-e, hogy jól végezte-e. A Claude Code dokumentációja szerint a munkamenetek többnyire két okból mennek félre: az ágensből hiányzik egy információ, amelyet a tárolóból nem tud kiolvasni, vagy nincs mit lefuttatnia, ami megmondaná, kész-e a munka [@anthropic2026bestpractices]. Mindkettőre ugyanaz a válasz: egy állandó ritmus, amelyben a megértés megelőzi a változtatást, és a „kész” állítás helyett bizonyíték áll.
+
+::: {.fogalom title="Munkaciklus"}
+A **munkaciklus** egy feladat végigvitelének állandó rendje: **felderítés** (az ágens olvas és kérdez, nem módosít), **terv** (lépések, érintett fájlok és a kész-kritérium, ember hagyja jóvá), **megvalósítás** (kis lépésekben, a terv szerint), **ellenőrzés** (futtatható próba, a kimenet a bizonyíték) és **rögzítés** (az ember átnézi és commitolja; a verziókezelést a 6. fejezet vezeti be) [@anthropic2026bestpractices; @anthropic2026workflows].
+:::
+
+![A munkaciklus. A felderítés és a terv plan módban fut; a megvalósítás a jóváhagyott terv szerint, kis lépésekben halad; az ellenőrzés futtatható próba, és piros eredménynél vissza a javításhoz. Rossz iránynál visszatekerünk a tervhez. Az egész ciklust végigkíséri a munkamenet gondozása.](../abrak/gen/munkaciklus.svg){#fig-munkaciklus width=100%}
+
+**Felderítés és terv plan módban.** A plan mód a 3. fejezetből ismert ([-@tbl-modok]. táblázat): az ágens olvas, keres, parancsot futtathat a feltáráshoz és tervet ír, de a forrást nem módosítja. Indítható Shift+Tab-bal, egyetlen kérésre a `/plan` előtaggal, vagy `claude --permission-mode plan` indítással [@anthropic2026permissions]. Amikor a terv elkészült, a Claude Code megkérdezi, hogyan folytassuk: jóváhagyás után automatikus módban (ahol az nem érhető el, a szerkesztések elfogadásával), jóváhagyás után minden szerkesztést kézzel jóváhagyva, vagy további tervezéssel; a Ctrl+G a tervet a saját szövegszerkesztőnkben nyitja meg, hogy a megvalósítás előtt átírjuk [@anthropic2026permissions]. Itt dől el, mennyi önállóságot adunk: ismeretlen kódban és kényes munkánál a kézi jóváhagyás, figyelt rutinmunkánál a szerkesztések elfogadása, jól körülírt, jóváhagyott tervnél az automatikus mód a jó folytatás.
+
+**Mikor hagyható el a terv?** A dokumentáció szerint a terv akkor kell, ha a megközelítés bizonytalan, a változás több fájlt érint, vagy a kód ismeretlen; ha a változtatás egy mondatban leírható (egy elírás, egy naplósor), a terv felesleges teher [@anthropic2026bestpractices]. Ha még azt sem tudjuk pontosan, mit akarunk, a felderítés előtt egy lépés jön: kérjük meg az ágenst, hogy kérdezzen ki minket, és írja le, amit megtudott; az ilyen interjúval a 7. fejezetben részletesen foglalkozunk.
+
+**A kész-kritérium és az ellenőrzés.** A 2. fejezetben a kész-kritériumot a jó prompt elemeként ismertük meg. Az ágensnél ez futtatható próbát jelent: tesztet, fordítást, egy parancs kilépési kódját vagy egy kimenet összevetését, amelyet az ágens maga is lefuttat, és ha bukik, a kimenet alapján javít [@anthropic2026bestpractices]. Ennek négy, egyre erősebb formája van: a promptban kérjük a futtatást; a `/goal` paranccsal egy külön modell minden kör után megítéli, teljesült-e a feltétel [@anthropic2026goal]; egy hook a munka befejezésekor kikényszeríti az ellenőrzést ([-@sec-munkarend-6]. szakasz); végül egy független átnéző – olyan ágens vagy ember, aki nem látta, hogyan készült a munka – a változást a leíráshoz méri ([-@sec-munkarend-5]. szakasz). Ez utóbbira a Claude Code kész eszközt is ad: a `/code-review` a változást egy friss alágensben nézi át, amely nem látta a beszélgetést [@anthropic2026bestpractices]. Bármelyiket választjuk, bizonyítékot kérünk: a lefuttatott parancsot és a kimenetét. A teszteléssel a 13. fejezet foglalkozik részletesen.
+
+**A munkamenet gondozása.** A 2. fejezetben láttuk ([-@sec-modell-5]. szakasz), hogy a hosszú, zajos kontextus rontja a pontosságot. A Claude Code ehhez ad eszközt ([-@tbl-munkamenet]. táblázat). A `/context` megmutatja, mi tölti a kontextust; a `/clear` új, üres beszélgetést kezd, és a régi a `/resume`-mal visszahozható [@anthropic03commands]. A `/compact` összefoglalja az eddigieket egy megadott fókusszal (például `/compact tartsd meg a beállítási döntéseket és a parancsokat`); ezt a **tömörítést** a Claude Code a kontextusablak telítődése előtt magától is elvégzi, és a projekt gyökerében álló CLAUDE.md-t utána újra beolvassa [@anthropic16memory; @anthropic2026bestpractices]. A `/btw` gyors mellékkérdésre válaszol úgy, hogy az nem kerül az előzménybe [@anthropic2026bestpractices].
+
+| Helyzet | Eszköz |
+|:--|:--|
+| új, az eddigitől független feladat | `/clear` (névvel: `/clear readme-inditas`) |
+| ugyanaz a feladat, de fogy a hely | `/compact <mit tartson meg>` |
+| az ágens rossz irányba indult | Esc azonnal; utána `/rewind` |
+| kétszer javítottam, még mindig rossz | `/clear`, és új prompt a tanulságokkal |
+| gyors mellékkérdés | `/btw` |
+| sok fájlt kell átnézni, a részletek nem kellenek | alágens ([-@sec-munkarend-5]. szakasz) |
+| a munka holnap folytatódik | `/rename <név>`, majd `claude --resume <név>` |
+
+: A munkamenet gondozása: helyzet és eszköz [@anthropic2026bestpractices; @anthropic2026checkpointing; @anthropic03commands] {#tbl-munkamenet}
+
+::: {.fogalom title="Ellenőrzőpont és visszatekerés"}
+A Claude Code minden elküldött kérésnél **ellenőrzőpontot** (*checkpoint*) készít az ágens által szerkesztett fájlokról. A `/rewind` vagy üres beviteli sorban a kétszeri Esc megnyitja a **visszatekerés** menüjét, ahol egy korábbi kéréshez visszaállítható a kód, a beszélgetés vagy mindkettő, illetve a beszélgetés egy része összefoglalható [@anthropic2026checkpointing]. Az ellenőrzőpont csak az ágens saját fájleszközeinek szerkesztéseit követi: azt a fájlt, amelyet kizárólag parancssori parancs módosított, nem állítja vissza, és a dokumentáció szerint nem helyettesíti a verziókezelést [@anthropic2026checkpointing].
+:::
+
+**Folytatás később.** A Claude Code minden beszélgetést helyben elment. A `claude --continue` a mappa legutóbbi munkamenetét folytatja, a `claude --resume` listából választ, a munkameneten belül pedig a `/resume` [@anthropic2026workflows]. Több napos munkánál érdemes a munkamenetet elnevezni (`/rename oauth-atallas`), és név szerint folytatni (`claude --resume oauth-atallas`); az ellenőrzőpontok is megmaradnak [@anthropic2026bestpractices]. Két feladat egyidejű futtatásához külön munkapéldány kell; ezt a git worktree adja, amelyet a 6. fejezetben mutatunk be.
+
+**Nem interaktív futtatás.** A `claude -p "kérés"` egyetlen kérést hajt végre, kiírja az eredményt és kilép; bemenete a szabványos bemenetről is érkezhet (például `cat hiba.log | claude -p "mi az oka?"`) [@anthropic2026bestpractices]. Ez a **nem interaktív mód** a szkriptek és az automatikus ellenőrző folyamatok (a 6. fejezetben bevezetett CI) alapja; a mai változatokban kézi engedélyezési módban fut, és ami jóváhagyást kérne, azt elutasítja [@anthropic2026permissions]. Szkriptből és CI-ból a 15. fejezetben használjuk.
+
+**A modell és az erőfeszítés.** A 2. fejezetben láttuk, hogy a modellt és az erőfeszítési szintet a munka elején érdemes megválasztani ([-@sec-modell-2]. szakasz). A modellváltás a teljes beszélgetést újra feldolgoztatja, mert minden modellnek saját gyorsítótára van; az erőfeszítési szint váltása a legtöbb modellnél szintén, a mai 5.5-ös modelleknél (API-kulccsal vagy Claude-előfizetéssel) viszont már nem [@anthropic02cccaching]. A munkaciklusban ez így alkalmazható: a dokumentáció szerint a közepes szint a mindennapi, jól körülírt munkára elég; magasabb szint akkor kell, ha a helyesség könnyen átsikló eseteken múlik (idegen kód hibája, ingadozó teszt), alacsonyabb pedig gyors, lépésenként átnézett vázlatmunkához [@anthropic2026bestpractices]. [Állapot: 2026. december]{.allapot}
+
+::: {.hiba title="Hat gyakori hibaminta"}
+A dokumentáció és a gyakorlat ugyanazokat a hibákat mutatja [@anthropic2026bestpractices]. *Mindent egy munkamenetben*: független feladatok keverednek – közöttük `/clear`. *Javítgatás körbe*: két sikertelen javítás után a harmadik csak tovább duzzasztja a rossz kísérletekkel teli előzményt – `/clear` és jobb kezdőprompt. *Túlírt CLAUDE.md*: a fontos szabály elveszik – metszés, és ami kivétel nélküli, az hookba ([-@sec-munkarend-3]. szakasz). *Bízz, majd ellenőrizz*: hihető, de a lényeget nem kezelő megoldás – mindig futtatott próba. *Végtelen felderítés*: hatókör nélkül több száz fájl – szűk hatókör vagy alágens. *Kései korrekció*: sokáig hagyjuk rossz irányba menni – figyeld az első percet, és az Esc-et nyomd meg korán.
+:::
+
+::: {.prompt title="Egy feladat a munkaciklusban (plan módban indítva)"}
+```text
+Feladat: a README-be kerüljön egy rövid „Indítás” szakasz a fejlesztői konténerrel.
+1. Felderítés: olvasd el a .devcontainer/devcontainer.json, a compose.yaml,
+   a .env.example és a CLAUDE.md fájlt. Ne módosíts semmit.
+2. Terv: írd le, mit írnál a szakaszba, és mely fájlokból származik minden lépés.
+Kész akkor vagy, ha:
+- minden parancs, amelyet a szakasz említ, szerepel a felsorolt fájlokban;
+- a `docker compose config --quiet` hiba nélkül lefut;
+- a README más részéhez nem nyúltál (`git diff --stat` csak a README.md-t mutatja).
+A végén mutasd a két parancs kimenetét.
+```
+:::
+
+::: {.eset eset="B" title="Rendezvénynaptár: az első feladat a ciklusban"}
+A mintaprojekt README-jéből hiányzik az indítás leírása. A feladat kicsi, de két fájlnál többet érint, és a tévedés ára nem nulla: egy rossz parancs a következő hallgató első napját rontja el. Plan módban az ágens először felsorolta, honnan veszi a lépéseket, és jelezte, hogy a `.env` tartalmát nem látja (a tiltó szabály miatt), ezért a `.env.example` másolásával kezdi a leírást. A tervet a Ctrl+G-vel két ponton átírtuk, és a szerkesztések elfogadásával folytattuk; a kész-kritérium két parancsa a végén zöldet mutatott. Egy kísérletet visszatekertünk: az ágens a README régi táblázatát is „rendbe tette”, ami nem volt a feladat része.
+:::
+
+::: {.ellenorizd szakasz="sec-munkarend-2"}
+:::
+
+::: {.probald feladat="2"}
+Vidd végig a README „Indítás” szakaszának megírását a munkaciklusban: plan módban terv, kész-kritérium, ellenőrzés; közben próbáld ki a `/context`, a `/rewind` és a `/rename` parancsot.
+:::
+
+## CLAUDE.md és szabályfájlok a gyakorlatban {#sec-munkarend-3}
+
+::: {.egysegcel}
+E szakasz után képes leszel jó CLAUDE.md-t írni és karbantartani, a ritkábban kellő tudást útvonalhoz kötött szabályfájlba szervezni, és ellenőrizni, mi töltődött be.
+:::
+
+A CLAUDE.md a projekt állandó tudása: amit a fejezet elején megismert gyakornok minden reggel újra megkérdezne. Mivel minden munkamenet elején betöltődik, minden sora minden feladatnál figyelmet köt le – akkor is, ha az adott feladathoz nincs köze [@anthropic2026bestpractices]. A jó CLAUDE.md ezért rövid, és csak azt tartalmazza, amit az ágens a tárolóból nem tud kiolvasni, vagy amit minden munkamenet elején újra fel kellene derítenie.
+
+**Mi kerüljön bele?** A dokumentáció négy fajtát nevez meg: a munka ellenőrzésének pontos parancsait (teszt, típusellenőrzés, kódelemző, egyetlen teszt futtatása); azokat a helyeket, ahol a kód félrevezető (egy régi minta, amelyet nem szabad másolni); a tárolóban nem rögzített döntéseket (melyik hibakezelőt választotta a csapat, hogyan megy a kiadás); és mindazt, amit már kétszer ki kellett javítani [@anthropic2026bestpractices]. **Mi ne?** Ami a kódból kiolvasható (a mappaszerkezet, a használt keretrendszer), a hosszú eljárások (ezek skillbe valók), a csak egy mappában érvényes szabályok (ezek szabályfájlba), és ami kivétel nélküli (ez hookba vagy tiltó szabályba) [@anthropic16memory; @anthropic2026bestpractices]. A próba minden sorra ugyanaz: ha törölném, hibázna-e az ágens? Két további kérdés segít: ki tudná-e olvasni a kódból, és tényleg utánanézne-e [@anthropic2026bestpractices]?
+
+**Hogyan írjuk?** Konkrétan és ellenőrizhetően: „a teszteket a `make test-api` futtatja” jobb, mint „teszteld a változást”. Témánként címsorokkal és felsorolással, mert a rendezett szakaszokat a modell jobban követi, mint a sűrű bekezdést; és ellentmondás nélkül, mert két egymásnak ellentmondó szabályból a modell önkényesen választhat [@anthropic16memory]. A dokumentáció 200 sor alatt javasolja tartani [@anthropic16memory]. A nagybetűs „FONTOS” a mai modelleknél nem segít: ha egy sort az ágens többször is kihagy, vagy a fájl túl hosszú, vagy a szabály kivétel nélküli, és akkor hookba való [@anthropic2026bestpractices].
+
+::: {.fogalom title="A CLAUDE.md szintjei, beemelés, automatikus memória"}
+A CLAUDE.md több helyen élhet, és a betöltött fájlok nem felülírják, hanem kiegészítik egymást [@anthropic16memory]. A *szervezeti* fájlt a rendszergazda telepíti; a *felhasználói* (`~/.claude/CLAUDE.md`) minden saját projektünkre vonatkozik; a *projekt*szintű (`./CLAUDE.md` vagy `./.claude/CLAUDE.md`) a tárolóban él, a csapat közös; a **helyi utasításfájl** (`CLAUDE.local.md`) csak a miénk ebben a projektben, és a `.gitignore`-ba kerül. A munkakönyvtár feletti mappák fájljai induláskor, az almappáké akkor töltődnek be, amikor az ágens ott dolgozik [@anthropic16memory]. A **beemelés** (`@útvonal`) egy másik fájlt a CLAUDE.md-vel együtt tölt be (legfeljebb négy szint mélyen); rendezettebb lesz tőle a fájl, de a kontextusköltség ugyanaz [@anthropic16memory]. Az **automatikus memória** az ágens saját jegyzete a javításainkról és preferenciáinkról (`~/.claude/projects/<projekt>/memory/`), amelynek indexéből az első 200 sor vagy 25 KB töltődik be; a `/memory` mutatja és kapcsolja ki-be [@anthropic16memory]. [Állapot: 2026. december]{.allapot}
+:::
+
+**Elkészítés és karbantartás.** A `/init` a kódbázisból kezdő CLAUDE.md-t készít; ha már van, javítást javasol [@anthropic16memory]. Ebből a munka nagyrészt törlés: ami a kódból kiolvasható, megy. A `/memory` listázza a betöltött utasításfájlokat és megnyitja őket; a `/context all` „Memory files” része pedig megmutatja, mi töltődött be ténylegesen [@anthropic16memory]. A karbantartás a jelekből indul: ha az ágens kétszer hibázik ugyanabban, egy sor kerül be; ha egy sor elavult vagy ellentmond egy másiknak, kikerül. A projekt CLAUDE.md-je verziókezelt fájl: ugyanúgy változik, átnézéssel, mint a kód.
+
+::: {.pelda title="Rossz CLAUDE.md – és mi a baja"}
+```markdown
+# Projekt
+Ez egy FastAPI + React alkalmazás. A backend az api/ mappában, a frontend a web/ mappában van.
+A main.py-ban indul az alkalmazás, a routes mappában vannak az útvonalak.   ← kiolvasható
+Írj tiszta, jól olvasható, tesztelt kódot!                                   ← nem ellenőrizhető
+FONTOS!!! SOHA ne írj a .env fájlba!!!                                       ← kivétel nélküli: hook
+Commitüzenet: 1. nézd meg a diffet 2. válaszd ki a típust 3. írd meg ...     ← eljárás: skill
+A mobilalkalmazásban az Expo SDK-t csak a mobile/package.json-ban emeld.   ← csak egy mappában: szabályfájl
+A teszteket a pytest futtatja.   ...   A teszteket a make test futtatja.     ← ellentmondás
+(és még 140 sor a 2024-es architektúra-megbeszélésről)                       ← elavult, túl hosszú
+```
+Minden sora valakinek fontos volt egyszer, mégis rossz: elveszik benne az, amire valóban szükség van, és a kritikus szabály mögött nincs semmi, ami betartatná.
+:::
+
+::: {.pelda title="A mintaprojekt CLAUDE.md-je a 4. fejezet végén (minta-04m/CLAUDE.md)"}
+```markdown
+# Rendezvénynaptár
+Egyetemi rendezvénynaptár, „A vibe codingtól az ágensalapú szoftverfejlesztésig” tankönyv mintaprojektje.
+Projektleírás: @docs/mintaprojekt.md · Alapelvek: @docs/alapelvek.md
+
+## Parancsok
+- Minden parancs a fejlesztői konténerben (bash) fut: .devcontainer/, VS Code: „Reopen in Container”
+- Adatbázis: `docker compose up -d` (PostgreSQL 17, localhost:5432); a .env-et ember tölti ki a .env.example alapján
+- Beállítások ellenőrzése: `python3 -m json.tool .claude/settings.json`
+- Hookok tesztje: `python3 -m unittest discover -s .claude/hooks -p "test_*.py"`
+- Alkalmazáskód még nincs; az api/, web/, mobile/ parancsai az elkészülésükkor kerülnek ide
+
+## Munkarend
+- Több fájlt érintő vagy bizonytalan feladat: előbb felderítés és terv plan módban; szerkeszteni a jóváhagyott terv után
+- „Kész” = a fenti ellenőrzések lefutottak, és a kimenetüket megmutattad; a .claude/ változásainál a Stop-hook kikényszeríti
+- Commit előtt: független átnézés az atnezo alágenssel; üzenetjavaslat: /commit-uzenet; a commitot az ember végzi
+- Új funkció előtt specifikáció: specs/<azonosító>-<név>/SPEC.md (/fejlesztoi-keszlet:spec-interview); sablonok: docs/templates/
+- Ág: feature/<azonosító>-<rövid-név>; a main ágra közvetlenül soha
+- Commit: Conventional Commits, REQ-hivatkozással, pl. `docs(spec): …`, `feat(REQ-010): …`
+- A Claude Code mezőneveit és parancsait a claude-code-docs MCP-szerverből vagy a code.claude.com/docs oldalról ellenőrizd, ne emlékezetből
+
+## Szabályok
+- Üzleti szabályt (szám, határidő, jogosultság, kivétel) nem találunk ki: ami nem a termékgazdától jön, az nyitott kérdés
+- A specifikáció jóváhagyott állapotát csak ember állíthatja be
+- A .env és a .env.* fájlokat tiltó szabály és a titokvedelem hook védi; ne próbáld megkerülni, kérdezz
+
+## Buktatók
+- A .claude/ JSON-fájljaiban nincs megjegyzés és záró vessző; hibás fájlnál a hookok csendben kiesnek
+- A .devcontainer/devcontainer.json viszont megjegyzést is tartalmazhat (JSONC): ott ne a json.tool legyen a próba
+```
+Soronként: az első két sor a projekt célját és – beemeléssel – a két alapdokumentumot adja; a mappaszerkezetet nem írjuk le, mert kiolvasható. A *Parancsok* azt rögzítik, amit az ágens nem tudhat: hogy minden a konténerben fut, hogy a `.env`-et ember tölti ki, és mivel ellenőrizheti a munkáját. A *Munkarend* a munkaciklus szokásait: mikor tervezzen, mit jelent a „kész”, ki commitol, hol a specifikáció helye (erről a 7. fejezetben lesz szó), és honnan vegye a Claude Code pontos mezőneveit. A *Szabályok* közül kettő csak kérés, a harmadik mögött tiltó szabály és hook áll – a sor ezt meg is mondja, hogy a modell tudja, mire számítson. A *Buktatók* két olyan hibát rögzítenek, amelybe az ágens már belefutott. A fájl 28 sor.
+:::
+
+**Szabályfájlok.** Ha egy szabály csak a kódbázis egy részében számít, a `.claude/rules/` mappába kerülhet, témánként egy Markdown-fájlba. A **szabályfájl** `paths` fejlécmezővel útvonalhoz köthető: ilyenkor csak akkor töltődik be, amikor az ágens illeszkedő fájlt olvas, ír vagy szerkeszt; `paths` nélkül a CLAUDE.md-vel együtt, induláskor [@anthropic16memory]. A minták a szabály mappájához viszonyított globok (`docs/**/*.md`, `src/**/*.{ts,tsx}`). A személyes, minden projektre érvényes szabályok a `~/.claude/rules/` mappában élnek [@anthropic16memory]. Ára is van: a kiszervezett szabályt a modell a mappán kívül nem látja – ha a szabály mindenhol számít, a CLAUDE.md-ben a helye.
+
+::: {.pelda title="Útvonalhoz kötött szabály (minta-04m/.claude/rules/dokumentacio.md)"}
+```markdown
+---
+paths:
+  - "docs/**/*.md"
+  - "specs/**/*.md"
+  - "README.md"
+---
+# Dokumentáció és specifikáció írása
+
+- Magyarul, a projekt szóhasználatával (docs/mintaprojekt.md szerepkörei, fogalmai); új szakszónál
+  első előforduláskor zárójelben az angol megfelelő.
+- Idézőjel „…”, gondolatjel – szóközzel; fájlnév, parancs, útvonal `kódként`.
+- Sablon: ha a docs/templates/ alatt van a dokumentumtípusnak sablonja, annak a szerkezetét kövesd.
+- Csak létező fájlra, parancsra, útvonalra hivatkozz; ha bizonytalan vagy, ellenőrizd (ls, grep).
+- Üzleti szabályt (szám, határidő, jogosultság) nem találunk ki: ami nincs a meglévő dokumentumokban,
+  az nyitott kérdés.
+```
+Kódírás közben ezek a sorok csak zajt jelentenének, ezért nincsenek a CLAUDE.md-ben; amikor viszont az ágens egy dokumentumot nyit meg, betöltődnek.
+:::
+
+::: {.prompt title="A CLAUDE.md átvilágítása"}
+```text
+Nézd át a CLAUDE.md-t soronként, de semmit ne módosíts. Minden sorhoz írd oda:
+- marad (minden feladatnál kell, és a kódból nem derül ki);
+- szabályfájlba (csak bizonyos mappáknál kell – melyiknél?);
+- skillbe (eljárás, amelyet csak bizonyos feladatoknál használunk);
+- hookba vagy tiltó szabályba (kivétel nélkül teljesülnie kell);
+- törölhető (a kódból kiolvasható, elavult, vagy ellentmond egy másik sornak).
+A végén mondd meg, hány sor maradna, és mi hiányzik, amit nem tudhatsz a kódból.
+```
+:::
+
+::: {.ellenorizd szakasz="sec-munkarend-3"}
+:::
+
+::: {.probald feladat="3"}
+Készíttess `/init`-tel javaslatot, vesd össze a meglévő CLAUDE.md-vel, írd át a jó változat mintájára, szervezd ki a dokumentációs szabályokat útvonalhoz kötött szabályfájlba, és ellenőrizd `/memory`-vel, mikor töltődik be.
+:::
+
+## Az első skill {#sec-munkarend-4}
+
+::: {.egysegcel}
+E szakasz után képes leszel egy ismétlődő eljárásból skillt készíteni, és friss munkamenetben, skillel és nélküle kipróbálni.
+:::
+
+A 2. fejezet végén a bevált promptokat promptkönyvtárba gyűjtöttük. A skill ennek a következő lépése: a bevált eljárás a tárolóba kerül, a csapat minden tagja ugyanazt használja, és nem kell bemásolni, mert az ágens maga betölti, amikor a kérés illik rá. A dokumentáció jele egyszerű: ha ugyanazt a kezdőpromptot vagy ugyanazt a többlépéses eljárást harmadszor gépeljük be, abból skill legyen [@anthropic16features]. A skill a csapat saját tudását hordozza: egy erősebb modell többet tud a szoftverfejlesztésről, de azt nem, hogyan csinálja a *mi* csapatunk [@anthropic2026bestpractices].
+
+**Felépítés és hely.** A skill egy mappa, benne a `SKILL.md`. A fájl elején a `---` jelek közötti YAML-**fejléc** (*frontmatter*) mondja meg, mire való, utána Markdownban következnek az utasítások; mellette segédfájlok is állhatnak [@anthropic2026skills]. A projektskill helye `.claude/skills/<név>/SKILL.md` (a tárolóban dolgozó mindenkinek), a személyesé `~/.claude/skills/<név>/SKILL.md` (minden saját projektünkben) [@anthropic2026skills]. A Claude Code maga is hoz csomagolt skilleket (például a `/code-review` és a `/batch`), ezek a `/` listában a saját parancsaink mellett jelennek meg [@anthropic16features]. A korábbi `.claude/commands/` parancsfájlok ma is működnek, de az új munkához a skill ajánlott, mert segédfájlokat is tartalmazhat [@anthropic2026skills].
+
+**A leírás dönt.** A fejlécben egyik mező sem kötelező, de a `description` erősen ajánlott: ebből dönti el a modell, mikor töltse be a skillt [@anthropic2026skills]. A jó leírás először azt mondja meg, mit csinál a skill, aztán azt, mikor kell – azokkal a szavakkal, amelyekkel a felhasználó kérni szokta; a listában a leírásból legfeljebb 1536 karakter látszik, ezért a lényeg álljon elöl [@anthropic2026skills]. A legfontosabb további mezők: `argument-hint` (súgó a parancs után írt szöveghez), `allowed-tools` (eszközök, amelyeket a skill futása alatt nem kell külön engedélyezni), `disable-model-invocation: true` (csak mi indíthatjuk, a modell magától nem) és `context: fork` (a skill egy alágensben fut) [@anthropic2026skills]. A mellékhatással járó eljárásnál – kiadás, üzenetküldés – a `disable-model-invocation: true` a helyes beállítás: arról, hogy mikor fusson, az ember dönt [@anthropic2026bestpractices].
+
+::: {.fogalom title="Fokozatos betöltés"}
+A **fokozatos betöltés** (*progressive disclosure*) azt jelenti, hogy a munkamenet elején a skillekből csak a nevük és a leírásuk kerül a kontextusba; a teljes szöveg akkor, amikor a felhasználó `/név` alakban elindítja, vagy a modell a leírás alapján betölti. Betöltés után a szöveg a beszélgetés része marad; tömörítéskor a Claude Code a legutóbb meghívott skillek elejét (skillenként legfeljebb 5000 tokent) visszacsatolja, ezért a legfontosabb utasítás álljon a fájl elején [@anthropic2026skills]. A `SKILL.md`-t a dokumentáció 500 sor alatt javasolja tartani; a részletes anyag külön fájlba kerül [@anthropic2026skills]. [Állapot: 2026. december]{.allapot}
+:::
+
+**Argumentumok és dinamikus tartalom.** A `$ARGUMENTS` helyére a parancs után írt szöveg kerül (`/commit-uzenet a hookok tesztje miatt`); ha nincs helyőrző, a Claude Code a végére fűzi. A `` !`parancs` `` alak a skill elküldése előtt lefuttat egy parancsot, és a kimenetét illeszti a helyére, így a modell már a valódi adatot kapja; ha a parancs hibázik, a skill el sem indul [@anthropic2026skills].
+
+::: {.pelda title="Az első projektskill (minta-04m/.claude/skills/commit-uzenet/SKILL.md)"}
+```markdown
+---
+name: commit-uzenet
+description: Commitüzenetet javasol az előkészített (staged) változásokból a projekt Conventional
+  Commits formátumában. Használd, ha commitüzenet, commitjavaslat vagy a változások egysoros
+  összefoglalója kell, vagy ha a felhasználó azt kéri, hogy „commitolj”, „írd meg az üzenetet”.
+argument-hint: "[nem kötelező: követelményazonosító vagy rövid megjegyzés]"
+allowed-tools: Bash(git diff *) Bash(git status)
+---
+# Commitüzenet a projekt formátumában
+
+## Az előkészített változások
+!`git diff --staged --stat`
+
+!`git diff --staged`
+
+## Feladat
+Írj **egy** commitüzenet-javaslatot a fenti változásokból. Ne commitolj: a commitot az ember hagyja
+jóvá és végzi el.
+
+## Formátum
+- Első sor: `típus(hatókör): rövid leírás` – legfeljebb 72 karakter, magyarul, pont nélkül.
+- Típusok: feat, fix, docs, test, refactor, chore.
+- Hatókör: a fő érintett rész (docs, spec, claude, env); követelményazonosítónál az kerüljön ide.
+- Ha a változás nem magától értetődő, üres sor után legfeljebb három sorban a miért, nem a mit.
+- Argumentum: $ARGUMENTS – azonosító esetén hatókörként, megjegyzésként a miért-részben.
+
+## Ha valami nincs rendben
+- Ha nincs előkészített változás, írd ki: „Nincs előkészített változás (git add …)”, és állj meg.
+- Ha két független változás van benne, javasold a szétbontást (melyik fájl melyik commitba).
+- Ha titoknak látszó érték van a változásban, ne írj üzenetet: jelezd, és állj meg.
+
+## Kimenet
+Csak a javasolt üzenet egy kódblokkban, alatta egy mondat arról, miért ezt a típust választottad.
+```
+A leírás első mondata a feladatot, a második a kérési szavakat adja. A két `!`-es sor a valódi változást teszi a modell elé. Az `allowed-tools` csak a két olvasó git-parancsot engedi kérdés nélkül. A skill nem commitol, ezért mellékhatása nincs, és a modell is elindíthatja; a *Ha valami nincs rendben* rész a három leggyakoribb kivételt kezeli, amelyeket a promptkönyvtárban is újra meg újra le kellett írni.
+:::
+
+**Kipróbálás: betöltődés és eredmény.** Abból, hogy egy skill betöltődött, csak annyi derül ki, hogy a modell megtalálta – az nem, hogy jól dolgozott. A dokumentáció ezért két dolgot javasol mérni: betöltődik-e a skill azokra a kérésekre, amelyekre kell (és csak azokra), és jobb-e vele az eredmény. Mindkettő alapja az összevetés: néhány valószerű kérés, mindegyik **friss munkamenetben**, egyszer a skillel, egyszer nélküle; a projektskill a `skillOverrides` beállítással kapcsolható ki (`"off"`) [@anthropic2026skills]. A friss munkamenet azért fontos, mert az írás közben felgyűlt kontextus elfedi az utasítások hiányait [@anthropic2026skills]. Ha a skill nem töltődik be, többnyire a leírás a hibás: hiányoznak belőle a felhasználó szavai; ha túl gyakran töltődik be, a leírás túl tág, vagy a skillt csak kézi indításúra kell állítani [@anthropic2026skills]. Az új skill a `/reload-skills` után vagy új munkamenetben jelenik meg [@anthropic2026skills]. A kör lépéseit a [-@fig-skill-kor]. ábra foglalja össze; a skillek rendszeres, gépi mérését a 17. fejezet mutatja be.
+
+![Az első skill elkészítése és kipróbálása. A jelből SKILL.md lesz; friss munkamenetben előbb a betöltődést, aztán az eredményt mérjük, skillel és nélküle. Ha rossz helyen tölt be, a leírást javítjuk; ha rossz az eredmény, az utasítást – és újra mérünk.](../abrak/gen/skill-kor.svg){#fig-skill-kor width=100%}
+
+::: {.hiba title="A skill engedélyt is ad"}
+Az `allowed-tools` mezőben felsorolt eszközök a skill futása alatt kérdés nélkül használhatók [@anthropic2026skills]. Egy `allowed-tools: Bash` sor tehát minden parancsot megenged – egy commitüzenet-íróhoz ez messze több a szükségesnél. A legszűkebb lista kell, és egy idegen tároló skilljeinek `allowed-tools` mezőit ugyanúgy át kell nézni, mint egy ismeretlen szkriptet.
+:::
+
+::: {.prompt title="Skill írása egy ismétlődő promptból"}
+```text
+Az utóbbi három commit előtt ugyanazt kértem tőled: [a prompt szövege]. Írd meg ebből a
+.claude/skills/commit-uzenet/SKILL.md projektskillt a dokumentáció szerint; a fejléc mezőit a
+claude-code-docs MCP-szerverből vagy a https://code.claude.com/docs/en/skills oldalról vedd,
+ne emlékezetből.
+- A leírás első mondata mondja meg, mit csinál, a második, mikor kell (a kérési szavakkal).
+- Az előkészített változásokat dinamikus tartalommal tedd be.
+- Az allowed-tools csak olvasó git-parancsokat engedjen. A skill ne commitoljon.
+Utána írj öt kérést, amelyre be kell töltődnie, és hármat, amelyre nem.
+```
+:::
+
+::: {.ellenorizd szakasz="sec-munkarend-4"}
+:::
+
+::: {.probald feladat="4"}
+Írd meg a `commit-uzenet` skillt, és friss munkamenetekben mérd meg: a megfelelő kérésekre töltődik-e be, és jobb-e vele az eredmény, mint nélküle.
+:::
+
+## Alágensek: felderítő és független átnéző {#sec-munkarend-5}
+
+::: {.egysegcel}
+E szakasz után képes leszel a beépített Explore alágenst felderítésre használni, és saját, csak olvasó átnéző alágenst definiálni.
+:::
+
+Az alágens saját, friss kontextusablakban dolgozik: nem látja a beszélgetés előzményeit, a korábban betöltött skilleket és a már elolvasott fájlokat, csak a neki írt feladatleírást, a saját utasítását és – a beépített felderítők kivételével – a CLAUDE.md-t [@anthropic16subagents]. A munkája végén az eredménye kerül vissza a fő beszélgetésbe. A dokumentáció szerint ez három helyzetben éri meg: ha a mellékfeladat sok kimenetet termel, amelyre később nincs szükség (egy széles keresés, egy hosszú tesztfuttatás); ha szűkebb eszközkört akarunk adni, mint a fő munkamenetnek; és ha az átnézőnek függetlennek kell lennie, mert nem láthatja, hogyan született a vizsgált munka [@anthropic16subagents; @anthropic2026bestpractices].
+
+**Mikor nem?** Az alágens nem okosabb a fő munkamenetnél: ugyanaz (vagy kisebb) modell ugyanazon a feladaton. Saját kérésekkel fut, így tokenbe kerül, és mivel újra össze kell gyűjtenie azt a kontextust, amely a fő beszélgetésben már megvolt, néha lassabb is [@anthropic2026bestpractices]. Ha a feladat sok oda-vissza egyeztetést kíván, vagy egy gyors, célzott változtatás, a fő beszélgetésben a helye [@anthropic16subagents]. A mai modellek egymillió tokenes ablaka mellett a kontextus megtelése ritkán gond; a felderítés kiszervezése inkább azért hasznos, mert a fő beszélgetés tiszta marad, és a sok fájlolvasás nem húzódik végig a munkamenet minden további körén [@anthropic2026bestpractices].
+
+::: {.fogalom title="Explore alágens"}
+Az **Explore** a Claude Code beépített, gyors kódbejáró alágense: fájlokat keres és olvas, parancsot futtathat, de szerkesztő eszköze nincs. A beépített Explore és Plan alágens a gyorsaság kedvéért a CLAUDE.md nélkül indul [@anthropic16subagents]. A Claude Code a széles keresést magától is ide delegálja; mi a „alágenssel derítsd fel…” fordulattal kérhetjük [@anthropic2026bestpractices; @anthropic2026workflows]. [Állapot: 2026. december]{.allapot}
+:::
+
+**Saját alágens.** A saját alágens egy Markdown-fájl YAML-fejléccel, a projektben a `.claude/agents/` mappában (a felhasználóé a `~/.claude/agents/` alatt); a fájl törzse lesz az alágens utasítása [@anthropic16subagents]. Kötelező mező a `name` és a `description`: a leírásból dönti el a fő ágens, mikor adja át a munkát, és ha azt szeretnénk, hogy magától is átadja, a leírásba érdemes beleírni, hogy proaktívan használandó [@anthropic16subagents]. A `tools` mező az eszközkört szűkíti, a `model` a modellt választja ki (`inherit`: ugyanaz, mint a fő munkamenetben; egyszerű munkára a kisebb `haiku` olcsóbb) [@anthropic16subagents; @anthropic2026bestpractices]. Az eszközkör szűkítése valódi korlát: egy csak `Read, Grep, Glob` eszközöket kapó átnéző akkor sem írhat, ha a feladatleírás – vagy egy átnézett fájlba rejtett utasítás – erre biztatná [@anthropic2026bestpractices]. A `/agents` parancs a mai változatokban csak emlékeztet arra, hogy alágenst a Claude-dal vagy a mappában lehet létrehozni [@anthropic16subagents].
+
+::: {.pelda title="Független átnéző (minta-04m/.claude/agents/atnezo.md)"}
+```markdown
+---
+name: atnezo
+description: Független átnéző. Egy változtatást (git diff vagy megnevezett fájlok) a projekt írásos
+  szabályaihoz méri friss kontextusban; nem javít, csak jelez. Használd proaktívan minden commit
+  előtt, amely dokumentációt, specifikációt vagy a .claude/ beállításait érinti, és ha a felhasználó
+  második véleményt kér.
+tools: Read, Grep, Glob
+model: inherit
+---
+Független átnéző vagy. A változtatás megírásának menetét nem láttad, és ez így van jól: ne a szerző
+gondolatmenetét igazold vissza, hanem azt nézd, ami a fájlokban áll.
+
+Amit vizsgálsz:
+1. A feladatleírásban megnevezett fájlok, illetve a feladatleírásba bemásolt változás (diff).
+   Parancsot nem futtathatsz; ha a feladatleírásból nem derül ki, mit kell átnézned, ne találgass:
+   írd vissza, mi hiányzik.
+2. A mérce: a CLAUDE.md, a docs/alapelvek.md, és ha a változás dokumentáció,
+   a .claude/rules/dokumentacio.md.
+
+Szempontok, ebben a sorrendben:
+- Igaz-e, amit a változtatás állít? Létezik-e minden fájl, parancs és útvonal, amelyre hivatkozik?
+- Kitalált-e üzleti szabályt (szám, határidő, jogosultság, kivétel)?
+- Került-e a változásba titok, személyes adat, vagy olyan módosítás, amelyet senki nem kért?
+- A beállítások (.claude/, .mcp.json) érvényes JSON-ok, és nem adnak-e tágabb jogot a szükségesnél?
+
+Kimenet: táblázat (fájl:sor | probléma egy mondatban | súlyosság), alatta egy mondatos összegzés.
+Stílust és ízlésbeli kérdést ne jelezz. Ha nincs érdemi találat, mondd ki. Fájlt ne módosíts.
+```
+Az eszközkörben nincs `Bash`, ezért az átnéző a diffet nem kérheti le maga: a fő munkamenetnek kell a feladatleírásba tennie. Ez szándékos – így a „csak olvas” a Claude Code által kikényszerített korlát, nem a rendszerprompt kérése. A „stílust ne jelezz” sor is szándékos: a dokumentáció szerint egy átnéző, akit hibakeresésre kérnek, mindig talál *valamit*, és ha minden ízlésbeli észrevételt kijavítunk, fölösleges rétegek nőnek a kódra [@anthropic2026bestpractices].
+:::
+
+**Meghívás.** Három út van: a fő ágens magától delegál, ha a kérés illik a leírásra; természetes nyelven név szerint kérjük („az atnezo alágenssel nézesd át…”); vagy `@`-említéssel (`@agent-atnezo`), amely biztosan az adott alágenst indítja [@anthropic16subagents]. Alágens maga is indíthat alágenst, alapértelmezés szerint legfeljebb három szint mélyen [@anthropic16subagents]. A futó és háttérben dolgozó alágenseket a `/tasks` mutatja [@anthropic03commands].
+
+::: {.hiba title="Feladatleírás, amely a beszélgetésre támaszkodik"}
+Az alágens nem látja, miről volt szó addig. Ha úgy adunk át munkát, hogy „nézd át, amit az előbb megbeszéltünk”, az alágens találgatni kezd. A delegáló kérés legyen önálló: mi a feladat, mely fájlokról vagy melyik változásról van szó, mi a szempont, és milyen formában várjuk a választ. Ugyanez fordítva is igaz: amit az alágens nem ír bele a válaszába, az a fő beszélgetés számára elveszett.
+:::
+
+::: {.prompt title="Felderítés és független átnézés alágenssel"}
+```text
+1. Alágenssel derítsd fel, mely fájlok hivatkoznak a .env-re vagy a .env.example-re,
+   és miért. Legfeljebb tíz sorban számoljon be, fájl:sor hivatkozással.
+2. Ezután add át az atnezo alágensnek: a `git diff` kimenetét (másold be a feladatba),
+   és kérd, hogy a CLAUDE.md és a docs/alapelvek.md szerint nézze át. A jelentését ne javítsd
+   ki magad: tedd elém, és a döntés az enyém.
+```
+:::
+
+::: {.eset eset="C" title="Rendezvénynaptár: amit az átnéző talált"}
+A README „Indítás” szakaszát az ágens hibátlannak mondta. Az `atnezo` alágens két dolgot jelzett: az egyik lépés egy `make` parancsra hivatkozott, amely a tároló ezen állapotában még nem létezik (a `Makefile` csak a későbbi fejezetekben készül el), a másik pedig azt állította, hogy a bejelentkezés „automatikusan” megmarad – ezt a fájlok nem igazolták, csak a konténer kötete. Mindkettő olyan hiba, amelyet a szerzőként dolgozó munkamenet a saját feltevései miatt nem látott.
+:::
+
+::: {.ellenorizd szakasz="sec-munkarend-5"}
+:::
+
+::: {.probald feladat="5"}
+Definiáld a csak olvasó `atnezo` alágenst, tegyél egy próbaágon szándékosan egy hibát egy dokumentumba, és nézd meg, megtalálja-e.
+:::
+
+## Hookok: ami alól nincs kivétel {#sec-munkarend-6}
+
+::: {.egysegcel}
+E szakasz után képes leszel hookkal kikényszeríteni, aminek kivétel nélkül meg kell történnie, és a hookot JSON-bemenettel tesztelni.
+:::
+
+A legtöbb szabályról jó, ha a modell dönt: a legtöbb irányelvnek van kivétele, és a kód ismeretében az ágens gyakran jobban megítéli, mint egy előre megírt szabály [@anthropic2026bestpractices]. Van azonban, aminek mindig meg kell történnie, vagy soha. A dokumentáció három tipikus példát hoz: „soha ne olvasd a `.env`-et”, „minden szerkesztés után futtasd a formázót”, „ne nyúlj a migrációs mappához”. A modell ezeket szinte mindig betartja – a hook azokra a ritka esetekre való, ahol a „szinte” nem elég [@anthropic2026bestpractices]. És fordítva: ha valami csak ízlés kérdése, ne tegyük hookba [@anthropic2026bestpractices].
+
+**Felépítés.** A hook háromszintű: egy *esemény*, egy *szűrő* (`matcher`, például az eszköz neve: `Edit|Write`) és egy vagy több *kezelő*, amely lefut, ha a szűrő illeszkedik [@anthropic2026hooks]. A kezelő többnyire parancs; lehet HTTP-kérés, MCP-eszköz hívása, illetve egy modellre bízott ítélet is, de ez utóbbi már nem determinisztikus [@anthropic2026hooks; @anthropic2026bestpractices]. A hookok a beállítási fájlok `hooks` kulcsában élnek: a projektben a `.claude/settings.json`-ban, személyesen a `~/.claude/settings.json`-ban; a különböző helyekről érkező hookok nem írják felül egymást, hanem mind lefutnak [@anthropic04mhooksguide; @anthropic16features]. A beállított hookokat a `/hooks` mutatja [@anthropic2026hooks].
+
+**A három legfontosabb esemény.** A **PreToolUse** egy eszközhívás előtt fut, és megakadályozhatja; a **PostToolUse** egy sikeres eszközhívás után, amikor visszavonni már nem lehet, csak javítani vagy jelezni; a **Stop** pedig akkor, amikor az ágens befejezné a körét [@anthropic2026hooks; @anthropic04mhooksguide]. Ezek mellett több tucat további esemény létezik, például a munkamenet indulása (`SessionStart`) vagy a tömörítés (`PreCompact`) [@anthropic04mhooksguide].
+
+::: {.fogalom title="A hook bemenete és kilépési kódja"}
+A parancs-hook a szabványos bemenetén JSON-ként kapja az eseményt (munkamenet, munkakönyvtár, esemény neve, eszköz esetén az eszköz neve és bemenete), és a **kilépési kódjával** válaszol [@anthropic04mhooksguide]. A *0* azt jelenti, hogy nincs kifogás – nem engedélyt: a `PreToolUse` után a szokásos engedélyezés dönt. A *2* blokkoló hiba: a szabványos hibakimenet lesz az ok, és az esemény szerint mást jelent – a `PreToolUse`-nál megakadályozza a hívást, a `Stop`-nál folytatásra kényszeríti az ágenst, a `PostToolUse`-nál a hibaüzenetet az ágens látja, de a művelet már megtörtént. *Minden más kód* nem blokkoló hiba: a művelet folytatódik [@anthropic2026hooks]. A `PreToolUse` JSON-kimenettel finomabban is dönthet (`permissionDecision`: `allow`, `deny`, `ask` vagy `defer`); több hook döntése közül a legszigorúbb érvényes, és egy hook tiltása minden engedélyezési módban áll, az ellenőrzés nélküliben is [@anthropic04mhooksguide].
+:::
+
+::: {.pelda title="A három hook bekötése (minta-04m/.claude/settings.json, részlet)"}
+```json
+"hooks": {
+  "PreToolUse": [ { "matcher": "Edit|Write|MultiEdit",
+    "hooks": [ { "type": "command",
+      "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/titokvedelem.py" } ] } ],
+  "PostToolUse": [ { "matcher": "Edit|Write|MultiEdit",
+    "hooks": [ { "type": "command",
+      "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/formazas.py" } ] } ],
+  "Stop": [ { "hooks": [ { "type": "command",
+      "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/kesz.py", "timeout": 600 } ] } ]
+}
+```
+A `$CLAUDE_PROJECT_DIR` a projekt gyökere, így a hook akkor is megtalálja a szkriptet, ha az ágens közben másik mappába lépett [@anthropic2026hooks]. A szkriptek Pythonban íródtak, mert a fejlesztői konténerben a Python mindig elérhető, és a JSON feldolgozásához nem kell külön eszköz.
+:::
+
+**1. Titkos fájl szerkesztésének tiltása (PreToolUse).** A tiltó szabály (`Edit(./.env)`) a pontos útvonalat védi. A hook a mintát is: minden `.env` és `.env.*` fájlt, kivéve a mintafájlokat (`.env.example`), amelyekbe csak a változók neve kerül. Ehhez kell a hook – egy tiltó szabály kivételt nem ismer. A döntést JSON-ban adja (`deny`), magyar indoklással, amelyet az ágens megkap, és ehhez igazítja a következő lépését [@anthropic04mhooksguide].
+
+::: {.pelda title="minta-04m/.claude/hooks/titokvedelem.py (a lényeg)"}
+```python
+KORNYEZETI_FAJL = re.compile(r"(^|/)\.env(\.[^/]*)?$")
+MINTA_FAJL = re.compile(r"\.example$")
+
+def dontes(adat: dict) -> str | None:
+    fajl = str((adat.get("tool_input") or {}).get("file_path", "")).replace("\\", "/")
+    if KORNYEZETI_FAJL.search(fajl) and not MINTA_FAJL.search(fajl):
+        return f"Titokvédelem: a(z) {fajl} valódi környezeti fájl, az ágens nem írja. ..."
+    return None
+
+def main() -> int:
+    try:
+        adat = json.load(sys.stdin)
+    except json.JSONDecodeError:
+        return 0                      # érthetetlen bemenetnél nem akadályozunk
+    ok = dontes(adat)
+    if ok:
+        json.dump({"hookSpecificOutput": {"hookEventName": "PreToolUse",
+                   "permissionDecision": "deny", "permissionDecisionReason": ok}},
+                  sys.stdout, ensure_ascii=False)
+    return 0
+```
+:::
+
+**2. Ellenőrzés és formázás szerkesztés után (PostToolUse).** A dokumentáció mintája minden szerkesztés után lefuttatja a formázót a módosított fájlon [@anthropic04mhooksguide]. A mintaprojektben ebben a szakaszban még nincs formázandó alkalmazáskód, ezért a `formazas.py` két dolgot tesz: ha a módosított fájl a Claude Code egy beállítási fájlja (`.claude/**/*.json`, `.mcp.json`), megnézi, érvényes JSON-e, és ha nem, 2-es kóddal jelzi – a hibaüzenetet az ágens azonnal látja, és még ugyanabban a körben javít; Python- és felületfájlra pedig lefuttatja a formázót, ha az a projektben már elérhető (a 9. és a 10. fejezettől). Formázó híján nem tesz semmit.
+
+**3. A „kész” kikényszerítése (Stop).** A `kesz.py` akkor fut, amikor az ágens befejezné a körét. Megnézi, mi változott a munkakönyvtárban, és csak a változáshoz tartozó gyors ellenőrzéseket futtatja; ha valami bukik, 2-es kóddal tér vissza, és a hiba kimenetét adja okként – az ágens nem állhat meg, hanem javít [@anthropic2026bestpractices]. Ebben a fejezetben egy lépése van: ha a `.claude/` mappa vagy a `.mcp.json` változott, érvényes-e a beállítás, és zöldek-e a hookok saját tesztjei. A háttér és a felület gyors körét a 13. fejezet veszi fel ide, és ott részletesen tárgyaljuk, mi kerüljön a gyors körbe. Két védelem kell a végtelen ciklus ellen: ha a bemenetben `stop_hook_active` igaz, a Claude Code már egy Stop-hook miatt folytatja, és a hook nem blokkolhat újra; a Claude Code maga is felülbírálja a blokkolást nyolc egymást követő, eszközhívás nélküli befejezési kísérlet után [@anthropic04mhooksguide]. [Állapot: 2026. december]{.allapot}
+
+::: {.hiba title="Az 1-es kód nem blokkol – és a hook is kód"}
+Aki shell-szkriptből ismeri a hibakódokat, ösztönösen `exit 1`-gyel jelezné a tiltást. A Claude Code-nál ez nem blokkoló hiba: a művelet folytatódik, és csak egy hibajelzés marad utána [@anthropic2026hooks]. Ugyanígy csendben semmit sem véd az a hook, amelynek az útvonala hibás, amely egy kivétel miatt mindig engedélyez, vagy amelynek a JSON-kimenete elé a parancsértelmező indítófájlja kiír egy sort [@anthropic04mhooksguide]. A hookot ezért úgy kell tesztelni, ahogy a Claude Code indítja: külön folyamatként, JSON-nal a szabványos bemenetén, a kilépési kódot is ellenőrizve. A mintaprojekt hookjainak saját tesztjei vannak (`.claude/hooks/test_hookok.py`), és a „kész” hook ezeket is lefuttatja.
+:::
+
+::: {.prompt title="Hook írása és tesztelése"}
+```text
+Írj PreToolUse-hookot Pythonban (.claude/hooks/titokvedelem.py) a hookok dokumentációja szerint
+(https://code.claude.com/docs/en/hooks-guide), a mezőneveket onnan vedd:
+- Edit, Write és MultiEdit esetén tiltsd a .env és a .env.* fájlok írását, kivéve a .example
+  végűeket; a döntés JSON-ban legyen (permissionDecision: deny), magyar indoklással;
+- minden más esetben ne írj ki semmit, és 0-s kóddal lépj ki; érthetetlen bemenetnél se akadályozz.
+Kösd be a .claude/settings.json-ba. Írj hozzá unittest-tesztet (.claude/hooks/test_hookok.py):
+a hookot külön folyamatként indítsd, JSON-nal a szabványos bemeneten. Futtasd, és mutasd a kimenetet.
+```
+:::
+
+::: {.eset eset="D" title="Rendezvénynaptár: egy beállítási hiba, amely nem csúszott át"}
+Az MCP-szerver bekötésekor az ágens a `.mcp.json`-ba egy záró vesszőt hagyott. A `formazas.py` a szerkesztés után azonnal jelezte, hogy a fájl nem érvényes JSON, és az ágens ugyanabban a körben javította. Hook nélkül a hiba csak a következő munkamenet indításakor derült volna ki – akkor is csak annyiból, hogy a szerver „nem jelent meg”. A „kész” hook egy másik esetben dolgozott: az ágens a hookok tesztjét úgy módosította, hogy egy ellenőrzés kimaradt belőle; a teszt bukott, és a hook nem engedte lezárni a kört.
+:::
+
+::: {.ellenorizd szakasz="sec-munkarend-6"}
+:::
+
+::: {.probald feladat="6"}
+Írd meg és kösd be a három hookot, próbáld ki őket kézzel, minta-JSON-nal, majd egy munkamenetben kérd az ágenstől a `.env` szerkesztését, és rontsd el szándékosan a `.claude/settings.json`-t.
+:::
+
+## MCP-szerver bekötése {#sec-munkarend-7}
+
+::: {.egysegcel}
+E szakasz után képes leszel egy MCP-szervert a megfelelő hatókörben bekötni, jóváhagyni és használni.
+:::
+
+Az ágens csak azt látja, ami a gépen van, vagy amit egy eszköze elér. Ami egy másik rendszerben él – a hibajegyek, egy adatbázis, a csapat dokumentációja, egy böngésző –, azt vagy kézzel másoljuk át, vagy bekötjük. A dokumentáció sorrendje szerint ha a rendszernek van parancssori eszköze (például a GitHubnak a `gh`), többnyire az a legegyszerűbb út; parancssori eszköz híján jön az MCP-szerver [@anthropic2026bestpractices].
+
+**Kétféle szerver.** A *távoli* szerver egy webcímen érhető el (`--transport http`), a *helyi* szerver egy program, amelyet a Claude Code a gépen indít, és a szabványos bemenetén-kimenetén beszélget vele; a parancsa a `--` jel után következik [@anthropic2026mcp]. A bekötés a munkameneten kívül, a terminálban történik:
+
+```bash
+claude mcp add --transport http claude-code-docs https://code.claude.com/docs/mcp
+claude mcp list                     # állapot: Connected, Needs authentication, Failed …
+```
+
+A példa a Claude Code dokumentációs szervere: teljes szöveges keresés a dokumentációban, bejelentkezés nélkül [@anthropic04mmcpquick]. Ez a mintaprojekt munkarendjébe is illik: a skillek fejlécmezőit, a hookok eseményneveit és a parancsokat nem emlékezetből kérjük, hanem a friss dokumentációból.
+
+::: {.fogalom title="Az MCP-szerver hatóköre"}
+A **hatókör** dönti el, kinél és hol él a szerver [@anthropic04mmcpquick]. A *helyi* (`local`, alapértelmezés) csak a miénk és csak ebben a projektben, a `~/.claude.json` fájlban; a *projekt* (`project`) a tároló gyökerében álló, verziókezelt `.mcp.json`-ba kerül, és mindenkié, aki a tárolót klónozza; a *felhasználói* (`user`) a miénk, minden projektben. Ha ugyanaz a név több helyen szerepel, a helyi erősebb a projektnél, az a felhasználóinál, és a bejegyzések nem keverednek [@anthropic2026mcp]. A hatókör utólag nem módosítható: a szervert törölni kell, és újra felvenni [@anthropic04mmcpquick].
+:::
+
+::: {.pelda title="A projekt közös szervere (minta-04m/.mcp.json)"}
+```json
+{
+  "mcpServers": {
+    "claude-code-docs": {
+      "type": "http",
+      "url": "https://code.claude.com/docs/mcp"
+    }
+  }
+}
+```
+Ugyanez parancsból: `claude mcp add --scope project --transport http claude-code-docs https://code.claude.com/docs/mcp`. Titkot (tokent, jelszót) a fájlba nem írunk: a `${VAR}` alak egy környezeti változó értékét helyettesíti be, a `${VAR:-alap}` alapértéket is ad [@anthropic2026mcp].
+:::
+
+**Jóváhagyás.** A `.mcp.json`-ban leírt szervereket a Claude Code biztonsági okból csak a felhasználó jóváhagyása után használja: egy idegen tároló így nem indíthat programot a gépünkön a tudtunk nélkül. Ha egy döntést vissza akarunk vonni, a `claude mcp reset-project-choices` törli a korábbi válaszokat [@anthropic2026mcp]. A munkamenetben a `/mcp` mutatja a szerverek állapotát, itt történik a böngészős bejelentkezés is, és itt kapcsolható ki az a szerver, amelyre most nincs szükség [@anthropic2026mcp; @anthropic04mmcpquick]. A `.mcp.json` módosítása a következő munkamenet indításakor lép életbe [@anthropic04mmcpquick].
+
+**Használat és költség.** A szerver eszközeit a modell a leírásuk alapján választja; bemutatáskor érdemes név szerint kérni („a claude-code-docs szerverrel nézd meg…”), és az átiratban a hívás a szerver nevével jelenik meg [@anthropic04mmcpquick]. A kontextusból induláskor csak az eszközök neve és a szerver utasítása foglal helyet, a részletes leírás használatkor töltődik be; a nem használt szervert mégis érdemes kikapcsolni [@anthropic16features; @anthropic2026bestpractices]. A modell pontosan azt kapja meg, amit az eszköz visszaad – egy weboldalt, egy hibajegyet, egy naplót –, és ebben olyan szöveg is lehet, amelyet nem mi írtunk. A 2. fejezet promptinjektálásról szóló intelme itt is érvényes: a külső tartalmat hozó szerver kockázat, ezért csak megbízható szervert kössünk be, és a jogát a szerver oldalán szabjuk szűkre (például csak olvasó adatbázis-felhasználóval) [@anthropic2026mcp].
+
+::: {.prompt title="Kérdés a bekötött szerverhez"}
+```text
+A claude-code-docs MCP-szerverrel nézd meg, milyen mezők állhatnak egy skill fejlécében, és vesd
+össze a .claude/skills/commit-uzenet/SKILL.md fejlécével. Csak azt jelezd, ami a dokumentáció
+szerint hibás vagy elavult; a forrásoldalt minden állításhoz add meg. Ne módosíts semmit.
+```
+:::
+
+::: {.hiba title="Szerver a rossz hatókörben"}
+Gyakori, hogy valaki egy személyes, tokenes szervert projekt-hatókörben vesz fel, és a `.mcp.json` a tokennel együtt a tárolóba kerül; vagy fordítva: a csapat közös szerverét a saját gépén, helyi hatókörben köti be, és a társai nem értik, miért nem látják. A szabály: ami mindenkinek kell, és nincs benne titok, az projekt; ami személyes vagy titkot igényel, az helyi vagy felhasználói, a titok pedig környezeti változóban.
+:::
+
+::: {.ellenorizd szakasz="sec-munkarend-7"}
+:::
+
+::: {.probald feladat="7"}
+Kösd be a dokumentációs szervert előbb helyi, aztán projekt-hatókörben, hagyd jóvá, és ellenőriztesd vele a skilled fejlécét.
+:::
+
+## A teljes munkarend {#sec-munkarend-8}
+
+::: {.egysegcel}
+E szakasz után képes leszel egy projekt teljes munkarendjét összeállítani: mi kerül a tárolóba, mi marad személyes, és mikor bővítsük.
+:::
+
+A munkarend nem egyetlen fájl, hanem a munkaciklus szokásainak és a tárolóban élő beállításoknak az együttese. Akkor jó, ha egy új csapattárs a tároló klónozása után ugyanúgy dolgozik, mint a többiek, a személyes beállításai pedig nem kerülnek a közös fájlokba.
+
+**Mi hol él?** A dokumentáció egyszerű elvet ad: a projektfájlokat verziókezeljük, hogy a csapat megkapja őket; a `~/.claude/` alatti fájlok személyesek, és minden projektünkre vonatkoznak [@anthropic04mclaudedir]. A projektben közös a `CLAUDE.md`, a `.mcp.json`, a `.claude/settings.json` (engedélyek, hookok), a `.claude/rules/`, a `.claude/skills/` és a `.claude/agents/`; személyes a `CLAUDE.local.md` és a `.claude/settings.local.json`, amelyet a Claude Code első írásakor magától kizár a verziókezelésből [@anthropic04mclaudedir; @anthropic04msettings]. A beállítások elsőbbsége: szervezeti, parancssori, helyi, közös projekt, felhasználói; az egyértékű kulcsoknál a magasabb szint nyer, a listák (például az engedélyek) összeadódnak [@anthropic04msettings].
+
+```text
+rendezvenynaptar/
+├── CLAUDE.md                      közös: parancsok, munkarend, szabályok, buktatók
+├── CLAUDE.local.md                személyes (a .gitignore-ban)
+├── .mcp.json                      közös MCP-szerverek (titok nélkül)
+└── .claude/
+    ├── settings.json              közös: engedélyek, tiltó szabályok, hookok
+    ├── settings.local.json        személyes felülírások (nem kerül a tárolóba)
+    ├── rules/dokumentacio.md      szabályfájl, docs/ és specs/ útvonalhoz kötve
+    ├── skills/commit-uzenet/      az első skill
+    ├── agents/atnezo.md           független, csak olvasó átnéző
+    └── hooks/                     titokvedelem.py, formazas.py, kesz.py, test_hookok.py
+```
+
+::: {.fogalom title="Munkaterület-bizalom"}
+Egy klónozott tároló beállításai programot futtathatnak a gépünkön (hookok, MCP-szerverek), ezért a Claude Code a projekt egyes elemeit csak azután alkalmazza, hogy a mappát a bizalmi párbeszédablakban megbízhatónak jelöltük. Ez a **munkaterület-bizalom** (*workspace trust*): a közös fájl tiltó és rákérdező szabályai azonnal érvényesek, az engedélyező szabályai és a hookjai viszont a bizalom után [@anthropic04msettings; @anthropic2026bestpractices]. A projekt MCP-szervereit ezen felül egyenként is jóvá kell hagyni [@anthropic2026mcp].
+:::
+
+**Jel alapján bővíts.** A dokumentáció szerint a legtöbb csapat nagyjából ugyanabban a sorrendben veszi fel az elemeket, és mindegyikhez van egy felismerhető jel: ha az ágens kétszer hibázik ugyanabban, sor a CLAUDE.md-be; ha harmadszor gépeljük ugyanazt az eljárást, skill; ha adatot másolunk egy rendszerből, amelyet nem lát, MCP-szerver; ha egy mellékfeladat elárasztja a beszélgetést, alágens; ha valaminek mindig meg kell történnie, hook; ha egy második tárolónak is ugyanez kell, plugin [@anthropic16features]. Ez a **jel alapján bővítés** elve: nem bevásárlólista, hanem tünetjegyzék. Ugyanezek a jelek mutatják, mikor kell a meglévőt javítani – egy ismétlődő átnézési megjegyzés a CLAUDE.md javítása, nem egyszeri helyesbítés a beszélgetésben [@anthropic16features]. A kikényszerített elemekből pedig maradjon kevés: minden hook és tiltó szabály néha ott is működésbe lép, ahol nem kellene, és mindegyiket valakinek karban kell tartania [@anthropic2026bestpractices].
+
+**A könyv fejlesztői készlete.** A mintaprojekt `.claude/settings.json` fájlja a 3. fejezet óta bekapcsolja a könyv pluginját, a *fejlesztői készletet* (`eszkoztar/fejlesztoi-keszlet`). Ebben olyan skillek vannak, amelyek a könyv munkafolyamatának lépéseit adják – specifikációs interjú és átnézés, terv a specifikációból, tesztvezérelt lépés, döntésnapló, pull request előtti ellenőrzés, kiadási jegyzet –, és átnéző alágensek. Ezek a következő fejezetekben, a saját témájuknál kerülnek elő (például a `/fejlesztoi-keszlet:spec-interview` a 7. fejezetben); a pluginok működését és készítését a 17. fejezet mutatja be. A munkarendben a kettő jól megfér: a plugin a több projektben is használható munkamódot viszi, a tároló a projekt saját tudását.
+
+::: {.prompt title="A munkarend átvilágítása egy új csapattárs szemével"}
+```text
+Tegyük fel, hogy most klónoztad ezt a tárolót, és ez az első napod. Nézd át a CLAUDE.md-t, a
+.mcp.json-t és a .claude/ mappát, és válaszolj fájlhivatkozással:
+1. Mit kapsz meg a tárolóval, és mit kell magadnak beállítanod (bizalom, MCP-jóváhagyás, .env)?
+2. Melyik elem kérés, és melyik kikényszerítés?
+3. Van-e személyes beállítás vagy titok a közös fájlokban?
+4. Melyik elemnek nincs meg a jele (fölösleges), és hol látsz jelet, amelyre még nincs elem?
+Ne módosíts semmit.
+```
+:::
+
+::: {.eset eset="E" title="Rendezvénynaptár: a munkarend egy valódi feladaton"}
+A fejezet végén a szójegyzék (`docs/szojegyzek.md`) a teljes munkarenddel készült: plan módban az ágens a projektleírásból gyűjtötte ki a fogalmakat, a szabályfájl betöltődött, amikor a `docs/` mappában dolgozott; egy fogalmat, amelyet sehol nem talált, nyitott kérdésként jelölt. Az `atnezo` egy kitalált szerepkör-leírást talált. A `/commit-uzenet` `docs(szojegyzek): …` alakú javaslatot adott, a commitot ember végezte. A „kész” hook ezúttal nem futott semmit – nem változott beállítás –, és ez így van rendjén: a hook a változáshoz igazodik.
+:::
+
+::: {.ellenorizd szakasz="sec-munkarend-8"}
+:::
+
+::: {.probald feladat="8"}
+Hasonlítsd össze, mit lát a mintaprojektből egy friss klón (bizalom előtt és után), helyezz el egy személyes beállítást a helyi fájlban, és írd le, melyik elem milyen jelre született.
+:::
+
+::: {.osszefoglalo}
+**A módszer lépésekben.**
+
+1. **Ismerd a térképet.** Minden építőelemről tudd: kérés vagy kikényszerítés, hol dolgozik, hol él, és mi a jele.
+2. **Dolgozz ciklusban.** Felderítés és terv plan módban, ha a feladat bizonytalan vagy több fájlt érint; megvalósítás kis lépésekben; ellenőrzés futtatható próbával; rögzítés emberi átnézés után.
+3. **Gondozd a munkamenetet.** Független feladatok között `/clear`; fogyó helynél `/compact` fókusszal; rossz iránynál Esc és `/rewind`; két sikertelen javítás után új munkamenet jobb prompttal; holnapra `/rename` és `--resume`.
+4. **Tartsd rövidre a CLAUDE.md-t.** Csak ami a kódból nem derül ki; ami egy mappához tartozik, szabályfájlba; ami eljárás, skillbe; ami kivétel nélküli, hookba vagy tiltó szabályba.
+5. **Az ismétlődő eljárás skill legyen.** A leírás dönt; szűk `allowed-tools`; friss munkamenetben, skillel és nélküle kipróbálva.
+6. **Független szem, szűk jogokkal.** Felderítésre Explore, átnézésre saját, csak olvasó alágens önálló feladatleírással.
+7. **Ami alól nincs kivétel, az hook – és a hook is kód.** A 2-es kód blokkol, az 1-es nem; teszteld JSON-bemenettel.
+8. **Köss be, ne másolj.** MCP-szerver a megfelelő hatókörben, titok nélkül, jóváhagyva; ha van parancssori eszköz, az is elég.
+9. **Bővíts jel alapján.** A közös a tárolóba, a személyes a helyi fájlokba; új elem csak akkor, ha a jele megjelenik.
+:::
+
+::: {.ismetles szakaszok="sec-modell-5 sec-modell-4 sec-cc-beallitasok sec-cc-kornyezet"}
+:::
+
+::: {.onell}
+1. Mi a különbség aközött, hogy egy szabályt a CLAUDE.md-be írunk, vagy hookkal kényszerítünk ki? Hova kerül a „soha ne szerkeszd a `.env`-et” szabály, és miért kell mellé a tiltó szabály is?
+2. Mikor hagyható el a terv a munkaciklusból, és mikor nem?
+3. Miért nem helyettesíti az ellenőrzőpont a verziókezelést?
+4. Mi a próba egy CLAUDE.md-sorra, és hová kerül egy csak a `docs/` mappában érvényes szabály?
+5. Mi kerül a kontextusba egy skillből a munkamenet elején, és mi meghíváskor? Miért friss munkamenetben teszteljük?
+6. Miért kap az átnéző alágens csak olvasó eszközöket, és mi következik ebből a feladatleírásra?
+7. Egy hook `exit 1`-gyel tiltaná a műveletet. Mi történik, és mi a helyes megoldás?
+8. Melyik hatókörbe kerül egy csak neked kellő, tokenes MCP-szerver, és melyikbe a csapat közös dokumentációs szervere?
+
+::: {.megoldas}
+1. A CLAUDE.md kérés: a modell olvassa és többnyire betartja, de nincs rá garancia; a hookot a Claude Code minden illeszkedő eseménynél lefuttatja [@anthropic16features]. A szabály tiltó szabályba (`Edit(./.env)`) és hookba kerül: a tiltó szabály a pontos útvonalat védi, a hook a mintát a kivétellel (`.env.example`) együtt.
+2. Ha a változtatás egy mondatban leírható (elírás, egy sor), a terv elhagyható; bizonytalan megközelítésnél, több fájlt érintő változásnál és ismeretlen kódnál nem [@anthropic2026bestpractices].
+3. Mert csak az ágens fájleszközeinek szerkesztéseit követi: a csak parancssori paranccsal módosított fájlt nem állítja vissza, és nem ad tartós, közös előzményt [@anthropic2026checkpointing].
+4. Ha törölném, hibázna-e az ágens – és ki tudná-e olvasni a kódból? A csak egy mappában érvényes szabály `paths` mezős szabályfájlba kerül a `.claude/rules/` mappában [@anthropic16memory].
+5. Az elején csak a neve és a leírása, meghíváskor a teljes szöveg. Friss munkamenetben, mert az írás közben felgyűlt kontextus elfedi az utasítások hiányait [@anthropic2026skills].
+6. Mert az átnézés dolga a jelzés, nem a javítás, és a szűk eszközkört a Claude Code kényszeríti ki, akkor is, ha egy átnézett szövegbe rejtett utasítás mást kérne. Ebből következik, hogy a feladatleírásnak önállónak kell lennie: az átnézendő változást vagy fájlokat bele kell tenni [@anthropic16subagents].
+7. Az 1-es kód nem blokkoló hiba: a művelet folytatódik. Tiltásra a 2-es kód vagy a JSON-kimenet `deny` döntése való, és a hookot minta-JSON-nal, a kilépési kódot ellenőrizve kell tesztelni [@anthropic2026hooks].
+8. A tokenes, személyes szerver helyi vagy felhasználói hatókörbe, a token környezeti változóba; a csapat közös, titok nélküli szervere projekt-hatókörbe, a verziókezelt `.mcp.json`-ba [@anthropic04mmcpquick].
+:::
+:::
+
+::: {.forras}
+A fejezet a Claude Code hivatalos dokumentációjára épül (2026. decemberi állapot): a bővítések áttekintése [@anthropic16features], a bevált gyakorlatok [@anthropic2026bestpractices], a gyakori munkafolyamatok [@anthropic2026workflows], az engedélyezési módok [@anthropic2026permissions], az ellenőrzőpontok [@anthropic2026checkpointing], a parancsok [@anthropic03commands], a memória és a szabályfájlok [@anthropic16memory], a skillek [@anthropic2026skills], az alágensek [@anthropic16subagents], a hookok útmutatója és referenciája [@anthropic04mhooksguide; @anthropic2026hooks], az MCP rövid útmutatója és referenciája [@anthropic04mmcpquick; @anthropic2026mcp], a beállítások [@anthropic04msettings] és a `.claude` mappa leírása [@anthropic04mclaudedir], valamint a beépített eszközök oldala [@anthropic06tools]. Az összehangolásról, az ütemezésről és a pluginokról a 17. fejezet forrásai szólnak [@anthropic16workflows; @anthropic16agentteams; @anthropic16advisor; @anthropic16scheduled; @anthropic2026plugins]. A Claude Code gyorsan változik: a mezőneveket és parancsokat mindig az aktuális dokumentációval (vagy a fejezetben bekötött dokumentációs MCP-szerverrel) vessük össze.
+:::
+
+::: {.labor}
+A [4. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/04-munkarend.html) felderítjük a mintaprojekt fő ágának építőelemeit, majd a kiinduló állapotból lépésről lépésre felépítjük a munkarendet: egy kis feladat a munkaciklusban, átdolgozott CLAUDE.md és szabályfájl, az első skill méréssel, független átnéző alágens, három tesztelt hook és egy dokumentációs MCP-szerver. Az összegző feladatban egy valódi dokumentumot készítünk el a teljes munkarenddel.
+:::

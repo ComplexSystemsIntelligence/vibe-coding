@@ -20,19 +20,22 @@ IKON = re.compile("[✅❌✔✖✓✗\U0001F300-\U0001FAFF⭐⚠]")
 
 # a jelölések és szakszavak bevezető fejezete (a KOZOS2.md szerinti rend)
 BEVEZETES = [
-    (r"\bREQ-\d", 6, "REQ-azonosító"),
-    (r"\bK-\d{1,2}\b", 6, "nyitott kérdés (K-)"),
-    (r"\bR[012]\b", 4, "kockázati osztály (R0–R2)"),
-    (r"\bF[0-7]\b", 4, "fázis (F0–F7)"),
-    (r"\bJ[1-5]\b", 4, "jóváhagyási pont (J1–J5)"),
-    (r"\bADR\b", 7, "ADR"),
-    (r"\bPLAN\.md\b", 7, "PLAN.md"),
-    (r"\bTASKS\.md\b", 7, "TASKS.md"),
-    (r"\bSPEC\.md\b", 6, "SPEC.md"),
+    (r"\bREQ-\d", 7, "REQ-azonosító"),
+    (r"\bK-\d{1,2}\b", 7, "nyitott kérdés (K-)"),
+    (r"\bR[012]\b", 5, "kockázati osztály (R0–R2)"),
+    (r"\bF[0-7]\b", 5, "fázis (F0–F7)"),
+    (r"\bJ[1-5]\b", 5, "jóváhagyási pont (J1–J5)"),
+    (r"\bADR\b", 8, "ADR"),
+    (r"\bPLAN\.md\b", 8, "PLAN.md"),
+    (r"\bTASKS\.md\b", 8, "TASKS.md"),
+    (r"\bSPEC\.md\b", 7, "SPEC.md"),
+    (r"\bhook", 4, "hook"),
+    (r"\balágens", 4, "alágens"),
+    (r"\bplugin", 4, "plugin"),
     (r"\bCLAUDE\.md\b", 3, "CLAUDE.md"),
-    (r"\bworktree", 5, "worktree"),
+    (r"\bworktree", 6, "worktree"),
     (r"\bplan mód", 3, "plan mód"),
-    (r"\bEARS\b", 6, "EARS"),
+    (r"\bEARS\b", 7, "EARS"),
 ]
 
 
@@ -96,7 +99,7 @@ def sorrend():
         for n, sor in szoveg_sorok(f):
             for minta, bev, nev in BEVEZETES:
                 if fej < bev and re.search(minta, sor):
-                    # köznyelvi előreutalás („a 4. fejezetben …”) megengedett
+                    # köznyelvi előreutalás („az 5. fejezetben …”) megengedett
                     if re.search(r"\b\d+\.\s*fejezet", sor) or "[-@sec-" in sor:
                         continue
                     print(f"HIBA {rel}:{n}: {nev} a bevezetése ({bev}. fejezet) előtt")

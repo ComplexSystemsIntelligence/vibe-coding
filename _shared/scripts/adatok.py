@@ -5,7 +5,7 @@ Kimenet: _shared/_gen/adatok.json
   {"kerdesek": {"sec-…": [kérdés, …], …},      # szakaszonként, a bankbeli sorrendben
    "fejezet_szakaszai": {"08": ["sec-…", …]},   # a fejezet szakaszai a bank sorrendjében
    "modulok": {"08": {…modulleíró…}},
-   "szakaszcimek": {"sec-…": {"fejezet": "08", "cim": "…", "fajl": "08-backend", "sorszam": 1}}}
+   "szakaszcimek": {"sec-…": {"fejezet": "08", "cim": "…", "fajl": "09-backend", "sorszam": 1}}}
 
 Futtatás: a prepare.py hívja (Quarto pre-render), de kézzel is indítható.
 """

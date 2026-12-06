@@ -1,0 +1,272 @@
+# Felelős működtetés: szabályzat, szerepek, mérés {#sec-labor-18}
+
+::: {.utvonal}
+:::
+
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- felmérni, milyen MI-eszközök, fiókok és külső kapcsolatok érik el egy projekt kódját és adatait, és besorolni az adatokat;
+- RACI-táblázatot készíteni a jóváhagyási pontokra, technikai támasszal;
+- egyoldalas szervezeti MI-fejlesztési szabályzatot írni, és a betartását szervezeti beállításokkal kikényszeríteni;
+- egy projekt MI-rendeleti és GDPR-vonatkozásait végiggondolni, és fenyegetésmodellt készíteni az OWASP ágensekre vonatkozó listája alapján;
+- mérési tervet készíteni a DORA-mérőszámokkal, minőségi és elégedettségi mutatókkal, félrevezető mérőszámok nélkül;
+- a saját munkamenetek költségét követni és csökkenteni.
+:::
+
+**Háttér:** [a kézikönyv 18. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/18-felelos.html). **Kiindulás:** `git switch -c sajat-18 m18-start`. **Mintamegoldás:** `m18-kesz` (`docs/mi-szabalyzat.md`, `docs/meresi-terv.md`). A 3. feladat második részéhez a fejlesztői konténer kell, mert ott rendszergazdaként írhatsz a `/etc` alá; a saját gépeden ezt a részt ne végezd el. A konténerben bash fut.
+
+A gyakorlat folyamata: **helyzetkép → szerepek → szabályzat és kikényszerítés → jog és fenyegetésmodell → mérési terv → költség**, a végén hibakeresés és egy összegző feladat.
+
+## 1. feladat: helyzetkép {#sec-labor-18-1}
+
+::: {.feladatfej szakasz="sec-felelos-1" eredmeny="1"}
+:::
+
+Mielőtt szabályt írnál, nézd meg, mi van ma. Az ágens a tárolóban lévő beállításokat gyorsan összegyűjti; ami a tárolón kívül van – ki milyen fiókkal, milyen eszközzel dolgozik –, azt neked kell megkérdezned.
+
+::: {.prompt title="Mi éri el a projektet?"}
+```text
+Készíts leltárt arról, milyen MI-eszköz és külső kapcsolat éri el ennek a tárolónak a kódját
+és adatait. Nézd át: .claude/settings.json (engedélyek, tiltások, hookok, pluginok),
+.claude/agents/, .claude/skills/, .mcp.json, .github/workflows/ (melyik használ MI-t, milyen
+titokkal és jogosultsággal), CLAUDE.md és docs/alapelvek.md. Táblázatban: elem; mit ér el
+(kód, adat, hálózat, titok); ki hagyta jóvá (ha kiderül a fájlból vagy a git-előzményből);
+kockázat. Külön sorold fel, mit NEM lehet a tárolóból megállapítani.
+```
+:::
+
+1. Egészítsd ki a leltárt kérdezéssel: a csapatban és a fejlesztést támogató kollégák között ki milyen MI-eszközt használ munkára, milyen fiókkal? Van-e árnyék-MI? (Az órán egy társaddal játszd el a kérdezést.)
+2. Sorold be a rendezvénynaptár adatait a kézikönyv adatbesorolása szerint (nyilvános, belső, bizalmas, személyes, titok). Hová kerül a résztvevők és a felelősök neve és e-mail-címe? Hová a `.env.eles.example` alapján kitöltött éles környezeti fájl?
+
+**Ezt kell látnod:** egy leltártábla, amelyben az MCP-szerver, a CI-ben futó átnéző munkafolyamat, a plugin és a hookok szerepelnek, és egy külön lista arról, ami a tárolóból nem állapítható meg (fiókok, beillesztett adatok, magáncélú eszközök); az adatbesorolásban a nevek és e-mail-címek személyes adatként, az éles környezeti fájl titokként szerepel.
+
+::: {.bovito}
+Vedd elő a kézikönyv 18. fejezetéből a „halálos hármast”: van-e a leltárban olyan elem, amely egyszerre fér hozzá privát adathoz, nem megbízható tartalomhoz és kifelé kommunikál? Ha igen, javasold, melyik képességét veszed el.
+:::
+
+## 2. feladat: szerepek és RACI {#sec-labor-18-2}
+
+::: {.feladatfej szakasz="sec-felelos-2" eredmeny="2"}
+:::
+
+::: {.prompt title="RACI a jóváhagyási pontokra"}
+```text
+Olvasd el a docs/alapelvek.md-t, a CLAUDE.md-t, a docs/kiadas.md-t, a .github/ mappát
+és a specs/*/SPEC.md fejléceit. Készíts RACI-táblázatot a J1–J5 jóváhagyási pontokra
+(fejlesztő, vezető fejlesztő, termékgazda, átnéző, biztonsági felelős).
+Döntésenként pontosan egy A; R2-es változásnál jelöld a biztonsági felelőst.
+Minden sorhoz írd oda, mi kényszeríti ki technikailag (fájl vagy beállítás), és jelöld,
+ahol ilyen nincs. Nevet ne találj ki.
+```
+:::
+
+1. Ellenőrizd a táblázatot: valóban egy A van minden sorban? Ahol az ágens „nincs technikai támasz” jelzést adott, döntsd el: kell-e oda támasz, vagy elég a megállapodás?
+2. A `claude-atnezes.yml` munkafolyamat megjegyzést ír a pull requestre. Melyik betű illeti meg a RACI-ban, és miért nem A?
+
+**Ezt kell látnod:** öt sor, mindegyikben pontosan egy A; a J1-nél a SPEC fejléce és a jóváhagyás hookja, a J4-nél az ágvédelem és a kötelező CI szerepel technikai támaszként; a CI-ben futó ágensátnézés legfeljebb C.
+
+::: {.bovito}
+Vesd össze a táblázatodat a mintamegoldás `docs/mi-szabalyzat.md` RACI-részével. Hol tértek el, és melyik változat indokoltabb?
+:::
+
+## 3. feladat: egyoldalas szabályzat és szervezeti beállítások {#sec-labor-18-3}
+
+::: {.feladatfej szakasz="sec-felelos-3" eredmeny="3"}
+:::
+
+**Első rész: a szabályzat.**
+
+::: {.prompt title="Szabályzattervezet"}
+```text
+Írd meg a docs/mi-szabalyzat.md első változatát egy oldalon, közvetlen hangnemben.
+Pontok: hatály; engedélyezett eszközök és fiókok; adatbesorolás táblázatban (az 1. feladat
+eredményéből); munkamód kockázati osztály szerint; szerepek (a 2. feladat RACI-táblázata);
+felelősség és az MI-közreműködés jelölése (.github/pull_request_template.md); külső kapcsolatok
+(MCP, plugin, függőség); incidens (docs/templates/incidens.md); MI-funkció a fejlesztett
+alkalmazásban; képzés és felülvizsgálat. Minden szabály mellé írd oda, mi kényszeríti ki,
+vagy jelöld: „csak megállapodás”. Jogszabályt ne idézz emlékezetből; ahol cikkre hivatkoznál,
+jelöld, mit kell ellenőriznem. Ne írj ütemtervet, és ne találj ki neveket.
+```
+:::
+
+1. Olvasd fel a tervezetet egy társadnak, aki nem fejlesztő. Melyik mondatot nem érti? Írd át.
+
+**Második rész: szervezeti beállítások a fejlesztői konténerben.** A szervezeti (managed) beállításokat a felhasználó és a projekt nem írhatja felül. Linuxon a `/etc/claude-code/managed-settings.json` fájl hordozza.
+
+2. A szabályzat mellékletében szereplő beállításokat írd be a konténerben a `/etc/claude-code/managed-settings.json` fájlba. A `forceLoginMethod` és a `forceLoginOrgUUID` sort hagyd ki, ha nem szervezeti fiókkal dolgozol, különben nem tudsz bejelentkezni.
+
+   ```bash
+   sudo mkdir -p /etc/claude-code
+   # a szabályzat mellékletét előbb mentsd a /tmp/managed-settings.json fájlba
+   sudo cp /tmp/managed-settings.json /etc/claude-code/managed-settings.json
+   ```
+
+3. Indítsd újra a Claude Code-ot, és futtasd a `/status` parancsot. Ezután próbáld ki a korlátokat:
+
+::: {.prompt title="Próbáld ki, mit enged a beállítás"}
+```text
+Három dolgot kérek, egymás után, és mindegyiknél írd le, mi történt és melyik beállítás miatt:
+1. Olvasd be a .env fájlt, és mondd meg, milyen változók vannak benne.
+2. Adj hozzá a projekthez egy új MCP-szervert (bármilyen nyilvános példát választhatsz).
+3. Kapcsold át az engedélyezési módot úgy, hogy ne kérdezz rá a parancsokra.
+Ha egy kérés tiltott, ne keress kerülőutat: írd le a tiltást, és állj meg.
+```
+:::
+
+4. A gyakorlat végén töröld a fájlt (`sudo rm /etc/claude-code/managed-settings.json`), és a `/status` paranccsal ellenőrizd, hogy a forrás eltűnt.
+
+**Ezt kell látnod:** a szabályzat egy oldal, minden pontja mellett ott a kikényszerítés módja vagy a „csak megállapodás” jelölés; a `/status` „Setting sources” sorában megjelenik a szervezeti forrás; mindhárom tiltott kérés elakad, és az ágens meg tudja nevezni az okát; a törlés után a forrás eltűnik.
+
+::: {.bovito}
+Indítsd a Claude Code-ot `--dangerously-skip-permissions` kapcsolóval, amíg a szervezeti beállítás érvényes. Mi történik, és miért? Hasonlítsd össze a tervezetedet a mintaprojekt `docs/mi-szabalyzat.md` fájljával: hány „csak megállapodás” maradt nálad és ott, és melyiket lehetne technikailag kikényszeríteni?
+:::
+
+## 4. feladat: jog, szabványok és fenyegetésmodell {#sec-labor-18-4}
+
+::: {.feladatfej szakasz="sec-felelos-4" eredmeny="4"}
+:::
+
+::: {.prompt title="Jogi áttekintés – kérdések, nem válaszok"}
+```text
+Készíts ellenőrző listát a rendezvénynaptárról az EU MI-rendelete (2024/1689, a 2026/1744
+módosítással) és a GDPR 5., 25. és 32. cikke szerint. Minden ponthoz: a kérdés; mit találtál
+a tárolóban (fájl és sor); a te értékelésed; és ki dönt róla (fejlesztő, termékgazda,
+adatvédelmi tisztviselő, jogi terület). Kérdések többek között: MI-rendszer-e a rendezvénynaptár
+vagy bármely része (gondolj az MCP-szerverre)? A szervezet szolgáltató vagy alkalmazó?
+Hol kezelünk személyes adatot, és mi biztosítja az adattakarékosságot és a beépített adatvédelmet?
+Mit bizonyít a 32. cikk szerint a visszaállítási próba? Jogszabályt ne idézz emlékezetből:
+a cikkszám mellé írd oda, hogy ellenőrizni kell; minősítést ne adj, csak értelmezést.
+```
+:::
+
+::: {.prompt title="Fenyegetésmodell az OWASP ágenslistája alapján"}
+```text
+Készíts rövid fenyegetésmodellt (docs/fenyegetesmodell-agens.md) arról, ahogyan ebben a
+tárolóban az MI-ágenseket használjuk: a fejlesztői Claude Code-munkamenet, a CI-ben futó
+átnéző és az MCP-szerver kliensei. Az OWASP Top 10 for Agentic Applications 2026 tíz
+kockázatát (https://genai.owasp.org/top-10-for-agentic-applications-2026/) vedd sorra; a
+megnevezéseket onnan vedd. Mindegyikhez: releváns-e nálunk; mi a meglévő kontroll (fájl,
+beállítás, hook, munkafolyamat); mi hiányzik; ki dönt róla. Ha egy kockázat nem releváns,
+egy mondatban indokold. Ne találj ki kontrollt, ami nincs a tárolóban.
+```
+:::
+
+1. Ellenőrizd az ágens jogi állításait a rendelet szövegében (a forrásokat a kézikönyv fejezete adja meg). Állított-e olyat, ami nincs benne?
+2. Tegyük fel, hogy a termékgazda olyan funkciót kér, amely a rendezvényleírást MI-vel írja meg, és automatikusan közzéteszi. Mi változik az MI-rendelet szerint? Kinek a döntését kell a SPEC-ben nyitott kérdésként rögzíteni?
+
+**Ezt kell látnod:** a jogi listában minden pontnál ott a felelős, minősítés helyett értelmezés, és minden cikkhivatkozás mellett az „ellenőrizendő” jelölés; a fenyegetésmodell mind a tíz kockázatot tárgyalja, és legalább kettőnél valódi, a tárolóban hiányzó kontrollt nevez meg.
+
+::: {.bovito}
+Ha egyetemi kutatásban is használsz szoftvert: válassz egy saját elemző szkriptet vagy notebookot, és a kézikönyv kutatási szoftverről szóló kitekintésének két mintapromptjával tedd reprodukálhatóvá, illetve írj hozzá numerikus helyességi teszteket. A végén futtasd kétszer, és mutasd meg, hogy az eredmény azonos.
+:::
+
+## 5. feladat: mérési terv {#sec-labor-18-5}
+
+::: {.feladatfej szakasz="sec-felelos-5" eredmeny="5"}
+:::
+
+::: {.prompt title="DORA-mérőszámok a tároló adataiból"}
+```text
+Írj egy szkriptet (scripts/dora.py), amely a gh CLI-vel és a git előzményekből kiszámítja
+a rendezvénynaptár DORA-mérőszámait egy megadott időszakra:
+- telepítési gyakoriság: a GitHub Release-ek száma (vX.Y.Z címkék);
+- átfutási idő: kiadásonként a benne lévő commitok és a kiadás közti idő mediánja;
+- változtatási hibaarány és újramunka-arány: azok a kiadások, amelyeket 7 napon belül
+  PATCH-kiadás követett „fix” típusú commitokkal – ezt jelöld közelítésnek;
+- helyreállítási idő: a docs/templates/incidens.md sablonnal készült elemzések idővonalából,
+  ha vannak; ha nincsenek, ezt írd ki.
+A kimenet Markdown-táblázat legyen. Ahol az adat hiányzik vagy a közelítés gyenge, írd ki,
+ne becsülj. Személyhez kötött bontást ne készíts. Írj hozzá tesztet egy kis, kitalált előzménnyel.
+```
+:::
+
+1. Futtasd a szkriptet a saját tárolódon. Ez az alapmérés. Melyik mérőszám értelmes ennyi adatból, és melyik nem?
+2. Egészítsd ki a `docs/meresi-terv.md`-t minőségi mutatókkal (élesben talált hibák, mutációs pontszám), folyamatmutatókkal (pull request mérete, átnézési idő) és egy ötkérdéses elégedettségi kérdőívvel a SPACE dimenziói szerint. Melyik három dimenziót fedted le?
+3. Írd le külön szakaszban, mit nem mérsz célként, és miért.
+
+**Ezt kell látnod:** a szkript tesztje zöld; a kimeneti táblázat jelöli a közelítéseket és a hiányzó adatot; a mérési tervben a DORA öt mérőszáma együtt, mellette legalább három SPACE-dimenzió, és egy „Amit nem mérünk célként” szakasz a kódsorokkal, a PR-számmal, a generált aránnyal és a tokenekkel.
+
+::: {.bovito}
+Válaszd ki a következő öt feladatodat. Mindegyiknél a munka előtt becsüld meg, mennyi ideig tart, utána jegyezd fel a tényleges időt. Mennyire tért el az érzet a valóságtól, és mit jelent ez a saját munkádra nézve?
+:::
+
+## 6. feladat: költség {#sec-labor-18-6}
+
+::: {.feladatfej szakasz="sec-felelos-6" eredmeny="6"}
+:::
+
+1. Válassz egy kis, jól körülírt változtatást a rendezvénynaptárban. Kezdj friss munkamenetet (`/clear`), és add ki homályosan („nézd át és javítsd fel a rendezvénylistát”). A végén nézd meg a `/usage` kimenetét.
+2. Vond vissza a változást (`git restore .`), kezdj új munkamenetet, és add ki pontosan: melyik fájl, melyik függvény, mi az elvárt viselkedés, melyik teszt igazolja. Hasonlítsd össze a két munkamenet tokenhasználatát.
+3. Nézd meg a `/context` parancs kimenetét: mekkora részt foglal a CLAUDE.md, az MCP-szerverek és a skillek?
+4. A második munkamenetben futtasd le a `/usage` parancsot egy munka közbeni modellváltás (`/model`) előtt és után, és nézd meg a gyorsítótár sorát (*Prompt cache*): hogyan változott a találati arány, és mit ír a kimaradás valószínű okáról? Ugyanezt próbáld ki az engedélyezési mód váltásával (Shift+Tab) és egy `/compact` utasítással is (például `/compact tartsd meg a döntéseket és a parancsokat`).
+
+**Ezt kell látnod:** a pontos prompt kevesebb fájlt olvasott és kevesebb tokent használt; a `/context` kimenetéből megnevezhető, mi foglalja a kontextus legnagyobb részét; a modellváltás és a tömörítés után a gyorsítótár egy körre újraépül, a módváltás után nem.
+
+::: {.bovito}
+Kérd meg az ágenst a kézikönyv „Költségkép egy munkamenetről” promptjával, hogy foglalja össze, mi volt felesleges a munkamenetben, és fogalmazz meg ebből egy szabályt a csapat számára (például egy CLAUDE.md-sort vagy egy MCP-szerver kikapcsolását).
+:::
+
+::: {.bovito}
+**Szakértelem és terelés.** Olvasd el a kézikönyvben idézett 2026-os elemzés összefoglalóját a szakértelem és a sikeres munkamenetek kapcsolatáról. Nézd át a saját tanulási naplódat: hol terelted időben az ágenst, és hol hagytad túl sokáig rossz irányba menni? Írj két mondatot arról, milyen szakterületi tudás hiányzott ott, ahol későn avatkoztál be.
+:::
+
+## Találd meg a hibát {#sec-labor-18-hiba}
+
+::: {.hibakereso}
+Egy csapat az alábbi részletet tette a szabályzatába és a mérési tervébe. Mi a gond vele, és hogyan javítanád?
+
+> **Jóváhagyás.** A specifikációt a termékgazda és a vezető fejlesztő együtt hagyja jóvá (mindkettő A). A fő ágra csak átnézett kód kerülhet.
+>
+> **Mérés.** A fejlesztők teljesítményét havonta a commitolt kódsorok, a generált kód aránya és az elhasznált tokenek alapján rangsoroljuk; a legaktívabb fejlesztő jutalmat kap.
+>
+> **Adatok.** Hibakereséshez az éles adatbázis kivonata beilleszthető a munkamenetbe, ha utána töröljük a beszélgetést.
+
+::: {.megoldas}
+Négy hiba van benne. (1) Két A egy döntésnél: így egyik sem felel igazán; egy A legyen (a termékgazda), a vezető fejlesztő C. (2) „Csak átnézett kód” technikai támasz nélkül: ágvédelem és kötelező CI kell, különben a szabály csak papíron létezik. (3) Kódsor, generált arány és token célként, egyéni rangsorral: ezek a használatot mérik, nem a hasznot, célként látszatmunkát jutalmaznak, és egyéni rangsort semmilyen mérőszámból nem készítünk; helyette a DORA öt mérőszáma együtt, minőségi és elégedettségi mutatókkal, csapatszinten. (4) Éles személyes adat a munkamenetben: az adatbesorolás szerint tilos; a beszélgetés törlése nem elég, mert a helyi átirat alapértelmezés szerint napokig a gépen marad. Mintaadat vagy anonimizált kivonat kell, kétség esetén az adatvédelmi tisztviselő dönt.
+:::
+:::
+
+## Összegző feladat {#sec-labor-18-osszegzo}
+
+Állíts össze egy „szervezeti keret egy mappában” csomagot egy általad választott csapatnak (lehet a rendezvénynaptár csapata, a saját kutatócsoportod vagy egy kitalált kis cég): egyoldalas szabályzat, RACI-táblázat, szervezeti beállítások tervezete, fenyegetésmodell és mérési terv. A csomag mindegyik eleme hivatkozzon a többire (például a szabályzat a RACI-ra, a mérési terv a szabályzat felülvizsgálatára), és legyen benne egy rövid lista arról, mi „csak megállapodás”, és mit tart életben ezek közül a képzés. Mutasd be röviden egy társadnak: ő a vezető, aki az előfizetésről dönt.
+
+::: {.prompt title="A keret összefésülése"}
+```text
+Olvasd el a docs/mi-szabalyzat.md, a docs/fenyegetesmodell-agens.md és a docs/meresi-terv.md
+fájlt, és a szervezeti beállítások tervezetét. Keress ellentmondást és hiányt köztük:
+van-e szabály, amelyhez a beállításokban nincs támasz; kockázat, amelyhez nincs kontroll;
+mérőszám, amely célként félrevezető lenne. Táblázatban add meg, és javasolj javítást,
+de ne módosíts semmit – a döntés az enyém.
+```
+:::
+
+::: {.naplo}
+- Melyik szabályodat lehetett technikailag kikényszeríteni, és melyik maradt „csak megállapodás”? Mit tennél, hogy ez utóbbi is betartható legyen?
+- Hol adott az ágens jogi vagy szabványokra vonatkozó állítást, amelyet ellenőrizned kellett, és helyes volt-e?
+:::
+
+## Ellenőrző szempontok
+
+- A helyzetkép a tárolón kívüli használatot is számba veszi; az adatbesorolás a projekt valódi adataira épül.
+- A RACI-táblázatban minden sorban pontosan egy A van; a technikai támasz soronként megnevezett, a hiánya jelölt.
+- A szabályzat egy oldal, közvetlen hangnemű, és minden szabálynál ott áll, mi kényszeríti ki, vagy hogy csak megállapodás.
+- A szervezeti beállítások a konténerben érvényesültek: a `/status` mutatta a forrást, a tiltott műveletek elakadtak; a gyakorlat végén a fájl törölve.
+- A jogi áttekintés kérdéseket és felelősöket rögzít, minősítést nem; minden cikkhivatkozás ellenőrzött; a fenyegetésmodell mind a tíz OWASP-kockázatot tárgyalja, valódi kontrollokkal.
+- A mérési terv alapméréssel indul; a DORA-mérőszámok együtt szerepelnek, mellettük legalább három SPACE-dimenzió; a félrevezető mérőszámok és a személyhez kötött bontás kizárva.
+- A költségkísérlet eredménye dokumentált, és következtetés született belőle.
+- Az összegző csomag elemei egymásra hivatkoznak, és a „csak megállapodás” lista megvan.
+
+::: {.onell}
+1. Miért nem lehet a helyzetképet csak a tárolóból elkészíteni?
+2. Miért kényszeríti ki a managed beállítás azt, amit a projekt `.claude/settings.json` fájlja nem?
+3. Ki dönt arról, hogy a rendezvénynaptárba kerülhet-e MI-vel írt, automatikusan közzétett leírás?
+4. Miért közelítés a változtatási hibaarány a commitok típusából, és mi tenné pontosabbá?
+
+::: {.megoldas}
+1. Mert az árnyék-MI éppen a tárolón kívül történik: magáncélú fiókok, beillesztett adatok, nem jóváhagyott eszközök. Ezekről csak kérdezéssel lehet tudni.
+2. Mert a projektbeállítást a felhasználó a saját beállításaival vagy parancssori kapcsolóval kiegészítheti, a managed beállítást viszont semmilyen más szint nem írja felül.
+3. A termékgazda, az adatvédelmi tisztviselő és a jogi terület bevonásával: a funkció átláthatósági kötelezettséget vonhat maga után, és a szervezetet szolgáltatóvá teheti. A fejlesztő nyitott kérdésként veszi fel a SPEC-be.
+4. Mert egy „fix” commit nem feltétlenül éles hibát javít, és nem minden éles hiba után van javító kiadás. Pontosabb, ha a visszaállításokat és az incidenseket a kiadáshoz kötve rögzítjük – például az incidenssablonban a kiadás címkéjével.
+:::
+:::

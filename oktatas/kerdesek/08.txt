@@ -1,224 +1,174 @@
-# 8. Backend: API, adatbázis, hitelesítés
+# 8. Tervezés és architektúra
 
-@ sec-backend-szerkezet
-E: Egy webes backendben hol a legjobb helye az üzleti szabályoknak (például annak, hogy ki hagyhat jóvá egy kérelmet)?
-+ a szolgáltatásrétegben, amelyen minden útvonal keresztülmegy
-- az útvonalfüggvényekben, végpontonként külön megírva
-- a felületen, a nem engedélyezett gombok elrejtésével
-- az adatbázis-migrációkban, a séma részeként
-= Ha a szabály a szolgáltatásban van, egy új végpontnál sem „felejtődhet ki”, és egy helyen tesztelhető.
+@ sec-arch-mi
+I+: Architekturális az a döntés, amelyet később drága megváltoztatni.
+= Ilyen a rendszer felbontása, az adatbázis, a hitelesítés módja, a kliensekkel kötött szerződés és a telepítési modell.
 
-E: Miért nem az útvonalban ellenőrizzük a jogosultságot?
-+ mert a szolgáltatásréteg elején minden útvonal ugyanazon az ellenőrzésen megy át, és ez egy helyen tesztelhető
-- mert a FastAPI útvonalfüggvényeiben nem lehet feltételes elágazást írni
-- mert a jogosultságot végső soron mindig a böngészőben futó kliens ellenőrzi
-- mert az útvonalban végzett ellenőrzés érezhetően lassítja a válaszadást
-= Ha az ellenőrzés az útvonalban lenne, minden új végpontnál külön kellene rá gondolni, és egy kifelejtett ellenőrzés észrevétlen hiba maradna.
+E: Miért nem jele a jó architekturális döntésnek, hogy az ágens meggyőzően indokolja?
++ mert a modell bármelyik lehetőség mellett meggyőzően tud érvelni, és nem ismeri a csapat valós korlátait
+- mert az ágens csak akkor indokol meggyőzően, ha a választott megoldás hibás
+- mert a meggyőző indoklás mindig túltervezett architektúrát jelez
+- mert az indoklást a specifikáció már tartalmazza, így az ágens csak megismétli
+= A döntés az emberé; a korlátokat nekünk kell kimondanunk.
 
-P: Párosítsd a kérés útjának lépését a hibaválasszal, amelyet ott adhat!
-~ séma (formai ellenőrzés) :: 422 érvénytelen adat
-~ azonosítás :: 401 bejelentkezés szükséges
-~ láthatóság :: 404 nem található
-~ jogosultság :: 403 nincs jogosultság
-~ állapot (megengedett átmenet) :: 409 ütközés az erőforrás állapotával
-= A sorrend: formai ellenőrzés, azonosítás, láthatóság, jogosultság, állapot, végül a módosítás egyetlen tranzakcióban.
+T: Mit érdemes megadni egy tervezési kérésben, hogy elkerüljük a túltervezést?
++ a csapat méretét
++ a várható terhelést
++ az üzemeltetési képességet és a költségkeretet
+- a ma legnépszerűbb keretrendszerek listáját
+= Mellettük kérjük a legegyszerűbb megoldást, amely minden követelményt teljesít.
 
-E: Mi a függőséginjektálás (FastAPI-ban Depends) szerepe?
-+ az útvonal paraméterként megkapja, amire szüksége van (adatbázis-munkamenet, bejelentkezett felhasználó, értesítő), anélkül hogy maga állítaná elő
-- a modellekből induláskor létrehozza az adatbázis hiányzó tábláit és kapcsolatait
-- a kéréseket a megfelelő útvonalhoz irányítja, és lefuttatja a hozzájuk tartozó teszteket
-- kikapcsolja a válasz automatikus formázását, hogy az útvonal maga állíthassa össze
-= A tesztekben a függőség kicserélhető, például olyan értesítőre, amely az üzeneteket csak a memóriában gyűjti.
+E: Ki hagyja jóvá a tervet a könyv munkarendjében?
++ a vezető fejlesztő (J2), az indoklás pedig írásban a tárolóba kerül
+- az ágens maga, ha a terv alapján minden teszt zöld
+- a termékgazda, a specifikációval együtt, egyetlen lépésben
+- senki, mert a terv csak javaslat, a kód a mérvadó
+= Az ágens javasol, az ember dönt, és vállalja a következményeket.
 
-I+: Ha a backend a kódból is előállít OpenAPI-leírást, a műveletazonosítóknak a jóváhagyott szerződésben rögzített néven kell szerepelniük.
-= Az egyezést a szerződésteszt ellenőrzi; a felület típusos kliense a műveletazonosítókból készül.
+@ sec-arch-stilusok
+E: Hol a helye az üzleti szabálynak egy rétegzett webes alkalmazásban?
++ a szolgáltatásrétegben
+- az útvonalkezelőben (API-réteg)
+- a böngészőben futó kliensben
+- az adatbázis-lekérdezés szövegében
+= Így a szabály egy helyen tesztelhető, és az ágens a következő módosításnál sem kettőzi meg.
 
-@ sec-backend-adat
-E: Mi a migráció egy adatbázis-alapú alkalmazásban?
-+ verziókezelt szkript, amely a sémát egy lépéssel előre (upgrade) és vissza (downgrade) viszi
-- az adatok átmásolása az egyik adatbázis-szerverről a másikra
-- a tesztadatok betöltése a fejlesztői adatbázisba
-- az alkalmazás áthelyezése a saját szerverről a felhőbe
-= A sémát soha nem módosítjuk kézzel: minden változás egy migráció, a kóddal együtt verziókezelve.
+P: Párosítsd az architektúrastílust a fő árával!
+~ monolit :: nagy méretnél összefonódó kód
+~ moduláris monolit :: a modulhatárokat fegyelemmel és ellenőrzéssel kell őrizni
+~ mikroszolgáltatások :: hálózati hívások, elosztott tranzakciók, nagy üzemeltetési teher
+~ szerver nélküli függvények :: szolgáltatóhoz kötöttség, nehezebb helyi tesztelés
+= A választás a csapattól és a feladattól függ.
 
-E: Miért kell külön teszt a migráció visszaléptetésére és újbóli felléptetésére?
-+ mert az automatikus tervezet nem minden objektumot fordít vissza, és ez csak az ismételt felléptetésnél derül ki
-- mert az Alembic csak egy teljes vissza-fel ciklus után hozza létre a táblákat
-- mert a visszaléptetés kiüríti a táblákat, és ettől gyorsabban futnak a tesztek
-- mert minden kiadás előtt az összes migrációt vissza kell vonni
-= A visszafordíthatóságot nem elég ígérni: éles visszaállításkor már késő kiderülnie, hogy nem működik.
+E: Miért jó kiindulópont egy kis csapatnak és új területnek a moduláris monolit?
++ megtartja a monolit egyszerűségét, a modulhatárok pedig később a szétbontás természetes vágási pontjai
+- mert a mikroszolgáltatásokat a mai keretrendszerek már nem támogatják
+- mert egyetlen telepítési egységnél nincs szükség adatbázis-migrációra
+- mert a szigorú modulhatárok miatt a modulokat nem kell külön tesztelni
+= Fowler érvelése szerint a jó szolgáltatáshatárokat akkor lehet meghúzni, amikor a terület már ismert.
 
-E: Miért futtassuk a teszteket ugyanolyan adatbázison, mint az éles rendszer, ha az PostgreSQL-specifikus viselkedésre épít?
-+ mert az időzónás időpontok, a felsorolástípusok, a sorzárolás és az ellenőrző kényszerek más adatbázison másként működhetnek
-- mert Pythonból SQLite-adatbázison egyáltalán nem lehet automatikus teszteket futtatni
-- mert a PostgreSQL minden esetben gyorsabb, mint egy memóriabeli adatbázis
-- mert a FastAPI-alkalmazások csak PostgreSQL-adatbázissal tudnak együttműködni
-= Más adatbázison a teszt zöld lehet ott, ahol az éles rendszer hibázik.
+I-: Ha egy rendszer egyszer mikroszolgáltatásokra épül, az mindig jobban skálázódik és könnyebben üzemeltethető, mint egy monolit.
+= A független skálázásnak ára van: hálózati hívások, elosztott tranzakciók és nagy üzemeltetési teher.
 
-T: Mit érdemes teszttel őrizni a migrációknál?
-+ hogy a várt táblák létrejönnek
-+ hogy a séma visszaléptethető és újra felépíthető
-+ hogy a modellek és a migrációk egyeznek (alembic check)
-- hogy a migrációs fájlok neve ábécésorrendben követi egymást
-= A harmadik teszt a migráció nélkül módosított modellt fogja meg – ez az ágenses munka gyakori, észrevétlen hibája.
+@ sec-arch-szerzodes
+E: Mit rögzít az API-szerződés?
++ milyen végpontok vannak, mit fogadnak és mit adnak vissza – a kliensek és a szerver közötti megállapodásként
+- a szerver forráskódjának felépítését és a modulok közötti hívásokat
+- az adatbázis tábláit, oszlopait és a köztük lévő kapcsolatokat
+- a felhasználói felület elrendezését, színeit és feliratait
+= Ennek szabványos, gépileg olvasható leírási formája az OpenAPI.
 
-I-: Az automatikus migrációs tervezet minden sémaváltozást hibátlanul felismer, ezért nem kell átnézni.
-= Az Alembic dokumentációja kifejezetten kéri a tervezet átnézését.
+T: Mik a „szerződés előbb” megközelítés előnyei ágenses munkában?
++ a kliensek a háttérrendszer előtt, hamis szerverrel is fejleszthetők
++ az ágens nem alakíthatja át észrevétlenül a végpontokat, mert az eltérés bukó szerződéstesztként jelenik meg
+- a szerződés megléte miatt a végpontokhoz nem kell külön tesztet írni
+- a szerződést az ágens jóváhagyás nélkül is a kódhoz igazíthatja
+= A szerződés jóváhagyott dokumentum; a megvalósítás igazodik hozzá, nem fordítva.
 
-E: Két felhasználó egyszerre dönt ugyanarról a rekordról (az egyik jóváhagy, a másik visszaküld). Mit ér el a sorszintű zár (SELECT … FOR UPDATE)?
-+ a második kérés megvárja az elsőt, majd a megváltozott állapotot látja, és ütközést (409) kap
-- mindkét döntés érvénybe lép, és a később érkező felülírja a korábbit
-- az adatbázis mindkét kérést elutasítja, és a felhasználóknak újra kell próbálkozniuk
-- a második felhasználó addig be sem tud jelentkezni, amíg az első kérés le nem fut
-= Ez a pesszimista zárolás; az optimista változat verziószámmal éri el ugyanezt.
+E: Melyik állapotkódot adja a rendszer, ha egy objektumon olyan műveletet kísérelnek meg, amelyet az aktuális állapota nem enged meg?
++ 409 Conflict
+- 200 OK
+- 404 Not Found
+- 500 Internal Server Error
+= A kérés formailag helyes, de ütközik az erőforrás állapotával; az állapotgép a tiltott átmenetet így jelzi.
 
-E: Miért érdemes egy egyszerű érvényességi szabályt (a befejezés a kezdés után van) az adatbázisban is rögzíteni, ha a séma már ellenőrzi?
-+ mert ha egy későbbi kódrészlet megkerüli a sémát, az adatbázis akkor sem enged be érvénytelen adatot
-- mert a séma ellenőrzése lassú, az adatbázisé viszont gyors
-- mert az adatbázis érthetőbb hibaüzenetet ad a felhasználónak
-- mert a séma két dátumot nem tud egymással összehasonlítani
-= Amit a szerkezet garantál, azt nem kell minden kódrészletben külön észben tartani.
+P: Párosítsd a HTTP-állapotkódot a jelentésével!
+~ 201 :: létrehozva
+~ 401 :: nincs bejelentkezve
+~ 403 :: nincs jogosultság
+~ 422 :: érvénytelen adat
+= Az állapotkódok jelentése szabványos (RFC 9110).
 
-@ sec-backend-tdd
-E: Mi a tesztvezérelt fejlesztés alapciklusa?
-+ bukó teszt (piros), a legkisebb megvalósítás (zöld), majd a kód rendbetétele (átszervezés)
-- előbb a kód, utána a hozzá illő teszt, végül a dokumentáció
-- a fejlesztés végén, a kiadás előtt egyetlen átfogó tesztkör
-- a kód elkészülte után az ágens a kódból generálja a teszteket
-= Ágenssel a ciklus egy lépéssel bővül: a bukó teszt után ember hagyja jóvá a tesztet.
+E: Melyik szabvány írja le a HTTP API-k egységes hibaformátumát?
++ RFC 9457 (Problem Details for HTTP APIs)
+- RFC 2119
+- RFC 5545
+- ISO 29148
+= Az RFC 9457 az RFC 7807 utódja.
 
-E: Mit tesz helyesen az ágens a bukó teszt megírása után?
-+ megáll, megmutatja a bukás kimenetét, és a teszt emberi jóváhagyását kéri
-- azonnal megírja a megvalósítást, hogy a teszt minél előbb zöld legyen
-- törli a tesztet, mert a bukó teszt hibát jelez a tesztkészletben
-- commitolja a bukó tesztet, és a következő lépésre lép
-= A jóváhagyott teszt rögzíti, mit jelent a „kész”; a zöld eredményért átírni tilos.
+I+: Állapotgéppel egy munkafolyamat teljes tesztelése egyszerű: minden állapot és minden művelet kombinációjára egy teszt.
+= A megengedett átmeneteket egyetlen táblázat írja le, és a kód ebből dönt.
 
-E: A jóváhagyott teszt a megvalósítás közben hibásnak bizonyul. Mit kell tennie az ágensnek?
-+ megállni, elmondani, miért hibás, és jóváhagyást kérni a módosításra
-- szó nélkül a kódhoz igazítani a tesztet
-- kikapcsolni a tesztet, és megjegyzésben jelezni
-- a teszt elvárt értékét a kód kimenetére cserélni
-= Ez a fejezet nyitó esetének hibája: zöld tesztkészlet, rossz rendszer.
+@ sec-arch-adat
+E: Mi az adatmodell levezetésének kiindulópontja?
++ a specifikáció főnevei; a kapcsolatokat és a számosságot a követelmények adják
+- a felhasználói felület vázlatai; a táblák a képernyők mezőiből adódnak
+- egy korábbi, hasonló projekt adatbázisa, a mostani igényekre szabva
+- az ágens által javasolt alapértelmezett séma, utólagos átnézéssel
+= A minőségi követelmények (napló, adatvédelem, időzóna) a szerkezetbe is beépülnek.
 
-P: Párosítsd az ellenőrzés erősségi szintjét a jellemzőjével!
-~ kérés a promptban :: az ágens maga dönti el, mikor elégedett
-~ munkamenet-cél (/goal) :: minden kör után egy külön modell ítéli meg a feltételt
-~ hook a befejezéskor (Stop hook) :: a Claude Code egy szkript eredménye alapján kényszeríti ki
-~ független átnézés :: friss ágenspéldány, amely nem látta a kódot létrehozó beszélgetést
-= Bármelyik szintet választjuk, bizonyítékot kérünk: a lefuttatott parancsot és a kimenetét.
+E: Miért érdemes az időpontokat egyértelmű időzónával (például timestamptz típussal) tárolni?
++ mert különben az időszámítás-váltás napján elcsúszik a tárolt és a megjelenített idő
+- mert az időzónás típusú oszlopokon gyorsabbak a lekérdezések
+- mert a PostgreSQL más időponttípust nem ismer
+- mert az időzónás típus kevesebb tárhelyet foglal
+= Az időszámítás-váltás napjára érdemes külön elfogadási kritériumot írni.
 
-E: Ugyanazt a hibát kétszer javíttattad az ágenssel, és még mindig rossz. Mit javasol a Claude Code dokumentációja?
-+ tiszta munkamenetet (/clear) és egyetlen új promptot, amely a tanulságokat beépíti
-- egy harmadik, még részletesebb javítási kérést ugyanabban a beszélgetésben
-- a hibát jelző teszt ideiglenes kikapcsolását a javítás idejére
-- áttérést egy nagyobb kontextusablakú modellre ugyanabban a munkamenetben
-= A hibás próbálkozásokkal teli előzmény tovább terheli és félreviszi az ágenst.
+E: Hogyan érdemes megakadályozni, hogy a személyes adat megjelenjen a nyilvános API-ban?
++ szerkezetileg: a személyes adat külön táblában van, amelyet a nyilvános végpont nem olvas
+- a nyilvános API titkosítva adja ki az e-mail-címeket
+- a böngésző a megjelenítéskor elrejti a neveket és az e-mail-címeket
+- a felhasználási feltételekben megtiltjuk az adatok továbbadását
+= A szerkezeti megoldás többet ér a megjelenítéskor végzett szűrésnél: egy későbbi módosítás sem tudja véletlenül kiadni az adatot.
 
-I-: A /rewind visszaállítási pontjai minden fájlváltozást követnek, ezért helyettesítik a gitet.
-= A csak parancssori paranccsal módosított fájlt nem követik; a dokumentáció szerint nem helyettesítik a verziókezelést.
+I+: Ha a szerepkör egy felhasználó és egy szervezeti egység kapcsolata, az adatmodellben kapcsolótábla jelenik meg.
+= A szerepkör ekkor nem a felhasználó tulajdonsága, hanem a kettő kapcsolatának jellemzője.
 
-T: Mit ellenőriz egy háromszintű szerződésteszt?
-+ az útvonalak és a metódusok egyezését a szerződéssel
-+ a műveletazonosítók és a sikeres állapotkódok egyezését
-+ egy teljes munkafolyamat minden válaszát (a hibákat is) a szerződés sémáihoz mérve
-- a kód stílusát és a kódelemző figyelmeztetéseit
-= A harmadik szint JSON Schema-ellenőrzővel, a jóváhagyott OpenAPI-leírás sémáihoz méri a válaszokat.
+@ sec-arch-dontes
+P: Párosítsd a C4-modell szintjét a tartalmával!
+~ rendszerkontextus :: szereplők és külső rendszerek
+~ konténer :: futtatható egységek (alkalmazások, adatbázisok)
+~ komponens :: egy konténer belső építőelemei
+~ kód :: osztályok, függvények (ritkán rajzoljuk)
+= Simon Brown C4-modellje a jelöléstől és az eszköztől is független.
 
-E: A szerződésteszt kimutatja, hogy a szerződésből hiányzik egy jóváhagyott követelmény végpontja. Mi a helyes lépés?
-+ a szerződés új változata pótolja a végpontot, és a módosítás a pull requestben külön jóváhagyást kap
-- a követelményt törölni kell a specifikációból, hogy a kettő egyezzen
-- a végpontot meg kell valósítani, de a szerződésből ki kell hagyni
-- a szerződéstesztet ki kell kapcsolni, amíg a kérdés eldől
-= Ha a szerződés a jóváhagyott követelményt hiányosan írja le, a szerződést javítjuk – jóváhagyással, nem szó nélkül.
+T: Mit tartalmaz Nygard eredeti ADR-formája?
++ kontextus
++ döntés
++ állapot
++ következmények
+- az MI-közreműködés jelölése
+= Az MI-közreműködés mezőt a könyv sablonja teszi hozzá, a megfontolt alternatívákkal együtt.
 
-I-: A magas sorlefedettség azt jelenti, hogy minden követelmény tesztelve van.
-= A sorlefedettség nem követelmény-lefedettség; a követelmény–teszt táblázat a tesztekben szereplő követelményazonosítókat veti össze a specifikációval.
+I+: Ágenses munkában a diagramokat érdemes szövegként (például Mermaid-jelöléssel) verziókezelni.
+= Így az ágens ugyanúgy olvassa és frissíti őket, mint a kódot, és a változásuk is átnézhető.
 
-@ sec-backend-jog
-E: Mi a különbség a hitelesítés és a jogosultság között?
-+ a hitelesítés azt dönti el, ki a felhasználó; a jogosultság azt, mit tehet
-- a kettő ugyanazt jelenti, csak más szakterületek más néven használják
-- a hitelesítést a kliens, a jogosultságot az adatbázis ellenőrzi
-- a hitelesítés a belső, a jogosultság csak a nyilvános API-ra vonatkozik
-= A személyazonosságot gyakran külső szolgáltató igazolja; azt, hogy valaki mit tehet a rendszerben, csak maga a rendszer tudhatja.
+E: Mi történik egy ADR-rel, ha a feltételek megváltoznak, és más döntés kell?
++ új ADR készül, amely a régit „felváltva” állapotba teszi
+- a régi ADR-t töröljük, és újat írunk a helyére
+- a régi ADR szövegét az új döntéshez igazítjuk
+- semmi, mert egy elfogadott ADR többé nem változhat
+= Így a döntések története megmarad, és később is kiderül, miért volt olyan a rendszer, amilyen.
 
-E: Melyik OAuth/OIDC-folyamatot ajánlja ma az RFC 9700 böngészős és mobilalkalmazásokhoz?
-+ a kódcserés folyamatot (authorization code) PKCE-vel
-- az implicit folyamatot, közvetlen tokenkiadással
-- a jelszavas (resource owner password) folyamatot
-- a tokent URL-paraméterben átadó folyamatot
-= A backend ezután saját, rövid élettartamú munkamenetet ad ki egy HttpOnly sütiben.
+@ sec-arch-terv
+E: Melyik dokumentum válaszol a „hogyan?” kérdésre, és ki hagyja jóvá?
++ a PLAN.md, a vezető fejlesztő (J2)
+- a SPEC.md, a termékgazda (J1)
+- a TASKS.md, az ágens
+- a CLAUDE.md, a csapat
+= A SPEC.md a mit és miért, a PLAN.md a hogyan dokumentuma, a TASKS.md pedig a kis, kipipálható lépéseket sorolja fel.
 
-E: Egy felhasználó egy másik egység piszkozatát kéri le, amelyet nem láthat. Milyen állapotkódot kapjon, és miért?
-+ 404-et, mert a 403 elárulná, hogy az erőforrás létezik
-- 403-at, mert a műveletre nincs jogosultsága
-- 200-at üres törzzsel, hogy ne derüljön ki semmi
-- 409-et, mert a rendezvény még piszkozat állapotban van
-= Ha látja (például mert nyilvános), de a műveletre nincs joga, akkor 403 a helyes válasz. Ezért áll a láthatóság a jogosultság előtt.
+E: Mi a legfontosabb kérés egy architektúra-alternatívákat kérő promptban?
++ ne válasszon helyettünk, hanem mondja meg, milyen információ döntené el a kérdést
+- válassza ki a legkorszerűbb technológiát, és indokolja meg a döntését
+- az alternatívák helyett rögtön a legjobbnak ítélt változat kódját írja meg
+- minden változatot a lehető legrészletesebb diagrammal mutasson be
+= A döntés és a felelősség az emberé.
 
-E: Mi a helyes védelem az ellen, hogy egy fejlesztői bejelentkezési mód élesben bekapcsolva maradjon?
-+ a beállítások betöltésekor az éles környezet és a fejlesztői mód együtt kivételt dob, és ezt teszt őrzi
-- egy jól látható, figyelmeztető megjegyzés a konfigurációs fájlban
-- a fejlesztői mód részletes leírása és tiltása a README-ben
-- induláskor egy figyelmeztető naplóbejegyzés a fejlesztői módról
-= Amit nem engedhetünk meg, azt nem megjegyzés, hanem ellenőrzés védi.
+T: Mely szempontok szerint nézzük át a tervet és a feladatlistát?
++ lefedettség: minden követelményhez tartozik lépés és teszt
++ lépésméret: legfeljebb kb. egyórás, önállóan tesztelhető lépések
++ kockázat és visszaállítás
++ hatókör: nincs nem-célt megvalósító lépés vagy indokolatlan új függőség
+- a dokumentumok egységes formázása és betűtípusa
+= A szempontok a specifikáció átnézésének logikáját követik.
 
-P: Párosítsd az OWASP API Security Top 10 (2023) kockázatát az ellenintézkedéssel!
-~ Broken Object Level Authorization :: láthatósági szabály minden azonosítóval kért erőforrásnál
-~ Broken Function Level Authorization :: a műveletek jogosult szerepköreinek táblázata
-~ Broken Object Property Level Authorization :: ismeretlen mező elutasítása (a kliens nem állíthat be állapotot)
-= Mindhárom ellenintézkedés a szolgáltatásrétegben vagy a sémában van, negatív tesztekkel.
+E: Mit tesz egy jó terv a technikai alapértékekkel (például egy lista alapértelmezett időablakával)?
++ kifejezetten technikai döntésként jelöli őket, hogy ne keveredjenek az üzleti szabályokkal
+- üzleti szabályként kezeli őket, és a termékgazdára bízza a döntést
+- nem említi őket, mert a megvalósítás részletei
+- jóváhagyás nélkül beírja őket a specifikációba
+= Így az átnézésnél egyértelmű, mi a vezető fejlesztő és mi a termékgazda döntése.
 
-I+: Egy gomb elrejtése a felületen nem jogosultsági védelem, mert az API közvetlenül is hívható.
-= Minden módosító végpontra kell 401-es és 403-as (vagy 404-es) teszt.
-
-E: Miért nem elég a szerepkör-alapú jogosultsághoz annyit tárolni, hogy „X jóváhagyó”?
-+ mert a szerepkörnek hatóköre van: valaki az egyik egységben jóváhagyó, a másikban nem
-- mert a jóváhagyó szerepkört biztonsági okból nem szabad adatbázisban tárolni
-- mert a szerepkört bejelentkezéskor mindig a kliens állapítja meg
-- mert egy felhasználónak egyszerre csak egyetlen szerepköre lehet
-= A jogosultsági adat felhasználót, hatókört és szerepet köt össze, és az ellenőrzés a módosított adat hatókörében zajlik.
-
-@ sec-backend-robusztus
-E: Mit jelent, hogy egy művelet idempotens?
-+ többszöri végrehajtása ugyanazt az eredményt adja, mint az egyszeri
-- csak egyszer hajtható végre, a második kísérlet hibát ad
-- semmilyen körülmények között nem módosít adatot
-- minden hívásra ugyanazt az állapotkódot adja vissza
-= A GET, a PUT és a DELETE idempotens; a POST nem az, de egyes műveleteket érdemes idempotensre tervezni.
-
-E: Egy követelmény szerint a rendszernek meg kell neveznie a hiányzó mezőket. Mit ellenőrizzen a teszt?
-+ a válaszban megnevezett mezők halmazát, nem csak a 422-es állapotkódot
-- csak azt, hogy a válasz állapotkódja 422
-- azt, hogy a szerver 500-as hibával jelzi a hiányt
-- azt, hogy a hiányzó mezők alapértéket kaptak
-= A követelmény a megnevezést kéri; az állapotkód önmagában nem bizonyítja, hogy a felhasználó megtudja, mit hagyott ki.
-
-E: Miért érdemes egy jogosultság-kiosztó POST-műveletet idempotensre tervezni?
-+ hogy egy hálózati hiba utáni újrapróbálkozás ne hozzon létre második, azonos bejegyzést
-- mert a HTTP szerint a POST metódus eleve idempotens
-- mert a HTTP szabvány minden végpontra előírja az idempotenciát
-- mert az idempotens művelet érezhetően gyorsabban fut le
-= Az ismételt kiosztás a már meglévő bejegyzést adja vissza.
-
-E: Hogyan érhető el szerkezetileg, hogy egy nyilvános végpont ne adjon ki személyes adatot?
-+ a lekérdezés megtiltja a kapcsolódó adatok betöltését (például raiseload), így a személyes adat be sem kerül a memóriába
-- a választ kiküldés előtt egy reguláris kifejezés átnézi, és kiszűri a neveket
-- a válaszban a neveket és az e-mail-címeket csillagokkal helyettesítjük
-- a személyes adatok elrejtését a megjelenítő kliensre bízzuk
-= Ha egy későbbi módosítás mégis hozzányúlna, kivételt kap, és nem szivárog ki észrevétlenül adat.
-
-T: Mi kerülhet a naplóba egy értesítés küldésekor, ha a követelmény tiltja a személyes adatot a naplóban?
-+ az értesítés tárgya
-+ a címzettek száma
-- a címzettek e-mail-címe
-- a felelős neve
-= A naplóba csak az kerüljön, ami a hibakereséshez kell.
-
-E: Miért utasítsa el a séma a kérés nem várt mezőit?
-+ hogy a kliens ne állíthasson be olyan mezőt, amelyet nem szabad (például egy állapotot)
-- hogy a kérések és a válaszok mérete kisebb legyen
-- mert a JSON formátum eleve nem enged ismeretlen mezőt
-- hogy az API dokumentációja rövidebb és áttekinthetőbb legyen
-= Ez az objektumtulajdonság-szintű jogosultság hibája (OWASP API3) ellen is véd.
+I+: Plan módban az ágens olvas, feltárja a kódbázist és tervet ír, de a forrásfájlokat a terv jóváhagyásáig nem módosítja.
+= A javasolt terv jóváhagyás előtt a saját szövegszerkesztőnkben is átírható.

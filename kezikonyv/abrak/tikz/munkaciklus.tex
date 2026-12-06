@@ -1,0 +1,27 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  l/.style={font=\scriptsize, text=peSzurke, align=center}]
+  % a ciklus fő lépései
+  \node[doboz=30mm, font=\scriptsize, minimum height=18mm] (fel) at (0,0) {\textbf{1 Felderítés}\\plan módban: olvas,\\keres, kérdez;\\nem módosít};
+  \node[doboz=30mm, font=\scriptsize, minimum height=18mm] (terv) at (4.4,0) {\textbf{2 Terv}\\lépések, érintett\\fájlok, kész-kritérium;\\ember hagyja jóvá};
+  \node[sotetdoboz=30mm, font=\scriptsize, minimum height=18mm] (meg) at (8.8,0) {\textbf{3 Megvalósítás}\\kis lépésekben,\\a jóváhagyott\\terv szerint};
+  \node[kiemeltdoboz=30mm, font=\scriptsize, minimum height=18mm] (ell) at (13.2,0) {\textbf{4 Ellenőrzés}\\futtatható próba:\\teszt, parancs, kimenet\\bizonyítékként};
+  \node[zolddoboz=30mm, font=\scriptsize, minimum height=18mm] (com) at (17.6,0) {\textbf{5 Rögzítés}\\az ember átnézi\\és commitolja\\(6. fejezet)};
+  \draw[nyil] (fel) -- (terv);
+  \draw[nyil] (terv) -- node[l, above=1pt] {jóvá-\\hagyás} (meg);
+  \draw[nyil] (meg) -- (ell);
+  \draw[nyil] (ell) -- node[l, above=1pt] {zöld} (com);
+  % visszacsatolások
+  \draw[nyil] (ell.north) -- ++(0,0.75) -| node[l, pos=0.25, above] {piros: a kimenet alapján javít} (meg.north);
+  \draw[nyil, szaggatott] (terv.north) -- ++(0,0.75) -| node[l, pos=0.25, above] {nincs elég tudás: tovább olvas} (fel.north);
+  \draw[nyil, szaggatott, draw=pePiros] (meg.south) -- ++(0,-0.7) -| node[l, pos=0.25, below] {rossz irány: /rewind, vissza a tervhez} (terv.south);
+  % a munkamenet gondozása sáv
+  \node[szurkedoboz=196mm, font=\scriptsize, minimum height=11mm, anchor=north west, align=left, text width=192mm] (sav) at (-1.6,-2.15)
+    {\textbf{A munkamenet gondozása, végig:}\quad /context (mi tölti a kontextust) $\cdot$ /compact (összefoglalás egy fókusszal) $\cdot$ /clear (új, független feladat)\\
+     \hphantom{\textbf{A munkamenet gondozása, végig:}}\quad /rewind (vissza egy korábbi pontra) $\cdot$ /rename és claude -{}-resume (folytatás később) $\cdot$ Esc (azonnali irányváltás)};
+  \node[pirosdoboz=58mm, font=\scriptsize, minimum height=11mm] (uj) at (14.2,-4.25) {\textbf{Két sikertelen javítás után}\\/clear és új, a tanulságokat beépítő prompt};
+  \node[felirat, align=left, anchor=west, text width=88mm] at (-1.6,-4.25) {Egyszerű, egyértelmű változtatásnál (egy elírás, egy sor) a terv\\elhagyható; ismeretlen kódnál és több fájlt érintő munkánál nem.};
+\end{tikzpicture}
+\end{document}

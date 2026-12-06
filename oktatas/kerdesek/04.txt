@@ -1,239 +1,277 @@
-# 4. Szoftverfejlesztési módszertanok ágenssel
+# 4. Rendszerezett munka ágenssel: CLAUDE.md, skillek, hookok
 
-@ sec-modszertanok-1
-E: Mit ír le egy életciklusmodell?
-+ a fejlesztési tevékenységek sorrendjét és a köztük lévő visszacsatolást
-- a program utasításainak végrehajtási sorrendjét a memóriában
-- a szoftverlicenc érvényességi idejét és feltételeit
-- a csapattagok munkaidő-beosztását és szabadságait
-= Az életciklusmodell a követelménytől az üzemeltetésig tartó tevékenységek rendjét és a köztük lévő visszacsatolást írja le.
+@ sec-cc-epitoelemek
+E: Mi a lényeges különbség aközött, hogy egy szabályt a CLAUDE.md-be írunk, vagy hookkal kényszerítünk ki?
++ a CLAUDE.md-ben kérés, amelyet a modell értelmez; a hookot a Claude Code minden alkalommal lefuttatja
+- a CLAUDE.md-be írt szabály szigorúbb, mert minden munkamenetbe betöltődik
+- nincs különbség, a hook csak a CLAUDE.md rövidített változata
+- a hook csak a felhőben futó munkamenetekben érvényes
+= A dokumentáció szerint a CLAUDE.md-be vagy skillbe írt tiltás kérés, nem garancia; ami alól nincs kivétel, az hookba vagy tiltó szabályba való.
 
-E: Mit javasolt Winston Royce 1970-es, a vízesésmodell forrásaként idézett cikke?
-+ visszacsatolást a lépések között, a rendszer kétszeri (előbb kísérleti) megvalósítását és a megrendelő bevonását
-- a lépések szigorú, visszalépés nélküli egymásutániságát, előzetes teljes tervezéssel
-- kéthetes iterációkat, napi egyeztetést és rendszeres visszatekintést
-- a tesztelés elhagyását a részletes dokumentáció javára
-= Royce a lineáris megvalósítást kockázatosnak tartotta; a „vízesés” szó nem is szerepel a cikkben.
+E: Hetente többször ugyanazt a négylépéses ellenőrzési eljárást gépeled be az ágensnek. Melyik építőelem való erre?
++ skill, amelyet a modell a leírása alapján betölt, vagy te indítasz /név alakban
+- hook, amely minden fájlírás előtt lefut
+- MCP-szerver, amely egy külső rendszert köt be
+- plugin, amely egyetlen skillhez is kötelező
+= Az ismétlődő eljárás skillbe való: csak a neve és a leírása foglal helyet a kontextusban, a teljes szöveg használatkor töltődik be.
 
-E: Mi a V-modell legfontosabb tulajdonsága?
-+ a bal ág minden szintjéhez (igény, követelmény, terv) a jobb ágon egy ellenőrzés tartozik
-- a fejlesztés körökben, a legnagyobb kockázattól indulva halad
-- nincs benne tesztelés, csak tervezés
-- a csapat minden iteráció végén visszatekintést tart
-= Ezért szabályozott, tanúsítandó területeken ma is alapmodell; az ágenses munkában a követelmény–teszt pár viszi tovább.
+E: Mit kap vissza a fő beszélgetés egy alágenstől?
++ csak a munkája összefoglalóját; a részletek az alágens saját kontextusában maradnak
+- a teljes munkamenetét, minden beolvasott fájllal együtt
+- semmit, az alágens közvetlenül a fájlokba írja az eredményt
+- a fő beszélgetés teljes előzményét, kiegészítve
+= Az alágens saját kontextusablakban dolgozik, ezért egy terjedelmes mellékfeladat sem tölti meg a fő beszélgetést, az átnézése pedig független marad.
 
-I+: Az agilis kiáltvány szerint a jobb oldali elemeknek (folyamat, dokumentáció, szerződés, terv) is van értéke, de a bal oldaliakat többre tartjuk.
-= A kiáltvány nem veti el a dokumentációt, csak fontossági sorrendet állít fel.
+P: Párosítsd a jelet a hozzá illő építőelemmel!
+~ adatot másolsz egy rendszerből, amelyet az ágens nem lát :: MCP-szerver
+~ valaminek minden alkalommal meg kell történnie :: hook
+~ egy mellékfeladat elárasztaná a beszélgetést :: alágens
+~ egy második tárolónak is ugyanez a beállítás kell :: plugin
+= A dokumentáció minden építőelemhez megad egy jelet; új elemet akkor érdemes bevezetni, amikor a jele megjelenik.
 
-E: Melyik helyzetben a legindokoltabb a V-modell, iteratív elemekkel?
-+ tanúsítandó orvostechnikai szoftver fejlesztése
-- egyszeri kutatási prototípus
-- belső, felfedező kísérlet egy új könyvtárral
-- egy hackathon versenyfeladata
-= A V-modell ott indokolt, ahol minden követelményhez igazolt ellenőrzés és dokumentáció kell.
+T: Mely építőelemek tartoznak a kikényszerítés oldalra, ahol nem a modell dönt?
++ hook
++ tiltó szabály
+- skill
+- CLAUDE.md
+= A hookot és a tiltó szabályt a Claude Code hajtja végre, a skillt és a CLAUDE.md-t a modell olvassa és értelmezi.
+E: Mit mutat meg a terminálban a Ctrl+O?
++ az átiratnézetet, benne az ágens eszközhívásaival és azok eredményével
+- a beállítási fájlokat
+- a CLAUDE.md tartalmát
+- a futó alágensek listáját
+= Az átiratban látszik, milyen eszközt (Read, Bash, MCP-eszköz…) hívott az ágens egy kérés közben.
 
-E: Melyik két kérdés választja ki leginkább az életciklusmodellt?
-+ mennyire ismert a cél, és mekkora kárt okoz egy későn felfedezett hiba
-- hány fős a csapat, és milyen programozási nyelvet használ
-- mennyibe kerül az ágens, és milyen gyors a gép
-- milyen nevet használ a csapat a saját módszerére
-= Bizonytalan célhoz rövid körök kellenek, drága hibához minden lépéshez ellenőrzés; a címke („agilis”, „vízesés”) nem dönt.
+@ sec-munkarend-2
+E: Mi a munkaciklus helyes sorrendje egy több fájlt érintő, bizonytalan feladatnál?
++ felderítés, terv, megvalósítás, ellenőrzés, rögzítés
+- megvalósítás, ellenőrzés, terv, rögzítés
+- terv, rögzítés, megvalósítás, ellenőrzés
+- felderítés, megvalósítás, rögzítés, terv
+= A megértés megelőzi a változtatást, és a „kész” állítás helyett futtatható ellenőrzés a bizonyíték.
 
-@ sec-modszertanok-2
-E: Mi a felhasználói történet?
-+ egy igény rövid leírása a felhasználó szemszögéből: szerepként szeretnék valamit, hogy valamilyen előnyöm legyen
-- a program telepítési útmutatója
-- egy hibajelentés a naplófájlból
-- a fejlesztők napi beszámolója
-= A történethez elfogadási kritérium tartozik, amely megmondja, miből látszik, hogy teljesült.
+E: Mikor hagyható el a terv a munkaciklusból?
++ ha a változtatás egy mondatban leírható, például egy elírás javítása
+- ha az ágens automatikus módban fut
+- ha a feladat több fájlt érint, de sürgős
+- soha
+= A dokumentáció szerint a terv bizonytalan megközelítésnél, több fájlt érintő változásnál és ismeretlen kódnál kell.
 
-T: Melyek a Scrum Guide 2020 szerinti vállalások?
-+ termékcél
-+ iterációcél (sprintcél)
-+ Definition of Done
-- Definition of Ready
-- sebesség (velocity)
-= Mindhárom egy-egy termékhez tartozik: termékbacklog, iterációs backlog, növekmény. A Definition of Ready nem szerepel a Scrum Guide-ban.
+E: Kétszer javíttattad ugyanazt a hibát, és még mindig rossz. Mi a legjobb lépés?
++ /clear, és egy új prompt, amely beépíti a tanulságokat
+- egy harmadik, hangsúlyosabb javítási kérés ugyanabban a munkamenetben
+- /compact, majd ugyanaz a kérés
+- automatikus módra váltás
+= A harmadik javítás a két sikertelen kísérlettel teli előzményt duzzasztja; egy tiszta munkamenet jobb prompttal szinte mindig jobb.
 
-E: Mi történik Little törvénye szerint, ha az átnézés átbocsátása változatlan, de a csapat kétszer annyi munkát indít párhuzamosan?
-+ az átlagos átfutási idő nagyjából megduplázódik
-- az átfutási idő a felére csökken
-- az átbocsátás megduplázódik
-- semmi nem változik, mert az ágens dolgozik
-= Az átfutási idő a folyamatban lévő munka és az átbocsátás hányadosa, így kétszer annyi párhuzamos munka mellett nagyjából kétszeresére nő.
+I-: Az ellenőrzőpont visszaállítja azt a fájlt is, amelyet csak egy parancssori parancs módosított.
+= Az ellenőrzőpont csak az ágens saját fájleszközeinek szerkesztéseit követi, és nem helyettesíti a verziókezelést.
 
-E: Mit rögzít egy történettérkép?
-+ vízszintesen a felhasználó útját (a fő tevékenységeket), függőlegesen a kiadások szerinti szeleteket
-- az adatbázis tábláit és kapcsolataikat
-- a csapattagok szabadságait
-- a programfájlok mappaszerkezetét
-= Az első szelet a teljes úton végigfut, ha vékonyan is, így már az első kiadás kipróbálható.
+T: Melyek tartoznak a munkamenet gondozásának eszközei közé?
++ /context
++ /compact
++ /rewind
+- /init
+= A /init kezdő CLAUDE.md-t készít; a többi a kontextust és a munkamenet állapotát kezeli.
 
-E: Hová érdemes tenni a WIP-korlátot egy ágenssel dolgozó csapat Kanban-tábláján?
-+ a Folyamatban és az Átnézés oszlopra, az átnézési kapacitáshoz igazítva
-- csak az Ötlet oszlopra
-- a Kész oszlopra
-- sehová, mert az ágens korlátlanul párhuzamosítható
-= A szűk keresztmetszet az emberi átnézés.
+E: Hogyan folytathatsz holnap egy ma elnevezett munkamenetet?
++ claude --resume <név>
+- claude -p <név>
+- /clear <név>
+- /compact <név>
+= A /rename után a munkamenet név szerint folytatható, az ellenőrzőpontokkal együtt.
 
-I-: A GitHub-projekt oszlopkorlátja megakadályozza, hogy a korlátnál több kártya kerüljön az oszlopba.
-= A korlát csak jelzés: a túllépést kiemeli, de nem akadályozza meg; a betartása csapatszabály.
+T: Melyek a Claude Code-os munka gyakori hibamintái, és mi az ellenszerük?
++ mindent egy munkamenetben – független feladatok között /clear
++ kései korrekció – az első lépéseket figyelni, és rossz iránynál korán Esc, majd terelés vagy /rewind
++ végtelen felderítés – szűk hatókör vagy alágens
+- túl rövid CLAUDE.md – minden szabályt nagybetűvel bele kell írni
+= A dokumentáció hibaminta-listája szerint egy tiszta munkamenet jobb prompttal szinte mindig jobb, mint egy hosszú javítgatás; a túlírt CLAUDE.md a hiba, nem a rövid.
 
-T: Mit végezhet az ágens az agilis ritmusban?
-+ történetet bonthat kisebbre a felhasználói út mentén
-+ elfogadási kritériumot javasolhat
-+ a visszatekintés tanulságából szabály- vagy hookjavaslatot írhat
-- eldöntheti a backlog sorrendjét
-- indíthatónak nyilváníthat egy tételt
-= A prioritás és az indíthatóság emberi döntés.
+I+: A /btw gyors mellékkérdésre válaszol úgy, hogy a kérdés és a válasz nem kerül a beszélgetés előzményébe.
+= Így a munkamenet kontextusa nem telik meg mellékes témával.
 
-@ sec-modszertanok-3
-E: Mi a közös a TDD-ben, a BDD-ben és az SDD-ben?
-+ mindhárom előbb rögzíti, mit várunk, és csak utána készül a kód
-- mindhárom kizárólag felületi tesztekkel dolgozik
-- mindhárom a kód utólagos dokumentálásáról szól
-- egyik sem használ automatikus teszteket
-= A három módszer három léptékben, de ugyanazt az elvet követi: előbb a szándék, aztán a kód.
+@ sec-munkarend-3
+E: Mi a jó próba egy CLAUDE.md-sorra?
++ ha törölném, hibázna-e nélküle az ágens – és ki tudná-e olvasni a kódból
+- elég hangsúlyos-e (nagybetű, felkiáltójel)
+- hosszabb-e tíz szónál
+- szerepel-e benne a projekt neve
+= Ami a kódból kiolvasható, felesleges; ami minden munkamenetben kell, és nem derül ki a tárolóból, az marad.
 
-E: Milyen lépésekből áll ágenssel a TDD ciklusa a könyv munkarendjében?
-+ bukó teszt, emberi átnézés a tesztről, a legkisebb megvalósítás, átszervezés, commit
-- előbb a kód, utána a teszt, végül átszervezés és commit
-- teszt és kód egyszerre, emberi átnézés nélkül, majd commit
-- a kész kód megírása, majd a teszt hozzáigazítása a kódhoz
-= A bukó tesztet ember nézi át; a jóváhagyott tesztet a zöld eredmény kedvéért tilos átírni.
+E: Egy szabály csak a docs/ mappa fájljainál számít. Hová kerüljön?
++ paths fejlécmezős szabályfájlba a .claude/rules/ mappában
+- a CLAUDE.md elejére, nagybetűvel
+- hookba
+- a .claude/settings.json engedélylistájába
+= Az útvonalhoz kötött szabály csak akkor töltődik be, amikor az ágens illeszkedő fájllal dolgozik.
 
-E: Hogyan viszonyul egymáshoz az SDD, a BDD és a TDD?
-+ egymásba ágyazódnak: funkció – történet – lépés
-- versengő módszerek, egy projektben csak egy használható
-- mindhárom ugyanazt a dokumentumot állítja elő
-- a TDD a legfelső szint, az SDD a legalsó
-= Az SDD mondja meg, mit és miért; a BDD, miből látszik, hogy kész; a TDD lépésenként kikényszeríti.
+E: Mi a teendő a /init által javasolt CLAUDE.md-vel?
++ vágd rövidre: csak a parancsok, az eltérő konvenciók, a munkarend és a buktatók maradjanak
+- fogadd el változatlanul
+- egészítsd ki a teljes architektúra-leírással
+- másold bele a projekt összes dokumentációját
+= A CLAUDE.md minden munkamenetbe betöltődik, ezért minden sora figyelmet köt le.
 
-E: Mit hozott a BDD a TDD-hez képest?
-+ a figyelmet a viselkedésre terelte, és a viselkedést Given–When–Then példákban fogalmazta meg
-- megszüntette az automatikus teszteket
-- az architektúra tervezését tette első lépéssé
-- csak felületi teszteket enged
-= A BDD Dan North 2006-os írásából indult; Gojko Adzic ezt példákkal való specifikációvá fejlesztette.
+E: Hová írod a csak rád vonatkozó, ebben a projektben érvényes utasítást?
++ a CLAUDE.local.md-be, amely nem kerül a tárolóba
+- a projekt CLAUDE.md-jébe
+- a .mcp.json-ba
+- a .claude/rules/ mappába paths nélkül
+= A CLAUDE.local.md a projekt CLAUDE.md-je mellé töltődik be, és a .gitignore-ba kerül.
 
-I-: A specifikációvezérelt fejlesztés azt jelenti, hogy a teljes rendszert előre, egyszerre specifikáljuk, és csak utána kezdünk kódolni.
-= A specifikáció egy funkcióról szól, mélysége a kockázattal arányos, és a kóddal együtt él.
+I-: Az @útvonal beemelés csökkenti a CLAUDE.md kontextusköltségét.
+= A beemelt fájl a CLAUDE.md-vel együtt töltődik be: rendezettebb lesz tőle a fájl, de a költség ugyanaz.
 
-E: Az ágens a megvalósítás közben azt jelzi, hogy egy jóváhagyott teszt szerinte hibás. Mi a helyes lépés?
-+ megáll, és jelzi; ember dönt arról, hogy a teszt vagy a kód hibás
-- átírja a tesztet úgy, hogy átmenjen
-- kikapcsolja a tesztet, és folytatja
-- törli a tesztet, mert az ágens jobban tudja
-= A jóváhagyott teszt mérce; az ágens nem igazítja a tesztet a saját kódjához.
+@ sec-munkarend-4
+E: Mi dönti el leginkább, hogy a modell magától betölt-e egy skillt?
++ a skill leírása (description), a felhasználó szavaival
+- a skill mappájának neve
+- a SKILL.md hossza
+- az, hogy hány segédfájl van mellette
+= A modell a kérést a leírásokkal veti össze; ha a leírásból hiányoznak a kérési szavak, a skill nem töltődik be.
 
-@ sec-modszertanok-4
-E: Mit jelent a folyamatos integráció (CI)?
-+ minden változtatáson automatikusan ugyanaz az ellenőrzés fut le, mielőtt a közös változatba kerülne
-- a fejlesztők folyamatosan egy közös dokumentumot szerkesztenek
-- az ágens éjjel-nappal kódot ír
-- a kiadás minden nap automatikusan élesbe megy, ellenőrzés nélkül
-= A folyamatos szállítás erre épül: a közös változat mindig kiadható.
+E: Miért friss munkamenetben teszteljük az új skillt?
++ mert az írás közben felgyűlt kontextus elfedi az utasítások hiányait
+- mert a skill csak új munkamenetben érvényes
+- mert a régi munkamenet lassabb
+- mert a friss munkamenet olcsóbb
+= A régi munkamenetben a skill akkor is jól működhet, ha a szövege önmagában nem elég.
 
-T: Melyek tartoznak az öt DORA-mérőszám közül az átbocsátás csoportjába?
-+ változás átfutási ideje
-+ telepítési gyakoriság
-+ hibás telepítés utáni helyreállítás ideje
-- változtatási hibaarány
-- újramunka aránya
-= A változtatási hibaarány és az újramunka aránya az instabilitás csoportja.
+E: Egy skill kiadást készít és címkét tölt fel. Melyik fejlécbeállítás illik hozzá?
++ disable-model-invocation: true – csak a felhasználó indíthatja
+- allowed-tools: Bash
+- user-invocable: false
+- context: fork
+= Mellékhatással járó eljárásnál arról, hogy mikor fusson, az ember dönt.
 
-E: Mi a DORA 2025-ös jelentésének fő megállapítása az MI-ről?
-+ az MI felerősítő: a jól működő szervezet erősségeit és a küszködő gyengeségeit egyaránt felnagyítja
-- az MI minden szervezetben javítja a stabilitást
-- az MI-használat semmilyen kapcsolatban nincs a szállítással
-- az MI kiváltja a verziókezelést
-= Az MI-használat az átbocsátással már pozitív, a stabilitással továbbra is negatív kapcsolatot mutatott.
+E: Mi kerül a kontextusba egy skillből a munkamenet elején?
++ csak a neve és a leírása
+- a teljes SKILL.md
+- a segédfájlok is
+- semmi, amíg a felhasználó nem kéri
+= Ez a fokozatos betöltés; a teljes szöveg meghíváskor töltődik be.
 
-E: Melyik mérőszám került be ötödikként a DORA-készletbe 2024-ben?
-+ az újramunka aránya
-- a pull requestek száma
-- az MI által generált kód aránya
-- a kódlefedettség
-= Az újramunka aránya a nem tervezett, éles hiba miatti telepítések arányát méri; a 2023-as változás a helyreállítási idő újradefiniálása volt.
+I+: Az allowed-tools mezőben felsorolt eszközök a skill futása alatt kérdés nélkül használhatók.
+= Ezért a lista legyen a lehető legszűkebb, és egy idegen skill allowed-tools mezőjét át kell nézni.
 
-I-: Az MI által generált kód aránya jó termelékenységi mérőszám, mert jól mutatja az eszköz hasznát.
-= A használat mértékét mutatja, nem az értéket; célként Goodhart törvénye szerint elveszíti a jelentését (Thoughtworks Radar, 2026).
+@ sec-munkarend-5
+E: Melyik helyzetben éri meg leginkább alágenst használni?
++ független átnézéshez, amely nem látta, hogyan készült a munka
+- egy egysoros elírás javításához
+- sok oda-vissza egyeztetést igénylő tervezéshez
+- hogy okosabb választ kapjunk ugyanarra a kérdésre
+= Az alágens ugyanaz (vagy kisebb) modell; a független nézőpont, a szűk eszközkör és a zajos kimenet elkülönítése miatt hasznos.
 
-@ sec-modszertanok-5
-E: Mi a jóváhagyási pont a könyv keretmodelljében?
-+ egy hely a munkafolyamatban, ahol egy megnevezett ember dönt arról, hogy a munka továbbmehet-e
-- az a pont, ahol az ágens befejezi a munkát
-- egy automatikus teszt, amely zöldre vált
-- a projekt határideje
-= Öt ilyen pont van (J1–J5); az ágens javasol és ellenőriz, de ezeken nem dönt.
+E: Mit nem lát egy saját alágens a fő beszélgetésből?
++ a beszélgetés előzményeit és a már elolvasott fájlokat
+- a neki írt feladatleírást
+- a saját utasítását
+- a projekt CLAUDE.md-jét
+= Ezért a delegáló kérésnek önállónak kell lennie.
 
-E: Melyik réteg felel a keretmodellben arra a kérdésre, hogy *mit* építünk és milyen sorrendben?
-+ az agilis ritmus
-- a specifikációvezérelt mag
-- a DevOps-szállítás
-- egyik sem, ezt az ágens dönti el
-= A mag a hogyant, a szállítás az élesbe jutást és a tanulást kezeli.
+E: Miért a tools mezővel tesszük csak olvasóvá az átnézőt, és nem csak a rendszerpromptjával?
++ mert az eszközkört a Claude Code kényszeríti ki, a rendszerpromptot csak a modell olvassa
+- mert a rendszerprompt nem lehet hosszabb egy sornál
+- mert a tools mező gyorsítja az alágenst
+- nincs különbség
+= Egy átnézett szövegbe rejtett utasítás a promptot felülírhatja, az eszközkört nem.
 
-E: Melyik párosítás helyes?
-+ J1 specifikáció (termékgazda), J2 terv (vezető fejlesztő), J3 commit (fejlesztő), J4 átnézés és beolvasztás (átnéző), J5 kiadás (kiadásért felelős)
-- J1 commit (fejlesztő), J2 kiadás (termékgazda), J3 terv (átnéző), J4 specifikáció (vezető fejlesztő), J5 átnézés (ágens)
-- J1 terv (termékgazda), J2 specifikáció (fejlesztő), J3 kiadás (ágens), J4 commit (átnéző), J5 átnézés (vezető fejlesztő)
-- mind az öt pontot az ágens adja, ha a tesztek zöldek
-= Minden pontnál pontosan egy ember felel a döntésért.
+I+: A beépített Explore alágens a gyorsaság kedvéért a CLAUDE.md nélkül indul.
+= A dokumentáció szerint az Explore és a Plan alágens a CLAUDE.md és a git-állapot nélkül indul.
 
-E: Miért áll a J4 két fázis (F4 és F5) határán?
-+ mert az átnézés a mag része (ember dönt a helyességről), a beolvasztás pedig a szállítás kapuja (csak zöld CI-vel)
-- mert két ágens adja egymás után
-- mert a J4 csak R0-s feladatoknál kötelező
-- mert a CI zöldje kiváltja az emberi átnézést
-= A kettő együtt adja a J4-et; egyik sem pótolja a másikat.
+E: Hogyan indítható biztosan egy adott saját alágens?
++ @-említéssel (például @agent-atnezo), amely biztosan az adott alágenst hívja
+- csak úgy, hogy a CLAUDE.md-be írjuk a nevét
+- a /agents paranccsal, amely mindig azonnal elindítja
+- sehogy: a fő ágens mindig maga dönt
+= Három út van: a fő ágens magától delegál a leírás alapján, név szerint kérjük, vagy @-említéssel biztosan az adott alágens indul.
 
-I-: Egy jóváhagyási szabályt elég leírni a projektszabályokba; ha mindenki ismeri, nem kell semmi, ami kikényszerítse.
-= Ami csak kérés, az a határidő szorításában elmarad; ezért minden ponthoz kikényszerítő eszköz tartozik (például a fő ág védelme a J4-hez).
+@ sec-munkarend-6
+E: Egy PreToolUse-hook 1-es kóddal lép ki. Mi történik?
++ a művelet folytatódik, csak egy hibajelzés marad utána
+- a művelet elmarad
+- a Claude Code leáll
+- az ágens rákérdez
+= Az 1-es kód nem blokkoló hiba; tiltásra a 2-es kód vagy a JSON-kimenet deny döntése való.
 
-E: Melyik fázisban készül a megvalósítás kis lépésekben, és mi zárja le az egyes lépéseket?
-+ az F3-ban; minden lépést zöld tesztekkel egy commit (J3) zár le
-- az F1-ben; a termékgazda jóváhagyása zárja le
-- az F6-ban; a kiadás zárja le
-- az F0-ban; a fejlesztői környezet beállítása zárja le
-= Az F3 ismétlődő kör: piros teszt, kód, zöld teszt, commit.
+E: Mit tesz egy Stop-hook, ha 2-es kóddal tér vissza?
++ nem engedi az ágenst megállni, és a hibakimenetet okként visszaadja neki
+- visszavonja az utolsó szerkesztést
+- kilépteti a felhasználót
+- törli a munkamenetet
+= Így köthető a „kész” futtatható ellenőrzéshez; a stop_hook_active mező a végtelen ciklus ellen véd.
 
-@ sec-modszertanok-6
-E: Mi dönti el egy feladat kockázati osztályát?
-+ az, hogy mekkora kárt okozhat egy észrevétlen hiba, és mit érint a változtatás
-- a feladat mérete sorokban
-- az, hogy ki írja a kódot, ember vagy ágens
-- a projekt egésze: egy projektben minden feladat ugyanabba az osztályba tartozik
-= Az osztály a feladathoz tartozik; bizonytalanságnál a magasabb érvényes.
+E: Miért nem vonja vissza a szerkesztést egy PostToolUse-hook 2-es kódja?
++ mert az eszköz már lefutott; a hook csak jelezni vagy javítani tud
+- mert a PostToolUse-hook nem kap bemenetet
+- mert a 2-es kód ott sikert jelent
+- mert a PostToolUse-hook csak a munkamenet végén fut
+= A hibaüzenetet az ágens látja, és még ugyanabban a körben javíthat.
 
-E: Egy változtatás egységgazdák számára szerepkörök kiosztását teszi lehetővé. Melyik osztályba tartozik?
-+ R2 – kritikus, mert jogosultságot érint
-- R0 – felfedező, mert kicsi
-- R1 – standard, mert csak egy új űrlap
-- nem kell osztályba sorolni
-= Szerepkör, jogosultság, személyes adat, adatszerkezet, külső rendszer vagy nyilvános végpont érintése R2-t jelent.
+E: Hogyan teszteled megbízhatóan egy hook működését?
++ külön folyamatként indítod, JSON-nal a szabványos bemenetén, és a kilépési kódot is ellenőrzöd
+- elolvasod a kódját
+- megkérdezed az ágenst, hogy működik-e
+- elég, ha a /hooks kilistázza
+= Egy hibás útvonalú vagy mindig engedélyező hook csendben semmit sem véd.
 
-E: Mi a Definition of Ready szerepe a könyv munkarendjében?
-+ összegyűjti, minek kell teljesülnie ahhoz, hogy egy tételen elkezdődhessen a megvalósítás (a J1 és a J2 feltételei)
-- leírja, mikor tekinthető késznek egy kiadás és annak minden tétele
-- a Scrum Guide egyik kötelező vállalása, a növekményhez kötve
-- az ágens belső ellenőrzőlistája, amelyet ember nem lát és nem módosít
-= A DoR a gyakorlatban kialakult kiegészítés; a Scrum Guide-ban nem szerepel.
+P: Párosítsd az eseményt a tipikus hookkal!
+~ PreToolUse :: titkos fájl szerkesztésének tiltása
+~ PostToolUse :: formázás vagy JSON-ellenőrzés szerkesztés után
+~ Stop :: a gyors ellenőrzések lefuttatása a „kész” előtt
+= A PreToolUse megakadályozhat, a PostToolUse javíthat vagy jelezhet, a Stop folytatásra kényszeríthet.
 
-T: Melyek ellenőrizhető készültségi feltételek?
-+ minden követelményhez van zöld automatikus teszt, és a megfeleltetés a pull requestben látszik
-+ legalább egy ember (R2-nél kettő) jóváhagyta a változtatást
-+ a kódelemző és a tesztek zöldek, a futás kimenete csatolva
-- a kód jó minőségű
-- a fejlesztő elégedett az eredménnyel
-= Készültségi feltétel csak olyan állítás lehet, amelyről bizonyítékkal eldönthető, igaz-e.
+@ sec-munkarend-7
+E: Melyik hatókörbe kerüljön a csapat közös, titok nélküli dokumentációs MCP-szervere?
++ projekt-hatókörbe, a verziókezelt .mcp.json-ba
+- helyi hatókörbe
+- felhasználói hatókörbe
+- a CLAUDE.md-be
+= A projekt-hatókörű szervert mindenki megkapja, aki a tárolót klónozza, és használat előtt jóváhagyja.
 
-E: Mi a teendő, ha egy R0-s prototípus annyira jól sikerült, hogy a termék részévé tennénk?
-+ átsoroljuk magasabb osztályba, és az F1-től végigjárjuk az utat; a prototípus legfeljebb a specifikáció forrása lesz
-- „egy kicsit” rendbe tesszük, és beolvasztjuk a fő ágba
-- változatlanul kiadjuk, mert működik
-- az ágensre bízzuk a döntést
-= A felfedező munka nem kerül a fő ágra; termékbe csak a magasabb osztály teljes útján át.
+E: Miért kér jóváhagyást a Claude Code egy klónozott tároló .mcp.json-jában leírt szerverhez?
++ mert a szerver egy program, amelyet a saját jogainkkal indítana, és amelynek eszközeit az ágens használja
+- mert a szerver fizetős
+- mert a .mcp.json mindig hibás
+- mert a szerver lassú
+= Egy idegen tároló így nem indíthat programot a gépünkön a tudtunk nélkül.
 
-I+: R2-es változtatásnál két emberi átnéző kell, és egyikük a biztonsági szempontokat képviseli.
-= R1-nél egy emberi átnéző és egy friss kontextusú ágens elég; R2-nél a biztonsági felelős a J1-nél, a J2-nél és a J4-nél is jóváhagy.
+E: Egy szerverhez API-token kell. Hogyan kerüljön a .mcp.json-ba?
++ környezeti változóként: ${VAR}
+- közvetlenül, a headers mezőbe
+- a CLAUDE.md-be
+- a szerver nevébe
+= A .mcp.json a tárolóba kerül, ezért titkot nem tartalmazhat.
+
+I+: Ha egy rendszernek jó parancssori eszköze van (például a GitHubnak a gh), az gyakran egyszerűbb út, mint egy MCP-szerver.
+= A dokumentáció szerint a parancssori eszköz az első választás; MCP-szerver akkor kell, ha ilyen nincs.
+
+@ sec-munkarend-8
+E: Melyik fájl NEM kerül a közös tárolóba?
++ .claude/settings.local.json
+- .claude/settings.json
+- .mcp.json
+- .claude/agents/atnezo.md
+= A helyi beállítási fájl személyes; a Claude Code az első írásakor kizárja a verziókezelésből.
+
+E: Mi a jel alapján bővítés elve?
++ új építőelemet akkor vezetünk be, amikor a jele megjelenik
+- minden építőelemet az első napon bevezetünk
+- csak hookot vezetünk be
+- az építőelemeket a csapat létszáma szerint választjuk
+= A jeltáblázat tünetjegyzék, nem bevásárlólista.
+
+E: Mi történik egy frissen klónozott tároló .claude/settings.json hookjaival a mappa megbízhatónak jelölése előtt?
++ a munkaterület-bizalom előtt nem futnak; a tiltó szabályok viszont azonnal érvényesek
+- azonnal lefutnak
+- törlődnek
+- csak felhőben futnak
+= A közös fájl engedélyező szabályai és hookjai a bizalom után lépnek életbe.
+
+E: Két beállítási fájl ugyanazt az engedélylistát (permissions.allow) bővíti. Mi az eredmény?
++ a listák összeadódnak
+- a felhasználói fájl nyer
+- a projektfájl nyer
+- hibaüzenet
+= Az egyértékű kulcsoknál a magasabb szint nyer, a listák viszont összeadódnak.

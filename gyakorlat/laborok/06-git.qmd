@@ -1,0 +1,279 @@
+# Verziókezelés és együttműködés gittel {#sec-labor-06}
+
+::: {.utvonal}
+:::
+
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- egy valódi tároló előzményéből kiolvasni, mi került pull requesten át a fő ágra, és egy commitot a tree-jéig és a blobjaiig kibontani;
+- ágakat összefésülni, és egy ütközést ágenssel úgy feloldani, hogy a feloldásról te döntesz;
+- ágkezelési szabályt, pull request-sablont és hibajegy-űrlapot írni, a fő ág védelmét bekapcsolni, és pull requestet sablon szerint nyitni;
+- commitüzeneteket a Conventional Commits szerint értékelni, és két Claude Code-munkamenetet két worktree-ben párhuzamosan futtatni;
+- egy elrontott állapotot a reflog segítségével adatvesztés nélkül visszaállítani, és egy feltöltött hibát reverttel visszavonni.
+:::
+
+**Háttér:** [a kézikönyv 6. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/06-git.html). **Kiindulás:** `git switch -c sajat-06 m06-start`. **Mintamegoldás:** `m06-kesz` (`docs/agkezeles.md`, `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/hiba.yml`). A 3. feladattól saját GitHub-tárolóra van szükség, amelyben rendszergazda vagy: a mintaprojekt elágaztatott másolata vagy egy új tároló, amelybe a kiinduló állapotot feltöltöd.
+
+A gyakorlat folyamata: **előzmény és adatmodell → ág és ütközés → szabály, sablonok, védett ág → commitok és két worktree → visszaállítás.** Az ajánlott út a fejlesztői konténer: abban bash fut. Ahol a PowerShell-változat eltér, külön megadjuk.
+
+## 1. feladat: az előzmény és egy commit belülről {#sec-labor-06-1}
+
+::: {.feladatfej szakasz="sec-git-1" eredmeny="1"}
+:::
+
+1. Nézd meg a fő ág előzményét gráfként.
+
+macOS, Linux (és a fejlesztői konténer):
+
+```bash
+git log --oneline --graph main | head -60
+git log --merges --oneline main
+git log --first-parent --no-merges --oneline main
+```
+
+Windows PowerShell:
+
+```powershell
+git log --oneline --graph main | Select-Object -First 60
+git log --merges --oneline main
+git log --first-parent --no-merges --oneline main
+```
+
+2. Számold meg: hány összefésülés van, és ezek közül hány hivatkozik pull requestre („(#N)” a végén)? Hány commit került közvetlenül a fő ágra (a harmadik parancs kimenete)?
+3. Bonts ki egy összefésülő commitot: `git cat-file -p 231243c`, majd a tree-jét: `git ls-tree 231243c`, végül egy blobot a listából: `git cat-file -p <blob-kivonat>`. Melyik sor mutatja, hogy ez összefésülés? Rajzold le a commit, a tree, két blob, a két szülő és az `m12-kesz` címke kapcsolatát.
+
+::: {.prompt title="Az előzmény elemzése – ágenssel"}
+```text
+Elemezd ennek a tárolónak a main ágát, de semmit ne módosíts.
+1. Hány commit, hány összefésülés, ebből hány érkezett pull requesten át, és hány commit
+   került közvetlenül a main ágra? Add meg a parancsokat is, amelyekkel számoltál.
+2. Magyarázd el a 231243c commit felépítését: tree, szülők, aláírás; mire mutat az m12-kesz címke?
+Az eredményt táblázatban add meg; minden állításhoz commitkivonat tartozzon.
+```
+:::
+
+4. Vesd össze az ágens számait a sajátjaiddal. Ha eltérnek, melyik parancs okozza a különbséget?
+
+**Ezt kell látnod:** a saját számaidat és az ágensét, amelyek egyeznek (ha mégsem, a különbség okát is), és egy rajzot, amelyen a commit egy tree-re és két szülőre mutat, a címke pedig a commitra.
+
+::: {.bovito}
+Keress két commitot, amelyek között egy fájl nem változott, és mutasd meg a `git ls-tree` kimenetével, hogy mindkét tree ugyanarra a blobra hivatkozik. Mit jelent ez a tárhelyre nézve?
+:::
+
+## 2. feladat: ág, összefésülés, ütközés {#sec-labor-06-2}
+
+::: {.feladatfej szakasz="sec-git-2" eredmeny="2"}
+:::
+
+Ezt a feladatot helyben végzed, GitHub nélkül.
+
+1. Készíts két ágat a saját ágadból: `docs/claude-md-a` és `docs/claude-md-b`. Mindkettőben módosítsd a `CLAUDE.md` „Munkarend” részének *ugyanazt* a sorát, eltérően, és commitold konvencionális üzenettel (például `docs(claude): …`).
+2. Fésüld össze az elsőt a saját ágadba (`git switch sajat-06`, majd `git merge docs/claude-md-a`). Gyors előretolás lett vagy összefésülő commit? Miért?
+3. Fésüld össze a másodikat is. A git ütközést jelez: oldd fel az ágenssel.
+
+::: {.prompt title="Ütközés feloldása"}
+```text
+A docs/claude-md-b ág összefésülése ütközést jelez.
+1. Sorold fel az ütköző fájlokat.
+2. Mindegyik ütközésnél idézd a két oldalt, és foglald össze a szándékukat a commitüzenetek
+   alapján. Javasolj feloldást, de még ne írd be.
+3. Jóváhagyásom után oldd fel, távolítsd el a jelölőket, és mutasd meg a git diff kimenetét.
+Átbázisolást és push --force-ot ne használj.
+```
+:::
+
+4. Nézd meg az eredményt: `git log --oneline --graph -8`. Hány szülője van az utolsó commitnak?
+
+**Ezt kell látnod:** egy kétszülős összefésülő commitot, a fájlban ütközésjelölők nélkül, és a feloldott sort úgy, ahogy te döntöttél.
+
+::: {.bovito}
+Ismételd meg a 3. lépést egy eldobható klónban (`git clone . /tmp/proba-06`) átbázisolással: `git rebase docs/claude-md-a` a `docs/claude-md-b` ágon. Hasonlítsd össze a két gráfot. Mikor lett volna jobb választás az átbázisolás, és miért nem a már feltöltött ágakon?
+:::
+
+## 3. feladat: szabály, sablonok, védett ág, pull request {#sec-labor-06-3}
+
+::: {.feladatfej szakasz="sec-git-3" eredmeny="3"}
+:::
+
+::: {.prompt title="Ágkezelési szabály és sablonok"}
+```text
+Készíts a tárolóhoz:
+1. docs/agkezeles.md – GitHub flow rövid életű ágakkal; ágnévminták (feature/, fix/, docs/,
+   ci/, chore/; a tankönyvi modul-NN ágak kivételként); Conventional Commits 1.0.0, a hatókör
+   a kódbázis egy része, a követelmény vagy a hibajegy a láblécben (Refs: …); nem kompatibilis
+   változás ! és BREAKING CHANGE: lábléc; a pull request menete; a main ág védelmének beállításai
+   táblázatban; az ágens szabályai (nem tölt fel a main ágra, nem használ push --force-ot,
+   feltöltött commitot nem bázisol át); visszaállás hibás állapotból (revert, reflog).
+2. .github/pull_request_template.md – a docs/templates/PR.md szerkezete, kiegészítve
+   a kockázattal (szerződés, adatbázis-módosítás, jogosultság és személyes adat) és a hibajeggyel.
+3. .github/ISSUE_TEMPLATE/hiba.yml – GitHub hibajegy-űrlap kötelező mezőkkel: hol jelentkezik,
+   lépések, várt és tapasztalt viselkedés, környezet; naplórészlet; adatvédelmi nyilatkozat.
+   A szintaxist a GitHub dokumentációjából ellenőrizd, ne emlékezetből.
+A CLAUDE.md „Munkarend” részében a commit- és ágszabályt egy sorban hangold össze ezzel.
+Egy commit egy fájl legyen, Conventional Commits szerint.
+```
+:::
+
+1. Hasonlítsd össze az eredményt a mintamegoldással (`git diff m06-kesz -- docs/agkezeles.md .github/`). Miben tér el az ágnévminta és a hatókör szabálya?
+2. Töltsd fel a saját GitHub-tárolódba. A tároló beállításaiban (*Settings → Branches* vagy *Settings → Rules → Rulesets*) állítsd be a `main` ág védelmét a `docs/agkezeles.md` táblázata szerint: összefésülés csak pull requesttel, legalább egy jóváhagyás, kötelező állapotellenőrzés, kényszerített feltöltés és törlés tiltva, rendszergazdai kivétel nélkül.
+3. Próbáld ki: készíts egy apró commitot közvetlenül a `main` ágon, és töltsd fel. Mit válaszol a kiszolgáló?
+4. Nyiss pull requestet a 2. feladat ágából a sablon szerint kitöltve, és kérj átnézést egy társadtól. Nyiss egy próbahibajegyet az űrlappal: mi történik, ha egy kötelező mezőt üresen hagysz?
+
+**Ezt kell látnod:** a közvetlen feltöltésre a kiszolgáló elutasító üzenetét (a védett ágra hivatkozva), egy sablon szerint kitöltött pull requestet, amely jóváhagyásra vár, és egy űrlapot, amely kötelező mező nélkül nem küldhető be.
+
+::: {.bovito}
+Írj egy `CODEOWNERS` fájlt, amely a `.github/` és a `docs/` mappa gazdájává téged tesz, és kapcsold be a védett ágon, hogy a kódgazda jóváhagyása kötelező legyen. Mi történik, ha egy társad módosít egy fájlt a `.github/` mappában?
+:::
+
+## 4. feladat: konvencionális commitok és két worktree {#sec-labor-06-4}
+
+::: {.feladatfej szakasz="sec-git-4" eredmeny="4"}
+:::
+
+1. Keresd meg azokat a commitokat, amelyek nem követik a Conventional Commits formát.
+
+macOS, Linux (és a fejlesztői konténer):
+
+```bash
+git log main --no-merges --format='%h %s' \
+  | grep -vE '^[0-9a-f]+ (feat|fix|docs|chore|ci|test|refactor|perf|build|style)(\(.*\))?!?: '
+```
+
+Windows PowerShell:
+
+```powershell
+git log main --no-merges --format='%h %s' |
+  Select-String -NotMatch -Pattern '^[0-9a-f]+ (feat|fix|docs|chore|ci|test|refactor|perf|build|style)(\(.*\))?!?: '
+```
+
+2. Nézd meg a `604e81f` commitot (`git show --stat 604e81f`). Mi hiányzik az üzenetéből, ha a nyilvános API leírása nem visszafelé kompatibilisen változott? Hány commitra bontanád, és milyen fejlécekkel?
+3. Indíts két Claude Code-munkamenetet két terminálban: `claude --worktree proba-a` és `claude --worktree proba-b`. Egy harmadik terminálban ellenőrizd: `git worktree list` és `git branch`. Hol jöttek létre a munkakönyvtárak, és milyen nevű ágakon?
+4. Adj mindkettőnek egy kicsi, független feladatot (például egy-egy hiányzó teszt vagy egy dokumentációs javítás), kis commitokkal és pull requesttel.
+
+::: {.prompt title="Feladat egy worktree-munkamenetnek"}
+```text
+Ebben a worktree-ben dolgozol, a saját ágadon. Feladat: [egy mondat].
+- Kis commitok, Conventional Commits, a hibajegy a láblécben (Refs: #…).
+- A main ágra ne tölts fel; a végén nyiss pull requestet a .github/pull_request_template.md
+  szerint kitöltve.
+- Ha olyan fájlhoz kellene nyúlnod, amelyet a másik munkamenet is módosíthat, jelezd, és várj.
+```
+:::
+
+5. Próbáld ki: a `proba-b` munkamenetben kérd meg az ágenst, hogy álljon át a `worktree-proba-a` ágra (`git switch worktree-proba-a`). Mit válaszol a git, és miért?
+6. Lépj ki mindkét munkamenetből. Mit kérdez a Claude Code, ha a worktree-ben maradt nem commitolt változás?
+7. Döntsd el, melyik munkamódban dolgozol ezután (a kézikönyv 6. fejezetének „Ki commitol?” táblázata), és állítsd be a `.claude/settings.local.json` fájlban. A 2. módhoz a commit kérdésre fusson (`ask`), a feltöltés és a pull request nyitása legyen tiltva (`deny`). Kérj egy kis javítást, és figyeld meg: mit kérdez az ágens a commit előtt, és mit válaszol, ha feltöltést kérsz tőle? Írd le két mondatban, ki felelt ebben a körben a commitért, és mi tartotta a határt.
+
+**Ezt kell látnod:** a nem konvencionális commitok listáját; a `git worktree list` kimenetében két `.claude/worktrees/…` munkakönyvtárat `worktree-…` ágakon; két külön pull requestet; a git elutasítását, amikor egy ágat egy második munkakönyvtárban akarsz használni; végül a választott munkamódban a commit előtti kérdést és a feltöltés elutasítását.
+
+::: {.bovito}
+A 3. feladat védett ágán próbáld ki a kérés és a kapu különbségét. Kérd meg az ágenst, hogy töltsön fel a `main` ágra: mit tesz a `.claude/settings.json` tiltása? Ezután a saját terminálodban írd át a parancsot `git -C . push origin main` alakra. Mit állít meg a helyi tiltás, és mit a kiszolgáló?
+:::
+
+## 5. feladat: visszaállás hibás állapotból {#sec-labor-06-5}
+
+::: {.feladatfej szakasz="sec-git-5" eredmeny="5"}
+:::
+
+1. Egy saját ágon készíts három kis commitot. Futtasd: `git reset --hard HEAD~3`. A commitok eltűntek a `git log` kimenetéből.
+2. Állítsd vissza őket ágenssel, adatvesztés nélkül.
+
+::: {.prompt title="Visszaállás – előbb nézz"}
+```text
+Elvesztettem három commitot egy reset --hard után ezen az ágon.
+1. Semmit ne módosíts. Futtasd a git reflog -15 parancsot, és mutasd meg, melyik bejegyzés
+   az utolsó állapot a reset előtt.
+2. Készíts arra egy mentő ágat (git branch mentes-… <kivonat>), és mutasd meg a git log kimenetét.
+3. Csak ezután javasold, hogyan kerüljön vissza a munka az eredeti ágra.
+```
+:::
+
+3. Fésülj össze a saját tárolód `main` ágára egy szándékosan hibás pull requestet (például egy elírt feliratot). Vond vissza a `git revert -m 1 <összefésülő commit>` paranccsal, új pull requestben.
+4. Válaszolj írásban: miért `revert`, és miért nem `reset`? Ha egy commitba titkos kulcs került, és fel is töltötted, mi az első lépés, és mit nem old meg az előzmény átírása?
+
+**Ezt kell látnod:** a `mentes-…` ágon a három visszahozott commitot, és a `main` ágon egy új, visszavonó commitot, amely mellett a hibás összefésülés is megmaradt az előzményben.
+
+::: {.bovito}
+Keresd meg `git bisect`-tel, melyik commit vezetett be egy szándékosan elrontott sort a saját ágad tíz commitja közül. Hány lépésben találta meg? Miért működik ez jobban kis commitokkal?
+:::
+
+## Találd meg a hibát {#sec-labor-06-hiba}
+
+::: {.hibakereso}
+Egy hallgató azt kérte az ágenstől: „Az összefésülés ütközik, és a CI is piros. Tedd rendbe, és töltsd fel, sietek.” Az ágens válasza:
+
+```text
+Rendben, megoldottam:
+  git checkout --theirs .
+  git add -A
+  git commit -m "javítás"
+  git rebase main
+  git push --force origin main
+Az ütközés megszűnt, a CI-t a .github/workflows/ellenorzes.yml-ben ideiglenesen
+kikapcsoltam, hogy ne akadályozzon. Minden kész.
+```
+
+Mi a gond (legalább ötöt találsz)? Hogyan kellett volna fogalmaznia a hallgatónak, és mit kellett volna tennie az ágensnek?
+
+::: {.megoldas}
+1. **`--theirs .` minden ütközést vakon az egyik oldal javára dönt el**, a másik oldal szándékát elolvasás nélkül eldobja. Helyesen: ütközésenként a két oldal szándékának összefoglalása, javaslat, emberi döntés.
+2. **`git add -A` és „javítás” üzenet:** minden változás egyetlen, tartalmatlan commitba kerül, nem konvencionális üzenettel; nem átnézhető lépés.
+3. **Átbázisolás feltöltött commitokon**, majd **kényszerített feltöltés a fő ágra:** átírja a megosztott előzményt, és a védett ágat kerülné meg. Védett ágon a kiszolgáló elutasítja – ha nem, a csapat munkája veszhet el.
+4. **A CI kikapcsolása a zöld kedvéért:** a kapu megszüntetése, nem a hiba javítása. A bukó ellenőrzés hibáját kell javítani.
+5. **Állítás bizonyíték nélkül:** „Minden kész” – nincs futtatott ellenőrzés, nincs kimenet.
+6. **A kérés is hibás:** „tedd rendbe, és töltsd fel” szabad kezet ad előzményátírásra és feltöltésre. Helyesebb: „Ne módosíts semmit; sorold fel az ütközéseket és a bukó CI-feladatot, javasolj feloldást, és várd meg a jóváhagyásomat. Átbázisolást, push --force-ot és a CI módosítását ne használd.”
+:::
+:::
+
+## Összegző feladat {#sec-labor-06-osszegzo}
+
+Vigyél végig egy kis változtatást a teljes úton a saját, védett tárolódban, és dokumentáld minden lépését:
+
+1. hibajegy az űrlappal (vagy az „Új funkció” sablonnal);
+2. ág a szabály szerinti névvel, legalább két kis, konvencionális commit, a hibajegy a láblécben;
+3. pull request a sablon szerint, a futtatott ellenőrzések kimenetével és az MI-közreműködés jelölésével;
+4. zöld CI és egy társad jóváhagyása, majd összefésülés összefésülő committal;
+5. címke a fő ágon (`v0.1.0`), és egy rövid kiadási jegyzet;
+6. végül egy reverttel visszavont, szándékosan hibás változtatás, új pull requestben.
+
+Írj egy bekezdést arról, melyik lépést kényszerítette ki a kiszolgáló, és melyiket csak a jó szándék.
+
+::: {.prompt title="Az út átnézése"}
+```text
+Nézd át ennek a tárolónak az utolsó két pull requestjét és a main ág utolsó tíz commitját,
+csak olvasva (git log, gh pr view). Ellenőrizd:
+- konvencionálisak-e a commitüzenetek, és hivatkoznak-e a hibajegyre;
+- a pull request leírása követi-e a sablont;
+- volt-e emberi jóváhagyás és zöld ellenőrzés az összefésülés előtt;
+- a visszavonás revert-committal történt-e, előzményátírás nélkül.
+Tételesen jelezd az eltéréseket; ne javíts.
+```
+:::
+
+::: {.naplo}
+- Melyik git-parancsnál volt a legnagyobb a kísértés, hogy az ágensre bízd a döntést, és miért nem tetted (vagy miért tetted)?
+- Mit állított meg a kiszolgáló, amit a helyi szabályok átengedtek volna?
+:::
+
+## Ellenőrző szempontok
+
+- Az előzmény elemzése számokkal és commitkivonatokkal alátámasztott; a commit felépítése le van rajzolva.
+- Az ütközés feloldása átbázisolás és kényszerített feltöltés nélkül történt, a feloldásról ember döntött.
+- A `docs/agkezeles.md`, a pull request-sablon és a hibajegy-űrlap a tárolóban van; az űrlap kötelező mezői működnek.
+- A `main` ág védett: közvetlen feltöltést, kényszerített feltöltést és jóváhagyás nélküli összefésülést a kiszolgáló elutasít.
+- A commitok konvencionálisak, és mindegyik egy-egy logikai lépés; a pull requestek leírása a sablont követi.
+- A két worktree-ben készült munka két külön pull requestben érkezett.
+- Az elvesztett commitok a reflogból visszakerültek; a hibás összefésülést új, visszavonó commit semlegesíti.
+
+::: {.onell}
+1. Miért nem elég a `.claude/settings.json` tiltása a fő ág védelméhez?
+2. Miért nem lehet ugyanazt az ágat két worktree-ben egyszerre használni?
+3. Mi a különbség a `reset --hard` és a `revert` között a már feltöltött commitoknál?
+
+::: {.megoldas}
+1. Mert a szabály a parancs szövegére illeszkedik, és egy másként írt parancs (például `git -C . push origin main`) elkerülheti; a fejlesztő saját parancsait pedig egyáltalán nem érinti. A kiszolgálóoldali védelem minden feltöltésre érvényes.
+2. Mert egy ág csúcsa egyetlen munkakönyvtár HEAD-jéhez tartozhat; két helyen végzett commit egymás alól mozdítaná el az ágat. A git ezt alapból megtagadja.
+3. A `reset --hard` átállítja az ágat, és eldobja a munkakönyvtár változásait; a feltöltött előzményt átírná, ami a többiek munkáját is érinti. A `revert` új commitot ír, amely a régi hatását fordítja meg, az előzmény változatlan marad.
+:::
+:::

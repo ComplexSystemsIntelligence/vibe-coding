@@ -1,174 +1,186 @@
-# 7. Tervezés és architektúra
+# 7. Követelmény és specifikáció: amit az ágensnek tudnia kell
 
-@ sec-arch-mi
-I+: Architekturális az a döntés, amelyet később drága megváltoztatni.
-= Ilyen a rendszer felbontása, az adatbázis, a hitelesítés módja, a kliensekkel kötött szerződés és a telepítési modell.
+@ sec-spec-miert
+E: Mi történik jellemzően, ha egy ágensnek adott kérésből hiányzik egy üzleti döntés (például hogy ki hagyhat jóvá valamit)?
++ az ágens a tanult minták alapján magabiztosan dönt helyettünk
+- az ágens mindig megáll, és rákérdez
+- az ágens kihagyja a funkciót a kódból
+- az ágens hibaüzenettel leáll
+= A modell a kontextusból és a tanult mintákból dolgozik; ami nincs a kontextusban, azt a legvalószínűbb folytatással pótolja – magabiztosan, de nem a mi szándékunk szerint.
 
-E: Miért nem jele a jó architekturális döntésnek, hogy az ágens meggyőzően indokolja?
-+ mert a modell bármelyik lehetőség mellett meggyőzően tud érvelni, és nem ismeri a csapat valós korlátait
-- mert az ágens csak akkor indokol meggyőzően, ha a választott megoldás hibás
-- mert a meggyőző indoklás mindig túltervezett architektúrát jelez
-- mert az indoklást a specifikáció már tartalmazza, így az ágens csak megismétli
-= A döntés az emberé; a korlátokat nekünk kell kimondanunk.
+P: Párosítsd a specifikációvezérelt fejlesztés szintjeit a jellemzőjükkel (Böckeler, 2025)!
+~ spec-first :: a feladat előtt irányít, utána elavulhat
+~ spec-anchored :: megmarad, és a funkcióval együtt változik
+~ spec-as-source :: az ember csak a specifikációt szerkeszti, a kód generált
+= A könyv a spec-anchored szintet ajánlja: a specifikációt és a kódot tesztek kötik össze.
 
-T: Mit érdemes megadni egy tervezési kérésben, hogy elkerüljük a túltervezést?
-+ a csapat méretét
-+ a várható terhelést
-+ az üzemeltetési képességet és a költségkeretet
-- a ma legnépszerűbb keretrendszerek listáját
-= Mellettük kérjük a legegyszerűbb megoldást, amely minden követelményt teljesít.
+E: Hová kerül egy tesztfuttató parancs és a „személyes adat nem kerül naplóba” szabály?
++ a CLAUDE.md-be, illetve az alapelvek közé, mert mindig érvényesek
+- a SPEC.md-be, mert a specifikáció része
+- egy funkció elfogadási kritériumai közé
+- sehová, az ágens úgyis kitalálja
+= A SPEC.md egyetlen funkció viselkedéséről szól; a mindig érvényes tudás az állandó projektkontextusba tartozik. A kérdés: mindig érvényes, vagy csak erre a feladatra?
 
-E: Ki hagyja jóvá a tervet a könyv munkarendjében?
-+ a vezető fejlesztő (J2), az indoklás pedig írásban a tárolóba kerül
-- az ágens maga, ha a terv alapján minden teszt zöld
-- a termékgazda, a specifikációval együtt, egyetlen lépésben
-- senki, mert a terv csak javaslat, a kód a mérvadó
-= Az ágens javasol, az ember dönt, és vállalja a következményeket.
+I+: A Claude Code dokumentációja azt javasolja, hogy a SPEC.md elkészülte után a megvalósítás új munkamenetben induljon.
+= Így a munka tiszta kontextussal és írásban rögzített „kész” fogalommal indul, és a SPEC.md lesz az átnézés mércéje.
 
-@ sec-arch-stilusok
-E: Hol a helye az üzleti szabálynak egy rétegzett webes alkalmazásban?
-+ a szolgáltatásrétegben
-- az útvonalkezelőben (API-réteg)
-- a böngészőben futó kliensben
-- az adatbázis-lekérdezés szövegében
-= Így a szabály egy helyen tesztelhető, és az ágens a következő módosításnál sem kettőzi meg.
+T: Mely tapasztalatokat írtak le a korai specifikációvezérelt eszközökről (Böckeler, Thoughtworks Radar)?
++ egy kis hibajavításból túl sok történet és kritérium született
++ a generált, hosszú specifikációk átnézése nehéz
++ az ágens időnként figyelmen kívül hagyta a specifikáció egyes részeit
+- a specifikáció használata minden esetben fölösleges
+= A tanulság: a specifikáció mélysége legyen arányos a kockázattal, a betartását pedig tesztekkel és átnézéssel kell ellenőrizni.
 
-P: Párosítsd az architektúrastílust a fő árával!
-~ monolit :: nagy méretnél összefonódó kód
-~ moduláris monolit :: a modulhatárokat fegyelemmel és ellenőrzéssel kell őrizni
-~ mikroszolgáltatások :: hálózati hívások, elosztott tranzakciók, nagy üzemeltetési teher
-~ szerver nélküli függvények :: szolgáltatóhoz kötöttség, nehezebb helyi tesztelés
-= A választás a csapattól és a feladattól függ.
+@ sec-spec-alapok
+E: Melyik a helyes sorrend a követelmények láncában?
++ üzleti cél → felhasználói történet → elfogadási kritérium → rendszerkövetelmény → ellenőrzés
+- felhasználói történet → teszt → üzleti cél → követelmény → elfogadási kritérium
+- követelmény → kód → teszt → üzleti cél → felhasználói történet
+- elfogadási kritérium → üzleti cél → teszt → felhasználói történet → követelmény
+= Minden állítás visszavezethető egy célra, és előre vezethető egy ellenőrzésig.
 
-E: Miért jó kiindulópont egy kis csapatnak és új területnek a moduláris monolit?
-+ megtartja a monolit egyszerűségét, a modulhatárok pedig később a szétbontás természetes vágási pontjai
-- mert a mikroszolgáltatásokat a mai keretrendszerek már nem támogatják
-- mert egyetlen telepítési egységnél nincs szükség adatbázis-migrációra
-- mert a szigorú modulhatárok miatt a modulokat nem kell külön tesztelni
-= Fowler érvelése szerint a jó szolgáltatáshatárokat akkor lehet meghúzni, amikor a terület már ismert.
+E: Mi teszi lehetővé, hogy a követelmények lánca mindkét irányban követhető legyen?
++ az állandó követelmény-azonosító, amely a tesztben és a commitüzenetben is megjelenik
+- a hosszú, részletes specifikáció
+- a sok felhasználói történet
+- az, hogy az ágens emlékszik a korábbi munkamenetekre
+= Ez a nyomon követhetőség: egy tesztről kideríthető, melyik követelményt igazolja, egy követelményről pedig, hogy van-e tesztje.
 
-I-: Ha egy rendszer egyszer mikroszolgáltatásokra épül, az mindig jobban skálázódik és könnyebben üzemeltethető, mint egy monolit.
-= A független skálázásnak ára van: hálózati hívások, elosztott tranzakciók és nagy üzemeltetési teher.
+E: Melyik Given–When–Then elfogadási kritérium írja le a tiltott utat?
++ Adott egy lezárt kérelem; amikor a beküldő módosítani próbálja; akkor a rendszer ezt nem engedi.
+- Adott egy teljes kérelem; amikor a beküldő beküldi; akkor az állapota „beküldött” lesz.
+- A rendszer legyen stabil beküldéskor.
+- Teszteljük a beküldést alaposan.
+= Az ágensek maguktól a hibátlan lefutást írják le; a hibás és a tiltott utat kifejezetten kérni kell.
 
-@ sec-arch-szerzodes
-E: Mit rögzít az API-szerződés?
-+ milyen végpontok vannak, mit fogadnak és mit adnak vissza – a kliensek és a szerver közötti megállapodásként
-- a szerver forráskódjának felépítését és a modulok közötti hívásokat
-- az adatbázis tábláit, oszlopait és a köztük lévő kapcsolatokat
-- a felhasználói felület elrendezését, színeit és feliratait
-= Ennek szabványos, gépileg olvasható leírási formája az OpenAPI.
+E: Mit jelent az INVEST betűszó „T” betűje?
++ tesztelhető: a történetnek van elfogadási kritériuma
+- technikai: a történet egy technikai feladatot ír le
+- teljes: minden részletet tartalmaz
+- tervezett: benne van a sprinttervben
+= Bill Wake 2003-as betűszava szerint a jó történet független, megtárgyalható, értéket ad, becsülhető, kicsi és tesztelhető.
 
-T: Mik a „szerződés előbb” megközelítés előnyei ágenses munkában?
-+ a kliensek a háttérrendszer előtt, hamis szerverrel is fejleszthetők
-+ az ágens nem alakíthatja át észrevétlenül a végpontokat, mert az eltérés bukó szerződéstesztként jelenik meg
-- a szerződés megléte miatt a végpontokhoz nem kell külön tesztet írni
-- a szerződést az ágens jóváhagyás nélkül is a kódhoz igazíthatja
-= A szerződés jóváhagyott dokumentum; a megvalósítás igazodik hozzá, nem fordítva.
+I-: Az ágensek a nem funkcionális követelményeket ritkán hagyják ki, mert a kód nélkülük nem működik.
+= Éppen fordítva: ezeket hagyják ki a leggyakrabban, mert a kérésben ritkán szerepelnek, és a kód nélkülük is „működik”.
 
-E: Melyik állapotkódot adja a rendszer, ha egy objektumon olyan műveletet kísérelnek meg, amelyet az aktuális állapota nem enged meg?
-+ 409 Conflict
-- 200 OK
-- 404 Not Found
-- 500 Internal Server Error
-= A kérés formailag helyes, de ütközik az erőforrás állapotával; az állapotgép a tiltott átmenetet így jelzi.
+@ sec-spec-ears
+E: Mi az EARS-minták alapgondolata?
++ minden követelmény néhány egyszerű mondatsablon egyikébe illeszthető, és ez kiszűri a gyakori hibák nagy részét
+- a követelményeket mindig táblázatban kell megadni
+- a követelményt programkódként kell leírni
+- minden követelményhez ábra tartozik
+= Az EARS-t a Rolls-Royce-nál dolgozták ki (Mavin és mtsai, RE'09); a kétértelműséget, a túlzott összetettséget és a homályosságot szűri.
 
-P: Párosítsd a HTTP-állapotkódot a jelentésével!
-~ 201 :: létrehozva
-~ 401 :: nincs bejelentkezve
-~ 403 :: nincs jogosultság
-~ 422 :: érvénytelen adat
-= Az állapotkódok jelentése szabványos (RFC 9110).
+P: Párosítsd az EARS-mintát a kezdő szerkezetével!
+~ eseményvezérelt :: Amikor …, a rendszer …
+~ állapotvezérelt :: Amíg …, a rendszer …
+~ nem kívánt viselkedés :: Ha …, akkor a rendszer …
+~ opcionális funkció :: Ahol …, a rendszer …
+~ általános :: A rendszer …
+= A kötelező erőt a jelen idejű kijelentő mód hordozza.
 
-E: Melyik szabvány írja le a HTTP API-k egységes hibaformátumát?
-+ RFC 9457 (Problem Details for HTTP APIs)
-- RFC 2119
-- RFC 5545
-- ISO 29148
-= Az RFC 9457 az RFC 7807 utódja.
+E: Melyik követelmény ellenőrizhető?
++ A havi nézet 2000 tétel mellett a kérések 95%-ában 500 ms alatt töltődik be.
+- A naptár legyen gyors és felhasználóbarát.
+- A rendszer lehetőleg értesítse az érintetteket.
+- Szükség esetén a rendszer jelezze az ütközéseket.
+= Az ellenőrizhető követelményhez le lehet írni azt a tesztet, amely eldönti, teljesül-e.
 
-I+: Állapotgéppel egy munkafolyamat teljes tesztelése egyszerű: minden állapot és minden művelet kombinációjára egy teszt.
-= A megengedett átmeneteket egyetlen táblázat írja le, és a kód ebből dönt.
+I-: „A rendszer Redis-gyorsítótárat használ” jó funkcionális követelmény.
+= Ez tervezési döntés, nem megoldás-semleges viselkedésleírás: a helye a megvalósítás terve vagy egy döntésnapló.
 
-@ sec-arch-adat
-E: Mi az adatmodell levezetésének kiindulópontja?
-+ a specifikáció főnevei; a kapcsolatokat és a számosságot a követelmények adják
-- a felhasználói felület vázlatai; a táblák a képernyők mezőiből adódnak
-- egy korábbi, hasonló projekt adatbázisa, a mostani igényekre szabva
-- az ágens által javasolt alapértelmezett séma, utólagos átnézéssel
-= A minőségi követelmények (napló, adatvédelem, időzóna) a szerkezetbe is beépülnek.
+T: Mely kifejezések jelzik a homályos vagy nem kötelező erejű követelményt?
++ felhasználóbarát
++ szükség esetén
++ kellene
++ megfelelő
+- 500 ms alatt
+= A homályos kifejezéseket mérhető állítássá kell alakítani; a „kellene” óhajt csinál a követelményből.
 
-E: Miért érdemes az időpontokat egyértelmű időzónával (például timestamptz típussal) tárolni?
-+ mert különben az időszámítás-váltás napján elcsúszik a tárolt és a megjelenített idő
-- mert az időzónás típusú oszlopokon gyorsabbak a lekérdezések
-- mert a PostgreSQL más időponttípust nem ismer
-- mert az időzónás típus kevesebb tárhelyet foglal
-= Az időszámítás-váltás napjára érdemes külön elfogadási kritériumot írni.
+E: Mit tegyél, ha egy követelményben „és” köt össze két viselkedést?
++ bontsd két követelményre, külön azonosítóval és külön teszttel
+- hagyd így, mert rövidebb
+- írj hozzá egy harmadik követelményt, amely összefoglalja a kettőt
+- töröld az egyiket
+= Az ISO/IEC/IEEE 29148 szerint a jó követelmény egyetlen állítást tartalmaz.
 
-E: Hogyan érdemes megakadályozni, hogy a személyes adat megjelenjen a nyilvános API-ban?
-+ szerkezetileg: a személyes adat külön táblában van, amelyet a nyilvános végpont nem olvas
-- a nyilvános API titkosítva adja ki az e-mail-címeket
-- a böngésző a megjelenítéskor elrejti a neveket és az e-mail-címeket
-- a felhasználási feltételekben megtiltjuk az adatok továbbadását
-= A szerkezeti megoldás többet ér a megjelenítéskor végzett szűrésnél: egy későbbi módosítás sem tudja véletlenül kiadni az adatot.
+@ sec-spec-agenssel
+E: Mi a legsúlyosabb hiba egy ágenssel készült specifikációban?
++ a forrás nélküli, kitalált üzleti szabály
+- a túl rövid célleírás
+- a táblázatok hiánya
+- az angol szakszavak használata
+= Minden szám, határidő, jogosultsági szabály és kivétel, amely nem az érintettektől jön, nyitott kérdés lesz felelőssel, vagy forrást kap.
 
-I+: Ha a szerepkör egy felhasználó és egy szervezeti egység kapcsolata, az adatmodellben kapcsolótábla jelenik meg.
-= A szerepkör ekkor nem a felhasználó tulajdonsága, hanem a kettő kapcsolatának jellemzője.
+E: Miért kell a specifikációt friss kontextusú átnézővel ellenőriztetni?
++ mert a vázlatot író munkamenet kontextusában ott vannak a saját korábbi feltevései
+- mert a friss átnéző mindig okosabb modellt használ
+- mert az átnéző tud kódot írni
+- mert így olcsóbb
+= A független átnéző nem azért jobb, mert okosabb, hanem mert nem látta a szerző gondolatmenetét.
 
-@ sec-arch-dontes
-P: Párosítsd a C4-modell szintjét a tartalmával!
-~ rendszerkontextus :: szereplők és külső rendszerek
-~ konténer :: futtatható egységek (alkalmazások, adatbázisok)
-~ komponens :: egy konténer belső építőelemei
-~ kód :: osztályok, függvények (ritkán rajzoljuk)
-= Simon Brown C4-modellje a jelöléstől és az eszköztől is független.
+E: Melyik egy jó interjúkérdés?
++ Ha felszabadul egy hely, a lista első tagja (a) automatikusan bekerül, (b) értesítést kap és egy napig elfogadhatja, (c) a tanulmányi osztály dönt?
+- Fontos-e a biztonság a várólista kezelésénél?
+- Legyen-e jó a felhasználói élmény, amikor felszabadul egy hely?
+- Kövessük-e a bevált gyakorlatokat a várólista kezelésében?
+= A jó kérdés választás elé állít, és a válasznak következménye van a tervre.
 
-T: Mit tartalmaz Nygard eredeti ADR-formája?
-+ kontextus
-+ döntés
-+ állapot
-+ következmények
-- az MI-közreműködés jelölése
-= Az MI-közreműködés mezőt a könyv sablonja teszi hozzá, a megfontolt alternatívákkal együtt.
+I+: Az átnézés promptjában a „stílust hagyd ki” kitétel azért fontos, mert a hibakeresésre kért bíráló mindig talál valamit.
+= Ha minden stílusmegjegyzést elfogadunk, fölösleges absztrakciók és soha be nem következő esetek tesztjei születnek.
 
-I+: Ágenses munkában a diagramokat érdemes szövegként (például Mermaid-jelöléssel) verziókezelni.
-= Így az ágens ugyanúgy olvassa és frissíti őket, mint a kódot, és a változásuk is átnézhető.
+P: Párosítsd a munkamódot a tipikus helyzettel!
+~ interjú után az ágens ír :: nagy vagy kevéssé ismert funkció
+~ az ember ír, az ágens hiányt keres :: jól ismert terület
+~ jegyből tervezet :: kis, R1-es feladat
+~ prototípusból visszafejtett specifikáció :: felfedező prototípusból termék lesz
+= Bármelyik úton a specifikációt ember hagyja jóvá (J1).
 
-E: Mi történik egy ADR-rel, ha a feltételek megváltoznak, és más döntés kell?
-+ új ADR készül, amely a régit „felváltva” állapotba teszi
-- a régi ADR-t töröljük, és újat írunk a helyére
-- a régi ADR szövegét az új döntéshez igazítjuk
-- semmi, mert egy elfogadott ADR többé nem változhat
-= Így a döntések története megmarad, és később is kiderül, miért volt olyan a rendszer, amilyen.
+E: Mi Zadenoori és szerzőtársai (2025) szisztematikus áttekintésének egyik fő megállapítása?
++ a kutatások többsége a követelmények feltárására és validálására használja a nyelvi modelleket
+- a nyelvi modellek a követelménymérnökségben használhatatlanok
+- a kutatások többsége a hibák osztályozásával foglalkozik
+- a modellek teljesen kiváltják a termékgazdát
+= Az áttekintés 74, 2023 és 2024 között publikált tanulmányra épül. A tanulság: a modell jó kérdező és vázlatíró, de nem ismeri a szervezet valós szabályait.
 
-@ sec-arch-terv
-E: Melyik dokumentum válaszol a „hogyan?” kérdésre, és ki hagyja jóvá?
-+ a PLAN.md, a vezető fejlesztő (J2)
-- a SPEC.md, a termékgazda (J1)
-- a TASKS.md, az ágens
-- a CLAUDE.md, a csapat
-= A SPEC.md a mit és miért, a PLAN.md a hogyan dokumentuma, a TASKS.md pedig a kis, kipipálható lépéseket sorolja fel.
+@ sec-spec-dokumentum
+E: Mi a SPEC.md utolsó, végponttól végpontig tartó ellenőrzési szakaszának szerepe?
++ végrehajtható lépésekkel megadja, miből derül ki, hogy a funkció kész
+- felsorolja a specifikáció szerzőit és jóváhagyóit
+- tartalmazza a megvalósítás teljes forráskódját
+- rögzíti a projekt költségvetését és határidejét
+= Ha az ágens tudja, mit kell lefuttatnia, a saját munkáját is ellenőrizni tudja; ez teszi a „késznek látszik” helyébe a „kész” fogalmát.
 
-E: Mi a legfontosabb kérés egy architektúra-alternatívákat kérő promptban?
-+ ne válasszon helyettünk, hanem mondja meg, milyen információ döntené el a kérdést
-- válassza ki a legkorszerűbb technológiát, és indokolja meg a döntését
-- az alternatívák helyett rögtön a legjobbnak ítélt változat kódját írja meg
-- minden változatot a lehető legrészletesebb diagrammal mutasson be
-= A döntés és a felelősség az emberé.
+E: Mi a teendő, ha megvalósítás közben kiderül, hogy egy jóváhagyott követelmény nem tartható?
++ a specifikációt pull requestben módosítjuk, és a jóváhagyó újra ránéz
+- az ágens csendben eltér, és a kódba írja a megoldást
+- töröljük a követelményt a tesztekkel együtt
+- új projektet indítunk
+= Ez a spec-anchored munkamód lényege: a specifikáció és a kód együtt változik.
 
-T: Mely szempontok szerint nézzük át a tervet és a feladatlistát?
-+ lefedettség: minden követelményhez tartozik lépés és teszt
-+ lépésméret: legfeljebb kb. egyórás, önállóan tesztelhető lépések
-+ kockázat és visszaállítás
-+ hatókör: nincs nem-célt megvalósító lépés vagy indokolatlan új függőség
-- a dokumentumok egységes formázása és betűtípusa
-= A szempontok a specifikáció átnézésének logikáját követik.
+E: Mi a különbség a nem cél és a nyitott kérdés között?
++ a nem cél tudatos döntés arról, hogy most nem építjük meg; a nyitott kérdés még eldöntetlen, ezért felelőse van
+- a kettő ugyanazt jelenti, csak más szakaszban áll
+- a nyitott kérdést az ágens dönti el a megvalósításkor
+- a nem cél a következő kiadás kötelező része
+= A nem cél véd a hatókör-kiterjesztés ellen; a nyitott kérdésnél tudni kell, ki dönt, és melyik követelmény függ tőle.
 
-E: Mit tesz egy jó terv a technikai alapértékekkel (például egy lista alapértelmezett időablakával)?
-+ kifejezetten technikai döntésként jelöli őket, hogy ne keveredjenek az üzleti szabályokkal
-- üzleti szabályként kezeli őket, és a termékgazdára bízza a döntést
-- nem említi őket, mert a megvalósítás részletei
-- jóváhagyás nélkül beírja őket a specifikációba
-= Így az átnézésnél egyértelmű, mi a vezető fejlesztő és mi a termékgazda döntése.
+P: Párosítsd a kockázati osztályt a specifikáció mélységével!
+~ R0 – felfedező :: rövid célleírás a jegyben, külön ágon
+~ R1 – standard :: rövid SPEC.md néhány követelménnyel
+~ R2 – kritikus :: teljes SPEC.md, a tervezési döntések rögzítése, biztonsági átnézés
+= A specifikáció mélysége a kockázattal arányos: annyi kell, amennyit a kockázat indokol.
 
-I+: Plan módban az ágens olvas, feltárja a kódbázist és tervet ír, de a forrásfájlokat a terv jóváhagyásáig nem módosítja.
-= A javasolt terv jóváhagyás előtt a saját szövegszerkesztőnkben is átírható.
+E: Miért kerül kritikus (R2) osztályba egy rendezvény-jóváhagyási funkció?
++ mert szerepköröket, jogosultságokat és személyes adatot érint
+- mert sok képernyőből áll
+- mert mobilon is megjelenik
+- mert a kommunikációs iroda kérte
+= Az R2-es osztályhoz teljes specifikáció adatvédelmi és biztonsági követelményekkel, a tervezési döntések írásos rögzítése és biztonsági átnézés tartozik.
+
+E: Mi a MoSCoW-módszer „won't (this time)” kategóriájának megfelelője a SPEC.md-ben?
++ a Nem cél szakasz
+- a Nyitott kérdések
+- a nem funkcionális követelmények
+- az elfogadási kritériumok
+= A kimondott nem-cél véd a hatókör észrevétlen bővülése ellen, amelyre az ágensek hajlamosak.

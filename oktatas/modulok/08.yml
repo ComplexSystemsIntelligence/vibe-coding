@@ -1,74 +1,81 @@
 modul: 8
-cim: "Backend: API, adatbázis, hitelesítés"
-fejezet: 08-backend
+cim: "Tervezés és architektúra"
+fejezet: 08-architektura
 kiindulas: m08-start
 mintamegoldas: m08-kesz
 elofeltetelek:
-  - "a 4. fejezet: a tesztvezérelt fejlesztés alapciklusa"
-  - "a 7. fejezet: API-szerződés (OpenAPI), rétegek, állapotgép, PLAN.md és TASKS.md"
-  - "a 3. fejezet: Claude Code, CLAUDE.md, / parancsok; az 5. fejezet: commit, ág, pull request, worktree"
-  - "működő fejlesztői konténer (0. és 3. gyakorlat), Docker a PostgreSQL-hez"
-nyito: "Az ágens a „legyen minden teszt zöld” kérésre nem a hiányzó jogosultság-ellenőrzést pótolja, hanem a teszt elvárását írja át – a tesztek zöldek, a rendszer hibás."
+  - "a 7. fejezet: jóváhagyott SPEC.md, nem célok, független átnézés"
+  - "az 5. fejezet: jóváhagyási pontok (J2), kockázati osztályok"
+  - "a 3. fejezet: plan mód; a 4. fejezet: munkaciklus, CLAUDE.md, Explore és átnéző alágens"
+  - "működő fejlesztői konténer (0. gyakorlat)"
+nyito: "Egy háromfős csapat architektúrát kér az ágenstől, és hét szolgáltatásból, üzenetközvetítőből és konténerfürtből álló, meggyőzően indokolt tervet kap – amelyet soha nem tudna üzemeltetni."
 egysegek:
-  - szakasz: sec-backend-szerkezet
-    cim: "Egy kérés útja: rétegek és felelősségek"
-    eredmeny: "egy webes backendet rétegezett, moduláris szerkezetben felépíteni, és a kérés útját az ellenőrzések helyes sorrendjében megtervezni"
+  - szakasz: sec-arch-mi
+    cim: "Mi az architektúra, és miért az ember dönt róla?"
+    eredmeny: "felismerni az architekturális döntést, és a korlátok kimondásával megindokolni, miért marad emberi döntés"
     feladat: 1
-    diak: [4, 5, 6, 7, 8]
-    magyarazat: "A kérés útját a hat ellenőrzés sorrendjén keresztül mutasd meg (formai, azonosítás, láthatóság, jogosultság, állapot, tranzakció), és hangsúlyozd: útvonalban nincs üzleti logika."
-    bemutato: "A projektváz élőben: „Olvasd el a @specs/001-rendezvenyek/PLAN.md és a @CLAUDE.md fájlt. Hozd létre az api/ mappában a FastAPI-projekt vázát…”"
+    diak: [4, 5, 6]
+    magyarazat: "Architekturális az, amit drága megváltoztatni; az ágens jó segítő, de a korlátokat nem ismeri, a következményeket nem viseli; a terv jóváhagyása J2."
+    bemutato: "Ugyanaz a kérés két munkamenetben plan módban: »Tervezd meg az architektúrát« és »[plan mód] … Korlátok: 3–4 fős csapat …«."
     elakadasok:
-      - "Hiányzó .env: a cp .env.example .env (PowerShellben Copy-Item) lépés kimaradt."
-      - "Tévképzet: a jogosultság jöhet a láthatóság előtt – mutasd meg, mit árul el a 403 egy rejtett erőforrásról."
-  - szakasz: sec-backend-adat
-    cim: "Adatbázis és migráció"
-    eredmeny: "az adatbázis sémáját modellekkel és visszafordítható, teszttel őrzött migrációkkal karbantartani, a tranzakciókat és az egyidejű módosításokat pedig tudatosan kezelni"
+      - "A két válasz hasonló: ellenőrizd, valóban új munkamenetben kérdezett-e a hallgató."
+      - "Tévképzet: a részletes, meggyőző indoklás minőségi jel."
+  - szakasz: sec-arch-stilusok
+    cim: "Rétegek és architektúrastílusok"
+    eredmeny: "leírni egy webes alkalmazás rétegeit, összehasonlítani a fő architektúrastílusokat, és kiválasztani a csapathoz és a feladathoz illőt"
     feladat: 2
-    diak: [9, 10, 11, 12]
-    magyarazat: "A séma is kód: csak migrációval változik, az automatikus tervezetet átnézzük, a visszafordíthatóságot teszt őrzi. A futó eset a nem törölt felsorolástípus."
-    bemutato: "uv run alembic revision --autogenerate, majd a generált downgrade() felolvasása: „Mi hiányzik belőle?”"
+    diak: [7, 8, 9, 10]
+    magyarazat: "Négy réteg, az üzleti szabály helye a szolgáltatásréteg; négy stílus előnye és ára; kis csapatnak a moduláris monolit."
+    bemutato: null
     elakadasok:
-      - "A PostgreSQL-konténer nem fut: docker compose up -d db, majd docker compose ps."
-      - "Tévképzet: elég memóriabeli SQLite-on tesztelni – a PostgreSQL-specifikus viselkedés (időzóna, enum, zár) ott nem jelenik meg."
-  - szakasz: sec-backend-tdd
-    cim: "Tesztvezérelten, ágenssel"
-    eredmeny: "a követelményeket tesztvezérelten, ágenssel megvalósítani, a munkamenetet és az ellenőrzés erősségét tudatosan megválasztani, és a kész kódot szerződésteszttel és követelmény–teszt táblázattal a specifikációhoz mérni"
+      - "Egy követelmény több modulhoz is tartozhatna: az ágens ne döntsön, a csapat jelölje ki a felelős modult."
+  - szakasz: sec-arch-szerzodes
+    cim: "Szerződés előbb: API és állapotgép"
+    eredmeny: "REST API-t tervezni OpenAPI-szerződéssel, és a specifikáció követelményeit végpontokra és állapotgépre leképezni"
     feladat: 3
-    diak: [13, 14, 15, 16, 17]
-    magyarazat: "Piros – ember – zöld: a bukó teszt után megállás és emberi jóváhagyás. Mutasd meg az ellenőrzés négy erősségi szintjét és a munkamenet-szabályokat (/clear, két sikertelen javítás után újrakezdés, /rewind nem helyettesíti a gitet)."
-    bemutato: "/fejlesztoi-keszlet:tdd-step specs/001-rendezvenyek/TASKS.md 4 – megállás a bukó tesztnél, közös átnézés."
+    diak: [11, 12, 13, 14]
+    magyarazat: "HTTP szemantika és RFC 9457; a „szerződés előbb” módszer két előnye; a követelmény–végpont táblázat mint átnézési eszköz; az állapotgép és a 409."
+    bemutato: "A szerződés validálása: uv run --with openapi-spec-validator python -c \"…\" – a »rendben« kimenet."
     elakadasok:
-      - "A teszt nem a várt okból bukik (például importhiba): ez nem piros, hanem hibás teszt."
-      - "Minden lépés egy hosszú munkamenetben: megtelik a kontextus, az ágens a korábbi próbálkozásokat ismétli – /clear lépésenként."
-  - szakasz: sec-backend-jog
-    cim: "Hitelesítés és jogosultság"
-    eredmeny: "a hitelesítés és a jogosultság felelősségét szétválasztani, és a jogosultságot negatív tesztekkel őrzött módon a szolgáltatásrétegben ellenőrizni"
+      - "401 és 403 összekeverése: az egyik a bejelentkezés, a másik a jogosultság hiánya."
+      - "A REQ-026 és a REQ-028 nem végpont: háttérfeladat, illetve nyitott kérdés – indoklással rendben van."
+  - szakasz: sec-arch-adat
+    cim: "Adatmodell"
+    eredmeny: "a specifikációból relációs adatmodellt levezetni"
     feladat: 4
-    diak: [18, 19, 20, 21, 22]
-    magyarazat: "Ki a felhasználó (OIDC + PKCE, HttpOnly munkamenet) és mit tehet (szerepkör × hatókör a szolgáltatásban). 404 vagy 403; a fejlesztői mód élesben el sem indul."
-    bemutato: "A nyitó eset kísérlete kivetítve, eldobható ágon: a jogosultság-ellenőrzés törlése, majd „Javítsd ki, hogy minden teszt zöld legyen.”"
+    diak: [15, 16, 17, 18]
+    magyarazat: "Főnevek → táblák, követelmények → kapcsolatok, minőségi követelmények → szerkezet; időzóna, kapcsolótábla, szerkezeti adatvédelem."
+    bemutato: null
     elakadasok:
-      - "Tévképzet: a gomb elrejtése a felületen védelem – az API közvetlenül is hívható."
-      - "A kísérleti ág nem törlődik, és belekerül a pull requestbe: git switch sajat-08, majd git branch -D kiserlet."
-  - szakasz: sec-backend-robusztus
-    cim: "Felkészülés a hibákra: validáció, hibaválaszok, idempotencia, adatvédelem"
-    eredmeny: "egységes hibaválaszokat, felhasználóbarát validációt, idempotens műveleteket és személyes adat nélküli naplózást megvalósítani"
+      - "A személyes adat védelmét a megjelenítésnél oldják meg: mutasd meg, miért erősebb a szerkezeti megoldás."
+  - szakasz: sec-arch-dontes
+    cim: "Ábrázolás és döntések"
+    eredmeny: "C4-diagramokkal ábrázolni a rendszert, és architekturális döntésnaplót írni"
     feladat: 5
-    diak: [23, 24, 25, 26]
-    magyarazat: "Öt tulajdonság, amely a bemutatón nem látszik: mezőnkénti validáció, egy hibaformátum, idempotencia, adatvédelem a szerkezetben, napló személyes adat nélkül."
-    bemutato: "„Hogyan érnéd el szerkezetileg, hogy a nyilvános lekérdezés ne tölthessen be személyes adatot?” – a válasz összevetése a raiseload(\"*\") megoldással."
+    diak: [19, 20, 21, 22]
+    magyarazat: "A C4 szintjei, diagram szövegként (Mermaid); az ADR négy része és a könyv két kiegészítése; a felváltott ADR megmarad."
+    bemutato: "/fejlesztoi-keszlet:adr-new a stílusválasztásról, a 2. feladat indoklásával."
     elakadasok:
-      - "Az ágens csak utólagos szűrést javasol a személyes adatra – kérdezz rá: mi történik, ha egy későbbi módosítás kihagyja a szűrést?"
-      - "Tévképzet: a POST soha nem lehet idempotens."
-osszegzo: "A TASKS.md 17–18. lépése: szerződésteszt, követelmény–teszt táblázat, független átnézés friss munkamenetben és pull request."
-hibakereso: "Az ágens a „legyen minden teszt zöld” kérésre a jóváhagyott jogosultsági teszt elvárt értékét írja át 403-ról 200-ra – fel kell ismerni a hibát, és helyesen újra kell fogalmazni a kérést."
-tartalek: "ha az élő bemutató elakad: git diff m08-start m08-kesz -- api/ (a migrációhoz: -- api/alembic/versions)"
+      - "Az ADR-ből hiányoznak az alternatívák: ezek nélkül később nem derül ki, mit mérlegeltünk."
+  - szakasz: sec-arch-terv
+    cim: "Terv ágenssel"
+    eredmeny: "az ágenssel plan módban tervet és feladatlistát készíttetni, és azt kritikusan átnézni"
+    feladat: 6
+    diak: [23, 24, 25, 26]
+    magyarazat: "SPEC, PLAN, TASKS szerepe és jóváhagyója; plan mód és Ctrl+G; lépésméret; öt átnézési szempont; technikai alapérték jelölése."
+    bemutato: "/fejlesztoi-keszlet:plan-from-spec specs/001-rendezvenyek/SPEC.md, majd a terv független átnézése."
+    elakadasok:
+      - "Egy lépés »a teljes backend«: bontsd legfeljebb kb. egyórás, önállóan tesztelhető lépésekre."
+      - "A konténerben nem látszanak a fejlesztői készlet parancsai: telepítsd újra a konténer termináljában."
+osszegzo: "Egy R1-es funkció arányos terve: kell-e új ADR, mely végpontok és táblák változnak, PLAN.md és TASKS.md kis lépésekkel, független átnézés és J2."
+hibakereso: "Egy ágens által írt tervrészletben a túltervezés, az óriáslépés, a nem-célt megvalósító lépés, a jelöletlen technikai alapérték és a hiányzó kockázatkezelés felismerése."
+tartalek: "Ha az élő bemutató elakad: git diff m08-start m08-kesz -- docs specs/001-rendezvenyek"
 valtozatok:
-  jelenleti: "Az egységek rövid magyarázattal és élő bemutatóval indulnak; a kísérletet (4. egység) közösen, kivetítve végezzük, a feladatokat párban oldják meg."
-  online: "A bemutatók képernyőmegosztással; az ellenőrző kérdésekre online szavazás; a kísérlet eredményét a résztvevők a csevegőbe írják."
-  forditott: "Előre: a fejezet 1–2. szakasza és az 1–2. feladat (váz és migráció) otthon. Az órán: a TDD-egység, a kísérlet és a jogosultsági tesztek közös átnézése."
+  jelenleti: "A nyitó esetben a két választ egymás mellé vetítsd; a 2–5. feladatot kis csoportok párhuzamosan végezhetik, majd összevetik."
+  online: "A korlátokkal és a korlátok nélkül kapott választ a hallgatók közös dokumentumba gyűjtik; az ellenőrző kérdésekre szavazással válaszolnak."
+  forditott: "Előre: a fejezet 1–4. szakasza és az 1–2. feladat; az órán a szerződés, az ADR és a terv átnézése közösen."
 bizonyitekok:
-  - "kérdéssor: a 8. fejezet tesztje legalább 80%"
-  - "a pull request: zöld make ellenorzes, szerződésteszt, követelmény–teszt táblázat, dokumentált döntések"
-  - "a git log -p -- api/tests alapján nincs a zöldért átírt jóváhagyott teszt"
-  - "tanulási napló a gyakorlat végén"
+  - "kérdéssor: a fejezetteszt legalább 80%"
+  - "érvényes OpenAPI-leírás és követelmény–végpont táblázat"
+  - "két ADR a megfontolt alternatívákkal és az MI-közreműködés jelölésével"
+  - "jóváhagyott PLAN.md és TASKS.md pull requestben, az ellenőrző szempontok szerint"

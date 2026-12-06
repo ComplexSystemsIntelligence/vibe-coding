@@ -1,0 +1,266 @@
+# PWA és mobilalkalmazás a rendezvénynaptárhoz {#sec-labor-12}
+
+::: {.utvonal}
+:::
+
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- a mobil igényekből specifikációt írni, a ki nem mondott pontokat feltételezésként kezelve;
+- a webes felületet telepíthető, hálózat nélkül is olvasható PWA-vá alakítani, tesztelt gyorsítótár-stratégiával;
+- Expo-alkalmazást építeni a nyilvános API-ra, és a saját telefonodon kipróbálni – Windowson és macOS-en, otthoni és egyetemi hálózaton, fejlesztői konténerből is;
+- push-feliratkozást és -küldést írni a szerver oldalán, kimenő sorral és nyugtakezeléssel, és közzétételi tervet készíteni;
+- felismerni és a dokumentáció alapján javítani az ágens elavult API-ra épülő javaslatait.
+:::
+
+**Háttér:** [a kézikönyv 12. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/12-mobil.html). **Kiindulás:** `git switch -c sajat-12 m12-start`. **Mintamegoldás:** `m12-kesz` és a mintaprojekt 8. pull requestje. Szükséged lesz a Node.js 22-es változatára, a backend futtatókörnyezetére és egy telefonra, rajta az Expo Go alkalmazással. A push kipróbálásához fejlesztői build kell; ha nincs rá mód, a szerveroldali tesztek és a komponenstesztek ezt pótolják.
+
+A gyakorlat folyamata: **specifikáció → PWA → Expo-alkalmazás a telefonon → push a szerveren és közzétételi terv → tesztek és elavult API.** Az ajánlott környezet a fejlesztői konténer (ott bash fut); a telefonos kipróbálásnál viszont a gép hálózati címét a saját operációs rendszereden kell megkeresni, ezért ott Windows- és macOS-változatot is adunk. Ha elakadsz, nézd meg a gyakorlati útmutató [„Ha elakadsz” függelékét](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/fuggelek/ha-elakadsz.html).
+
+## 1. feladat: specifikáció {#sec-labor-12-1}
+
+::: {.feladatfej szakasz="sec-mobil-1" eredmeny="1"}
+:::
+
+::: {.prompt title="SPEC 005 interjúval"}
+```text
+/fejlesztoi-keszlet:spec-interview
+Téma: a rendezvénynaptár mobilon (specs/005-mobil/SPEC.md). Kérdezz rá: kinek kell telepíthető
+webalkalmazás, kinek natív alkalmazás; mi legyen olvasható hálózat nélkül; mi váltson ki
+értesítést; kell-e bejelentkezés mobilon; milyen adatot tárolunk az eszközről, és meddig.
+Amit nem mondok ki, azt ne döntsd el: vedd fel feltételezésként vagy nyitott kérdésként.
+A követelményeket REQ-401-től számozd.
+```
+:::
+
+1. Vesd össze a tervezetet a mintaprojekt `specs/005-mobil/SPEC.md` fájljával. Mely pontok feltételezések benne, és miért nem követelmények?
+2. Rajzold meg (papíron vagy szövegesen) a kézikönyv mobilút-választó kérdéssorát a saját válaszaiddal: melyik igényhez melyik út tartozik?
+
+**Ezt kell látnod:** a specifikáció kimondja a hatókört (bejelentkezés nincs mobilon), és minden eszközön tárolt adatnál ott áll, meddig őrizzük.
+
+::: {.bovito}
+Olvasd el az ADR-0009-et. Milyen alternatívákat vetett el, és miért? Írj egy bekezdést arról, mi változna, ha az iOS a webes pusht a kezdőképernyőre tett webalkalmazás nélkül is engedné.
+:::
+
+## 2. feladat: PWA {#sec-labor-12-2}
+
+::: {.feladatfej szakasz="sec-mobil-2" eredmeny="2"}
+:::
+
+1. Add ki a kézikönyv „Service worker – ágensnek” mintapromptját. Nézd át az eredményt: van-e a stratégiának olyan ága, amely bejelentkezett kérést gyorsítótárba tesz? Mi bizonyítja, hogy nincs?
+2. Építsd meg a felületet (`cd web && pnpm build`), és nyisd meg a `pnpm preview` címét Chrome-ban. A fejlesztői eszközök *Application* lapján nézd meg a manifestet és a service workert. Ajánlja-e a böngésző a telepítést?
+3. Kapcsold ki a hálózatot a fejlesztői eszközökben (*Network* lap, *Offline*), és töltsd újra az oldalt. Mit látsz, és mit nem? Futtasd a `pnpm e2e` PWA-tesztjét.
+
+**Ezt kell látnod:** az *Application* lapon a manifest hibátlan, a service worker aktív; hálózat nélkül a legutóbb betöltött nyilvános rendezvények és a szöveges „Nincs hálózati kapcsolat” jelzés látszik, bejelentkezett tartalom nem.
+
+::: {.bovito}
+Miért gyorsítótár nélkül adja az nginx a `sw.js` fájlt? Kérd meg az ágenst, hogy mutassa meg a beállítást, és magyarázza el, mi történne, ha egy hibás service worker egy évre gyorsítótárba kerülne. Utána ellenőrizd a magyarázatot a böngésző *Application* lapján egy új építéssel.
+:::
+
+## 3. feladat: Expo-alkalmazás a saját telefonodon {#sec-labor-12-3}
+
+::: {.feladatfej szakasz="sec-mobil-3" eredmeny="3"}
+:::
+
+::: {.prompt title="Expo-alkalmazás a nyilvános API-ra"}
+```text
+Hozz létre mobile/ mappában Expo-alkalmazást (TypeScript, a legfrissebb SDK; a változatot
+a create-expo-app kimenetéből olvasd, ne emlékezetből). Csak a nyilvános API-t használja:
+- lista a közelgő rendezvényekről, campusszűrővel (a szűrő állapotát a felirat is mondja);
+- részletek; időpont Europe/Budapest zónában;
+- követés: a követett azonosítók az eszközön (AsyncStorage), személyes adat nélkül.
+Navigációs könyvtár nélkül, két nézettel. Hozzáférhetőség: accessibilityRole, legalább 44 pontos
+érintési felület, legalább 16 pontos szöveg. Függőséget az SDK-hoz illő változattal vegyél fel
+(npx expo install, vagy ha az nem éri el a szervert, a node_modules/expo/bundledNativeModules.json
+szerint). Az API címe az EXPO_PUBLIC_API_CIM környezeti változóból jöjjön.
+Tesztek: jest-expo és React Native Testing Library – az API-t a telepített változat
+típusai és változásnaplója szerint használd.
+```
+:::
+
+A telefonon futó alkalmazás két dolgot ér el a gépeden: az Expo fejlesztői szerverét (a kódot) és az API-t (az adatot). A `localhost` a telefonon magát a telefont jelenti, ezért a gépedet a **hálózati címén** kell megadni. Haladj lépésenként.
+
+**1. lépés: a telefon és a gép ugyanazon a hálózaton.** Csatlakoztasd mindkettőt ugyanahhoz a Wi-Fi-hálózathoz. Otthoni hálózaton ez többnyire elég. Egyetemi vagy más nyilvános Wi-Fi-n gyakori, hogy az eszközök nem látják egymást (kliens-elszigetelés); ilyenkor olvasd el a 4. lépést is.
+
+**2. lépés: a gép hálózati címe.** A címet a saját gépeden kell megkeresni – nem a fejlesztői konténerben, mert ott a konténer belső címét kapnád.
+
+Windows PowerShell:
+
+```powershell
+ipconfig
+# a „Vezeték nélküli LAN-adapter Wi-Fi” (angolul: Wireless LAN adapter Wi-Fi) résznél
+# az „IPv4-cím” sor, például 192.168.1.23 – vagy egy lépésben:
+(Get-NetIPAddress -AddressFamily IPv4 -InterfaceAlias "Wi-Fi").IPAddress
+```
+
+macOS (Terminál):
+
+```bash
+ipconfig getifaddr en0     # a Wi-Fi címe, például 192.168.1.23
+# ha üres a válasz (például más a hálózati csatoló neve): Rendszerbeállítások → Wi-Fi →
+# a hálózat melletti Részletek gomb → IP-cím
+```
+
+Linux: `hostname -I` (az első cím).
+
+**3. lépés: az API elérhető legyen a hálózatról.** A fejlesztői szerver (`make api`) alapértelmezés szerint csak a gépről fogad kérést. A telefonos teszthez indítsd úgy, hogy a hálózati címen is válaszoljon:
+
+```bash
+cd api && uv run --env-file ../.env uvicorn app.main:app --reload --host 0.0.0.0
+```
+
+Próbáld ki a telefon böngészőjében: `http://192.168.1.23:8000/api/public/events` (a saját címeddel). Ha JSON-t látsz, az API elérhető. Ha nem: Windowson a tűzfal először rákérdezhet, hogy engedélyezed-e a hozzáférést – a *magánhálózaton* engedd meg.
+
+**4. lépés: az Expo indítása a környezeti változóval.** A változó beállítása a két héjban eltér.
+
+macOS, Linux és a fejlesztői konténer (bash):
+
+```bash
+cd mobile && npm ci
+EXPO_PUBLIC_API_CIM=http://192.168.1.23:8000 npx expo start
+```
+
+Windows PowerShell:
+
+```powershell
+cd mobile; npm ci
+$env:EXPO_PUBLIC_API_CIM = "http://192.168.1.23:8000"
+npx expo start
+```
+
+A PowerShellben a `VALTOZO=érték parancs` alak nem működik; a `$env:` beállítás az adott terminálablak bezárásáig érvényes. Olvasd be a megjelenő QR-kódot a telefonon (Androidon az Expo Go alkalmazással, iOS-en a kamerával).
+
+Ha a telefon nem éri el a fejlesztői szervert (egyetemi Wi-Fi, elszigetelt hálózat), indítsd alagúttal:
+
+```bash
+npx expo start --tunnel
+```
+
+Az első alkalommal az Expo felajánlhatja az `@expo/ngrok` csomag telepítését; ha nem, telepítsd: `npm i -g @expo/ngrok`. Az alagút lassabb, és csak a kódot viszi át: az API-nak továbbra is elérhetőnek kell lennie a telefonról. Elszigetelt hálózaton ezért a legegyszerűbb, ha a gépet a telefon hotspotjára csatlakoztatod – így egy hálózaton vannak, és az alagút sem kell.
+
+**5. lépés: fejlesztői konténerből.** A konténerben futó Expo a konténer belső címét hirdetheti, amelyet a telefon nem lát, és a konténer portjai a gépen alapértelmezés szerint csak helyben érhetők el. Két járható út van:
+
+- **Alagút a konténerből.** A konténer termináljában: `cd mobile && npm ci`, majd `EXPO_PUBLIC_API_CIM=http://<a gép címe>:8000 npx expo start --tunnel` – a gép címét a 2. lépés szerint a saját operációs rendszereden keresd meg. Az API-t ilyenkor a Compose-zal indítsd a gépen futó Dockerben, mert az a 8000-es portot a gép hálózati címén is közzéteszi: `docker compose --profile teljes up -d --build api`, egyszer pedig `docker compose run --rm api alembic upgrade head`. Előtte állítsd le a konténerben futó `make api`-t, hogy ne ütközzön a port.
+- **A mobil rész a gépen.** Ha az alagút nem indul, a `mobile/` mappát a saját gépeden is futtathatod (Node.js 22 kell hozzá), a 4. lépés szerint.
+
+A részletes hibaelhárítás – foglalt port, tűzfal, proxy, elszigetelt Wi-Fi – a [„Ha elakadsz” függelékben](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/fuggelek/ha-elakadsz.html) van.
+
+**Ezt kell látnod:** a telefonon megjelenik a közelgő rendezvények listája; a campusszűrő kiválasztott eleme mellett a felirat is jelzi az állapotot („Veszprém (kiválasztva)”); a részleteknél az időpont budapesti idő szerint áll.
+
+::: {.bovito}
+Kapcsold ki a gépen az API-t, és frissítsd a listát a telefonon. Mit lát a felhasználó? Kérd meg az ágenst, hogy a hibaüzenet szöveges és érthető legyen, és írjon rá komponenstesztet helyettesített hálózattal.
+:::
+
+## 4. feladat: push a szerveren és közzétételi terv {#sec-labor-12-4}
+
+::: {.feladatfej szakasz="sec-mobil-4" eredmeny="4"}
+:::
+
+::: {.prompt title="Push-feliratkozás és -küldés"}
+```text
+A SPEC 005 REQ-404…407 követelményeit valósítsd meg a backendben, tesztekkel előre:
+- POST /api/public/push-feliratkozasok és /push-leiratkozasok (bejelentkezés nélkül, a nyilvános
+  sebességkorlát alatt): a token a kérés törzsében, Expo push token formátummal; csak közzétett,
+  nyilvános rendezvényre; tokenenkénti korlát. Előbb a szerződés (openapi.yaml), aztán a kód.
+- Lemondáskor és közzétett rendezvény időpontjának vagy helyszínének változásakor egy-egy üzenet
+  a kimenő push-sorba, a változás tranzakciójában (ADR-0005 mintájára).
+- A munkás az Expo push API-jának küld, legfeljebb 100 üzenetet kérésenként; a jegyeket elmenti,
+  15 perc után lekéri a nyugtákat; DeviceNotRegistered esetén a token feliratkozásait törli.
+  A végpontokat és a korlátokat az Expo dokumentációjából vedd, és add meg a forrást.
+- A lejárt rendezvények feliratkozásai egy nappal a befejezés után törlődjenek.
+A külső szolgáltatást a tesztekben helyettesítsd; valódi hálózati hívás a tesztben ne legyen.
+```
+:::
+
+1. Nézd át: hol kerül be a token az adatbázisba, és mikor törlődik? Van-e olyan út, amelyen soha nem törlődik?
+2. Miért nem elég a jegy „ok” állapota? Mit mutat a nyugta, amit a jegy nem?
+3. Írj egyoldalas közzétételi tervet (ütemezés nélkül, lépések és felelősök szerint): kinek a fejlesztői fiókjával jelenik meg az alkalmazás, ki írja alá, mit tartalmaz az adatkezelési nyilatkozat, és mit jelent a Google Play zárt tesztje egy új magánfióknál. Melyik lépést nem bíznád ágensre, és miért?
+
+**Ezt kell látnod:** a szerveroldali tesztek zöldek, valódi hálózati hívás nélkül; a tesztek között van egy, amely a „DeviceNotRegistered” nyugtára a feliratkozások törlését várja.
+
+::: {.bovito}
+Ha van fejlesztői buildod: kövess egy rendezvényt a telefonon, és mondd le a webes felületen; ezután vedd fel a `.env` fájlba a `PUSH_KULDES=igen` sort, és indítsd el a munkást (`make munkas`). Mennyi idő alatt jött meg az értesítés, és mikor érkezett meg a nyugta?
+:::
+
+## 5. feladat: tesztek, elavult API és valódi eszköz {#sec-labor-12-5}
+
+::: {.feladatfej szakasz="sec-mobil-5" eredmeny="5"}
+:::
+
+1. Futtasd a teszteket: `make test-mobil`. Ha bukik, add ki a kézikönyv „Elavult API gyanújánál” mintapromptját. Mit mond a telepített könyvtár változásnaplója? Idézte-e az ágens a vonatkozó sort?
+2. Ellenőrizd, hogy a javítás nem gyengítette a teszteket: `git diff` – eltűnt-e `expect`, került-e be `skip`?
+3. Kapcsold be a telefonon a felolvasót (iOS: VoiceOver, Android: TalkBack), és menj végig a listán és a szűrőn. Érthető-e, mit mond a felolvasó a kiválasztott campusról és a „Követem” gombról?
+4. Kérj képernyőképet a telefonról (vagy készíts magad), és nézd meg: kilóg-e szöveg, elég nagyok-e az érintési felületek?
+
+**Ezt kell látnod:** a tesztek zöldek, a javítás a változásnaplóra hivatkozik, és nincs gyengített teszt; a felolvasó a szűrő állapotát is bemondja.
+
+::: {.bovito}
+Írj rövid valódieszköz-ellenőrzőlistát (push, engedélykérés, érintési felület, felolvasó, hálózat nélküli indulás) a pull requestedhez, és töltsd ki a saját telefonodon.
+:::
+
+## Találd meg a hibát {#sec-labor-12-hiba}
+
+::: {.hibakereso}
+Az ágens a service worker stratégiáját így írta meg, és a tesztjei zöldek. Hálózat nélkül is minden működik – egy bejelentkezett munkatárs a saját belső rendezvényeit is látja. Mi a gond, és hogyan javítanád?
+
+```typescript
+export function strategia(keres: Request): "halozat-elobb" | "gyorsitotar-elobb" | "erintetlen" {
+  const url = new URL(keres.url);
+  if (keres.method !== "GET") return "erintetlen";
+  if (url.pathname.startsWith("/assets/")) return "gyorsitotar-elobb";
+  return "halozat-elobb"; // minden más GET: hálózat előbb, tartalék a gyorsítótárból
+}
+```
+
+::: {.megoldas}
+A stratégia minden GET-kérést gyorsítótáraz, a bejelentkezett felhasználó adatait (például a belső rendezvénylistát) is. Ezek így a böngésző gyorsítótárában maradnak, egy közös gépen kijelentkezés után is olvashatók – ez személyes és belső adat, amely nem kerülhet oda. A „hálózat nélkül is minden működik” nem erény, hanem a hiba tünete. Javítás: engedélylista a tiltólista helyett – csak az oldalak, a hashelt fájlok és a megnevezett nyilvános végpontok kapjanak stratégiát, minden más maradjon érintetlen; és egy teszt, amely egy bejelentkezett végpontra az „érintetlen” választ várja.
+:::
+:::
+
+## Összegző feladat {#sec-labor-12-osszegzo}
+
+Mutasd be a rendezvénynaptár mobil útját egy rövid bemutatóval vagy a pull request leírásában, bizonyítékokkal:
+
+1. a PWA telepítve és hálózat nélkül (képernyőkép a szöveges jelzéssel), és a böngészős teszt kimenete;
+2. az Expo-alkalmazás a saját telefonodon, a gép hálózati címével vagy alagúttal – írd le, melyik utat választottad és miért;
+3. a push szerveroldali tesztjei, köztük a nyugta- és törlési esetek;
+4. a kitöltött valódieszköz-ellenőrzőlista és az egyoldalas közzétételi terv;
+5. egy példa, ahol az ágens elavult API-t javasolt, és a forrás, amely alapján javítottad.
+
+::: {.prompt title="Mobil összefoglaló a pull requesthez"}
+```text
+Állítsd össze a pull request leírását a SPEC 005 követelményeivel: követelmény – teszt vagy
+kézi ellenőrzés – bizonyíték. Külön sorolj fel mindent, amit csak valódi eszközön lehetett
+ellenőrizni, és jelöld, ki ellenőrizte. Ahol nincs bizonyíték, írd oda, hogy hiányzik.
+```
+:::
+
+::: {.naplo}
+- Hol adott az ágens elavult választ (változat, API, parancs), és miből vetted észre?
+- Mi okozta a legtöbb gondot a telefonos kipróbálásnál, és mi oldotta meg?
+:::
+
+## Ellenőrző szempontok
+
+- A manifest megfelel a telepíthetőség feltételeinek; a service worker döntései tesztelve vannak; bejelentkezett vagy módosító kérés nem kerül gyorsítótárba.
+- Hálózat nélkül a legutóbbi nyilvános naptár olvasható, szöveges jelzéssel; ezt böngészős teszt ellenőrzi.
+- A mobilalkalmazás csak a nyilvános API-t használja, az API címét környezeti változóból veszi; időpont Europe/Budapest zónában; hozzáférhető feliratok és érintési felületek.
+- Az alkalmazás valódi telefonon is fut, és a választott hálózati út (közös hálózat, hotspot vagy alagút) le van írva.
+- A push-token a kérés törzsében megy, a változás tranzakciójában kerül sorba; az érvénytelen és a lejárt feliratkozások törlődnek.
+- A függőségek az SDK-hoz illő változatúak; a tesztek a telepített könyvtárak API-ját használják, és egyik sem gyengült.
+
+::: {.onell}
+1. Miért a stratégia tiszta függvényeit teszteljük, és nem a service workert magát?
+2. Miért nem a `localhost` az API címe a telefonon futó alkalmazásban, és hol keresed meg a helyes címet?
+3. Miért nem működik PowerShellben az `EXPO_PUBLIC_API_CIM=… npx expo start` alak, és mi a helyes?
+4. Mit old meg az `npx expo start --tunnel`, és mit nem?
+5. Mit tesz a munkás, ha az Expo 429-es választ ad?
+
+::: {.megoldas}
+1. Mert a service worker a böngésző eseményeihez kötött és nehezen tesztelhető; a döntései viszont tiszta függvények, amelyek gyorsan és teljesen tesztelhetők. A bekötést a böngészős végponttól végpontig tartó teszt ellenőrzi.
+2. Mert a telefonon a `localhost` magát a telefont jelenti. A gép hálózati címét a saját operációs rendszereden keresd meg (Windows: `ipconfig`, macOS: `ipconfig getifaddr en0`), nem a fejlesztői konténerben.
+3. Mert ez a bash szintaxisa. PowerShellben előbb `$env:EXPO_PUBLIC_API_CIM = "http://…:8000"`, aztán külön parancsként `npx expo start`.
+4. A fejlesztői szervert (a kódot) alagúton át akkor is elérhetővé teszi, ha az eszközök a hálózaton nem látják egymást. Az API-t nem: annak továbbra is elérhetőnek kell lennie a telefonról, például közös hálózaton vagy a telefon hotspotján.
+5. A csomagot nem dobja el: később, egyre hosszabb várakozással újra próbálja.
+:::
+:::

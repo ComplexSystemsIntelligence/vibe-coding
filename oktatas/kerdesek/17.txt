@@ -1,210 +1,257 @@
-# 17. Felelős működtetés: szabályzat, szerepek, mérés
+# 17. Az ágensmunka csapatszinten: több ágens, munkafolyamatok, terjesztés
 
-@ sec-felelos-1
-E: Mit jelent a DORA 2025-ös jelentése szerint, hogy az MI „erősítő”?
-+ a jól szervezett csapatok hatékonyságát növeli, a széttagolt szervezetek gyengeségeit felnagyítja
-- minden csapatban egyformán növeli a szállítás sebességét
-- a kódminőséget automatikusan javítja
-- kizárólag a kezdő fejlesztők munkáját gyorsítja
-= Ezért előbb a szervezeti képességeket kell rendbe tenni, például a világos MI-álláspontot.
+@ sec-halado-1
+E: Egy kolléga bevált skillje csak az ő ~/.claude/skills/ mappájában él, de a csapat munkája támaszkodik rá. Mi a helyes lépés?
++ a skillt a tároló .claude/skills/ mappájába visszük, gazdával és átnézéssel
+- mindenki másolja át a saját ~/.claude/ mappájába
+- a skill szövegét beírjuk a CLAUDE.md-be
+- hagyjuk így, amíg a kolléga a csapatban van
+= Amire a csapat támaszkodik, az nem élhet egy ember gépén: a projekt hatókörébe kerül, verziókezelve, gazdával.
 
-E: Melyik a DORA MI-képességmodelljének első eleme?
-+ a világos és ismert MI-álláspont
-- a legerősebb modell használata minden feladatra
-- a generált kód arányának növelése
-- a teljes automatizálás emberi jóváhagyás nélkül
-= A szervezet tagjai tudják, mit szabad, mit kell és mit tilos, és ki felel érte.
+E: Ugyanaz a kulcs szerepel a közös projektbeállításban és a helyi beállításban (.claude/settings.local.json). Melyik érvényes?
++ a helyi, mert magasabb szinten áll
+- a projektbeállítás, mert verziókezelt
+- mindig a felhasználói beállítás
+- egyik sem, a Claude Code hibát jelez
+= Az elsőbbség: központi, parancssori, helyi, közös projekt, felhasználói. A listák viszont nem felülírják, hanem kiegészítik egymást.
 
-E: Mi az árnyék-MI?
-+ MI-eszköz munkára használata a szervezet tudta és jóváhagyása nélkül, jellemzően magáncélú fiókkal
-- az MI-ágens háttérben futó alágense
-- a modell által generált, de be nem olvasztott kód
-- a szervezeti beállítások által tiltott parancs
-= A kockázat a feltételekben rejlik: a magáncélú fiókok adatkezelése eltér az üzleti feltételekétől.
+I+: Ha az engedélyezett parancsok listája több beállításfájlban is szerepel, a Claude Code a listákat összefésüli, és egyik fájl sem veheti el a másik bejegyzését.
+= A listakulcsok (például a permissions.allow) összeadódnak; ezért egy projekt nem vehet el egy személyes engedélyt, csak tiltó szabállyal korlátozhat.
 
-I-: Az árnyék-MI ellen a leghatásosabb eszköz az MI-eszközök teljes tiltása.
-= A tiltás láthatatlanná teszi a használatot; a jóváhagyott, kényelmes eszköz és a világos adatszabály váltja ki.
+E: Miért érdemes a .claude/ mappát és a CLAUDE.md-t CODEOWNERS-bejegyzéssel gazdához rendelni?
++ mert egy hook vagy engedély módosítása az egész csapatot érintő, biztonsági jellegű változtatás, amelyet egy felelősnek át kell néznie
+- mert a Claude Code csak a kódgazda gépén tölti be a beállításokat
+- mert enélkül a pull request nem nyitható meg
+- mert a CODEOWNERS fájl kikapcsolja a hookokat a többi fejlesztőnél
+= A GitHub a gazdát automatikusan felkéri átnézésre, és a védett ág megkövetelheti a jóváhagyását; az ágenskonfiguráció így ugyanúgy kód, mint a program.
 
-E: Mi volt a METR 2025-ös kísérletének fő tanulsága a mérés szempontjából?
-+ a fejlesztők gyorsulást éreztek, miközben a mért megoldási idő nőtt
-- az MI-eszközök minden feladatot felére rövidítettek
-- a fejlesztők érzete pontosan egyezett a mért hatással
-- az MI-eszközök csak a dokumentációírást gyorsították
-= A résztvevők 20%-os gyorsulást éreztek, a megoldási idő 19%-kal nőtt; ezért kell alapmérés.
+T: Mely állítások igazak a projekt .claude/settings.json fájljára egy új munkatárs gépén?
++ a tiltó szabályai azonnal érvényesek
++ az engedélyező szabályai és a hookjai csak azután lépnek életbe, hogy a mappát megbízhatónak jelölte
+- minden benne bekapcsolt plugin automatikusan települ
+- felülírja a szervezet központi beállításait
+= A központi beállítás mindent felülír; a projektbeállításban bekapcsolt plugint mindenkinek telepítenie is kell.
 
-@ sec-felelos-2
-E: Hány A (jóváhagyó, elszámoltatható) szerepelhet egy RACI-táblázat egy sorában?
-+ pontosan egy
-- legalább kettő, a biztonság kedvéért
-- bármennyi, ha egyetértenek
-- egy sem, ha van R
-= Ha kettő van, mindkettő a másikra hagyatkozik.
+@ sec-halado-2
+E: Mi a viszonyítási futás (baseline) szerepe egy skill mérésénél?
++ megmutatja, hogy a javulást valóban a skill hozta-e: ugyanazok a kérések skill nélkül is lefutnak
+- felgyorsítja a skill betöltését
+- a skill első futását menti el mintaként
+- a skill engedélyeit ellenőrzi
+= Ha egy eset a skill nélkül is hibátlan, nem a skill tette sikeressé; a különbség a skill hozzájárulása.
 
-E: Egy kis csapat jellemző RACI-kiosztásában ki hagyja jóvá a tervet és a döntésnaplót (J2)?
-+ a vezető fejlesztő
-- a termékgazda
-- az átnéző ágens
-- a fejlesztő, aki a tervet írta
-= R2-es változásnál a biztonsági felelős jóváhagyása is kell.
+E: Miért kell egy skillt friss munkamenetben tesztelni?
++ mert a skill írása közben felgyűlt kontextus elfedi a leírt utasítások hiányait
+- mert a skill csak új munkamenetben töltődik be
+- mert a régi munkamenetben a skill mindig hibát ad
+- mert a skill-creator csak friss munkamenetben fut
+= A dokumentáció szerint a betöltődést és az eredményt külön, a skillel és nélküle összevetve kell mérni.
 
-T: Mi teszi a jóváhagyásokat technikailag kikényszeríthetővé?
-+ az ágvédelem és a kötelező CI a fő ágon
-+ a jóváhagyó neve és a dátum a specifikáció fejlécében, pull requestben
-+ a tesztvédelmi hook, amely rákérdez a teszt gyengítésére
-- a CI-ban futó ágensátnézés megjegyzése a pull requesten
-- a fejlesztők jóindulata
-= Az ágensátnézés tanácsot ad, nem kapu.
+E: Mi történik, ha egy skill dinamikus kontextusának (!`parancs`) egyik parancsa nem nulla kóddal lép ki?
++ az egész meghívás elmarad, a modell a skill szövegét sem kapja meg
+- csak az a sor marad üres, a többi betöltődik
+- a Claude Code engedélyt kér a parancs újrafuttatására
+- a hiba szövege kerül a parancs helyére, és a skill fut tovább
+= Ahol a nem nulla kód várható, a parancs végére || true kell.
 
-I+: A commit szerzője felel minden commitolt sorért, akkor is, ha azt az ágens írta.
-= Ha nem tudja elmagyarázni, nem commitolja (J3).
+E: Egy skill fejlécében arguments: [spec] áll, a felhasználó argumentum nélkül indítja. Mi lesz a $spec helyén?
++ üres szöveg, ezért a skillnek ki kell mondania, mit tegyen bemenet nélkül
+- szó szerint a „$spec” szöveg
+- az aktuális ág neve
+- a Claude Code megtagadja az indítást
+= A névvel ellátott helyőrző hiányzó argumentumnál üres lesz, a sorszámos ($1) viszont szó szerint megmarad.
 
-@ sec-felelos-3
-E: Mi a jó szervezeti MI-fejlesztési szabályzat legfontosabb formai jellemzője?
-+ rövid, egy oldal: kimondja, mit szabad, mit kell, mit tilos, és ki felel érte
-- teljes körű, minden lehetséges esetet felsoroló kézikönyv
-- jogi szakszöveg, amelyet csak a jogi terület ért
-- ütemterv a bevezetés lépéseivel
-= Csak a rövidet olvassák el és tartják be; a betartását a beállítások és a folyamat támogatják.
+I+: A skill segédszkriptje kérdés nélkül futtatható, ha ugyanaz a ${CLAUDE_SKILL_DIR} változós útvonal szerepel a szövegben és az allowed-tools szabályában is.
+= Így a skill a saját szkriptjét futtathatja, más parancsot viszont nem.
 
-E: Mi különbözteti meg a managed (szervezetileg kezelt) beállításokat a projekt .claude/settings.json fájljától?
-+ a managed beállításokat semmilyen felhasználói, projekt- vagy parancssori beállítás nem írja felül
-- a managed beállítások csak a CI-ban érvényesek
-- a managed beállítások csak tanácsok, a projektbeállítás kötelező
-- nincs különbség, csak a fájl helye más
-= Linuxon a /etc/claude-code/managed-settings.json hordozza; a /status mutatja a forrást.
+E: Egy skill olyan kérésekre is betöltődik, amelyekhez semmi köze. Mi a teendő?
++ a leírás szűkítése, majd a betöltődés újramérése odaillő és oda nem illő kérésekkel
+- az allowed-tools mező bővítése
+- a skill törlése és a szövegének a CLAUDE.md-be írása
+- a skill átnevezése rövidebb névre
+= A túl tág leírás fölöslegesen foglalja a kontextust; a leíráshangolás mindkét irányú találati arányt méri.
 
-T: Mely adatok nem kerülhetnek a szabályzat szerint egy ágenses munkamenetbe?
-+ jelszó, kulcs, token
-+ éles személyes adat
-- belső forráskód szervezeti fiókkal
-- nyilvános dokumentáció
-- anonimizált mintaadat
-= Személyes adat csak mintaadatként vagy anonimizálva; titok soha.
+I-: Egy skill hatásának megítéléséhez egyetlen futás is elég, ha az eredmény jó.
+= Az ágens nem determinisztikus; a plugin-kiértékelés például alapból minden esetet háromszor futtat.
 
-E: Mit kell a szabályzatban minden szabály mellé odaírni?
-+ mi kényszeríti ki (szervezeti beállítás, projektbeállítás, hook, ágvédelem, CI), vagy hogy „csak megállapodás”
-- a szabály szerzőjének nevét
-- a bevezetés határidejét
-- a megsértés pénzbeli büntetését
-= Ami csak megállapodás, azt a képzés és az átnézés tartja életben; így látszik, hol hiányzik technikai támasz.
+@ sec-halado-3
+E: Mikor éri meg a fő munkamenetet szervezőként, párhuzamos alágensekkel használni?
++ ha a munkának független részei vannak, és csak az összefoglalt eredményük kell a fő beszélgetésbe
+- mindig, mert az alágens okosabb a fő modellnél
+- ha két ágensnek ugyanazt a fájlt kell szerkesztenie
+- ha a részfeladatok szorosan egymásra épülnek
+= Az alágens párhuzamosságot vagy friss szemet ad, nem okosabb választ; az ára főként token.
 
-I+: A Claude Code a munkamenet-átiratokat alapértelmezés szerint napokig titkosítatlanul tárolja a gépen, ezért a beillesztett személyes adat a beszélgetés után is ott marad.
-= A dokumentáció szerint az alapértelmezés 30 nap; a szervezeti beállítás (cleanupPeriodDays) rövidítheti.
+E: Miben különbözik az agent team a szervező–alágens felállástól?
++ a társak közös feladatlistán dolgoznak, és egymásnak is üzenhetnek; a vezető ágens osztja ki a munkát
+- a társak a vezető teljes beszélgetését is látják
+- az agent team kevesebb tokent használ
+- az agent team csak nem interaktív (-p) módban indul
+= A társak saját kontextusban dolgoznak, a vezető beszélgetését nem kapják meg; az agent team kísérleti, és csak interaktív munkamenetben indul.
 
-@ sec-felelos-4
-E: Mikor válik egy szervezet az MI-rendelet szerint szolgáltatóvá?
-+ ha MI-rendszert fejleszt vagy fejlesztet, és a saját nevén forgalomba hozza vagy üzembe helyezi
-- ha a fejlesztői munkához kódoló ágenst használ
-- ha a fejlesztett szoftver adatbázist használ
-- ha a munkatársai MI-képzésen vesznek részt
-= A kódoló ágens használója alkalmazó; szolgáltató például az, aki saját csevegőt épít az alkalmazásába.
+E: Hogyan kapcsolható be az agent team?
++ a CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1 környezeti változóval, a beállítás env blokkjában vagy a héjban
+- a /team paranccsal, bármely munkamenetben
+- az alágens fejlécében a team: true mezővel
+- alapértelmezés szerint be van kapcsolva
+= Kísérleti funkció, alapból kikapcsolva; lényegesen több tokent használ, mint egy munkamenet.
 
-E: Melyik GDPR-cikk írja elő a beépített és alapértelmezett adatvédelmet?
-+ 25. cikk
-- 5. cikk
-- 32. cikk
-- 33. cikk
-= Az 5. cikk az alapelveket, a 32. a biztonságot, a 33. az incidens bejelentését szabályozza.
+E: Miben különbözik a dynamic workflow az alágensektől?
++ a tervet egy szkript tartja: a ciklust, az elágazásokat és a köztes eredményeket, és akár több száz alágenst futtat
+- a dynamic workflow egyetlen alágenst futtat, de hosszabb ideig
+- a dynamic workflow a felhasználó gépén kívül, ütemezetten fut
+- a dynamic workflow csak a Plan alágenst használhatja
+= Alágensnél és agent teamnél egy ágens dönt lépésenként, a dynamic workflow-ban a szkript; a Claude kontextusába csak a végeredmény kerül.
 
-T: Mely állítások igazak az OWASP két kockázati listájára?
-+ a nyelvi modelles alkalmazások 2025-ös listáján első a promptinjektálás
-+ az ágensalapú alkalmazásokra külön lista szól, a 2026-os évre
-+ a listák a fenyegetésmodellezés kiindulópontjai
-- a listák kötelező jogszabályi előírások az EU-ban
-- a kódoló ágensre egyik lista sem vonatkozik
-= A kódoló ágens maga is ágensalapú alkalmazás, ezért az ágenslista közvetlenül alkalmazható rá.
+E: Hova érdemes menteni egy bevált dynamic workflow-t, hogy a csapat is futtathassa?
++ a projekt .claude/workflows/ mappájába, ahonnan /név paranccsal indítható
+- a ~/.claude/workflows/ mappába
+- a CLAUDE.md-be
+- a .claude/settings.local.json-ba
+= A személyes hely csak nekünk érhető el; a projekt mappája a tárolóval együtt mindenkié. Csapatok között pluginban terjeszthető.
 
-E: Mikortól alkalmazandók a III. melléklet szerinti nagy kockázatú rendszerekre vonatkozó követelmények a 2026/1744 rendelettel módosított szöveg szerint?
-+ 2027. december 2-ától
-- 2025. február 2. óta
-- 2026. augusztus 2. óta
-- 2030. január 1-jétől
-= A határidőt a digitális omnibusz halasztotta el; eredetileg 2026. augusztus 2. lett volna.
+E: Melyik feltételnek kell teljesülnie, hogy egy modell advisor lehessen egy adott fő modell mellett?
++ legalább olyan erősnek kell lennie, mint a fő modellnek
+- gyengébbnek kell lennie, hogy olcsóbb legyen
+- ugyanannak a modellnek kell lennie
+- csak Opus lehet advisor
+= A Claude Code ellenőrzi a párosítást, és a gyengébb tanácsadót nem kapcsolja a fő modellhez; a dokumentáció táblázata szerint például a Haiku 5.5 is lehet tanácsadó bizonyos fő modellek mellett.
 
-I+: Az MI-jártasságra vonatkozó 4. cikk a szolgáltatókat és az alkalmazókat is kötelezi, de meghatározott jártassági szintet nem ír elő.
-= A módosított szöveg a jártasság támogatására irányuló intézkedéseket kéri.
+I+: A /advisor opus parancs a munkamenetben bekapcsolja az advisort, és a választás a felhasználói beállításba mentődik.
+= Tartósan az advisorModel beállítás, egy munkamenetre a --advisor kapcsoló adja meg; kikapcsolni a /advisor off paranccsal lehet.
 
-E: Mire való a NIST SSDF (SP 800-218)?
-+ a biztonságos szoftverfejlesztés magas szintű gyakorlatait adja, amelyek bármely életciklusba beépíthetők
-- az MI-rendszerek kockázati besorolását írja elő az EU-ban
-- a nyelvi modellek promptjainak formátumát szabványosítja
-- a személyes adatok kezelésének jogalapjait sorolja fel
-= A gyakorlatok négy csoportja: a szervezet felkészítése, a szoftver védelme, jól védett szoftver előállítása, válasz a sebezhetőségekre.
+I-: Két párhuzamos társ nyugodtan szerkesztheti ugyanazt a fájlt, mert a vezető összefésüli a változásaikat.
+= Az egyik felülírhatja a másik munkáját; a feladatokat a fájlok mentén kell szétosztani, az író alágenseknek külön munkapéldány jár.
 
-E: Mit ad az ISO/IEC 42001:2023?
-+ az MI-irányítási rendszer követelményeit bármely MI-t nyújtó vagy használó szervezet számára
-- a kódoló ágensek engedélyezési módjainak leírását
-- a nyelvi modellek kockázati toplistáját
-- a DORA-mérőszámok számítási módját
-= A szabályzat, a szerepek és a mérés egy ilyen irányítási rendszer elemeiként is működtethetők.
+@ sec-halado-4
+E: Egy szabályhook szkriptje hiányzik, a beállításban nincs onFailure. Mi történik egy illeszkedő szerkesztésnél?
++ a hook hibája nem blokkol, a szerkesztés lefut
+- a szerkesztés elmarad
+- a Claude Code rákérdez a felhasználónál
+- a munkamenet leáll
+= A legtöbb eseménynél a hook hibája nem blokkoló; az "onFailure": "block" fordítja meg, ekkor a hiba úgy hat, mint a 2-es kód.
 
-E: Mi a „halálos hármas” egy ágensnél?
-+ privát adathoz fér hozzá, nem megbízható tartalmat olvas, és kifelé is tud kommunikálni
-- három egymást követő hibás teszt
-- három párhuzamosan futó alágens
-- a modell, a prompt és a kontextus együttese
-= Ha mindhárom adott, egy injektált utasítás adatot szivárogtathat ki; egy munkamenet se kapja meg egyszerre mindhármat.
+E: Több PreToolUse hook dönt ugyanarról a hívásról: az egyik allow, a másik ask, a harmadik deny. Mi lesz az eredmény?
++ tiltás, mert a deny erősebb a rákérdezésnél, az pedig az engedélynél
+- engedély, mert az első hook döntése számít
+- rákérdezés, mert a középső döntés nyer
+- a Claude Code hibát jelez az ellentmondás miatt
+= A hook deny döntése minden engedélyezési módban tart, az ellenőrzés nélküli módban is.
 
-@ sec-felelos-5
-T: Melyek a DORA szállítási teljesítményt leíró mérőszámai?
-+ változtatás átfutási ideje
-+ telepítési gyakoriság
-+ változtatási hibaarány
-+ sikertelen telepítés utáni helyreállítási idő
-- kódsorok száma fejlesztőnként
-- elfogadott javaslatok aránya
-= Az ötödik az újramunka-arány; az első három az átbocsátást, az utolsó kettő az instabilitást méri.
+E: Miért ask egy jóváhagyást őrző hook döntése, és nem deny?
++ mert a jóváhagyás nem tilos, csak emberi döntés: a rákérdezésre igennel felelő ember a jóváhagyó
+- mert a PreToolUse hook nem adhat deny döntést
+- mert a deny csak Bash-parancsokra érvényes
+- mert az ask gyorsabb
+= Egy titokvédelmi hook ezzel szemben deny-t ad: titoknak nincs jogos helye a tárolóban.
 
-E: Miért kell a DORA átbocsátási és instabilitási mérőszámait együtt nézni?
-+ mert a gyorsabb szállítás csak akkor érték, ha nem jár több hibás kiadással
-- mert külön-külön nem számíthatók ki
-- mert az instabilitás mindig az átbocsátás fordítottja
-- mert a DORA csak egyetlen összesített számot közöl
-= A DORA 2025 szerint az MI az átbocsátást már javítja, az instabilitást nem.
+T: Mely lépések tartoznak egy szabályhook megbízható teszteléséhez?
++ kézi próba minta-JSON-nal a szabványos bemeneten, a kilépési kód ellenőrzésével
++ automatikus teszt, amely a hookot valódi alfolyamatként indítja, minden ágára
++ ellenőrzés a /hooks paranccsal, hogy be van-e kötve, és honnan származik
+- elég megnézni, hogy a hook szkriptje lefordul-e
+- a hookot csak éles munkamenetben szabad kipróbálni
+= Egy hibás szabályhook csendben semmit sem véd; az automatikus tesztnek a CI-ben a helye.
 
-E: Hány SPACE-dimenzió együttes mérését ajánlják a keretrendszer szerzői?
-+ legalább hármat
-- egyet, a legfontosabbat
-- pontosan kettőt
-- csak az aktivitást
-= Az aktivitási mérőszámok önmagukban soha nem használhatók.
+E: Mikor való egy prompt típusú hook egy parancshook helyett?
++ ha a döntéshez mérlegelés kell, nem írható le szabállyal, és a tévedés ára kicsi
+- ha a szabálynak kivétel nélkül teljesülnie kell
+- ha titkok kiszivárgását kell megakadályozni
+- ha a hooknak gyorsan, modellhívás nélkül kell lefutnia
+= A modellel döntő hook ítéletet ad, nem szabályt; éles kikényszerítésre a dokumentáció a parancshookot ajánlja.
 
-E: Egy vezető a fejlesztők havi rangsorát a commitolt kódsorok száma alapján akarja elkészíteni. Mi a gond?
-+ a kódsorok száma az ágenssel szinte korlátlanul nő, nem mutatja a munka értékét, célként látszatmunkát jutalmaz
-- semmi, a kódsor a termelékenység legjobb mérőszáma
-- csak az, hogy a tesztkódot is beleszámolják
-- csak az, hogy havonta túl ritka
-= Egyéni rangsort semmilyen mérőszámból nem készítünk; a DORA öt mérőszáma együtt, csapatszinten, minőségi és elégedettségi mutatókkal.
+I+: Egy PreToolUse hook, amely csak az Edit|Write eszközre figyel, nem látja, ha az ágens egy sed -i héjparanccsal írja át ugyanazt a fájlt.
+= A valóban kemény határokra tiltó szabály, elszigetelt környezet és ágvédelem is kell.
 
-I-: A generált kód aránya jó célmutató az ágenses fejlesztés hasznának mérésére.
-= A használatot mutatja, nem a hasznot; célként Goodhart törvényének esik áldozatul.
+@ sec-halado-5
+E: Mikor érdemes skillt, alágenst és hookot pluginba csomagolni?
++ ha ugyanazt a készletet több tárolóban vagy több csapatnak egyformán kell adni
+- ha egyetlen skillt akarunk egy projektben használni
+- ha a CLAUDE.md túl hosszú lett
+- ha egy hookot gyorsabban akarunk futtatni
+= Egyetlen projekthez a .claude/ mappa elég; a plugin terjesztési egység.
 
-@ sec-felelos-6
-E: Mi határozza meg leginkább a Claude Code tokenhasználatát?
-+ a kontextus mérete, mert minden kérés a teljes addigi beszélgetést elküldi
-- egyedül a gépelt prompt hossza
-- a fejlesztő gépének teljesítménye
-- a tároló fájljainak száma, akkor is, ha nem olvassa be őket
-= Ezért a /clear a feladatok között az egyik leghatásosabb takarékossági szokás.
+E: Mit mutat egy plugin részleteinél a Will install szakasz?
++ a parancsokat, alágenseket, skilleket, hookokat, MCP- és LSP-szervereket, amelyeket a plugin hozzáad
+- a plugin letöltéseinek számát
+- a plugin szerzőjének elérhetőségét
+- a plugin legutóbbi változásait
+= Ezt telepítés előtt át kell nézni, mert a plugin a telepítő jogaival fut.
 
-T: Mely szokások csökkentik a költséget a minőség romlása nélkül?
-+ /clear a nem kapcsolódó feladatok között
-+ rövid CLAUDE.md, a részletek skillekben
-+ a nem használt MCP-szerverek kikapcsolása
-- a tesztfuttatások elhagyása
-- az átnézés kihagyása
-= A tesztek és az átnézés elhagyása a minőség rovására spórol.
+E: Mit jelent, ha egy plugin jegyzékében ki van töltve a version mező?
++ a felhasználók ezen a változaton maradnak, amíg a szerző át nem írja, akárhány commit érkezik közben
+- a plugin minden commitnál automatikusan frissül
+- a version mező nélkül a plugin nem telepíthető
+- a version mező a Claude Code legkisebb támogatott változatát adja meg
+= Ha elhagyjuk, git-alapú forrásnál a commit azonosítója lesz a változat; a helyi mappából felvett marketplace pluginja mindig az aktuális fájlokból töltődik.
 
-E: Miért nem szabad a tokenfogyasztásból egyéni teljesítménymutatót csinálni?
-+ mert a fejlesztők vagy az ellenőrzésen spórolnak, vagy látszatmunkával növelik a használatot
-- mert a token nem mérhető
-- mert a token mindig ugyanannyiba kerül
-- mert a költség csak szervezeti szinten látszik
-= A költség jelzés, nem mérce: fajlagosan érdemes nézni, és egy hirtelen ugrásnál okot keresünk, nem bűnöst.
+T: Mi kötelező egy marketplace.json fájlban?
++ name
++ owner
++ plugins tömb, bejegyzésenként name és source
+- version
+- homepage
+= A relatív forrásútvonal a marketplace gyökeréhez képest értendő; a bejegyzés neve egyezzen a plugin jegyzékének nevével.
 
-E: Mi a legnagyobb szakmai kockázata az ágenses fejlesztésnek a csapat tudására nézve, és mi az ellenszere?
-+ a fejlesztő nem érti a beolvasztott kódot; ellenszere a kis lépés, a szerző felelőssége és a „miért így?” kérdés az átnézésen
-- a modell elfelejti a projektet; ellenszere a hosszabb CLAUDE.md
-- túl sok teszt születik; ellenszere a tesztek ritkítása
-- a költség nő; ellenszere a legkisebb modell
-= Kezdőknél ehhez jön a mentorált használat és időnként egy-egy feladat MI nélkül.
+E: Mit tesz a strictKnownMarketplaces központi beállítás?
++ csak a felsorolt marketplace-forrásokból enged plugint felvenni és telepíteni
+- minden plugint automatikusan telepít
+- a projektbeállításban is megadható, és ott is érvényes
+- a hivatalos marketplace-t tiltja
+= Csak központi forrásból olvasódik; a felhasználói vagy projektbeállításban hatástalan.
+
+I+: Egy pluginból érkező alágens nem kaphat hooks, mcpServers és permissionMode mezőt; ezeket a Claude Code figyelmen kívül hagyja.
+= Biztonsági okból; ha ezek kellenek, az alágenst a projekt vagy a felhasználó agents mappájába kell tenni.
+
+@ sec-halado-6
+E: Melyik kérdés NEM tartozik ahhoz az öthöz, amelyet egy felügyelet nélküli futás előtt végig kell gondolni?
++ melyik terminálprogramban fut a parancs
+- mi a kész állapot
+- mihez nyúlhat az ágens
+- mi állítja meg, és ki hagyja jóvá az eredményt
+= Az öt kérdés: kész állapot, önellenőrzés, mihez nyúlhat, mi állítja meg, hová kerül az eredmény és ki hagyja jóvá.
+
+E: Mit tesz a --permission-mode dontAsk egy claude -p futásban?
++ megtagad minden olyan műveletet, amelyet a beállítások vagy az --allowedTools nem engedélyez
+- minden műveletet kérdés nélkül engedélyez
+- a futást interaktív módba váltja, ha engedély kell
+- kikapcsolja a hookokat
+= A korlátozott CI-futásokhoz való; a szükséges eszközöket előre kell engedélyezni.
+
+E: Egy szkriptből indított futás a --bare kapcsolót kapja. Mi a kockázat?
++ kihagyja a projekt hookjait, skilljeit és a CLAUDE.md-t, így a csapat által feltételezett védelmek nem futnak
+- a futás nem ad kimenetet
+- a futás automatikusan a fő ágra tölt fel
+- a futás interaktív lesz
+= A --bare a gyorsabb indulásért kihagyja az automatikusan felderített elemeket; olyan futáshoz, amelynek hookok kellenek, nem való.
+
+E: Melyik ütemezési mód fut akkor is, ha a fejlesztő gépe ki van kapcsolva?
++ a felhőben futó ütemezett feladat (/schedule)
+- a /loop
+- az asztali alkalmazás ütemezett feladata
+- egyik sem
+= A felhőben futó feladat minden futáskor a tároló friss klónjával indul, a legkisebb köz egy óra; a helyi fájlokat nem látja.
+
+E: Miért érdemes a csapat ütemezett ágensfeladatát a közös CI-ben futtatni, és nem egy ember felhős ütemezett feladataként?
++ mert a felhős ütemezett feladat a létrehozó fiókjához tartozik, nem osztható meg, és minden művelete az ő nevében jelenik meg
+- mert a felhős ütemezett feladat nem tud pull requestet nyitni
+- mert a CI-ben futó ágens okosabb
+- mert a felhős feladat legfeljebb naponta egyszer futhat
+= A CI-ben a futás a csapaté, verziókezelt és átnézhető, és nem tűnik el, ha egy ember elmegy.
+
+E: Hogyan állítható le egy rögzített időközű /loop 10m … ismétlés?
++ meg kell kérni a Claude-ot, hogy törölje
+- az Esc billentyűvel
+- a Ctrl+C-vel, bármikor
+- sehogy, 30 napig fut
+= A rögzített időközű ismétlést az Esc nem állítja le; ha nem töröljük, 30 nap után lejár.
+
+I+: A /loop-pal csak olyan skill futtatható ismételten, amelyet a modell magától is elindíthat.
+= A disable-model-invocation: true skillt az ütemezett ismétlés nem indítja el.
+
+E: Mikor válasszunk asztali ütemezett feladatot a felhős helyett?
++ ha a feladatnak a saját gép helyi fájljaihoz és eszközeihez kell hozzáférnie, és vállaljuk, hogy az alkalmazás nyitva, a gép ébren van
+- ha a feladatnak akkor is futnia kell, amikor a gép ki van kapcsolva
+- ha percenként kell lefutnia, a munkamenet bezárása után is
+- ha a feladat a GitHub-tárolóból friss klónon dolgozik
+= A felhős ütemezett feladat a gép nélkül is fut, friss klónon; az asztali helyben, a kiválasztott mappában; a /loop csak a nyitott munkamenetben.

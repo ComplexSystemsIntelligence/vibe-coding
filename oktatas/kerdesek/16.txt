@@ -1,199 +1,181 @@
-# 16. Haladó Claude Code: skillek, alágensek, MCP, workflow, pluginok
+# 16. Felhőbe telepítés és üzemeltetés
 
-@ sec-halado-1
-E: Egy szabálynak kivétel nélkül teljesülnie kell, akármit dönt a modell. Melyik építőelem való rá?
-+ hook vagy tiltó szabály a beállításokban
-- egy nagybetűs sor a CLAUDE.md-ben
-- egy skill, amely a szabályt leírja
-- egy útvonalhoz kötött szabályfájl
-= A CLAUDE.md, a szabályfájl és a skill a modell elé kerül, de a betartásuk a modell döntésén múlik; a hookot és a tiltó szabályt a Claude Code hajtja végre.
+@ sec-felho-1
+E: Egy kis csapat külön üzemeltető nélkül szeretne élesíteni egy négy összetevőből álló webes alkalmazást. Melyik felhőmodell veszi át tőlük a legtöbb üzemeltetési feladatot úgy, hogy a folyamatosan futó háttérfolyamat is elférjen benne?
++ platformszolgáltatás (PaaS)
+- infrastruktúra-szolgáltatás (IaaS)
+- szerver nélküli futtatás
+- saját Kubernetes-fürt
+= A PaaS építi, futtatja és újraindítja a szolgáltatásokat, tanúsítványt és gyakran felügyelt adatbázist is ad.
 
-E: Mikor töltődik be a .claude/rules/ mappa egy paths fejlécmezővel ellátott szabálya?
-+ amikor az ágens illeszkedő fájlt olvas vagy szerkeszt
-- minden munkamenet elején, a CLAUDE.md-vel együtt
-- csak akkor, ha a felhasználó /név alakban meghívja
-- soha, a paths mezőt a Claude Code figyelmen kívül hagyja
-= A paths nélküli szabály a CLAUDE.md-vel együtt töltődik be, a paths mezővel ellátott csak illeszkedő fájlnál. Ennek ára, hogy más mappában dolgozva a szabály nem töltődik be.
+E: Melyik felhőmodellnél a csapat dolga az operációs rendszer, a frissítések, a TLS-tanúsítvány és a mentés?
++ infrastruktúra-szolgáltatás (IaaS)
+- platformszolgáltatás (PaaS)
+- szerver nélküli futtatás
+- felügyelt adatbázis-szolgáltatás
+= Az IaaS virtuális gépet ad; minden, ami rajta fut, a csapat felelőssége.
 
-T: Mely állítások igazak a kontextusköltségre?
-+ a CLAUDE.md teljes szövege minden kérésben jelen van
-+ a skillekből a munkamenet elején csak a név és a leírás kerül a kontextusba
-+ a hook semmit sem foglal a kontextusból, hacsak nem ad vissza szöveget
-- az alágens a fő beszélgetés kontextusában dolgozik
-- az MCP-szerverek minden eszközének teljes leírása a munkamenet elején betöltődik
-= Az alágens külön kontextusablakban dolgozik; az MCP-eszközöknek kezdetben csak a neve töltődik be.
+E: Kinek a döntése, milyen platformon és hol fusson élesben a rendszer?
++ a termékgazdáé; a fejlesztő javasol, megmutatja a következményeket, és a kérdést nyitott kérdésként, felelőssel továbbítja
+- a fejlesztőé, aki a döntést egy elfogadott ADR-ben rögzíti
+- az ágensé, amely a szolgáltatók költségeit összeveti
+- a platformszolgáltatóé, amely ismeri a saját lehetőségeit
+= A platform költséget, adatkezelést és szolgáltatási szintet is eldönt; a mintaprojektben a fejlesztő PaaS-t javasolt, a termékgazda virtuális gépet választott.
 
-E: Egy csapattag észreveszi, hogy minden feladat elején ugyanazt a hosszú promptot gépeli be. Melyik építőelemet érdemes erre a jelre bevezetni?
-+ skill
-- újabb sor a CLAUDE.md-ben
-- hook
-- plugin
-= Az ismétlődő prompt a skill jele; a plugin akkor kell, ha egy második tárolónak is ugyanez a készlet kell.
+E: Miért nem illik a szerver nélküli futtatás egy olyan rendszerhez, amelynek háttérfolyamata folyamatosan figyel egy kimenő sort?
++ mert a szerver nélküli modell rövid, kérésenkénti futásra való
+- mert a szerver nélküli futtatáshoz nem kapcsolható adatbázis
+- mert a szerver nélküli futtatás minden esetben drágább
+- mert a szerver nélküli kód konténerben nem futtatható
+= A választást a rendszer felépítése dönti el, nem a divat.
 
-I-: Ha egy szabálynak kivétel nélkül teljesülnie kell, elég nagybetűvel a CLAUDE.md-be írni.
-= A CLAUDE.md kontextus, nem kikényszerített beállítás; ami alól nincs kivétel, az hookba vagy tiltó szabályba kerül.
+I+: A kötöttség mérsékelhető, ha az alkalmazás szabványos elemekre épül, és csak a telepítés leírása függ a platformtól.
+= Szabványos elem a konténerkép, a környezeti változó, a szabványos adatbázis és a szabványos kimenetre írt napló; a mintaprojektben a platformváltáskor csak a telepítés leírása cserélődött.
 
-@ sec-halado-2
-E: Melyik fejlécmező alapján dönti el a modell, hogy betöltsön-e egy skillt?
-+ description
-- argument-hint
-- allowed-tools
-- context
-= A leírás (és a kiegészítő when_to_use) kerül a modell elé; ezért a fő felhasználási eset legyen az elején.
+@ sec-felho-2
+E: Mit mond a 12 faktoros alkalmazás elve a beállítások kezeléséről?
++ a beállítások a környezetben élnek, nem a kódban, és ugyanaz a kép fut minden környezetben
+- minden környezetnek saját, külön épített képe van
+- a beállítások a konténerképbe kerülnek, hogy ne vesszenek el
+- a titkokat a telepítés leírásába írjuk, hogy verziózva legyenek
+= A környezetek csak a beállításokban különböznek egymástól.
 
-E: Miért kell egy skillt friss munkamenetben tesztelni?
-+ mert a skill írása közben felgyűlt kontextus elfedi az utasítások hiányait
-- mert a skill csak új munkamenetben töltődik be
-- mert a régi munkamenetben a skill mindig hibát ad
-- mert a skill-creator csak friss munkamenetben fut
-= A dokumentáció szerint a betöltődést és az eredményt külön, a skillel és nélküle összevetve kell mérni.
+E: Mi a különbség az élő és a készenléti ellenőrzés között?
++ az élő azt mutatja, hogy a folyamat fut; a készenléti azt, hogy kiszolgálhat: elérhető az adatbázis, és a séma a kód migrációs fején áll
+- az élő ellenőrzés a felületre, a készenléti az API-ra vonatkozik
+- a készenléti ellenőrzés csak a fejlesztői környezetben létezik
+- nincs különbség, a két név ugyanazt az ellenőrzést jelöli
+= Az élő ellenőrzés nem nyúl az adatbázishoz, hogy egy adatbázis-hiba ne indítsa újra fölöslegesen a példányt.
 
-E: Mit jelent a disable-model-invocation: true egy skill fejlécében, és mikor helyes?
-+ a skillt csak a felhasználó indíthatja, a leírása sem kerül a kontextusba; mellékhatással járó munkafolyamatnál helyes
-- a skillt csak a modell töltheti be; háttértudásnál helyes
-- a skill alágensben fut; hosszú feladatnál helyes
-- a skill minden eszközt kérdés nélkül használhat; automatizálásnál helyes
-= Arról, hogy egy kiadás vagy üzenetküldés mikor fusson, az ember dönt.
+E: Mi történik, ha a telepítés előtti lépésben futó migráció elbukik?
++ a telepítés leáll, és a régi változat fut tovább
+- az új példány a migráció nélkül is elindul
+- a platform automatikusan visszaállítja az adatbázist
+- a háttérfolyamat később újrapróbálja a migrációt
+= Ezért fut a migráció a telepítés előtti lépésben.
 
-E: Mi kerül a skill szövegében a $ARGUMENTS helyőrző helyére?
-+ a parancs neve után írt teljes szöveg
-- a munkamenet azonosítója
-- a skill mappájának útvonala
-- az ág neve
-= A $0, $1 … az egyes argumentumokat adja; ha nincs helyőrző, a Claude Code a szöveg végére fűzi az argumentumokat.
+T: Hogyan kaphat értéket egy titok, ha a telepítés leírásában csak a neve szerepel?
++ a platform állítja elő
++ a platform adja, például az adatbázis kapcsolati címét
++ ember viszi fel a platform felületén vagy a gépen, a tárolón kívül
+- a leírásban, a változó értékeként
+- a konténerképben, környezeti változóként
+= Egy titok, amely egyszer a tárolóba került, a verziótörténetben is ott marad, ezért le kell cserélni.
 
-I+: A !`parancs` alak a skill betöltése előtt lefuttat egy parancsot, és a kimenetét illeszti a helyére.
-= A modell így már a valódi adatot kapja; a parancsot a Claude Code az engedélyezési szabályokkal veti össze.
+E: Miért nem jó, ha az előnézeti környezet a CI által épített, kiadott képet telepíti?
++ mert akkor nem a pull request kódját futtatja, hanem a legutóbbi kiadásét
+- mert a kiadott kép nem tartalmaz egészség-ellenőrzést
+- mert a platform nem tud külső regiszterből képet letölteni
+- mert a CI a pull requestekhez nem épít konténerképet
+= A mintaprojekt ezért a Dockerfile-okból építtet; a platform dokumentációja erre a kérdésre nem tért ki.
 
-I+: A projektskill allowed-tools mezője a felsorolt eszközöket a skill futása alatt kérdés nélkül engedi, ezért egy idegen tároló skilljeit használat előtt át kell nézni.
-= A dokumentáció szerint a projektskill ezt a jogot nem interaktív futásban akkor is megkapja, ha a mappát még senki sem jelölte megbízhatónak.
+I-: Egy virtuális gépen is automatikusan van pull requestenkénti előnézeti környezet, ugyanúgy, mint egy platformszolgáltatáson.
+= A mintaprojektben az előnézet elmaradása a virtuális gép választásának ára volt.
 
-E: Egy skill nem töltődik be azokra a kérésekre, amelyekre kellene. Mi a legvalószínűbb ok?
-+ a leírásból hiányoznak azok a szavak, amelyekkel a felhasználók kérni szokták
-- túl kevés az allowed-tools mezőben felsorolt eszköz
-- a skill mappája nem tartalmaz szkriptet
-- a skill fájlja rövidebb 500 sornál
-= A betöltésről a leírás alapján dönt a modell; a leírást kell javítani, és a mérést megismételni.
+@ sec-felho-3
+E: Egy felhasználó hibát jelent be. Mi teszi lehetővé, hogy a naplóból egyetlen kereséssel előkerüljön a kérés teljes története?
++ a kérésazonosító, amely a kérés közben írt minden naplósorba bekerül, és a válaszban is visszamegy
+- a naplósorok szigorú időrendi sorrendje
+- a webszerver alapértelmezett hozzáférési naplója
+- a latenciametrika hisztogramja
+= Élesben minden naplósor egy JSON-objektum, és mindegyikben ott a kérésazonosító.
 
-@ sec-halado-3
-E: Mit nem lát egy alágens indításkor?
-+ a fő beszélgetés előzményeit
-- a tároló fájljait
-- a fő ágens által megírt feladatleírást
-- a saját rendszerpromptját
-= Az alágens friss kontextusból indul: a feladatleírást, a saját promptját és a CLAUDE.md-t kapja, az előzményeket nem.
+E: Mi a négy „aranyjel” a Google SRE-könyve szerint?
++ latencia, forgalom, hibák, telítettség
+- processzor, memória, lemez, hálózat
+- napló, metrika, nyomkövetés, riasztás
+- rendelkezésre állás, költség, biztonság, teljesítmény
+= Egy felhasználókat kiszolgáló rendszer figyeléséhez ez a minimum.
 
-E: Miért ad egy friss kontextusú átnéző alágens független nézőpontot?
-+ mert nem látta, hogyan született a kód, ezért nem a szerző gondolatmenetét igazolja vissza
-- mert mindig erősebb modellt használ, mint a fő munkamenet
-- mert a fő munkamenet minden fájlját újraírja
-- mert az alágens nem kapja meg a CLAUDE.md-t
-= Az alágens a feladatleírásból és a kódból indul; ezért jó átnézésre, és ezért kell a delegáló promptnak önállónak lennie.
+T: Mitől jó egy riasztás?
++ tünetre szól, nem feltételezett okra
++ időtartam szűri a pillanatnyi kiugrást
++ emberi teendő tartozik hozzá
+- minden metrikához tartozik egy
+- a küszöbét a fejlesztő a saját tapasztalata alapján véglegesíti
+= A küszöb szolgáltatási döntés; a szabályokat és a kézikönyv teendőit teszt kötheti össze.
 
-E: Miben különbözik a dynamic workflow az alágensektől?
-+ a tervet egy szkript tartja: a ciklust, az elágazásokat és a részeredményeket, és akár több száz alágenst futtat
-- a dynamic workflow egyetlen alágenst futtat, de hosszabb ideig
-- a dynamic workflow a felhasználó gépén kívül, ütemezetten fut
-- a dynamic workflow csak a Plan alágenst használhatja
-= Alágensnél és agent teamnél egy ágens dönt lépésenként, a dynamic workflow-ban a szkript.
+E: Miért az útvonal mintája kerül a metrika címkéjébe és a naplóba, és miért nem a konkrét cím?
++ mert a konkrét címekkel minden elem új idősort nyitna, és a címben azonosító vagy személyes adat lehet
+- mert a Prometheus a címkében nem fogad el számot
+- mert a minta rövidebb, így gyorsabb a lekérdezés
+- mert a konkrét címet a böngésző nem küldi el a szervernek
+= Az állapotkód is csak osztályként (2xx, 4xx, 5xx) kerül a címkébe.
 
-E: Melyik két fejlécmező kötelező egy alágens definíciójában?
-+ name és description
-- name és tools
-- description és model
-- tools és permissionMode
-= A többi mező (tools, model, skills, hooks, memory stb.) opcionális.
+E: Egy értesítéseket küldő rendszerben a processzor szinte tétlen, a felhasználók mégis késve kapják az e-maileket. Mi mutatja itt a telítettséget?
++ a kimenő sor hossza és a legrégebbi várakozó elem kora
+- a processzor kihasználtsága
+- a beérkező kérések száma
+- az adatbázis mérete
+= A telítettséget mindig a valódi szűk keresztmetszet mutatja.
 
-T: Mely mezőket hagyja figyelmen kívül a Claude Code, ha az alágens egy pluginból érkezik?
-+ hooks
-+ mcpServers
-+ permissionMode
-- description
-- tools
-= Biztonsági okból; ha ezek kellenek, az alágenst a projekt vagy a felhasználó agents mappájába kell másolni.
+I+: Személyes adat úgy is kerülhet a naplóba, hogy a saját kódunk egyetlen sora sem írja: a használt könyvtárak saját alapbeállításuk szerint naplóznak.
+= A tesztnek ezért a teljes naplót kell vizsgálnia; a mintaprojektben egy idegen könyvtár sorában volt az e-mail-cím.
 
-E: A fő ágens így ad át munkát egy alágensnek: „nézd át, amit az előbb megbeszéltünk”. Mi a gond?
-+ az alágens nem látja a beszélgetést, ezért nem tudja, mit kell átnéznie; a delegáló promptnak önállónak kell lennie
-- semmi, az alágens a teljes beszélgetést megkapja
-- az alágens csak angol nyelvű feladatot ért
-- az alágenst csak @-említéssel lehet indítani
-= A jó delegáló prompt megmondja a feladatot, a fájlokat vagy az ágat, a szempontot és a válasz formáját.
+E: Miért nem használható a latencia átlaga egy „95%-ban fél másodperc alatt” követelmény ellenőrzésére?
++ mert néhány nagyon lassú kérés eltűnik az átlagban; percentilis kell, a hisztogramban pedig vödörhatár a küszöbön
+- mert az átlagot a Prometheus nem tudja kiszámítani
+- mert az átlag minden esetben nagyobb a percentilisnél
+- mert a latenciát élesben nem lehet megbízhatóan mérni
+= A vödrök határa dönti el, hol pontos a percentilis becslése.
 
-I-: Az agent team alapértelmezés szerint be van kapcsolva, és kevesebb tokent használ, mint egyetlen munkamenet.
-= Kísérleti funkció, a CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1 kapcsolja be, és lényegesen több tokent használ.
+@ sec-felho-4
+E: Miben segíthet egy ágens leginkább az üzemeltetésben?
++ átnézett naplórészletek elemzésében, idővonal és hipotézisek összeállításában, az incidensjelentés vázlatának megírásában
+- az éles migrációk futtatásában, mert gyorsabban dolgozik, mint az ember
+- a titkok rendszeres cseréjében, közvetlenül az éles rendszeren
+- a visszaállításról szóló döntésben, a riasztások alapján
+= Az üzemeltetés munkájának nagy része olvasás és összefoglalás.
 
-@ sec-halado-4
-E: Egy hooknak egy szabályt kell kikényszerítenie, akármit dönt a modell. Mi kell ehhez a hook kimenetében?
-+ a 2-es kilépési kód vagy a JSON-kimenet tiltó döntése
-- az 1-es kilépési kód
-- egy figyelmeztetés a szabványos kimeneten
-- semmi, a hook puszta lefutása elég
-= Az 1-es kód nem blokkoló hiba: a művelet folytatódik.
+E: Miért nem kap az ágens éles hozzáférést, ha a naplóelemzésben jól segít?
++ mert a telepítés és a visszaállítás emberi döntés, és mert a napló tartalmát részben kívülről érkező adat alakítja, így egy éles joggal felruházott ágens támadási felület volna
+- mert az ágens a JSON formátumú naplót nem tudja értelmezni
+- mert az éles naplók túl nagyok a modell kontextusablakához
+- mert az éles rendszerek nem engednek ágenst csatlakozni
+= A naplórészletet ember exportálja és nézi át, mielőtt az ágens megkapja.
 
-E: Mit tesz a Claude Code, ha egy PreToolUse hook 2-es kóddal lép ki?
-+ blokkolja az eszközhívást, és a hibakimenet lesz az oka
-- lefuttatja az eszközt, és utána jelzi a hibát
-- a hookot kikapcsolja a munkamenet végéig
-- újraindítja a munkamenetet
-= A 2-es kód blokkoló hiba; az ok a szabványos hibakimenet.
+E: Mi a helyes sorrend egy incidensben?
++ egy ember átveszi az irányítást, előbb csökkenti a hatást, utána keresi az okot, végül hibáztatás nélküli elemzés készül
+- előbb meg kell találni az okot, és csak utána szabad visszaállítani
+- az ágens dönt a visszaállításról, az ember utólag jóváhagyja
+- az elemzés a hibát okozó fejlesztő megnevezésével kezdődik
+= Az elemzés arra keres választ, mi tette lehetővé a hibát, és mi késleltette a felismerését.
 
-E: Miért ask egy jóváhagyást őrző hook döntése, és nem deny?
-+ mert a jóváhagyás nem tilos, csak emberi döntés: a rákérdezésre igennel felelő ember a jóváhagyó
-- mert a PreToolUse hook nem adhat deny döntést
-- mert a deny csak Bash-parancsokra érvényes
-- mert az ask gyorsabb
-= Egy titokvédelmi hook ezzel szemben deny-t ad: titoknak nincs jogos helye a tárolóban.
+E: Mit tesz az incidensfelelős, ha személyes adat sérülhetett?
++ azonnal értesíti az adatvédelmi tisztviselőt; a hatósági bejelentés a GDPR 33. cikke szerint lehetőleg 72 órán belül esedékes
+- megvárja az utólagos elemzést, és csak utána dönt a teendőkről
+- maga jelenti be az incidenst az érintetteknek e-mailben
+- semmit, ha a hibát addigra már elhárították
+= A bejelentésről az adatvédelmi tisztviselő dönt.
 
-E: Mit okoz a Stop hook 2-es kilépési kódja?
-+ a Claude nem áll meg, hanem a hibaüzenettel folytatja a munkát
-- a munkamenet azonnal véget ér
-- az utolsó eszközhívás visszavonódik
-- semmit, a Stop esemény nem blokkolható
-= Így köthető a „kész” állítás a gyors ellenőrzésekhez; a stop_hook_active mező a végtelen ciklus ellen véd.
+I+: Egy ütemezett, csak olvasó éles ellenőrzés titok és jogosultság nélkül is futhat, ha csak nyilvános végpontokat kérdez le.
+= Ha valami nem válaszol, a futás bukik, és a CI-rendszer értesítést küld.
 
-E: Mi történik, ha egy hook 1-es kóddal lép ki, érvényes JSON nélkül?
-+ nem blokkoló hiba: a művelet folytatódik
-- a művelet blokkolódik
-- a Claude Code rákérdez a felhasználónál
-- a munkamenet leáll
-= Szabály kikényszerítésére a 2-es kód vagy a JSON-kimenet döntése való.
+@ sec-felho-5
+E: Mit mér a helyreállítási idő (RTO), és mit a helyreállítási pont (RPO)?
++ az RTO azt, mennyi ideig lehet a rendszer elérhetetlen; az RPO azt, mennyi adat veszhet el legfeljebb
+- az RTO a mentés elkészítésének idejét, az RPO a visszaállításét
+- az RTO a megőrzési időt, az RPO a megőrzött mentések számát
+- mindkettő ugyanazt méri: a kiesés teljes hosszát
+= A visszaállítási próba által mért idő az RTO becslése.
 
-E: Melyik ütemezési mód fut akkor is, ha a fejlesztő gépe ki van kapcsolva?
-+ a felhőben futó ütemezett feladat (/schedule)
-- a /loop
-- az asztali alkalmazás ütemezett feladata
-- egyik sem
-= A felhőben futó feladat minden futáskor a tároló friss klónjával indul; a legkisebb köz egy óra.
+I-: Ha a felügyelt adatbázis folyamatos mentést ad, a visszaállítást nem kell kipróbálni.
+= A mentés értékét a visszaállítás bizonyítja; a GDPR 32. cikke a rendszeres tesztelést is előírja.
 
-@ sec-halado-5
-E: Mikor érdemes skillt, alágenst és hookot pluginba csomagolni?
-+ ha ugyanazt a készletet több tárolóban vagy több csapatnak egyformán kell adni
-- ha egyetlen skillt akarunk egy projektben használni
-- ha a CLAUDE.md túl hosszú lett
-- ha egy hookot gyorsabban akarunk futtatni
-= Egyetlen skillhez vagy hookhoz nem kell plugin; a plugin terjesztési egység.
+I+: Az örökre megőrzött mentés adatvédelmi kérdést vet fel, mert az adatbázisból már törölt személyes adat is megmarad benne.
+= A GDPR 5. cikke a korlátozott tárolhatóság elvét mondja ki; a döntés a termékgazdáé és az adatvédelmi tisztviselőé.
 
-E: Hol van egy plugin jegyzékfájlja, és melyik mezője kötelező?
-+ .claude-plugin/plugin.json, csak a name kötelező
-- plugin.json a plugin gyökerében, a name és a version kötelező
-- .claude/settings.json, az enabledPlugins kötelező
-- .claude-plugin/marketplace.json, a plugins tömb kötelező
-= A .claude-plugin mappába csak a jegyzék kerülhet; a skills, agents, hooks és .mcp.json a plugin gyökerében van.
+E: Mi az egyik legfontosabb teendő, ha a mentések egy virtuális gépen készülnek?
++ a mentési mappát a gépen kívülre is át kell másolni, különben a gép elvesztésével a mentések is elvesznek
+- a mentéseket a konténerképbe kell építeni, hogy minden példány megkapja
+- a mentéseket a tárolóba kell commitolni, hogy verziózva legyenek
+- a mentést ki lehet kapcsolni, ha a rendszer nem üzemkritikus
+= Egy virtuális gépen a felügyelt mentés kényelme elmarad.
 
-I+: Egy plugin skilljei, hookjai és MCP-szerverei a telepítő felhasználó jogosultságaival futnak, akármelyik marketplace-ből érkeznek.
-= Ezért telepítés előtt ugyanúgy át kell nézni, mint egy függőséget.
-
-T: Mi kötelező egy marketplace.json fájlban?
-+ name
-+ owner
-+ plugins tömb, bejegyzésenként name és source
-- version
-- homepage
-= A relatív forrásútvonal a marketplace gyökeréhez képest értendő; a bejegyzés neve egyezzen a plugin jegyzékének nevével.
-
-E: Mi történik, ha a plugint projekt-hatókörrel kapcsoljuk be?
-+ a bekapcsolás a verziókezelt .claude/settings.json-ba kerül, de minden munkatársnak a saját gépén telepítenie is kell
-- a plugin automatikusan települ mindenki gépére a klónozáskor
-- a plugin csak nálunk, csak ebben a tárolóban lesz bekapcsolva
-- a plugin a saját gép minden projektjében bekapcsol
-= A helyi hatókör a .claude/settings.local.json, a felhasználói a ~/.claude/settings.json.
+T: Mely szokások tartják kordában a felhőköltséget?
++ a példányméretet mért terheléshez igazítjuk
++ az ideiglenes környezetek (például az előnézetek) lejárnak
++ havonta összevetjük a számlát a forgalommal
+- minden szolgáltatást a legnagyobb példányon futtatunk a biztonság kedvéért
+- a költséget csak évente egyszer nézzük meg
+= Egy hirtelen ugrás a számlán ugyanúgy jel, mint egy riasztás.

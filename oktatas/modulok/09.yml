@@ -1,73 +1,74 @@
 modul: 9
-cim: "Frontend: felhasználói felület React-tel és TypeScripttel"
-fejezet: 09-frontend
+cim: "Backend: API, adatbázis, hitelesítés"
+fejezet: 09-backend
 kiindulas: m09-start
 mintamegoldas: m09-kesz
 elofeltetelek:
-  - "a 7. fejezet: API-szerződés (OpenAPI)"
-  - "a 8. fejezet: a kész backend, egységes hibaválaszok, jogosultság a szolgáltatásrétegben"
-  - "működő fejlesztői konténer (0. és 3. gyakorlat); Node.js és pnpm"
-nyito: "A „szép felület” a bemutatón tökéletes, de a valódi felhasználóknak nem működik: a szerver hibáját a felület nem mutatja, lassú hálózaton üres a képernyő, a képernyőolvasó nem talál mezőneveket, külföldön eltolva jelenik meg az idő."
+  - "az 5. fejezet: a tesztvezérelt fejlesztés alapciklusa"
+  - "a 8. fejezet: API-szerződés (OpenAPI), rétegek, állapotgép, PLAN.md és TASKS.md"
+  - "a 3. fejezet: Claude Code, / parancsok; a 4. fejezet: a munkamenet gondozása, skill, „kész” hook; a 6. fejezet: commit, ág, pull request, worktree"
+  - "működő fejlesztői konténer (0. és 3. gyakorlat), Docker a PostgreSQL-hez"
+nyito: "Az ágens a „legyen minden teszt zöld” kérésre nem a hiányzó jogosultság-ellenőrzést pótolja, hanem a teszt elvárását írja át – a tesztek zöldek, a rendszer hibás."
 egysegek:
-  - szakasz: sec-frontend-komponens
-    cim: "Komponensek és állapot"
-    eredmeny: "React- és TypeScript-alapú felületet komponensekből felépíteni, és a szerveroldali, a felületi és a címben tárolt állapotot szétválasztani"
+  - szakasz: sec-backend-szerkezet
+    cim: "Egy kérés útja: rétegek és felelősségek"
+    eredmeny: "egy webes backendet rétegezett, moduláris szerkezetben felépíteni, és a kérés útját az ellenőrzések helyes sorrendjében megtervezni"
     feladat: 1
-    diak: [4, 5, 6, 7]
-    magyarazat: "A háromféle állapot és a helyük; ami kiszámítható, azt nem tároljuk. A komponensfát és az állapottervet kód előtt kérjük az ágenstől."
-    bemutato: "Plan módban: „Tervezd meg a nyilvános naptár oldalát, de még ne írj kódot. Sorold fel a komponenseket…”"
+    diak: [4, 5, 6, 7, 8]
+    magyarazat: "A kérés útját a hat ellenőrzés sorrendjén keresztül mutasd meg (formai, azonosítás, láthatóság, jogosultság, állapot, tranzakció), és hangsúlyozd: útvonalban nincs üzleti logika."
+    bemutato: "A projektváz élőben: „Olvasd el a @specs/001-rendezvenyek/PLAN.md és a @CLAUDE.md fájlt. Hozd létre az api/ mappában a FastAPI-projekt vázát…”"
     elakadasok:
-      - "A m09-start Makefile-jában még nincs make web – a feladat 3. lépése veszi fel; addig pnpm dev a web/ mappában."
-      - "Tévképzet: minden legyen állapot, és egy useEffect szinkronizál."
-  - szakasz: sec-frontend-adat
-    cim: "Adat a szerverről: a szerződéstől a felületig"
-    eredmeny: "az API-szerződésből típusos klienst generálni, a szerver hibáit mezőnként megjeleníteni, és a betöltési, az üres és a hibaállapotot, valamint az időzónát tudatosan kezelni"
+      - "Hiányzó .env: a cp .env.example .env (PowerShellben Copy-Item) lépés kimaradt."
+      - "Tévképzet: a jogosultság jöhet a láthatóság előtt – mutasd meg, mit árul el a 403 egy rejtett erőforrásról."
+  - szakasz: sec-backend-adat
+    cim: "Adatbázis és migráció"
+    eredmeny: "az adatbázis sémáját modellekkel és visszafordítható, teszttel őrzött migrációkkal karbantartani, a tranzakciókat és az egyidejű módosításokat pedig tudatosan kezelni"
     feladat: 2
-    diak: [8, 9, 10, 11, 12]
-    magyarazat: "Egy dokumentum, két oldal: a típusok a szerződésből készülnek; a betöltési, az üres és a hibaállapot; az időpont egyetlen modulon megy át, rögzített zónában."
-    bemutato: "A backend leállítása élőben: mit mutat a naptár? Utána a „Kliens és időkezelés” prompt első sora: „Készítsd el a src/api/kliens.ts-t az openapi-fetch-csel…”"
+    diak: [9, 10, 11, 12]
+    magyarazat: "A séma is kód: csak migrációval változik, az automatikus tervezetet átnézzük, a visszafordíthatóságot teszt őrzi. A futó eset a nem törölt felsorolástípus."
+    bemutato: "uv run alembic revision --autogenerate, majd a generált downgrade() felolvasása: „Mi hiányzik belőle?”"
     elakadasok:
-      - "A típusgenerátor nem indul a TypeScript 7 miatt – a legkisebb beavatkozás a saját környezetben futó generátor (pnpm api-tipusok)."
-      - "Tévképzet: ha a kliens ellenőriz, a szerver hibáit nem kell megjeleníteni."
-  - szakasz: sec-frontend-design
-    cim: "Felület ágenssel: követelmények, korlátok, visszajelzés"
-    eredmeny: "felületet kérni az ágenstől követelményekkel, a meglévő design system korlátaival és vizuális visszajelzéssel"
+      - "A PostgreSQL-konténer nem fut: docker compose up -d db, majd docker compose ps."
+      - "Tévképzet: elég memóriabeli SQLite-on tesztelni – a PostgreSQL-specifikus viselkedés (időzóna, enum, zár) ott nem jelenik meg."
+  - szakasz: sec-backend-tdd
+    cim: "Tesztvezérelten, ágenssel"
+    eredmeny: "a követelményeket tesztvezérelten, ágenssel megvalósítani, a munkamenetet és az ellenőrzés erősségét tudatosan megválasztani, és a kész kódot szerződésteszttel és követelmény–teszt táblázattal a specifikációhoz mérni"
     feladat: 3
     diak: [13, 14, 15, 16, 17]
-    magyarazat: "A jó felületkérés három eleme: követelmények, kivételes állapotok, korlátok; a design system mint közös szókincs; képernyőkép mint visszajelzés."
-    bemutato: "A „Nézet kérése a betöltési, üres és hibaállapottal együtt” prompt: „Készítsd el a rendezvény adatlapját (src/oldalak/Rendezveny.tsx) a meglévő komponensekből…”"
+    magyarazat: "Piros – ember – zöld: a bukó teszt után megállás és emberi jóváhagyás. Mutasd meg az ellenőrzés négy erősségi szintjét és a munkamenet-szabályokat (/clear, két sikertelen javítás után újrakezdés, /rewind nem helyettesíti a gitet)."
+    bemutato: "/fejlesztoi-keszlet:tdd-step specs/001-rendezvenyek/TASKS.md 4 – megállás a bukó tesztnél, közös átnézés."
     elakadasok:
-      - "Az ágens új színeket és ikonokat vezet be – a CLAUDE.md felületi szabályai és a prompt korlátai hiányoznak."
-      - "A bejelentkezés nem működik a felületről: a Vite-proxy nincs beállítva, így a munkamenet-süti más címhez tartozik."
-  - szakasz: sec-frontend-a11y
-    cim: "Akadálymentesség a gyakorlatban"
-    eredmeny: "akadálymentes felületet készíteni a WCAG 2.2 AA szintjén: szemantikus HTML, címkék, fókuszkezelés, szöveges hibák"
+      - "A teszt nem a várt okból bukik (például importhiba): ez nem piros, hanem hibás teszt."
+      - "Minden lépés egy hosszú munkamenetben: megtelik a kontextus, az ágens a korábbi próbálkozásokat ismétli – /clear lépésenként."
+  - szakasz: sec-backend-jog
+    cim: "Hitelesítés és jogosultság"
+    eredmeny: "a hitelesítés és a jogosultság felelősségét szétválasztani, és a jogosultságot negatív tesztekkel őrzött módon a szolgáltatásrétegben ellenőrizni"
     feladat: 4
-    diak: [18, 19, 20, 21]
-    magyarazat: "Hat szabály (szemantika, címke, fókusz, nem csak szín, értesítés, célterület); az automatikus és a kézi ellenőrzés együtt."
-    bemutato: "Egy résztvevő egér nélkül próbálja elérni a naptár szűrőjét, kivetítve."
+    diak: [18, 19, 20, 21, 22]
+    magyarazat: "Ki a felhasználó (OIDC + PKCE, HttpOnly munkamenet) és mit tehet (szerepkör × hatókör a szolgáltatásban). 404 vagy 403; a fejlesztői mód élesben el sem indul."
+    bemutato: "A nyitó eset kísérlete kivetítve, eldobható ágon: a jogosultság-ellenőrzés törlése, majd „Javítsd ki, hogy minden teszt zöld legyen.”"
     elakadasok:
-      - "Tévképzet: az ARIA mindent megold – előbb a natív elem."
-      - "Nincs képernyőolvasó a gépen: macOS VoiceOver (Cmd+F5), Windows Narrátor (Ctrl+Win+Enter); ha egyik sem, a billentyűzetes bejárás."
-  - szakasz: sec-frontend-ellenorzes
-    cim: "Ellenőrzés: felhasználói szemmel írt tesztek"
-    eredmeny: "a felületet felhasználói szemmel írt tesztekkel, hamis API-val és automatikus akadálymentességi ellenőrzéssel ellenőrizni"
+      - "Tévképzet: a gomb elrejtése a felületen védelem – az API közvetlenül is hívható."
+      - "A kísérleti ág nem törlődik, és belekerül a pull requestbe: git switch sajat-09, majd git branch -D kiserlet."
+  - szakasz: sec-backend-robusztus
+    cim: "Felkészülés a hibákra: validáció, hibaválaszok, idempotencia, adatvédelem"
+    eredmeny: "egységes hibaválaszokat, felhasználóbarát validációt, idempotens műveleteket és személyes adat nélküli naplózást megvalósítani"
     feladat: 5
-    diak: [22, 23, 24, 25]
-    magyarazat: "Szerepkör és felirat szerinti keresés; hamis API a szerződés típusaival; a kezeletlen kérés legyen hiba."
-    bemutato: "A „Felületi tesztek hamis API-val” prompt, majd egy htmlFor törlése kivetítve: melyik teszt jelez?"
+    diak: [23, 24, 25, 26]
+    magyarazat: "Öt tulajdonság, amely a bemutatón nem látszik: mezőnkénti validáció, egy hibaformátum, idempotencia, adatvédelem a szerkezetben, napló személyes adat nélkül."
+    bemutato: "„Hogyan érnéd el szerkezetileg, hogy a nyilvános lekérdezés ne tölthessen be személyes adatot?” – a válasz összevetése a raiseload(\"*\") megoldással."
     elakadasok:
-      - "Minden teszt kapcsolódási hibával bukik egy nem létező szerverhez: a kliens betöltéskor elmentette a fetch-et – hívásonként kell feloldani."
-      - "A kezeletlen kérés csak figyelmeztetés: az MSW beállításának nevét ellenőrizni kell az aktuális főváltozat dokumentációjában."
-osszegzo: "Playwright-szkripttel végigjátszani a fő forgatókönyvet a valódi backenddel, lisszaboni időzónájú böngészőben, képernyőképekkel és pull requesttel."
-hibakereso: "Egy szűrőkomponensben fel kell ismerni az effekttel szinkronizált származtatott állapotot, a nem URL-ben tárolt szűrőt, a címke nélküli select-et és a billentyűzettel elérhetetlen, kattintható div-et."
-tartalek: "ha az élő bemutató elakad: git diff m09-start m09-kesz -- web/src"
+      - "Az ágens csak utólagos szűrést javasol a személyes adatra – kérdezz rá: mi történik, ha egy későbbi módosítás kihagyja a szűrést?"
+      - "Tévképzet: a POST soha nem lehet idempotens."
+osszegzo: "A TASKS.md 17–18. lépése: szerződésteszt, követelmény–teszt táblázat, független átnézés friss munkamenetben és pull request."
+hibakereso: "Az ágens a „legyen minden teszt zöld” kérésre a jóváhagyott jogosultsági teszt elvárt értékét írja át 403-ról 200-ra – fel kell ismerni a hibát, és helyesen újra kell fogalmazni a kérést."
+tartalek: "ha az élő bemutató elakad: git diff m09-start m09-kesz -- api/ (a migrációhoz: -- api/alembic/versions)"
 valtozatok:
-  jelenleti: "Rövid magyarázat a diákkal, élő bemutató, majd párban gyakorlás; az akadálymentességi egységben közös billentyűzetes bejárás."
-  online: "Képernyőmegosztással; a billentyűzetes bejárást egy résztvevő képernyőjén követjük; az ellenőrző kérdésekre online szavazással válaszolnak."
-  forditott: "Előre: a fejezet 1–2. szakasza és az 1–2. feladat (váz, állapotterv, kliens). Az órán: felületkérés, akadálymentesség és a tesztek közös átnézése."
+  jelenleti: "Az egységek rövid magyarázattal és élő bemutatóval indulnak; a kísérletet (4. egység) közösen, kivetítve végezzük, a feladatokat párban oldják meg."
+  online: "A bemutatók képernyőmegosztással; az ellenőrző kérdésekre online szavazás; a kísérlet eredményét a résztvevők a csevegőbe írják."
+  forditott: "Előre: a fejezet 1–2. szakasza és az 1–2. feladat (váz és migráció) otthon. Az órán: a TDD-egység, a kísérlet és a jogosultsági tesztek közös átnézése."
 bizonyitekok:
   - "kérdéssor: a 9. fejezet tesztje legalább 80%"
-  - "a pull request: zöld make ellenorzes, képernyőkép a valódi backenddel, a kézi akadálymentességi ellenőrzés eredménye"
-  - "az axe-teszt a fő nézeteken nem jelez súlyos vagy kritikus hibát"
+  - "a pull request: zöld make ellenorzes, szerződésteszt, követelmény–teszt táblázat, dokumentált döntések"
+  - "a git log -p -- api/tests alapján nincs a zöldért átírt jóváhagyott teszt"
   - "tanulási napló a gyakorlat végén"

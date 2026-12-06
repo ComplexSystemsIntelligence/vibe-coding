@@ -4,7 +4,7 @@ A gyűjtemény a fejezetek mintapromptjait rendezi a munka fázisai szerint, és
 
 A promptok kiindulópontok, nem receptek. A szögletes zárójeles részeket a konkrét feladattal kell kitölteni; a rendezvénynaptárra utaló részleteket a saját projekt megfelelőjére cserélni. Szinte mindegyik ugyanazt a négy elemet tartalmazza ([-@sec-modell-3]. szakasz): a *hatókört* (mit és mit nem), a *forrást* (mit olvasson el), a *mintát* (mihez igazodjon) és az *ellenőrzést* (miből látszik, hogy kész). A legtöbb kimondja azt is, hol kell megállnia az ágensnek, és mit nem dönthet el helyettünk.
 
-A promptírás tizenkét technikájának rossz és jó példáit a gyakorlati útmutató [Promptkatalógusa](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/fuggelek/promptkatalogus.html) gyűjti össze. Ami a csapatban többször is bevált, azt érdemes skillként rögzíteni ([-@sec-halado-2]. szakasz): így nem kell újra begépelni, és mindenki ugyanazt a változatot használja.
+A promptírás tizenkét technikájának rossz és jó példáit a gyakorlati útmutató [Promptkatalógusa](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/fuggelek/promptkatalogus.html) gyűjti össze. Ami a csapatban többször is bevált, azt érdemes skillként rögzíteni ([-@sec-munkarend-4]. szakasz): így nem kell újra begépelni, és mindenki ugyanazt a változatot használja.
 
 ## Alapok: prompt a böngészős Claude-ban {#sec-mintapromptok-alapok}
 
@@ -90,6 +90,116 @@ Lásd: [-@sec-modell-6]. szakasz.
 
 Saját, nyelvi modellt hívó alkalmazásnál a prompt sorrendje a költséget is meghatározza: a változatlan rész (rendszerutasítás, eszközleírások, példák, állandó adatok) álljon elöl, a változó (dátum, a felhasználó kérdése) a végén, hogy a prompt-gyorsítótár működhessen ([-@sec-modell-5]. szakasz).
 
+## A munkarend építőelemei {#sec-mintapromptok-munkarend}
+
+::: {.prompt title="A projekt építőelemeinek feltérképezése"}
+```text
+[plan mód] Sorold fel, milyen építőelemek vannak ebben a projektben: CLAUDE.md és
+szabályfájlok, skillek, alágensek, hookok, MCP-szerverek, bekapcsolt pluginok. Mindegyiknél
+add meg a fájl helyét, egy mondatban azt, hogy mire való, és hogy kérés-e (a modell dönt)
+vagy kikényszerítés (a Claude Code hajtja végre). Ne módosíts semmit.
+```
+Lásd: [-@sec-cc-epitoelemek]. szakasz.
+:::
+
+::: {.prompt title="Egy feladat a munkaciklusban"}
+```text
+[plan mód] Feladat: [egy mondatban].
+1. Felderítés: olvasd el [a releváns fájlokat]. Ne módosíts semmit.
+2. Terv: írd le a lépéseket, az érintett fájlokat, és hogy mindegyik lépés honnan származik.
+Kész akkor vagy, ha:
+- [futtatható ellenőrzés 1];
+- [futtatható ellenőrzés 2];
+- más fájlhoz nem nyúltál (git diff --stat csak a várt fájlokat mutatja).
+A végén mutasd az ellenőrző parancsok kimenetét.
+```
+Lásd: [-@sec-munkarend-2]. szakasz.
+:::
+
+::: {.prompt title="A CLAUDE.md átvilágítása"}
+```text
+Nézd át a CLAUDE.md-t soronként, de semmit ne módosíts. Minden sorhoz írd oda:
+- marad (minden feladatnál kell, és a kódból nem derül ki);
+- szabályfájlba (csak bizonyos mappáknál kell – melyiknél?);
+- skillbe (eljárás, amelyet csak bizonyos feladatoknál használunk);
+- hookba vagy tiltó szabályba (kivétel nélkül teljesülnie kell);
+- törölhető (a kódból kiolvasható, elavult, vagy ellentmond egy másik sornak).
+A végén mondd meg, hány sor maradna, és mi hiányzik, amit nem tudhatsz a kódból.
+```
+Lásd: [-@sec-munkarend-3]. szakasz.
+:::
+
+::: {.prompt title="Skill írása egy ismétlődő promptból"}
+```text
+Az utóbbi három pull request előtt ugyanazt kértem tőled: [a lépések]. Írd meg ebből a
+.claude/skills/[név]/SKILL.md projektskillt a dokumentáció formátumában
+(https://code.claude.com/docs/en/skills); a fejléc mezőit onnan vedd, ne emlékezetből.
+- A leírás első mondata mondja meg, mit csinál, a második, mikor kell (a kérési szavakkal).
+- Az ág változásait dinamikus tartalommal tedd be (git diff --stat main...HEAD).
+- Az allowed-tools csak azt engedje, ami a projekt engedélylistáján is szerepel.
+- Ha a skillnek mellékhatása van, csak kézzel lehessen indítani.
+Utána mondj öt kérést, amelyre be kell töltődnie, és hármat, amelyre nem.
+```
+Lásd: [-@sec-munkarend-4]. szakasz.
+:::
+
+::: {.prompt title="Felderítés és független átnézés alágenssel"}
+```text
+1. Alágenssel derítsd fel, mely fájlok hivatkoznak [a vizsgált elemre], és miért.
+   Legfeljebb tíz sorban számoljon be, fájl:sor hivatkozással.
+2. Ezután add át az [átnéző] alágensnek a git diff kimenetét (másold be a feladatba),
+   és kérd, hogy [a mérce] szerint nézze át. A jelentését ne javítsd ki magad:
+   tedd elém, és a döntés az enyém.
+```
+Lásd: [-@sec-munkarend-5]. szakasz.
+:::
+
+::: {.prompt title="Hook írása és tesztelése"}
+```text
+Írj PreToolUse-hookot Pythonban (.claude/hooks/[név].py) a hookok dokumentációja szerint
+(https://code.claude.com/docs/en/hooks-guide), a mezőneveket onnan vedd:
+- [eszközök] esetén tiltsd [a védett fájlok] írását, kivéve [a kivételt]; a döntés
+  JSON-ban legyen (permissionDecision: deny), magyar indoklással;
+- minden más esetben ne írj ki semmit, és 0-s kóddal lépj ki; érthetetlen bemenetnél se akadályozz.
+Kösd be a .claude/settings.json-ba. Írj hozzá unittest-tesztet: a hookot külön folyamatként
+indítsd, JSON-nal a szabványos bemeneten. Futtasd, és mutasd a kimenetet.
+```
+Lásd: [-@sec-munkarend-6]. szakasz.
+:::
+
+::: {.prompt title="Hook írása egy védett mappára"}
+```text
+Írj PreToolUse hookot, amely megakadályozza a [mappa] meglévő fájljainak szerkesztését
+(új fájl létrehozása megengedett). Tagadja meg a műveletet, és adjon érthető indoklást,
+amelyet az ágens is lát; a kimeneti formát és a kilépési kódokat a hookok dokumentációjából
+vedd. Írj hozzá tesztet, amely mintabemenettel mindkét esetet kipróbálja, és mutasd meg,
+hogyan ellenőrzöm a /hooks paranccsal, hogy be van-e kötve.
+```
+Lásd: [-@sec-munkarend-6]. szakasz.
+:::
+
+::: {.prompt title="Kérdés a bekötött dokumentációs szerverhez"}
+```text
+A claude-code-docs MCP-szerverrel nézd meg, [mit: például milyen mezők állhatnak egy skill
+fejlécében], és vesd össze [a projekt fájljával]. Csak azt jelezd, ami a dokumentáció szerint
+hibás vagy elavult; a forrásoldalt minden állításhoz add meg. Ne módosíts semmit.
+```
+Lásd: [-@sec-munkarend-7]. szakasz.
+:::
+
+::: {.prompt title="A munkarend átvilágítása egy új csapattárs szemével"}
+```text
+Tegyük fel, hogy most klónoztad ezt a tárolót, és ez az első napod. Nézd át a CLAUDE.md-t, a
+.mcp.json-t és a .claude/ mappát, és válaszolj fájlhivatkozással:
+1. Mit kapsz meg a tárolóval, és mit kell magadnak beállítanod (bizalom, MCP-jóváhagyás, .env)?
+2. Melyik elem kérés, és melyik kikényszerítés?
+3. Van-e személyes beállítás vagy titok a közös fájlokban?
+4. Melyik elemnek nincs meg a jele (fölösleges), és hol látsz jelet, amelyre még nincs elem?
+Ne módosíts semmit.
+```
+Lásd: [-@sec-munkarend-8]. szakasz.
+:::
+
 ## Ismerkedés a kódbázissal {#sec-mintapromptok-ismerkedes}
 
 ::: {.prompt title="Első kérdés a telepítés után"}
@@ -125,7 +235,7 @@ hogyan függenek egymástól, hol vannak a belépési pontok. Mindegyik alágens
 15 sorban számoljon be, fájl:sor hivatkozással. Az eredményt egy oldalban foglald össze.
 Ne módosíts semmit.
 ```
-Lásd: [-@sec-arch-stilusok]. és [-@sec-halado-3]. szakasz.
+Lásd: [-@sec-arch-stilusok]. és [-@sec-munkarend-5]. szakasz.
 :::
 
 ::: {.prompt title="Egy kérés útja új csapattagnak"}
@@ -145,6 +255,26 @@ Mely commitok, pull requestek és ADR-ek változtattak rajta, és milyen indokka
 Ahol az indok nem derül ki, azt jelezd, ne találd ki. Ne módosíts semmit.
 ```
 Lásd: [-@sec-git-1]. és [-@sec-arch-dontes]. szakasz.
+:::
+
+::: {.prompt title="Csak olvasó felderítés egy idegen tárolóban"}
+```text
+[indítás: claude --tools "Read,Grep,Glob"]
+Térképezd fel ezt a tárolót: mire való, milyen fő részekből áll, hogyan indul és hogyan
+tesztelhető. Fájlhivatkozással válaszolj; amit a kódból nem tudsz megállapítani, jelöld.
+Ha valamelyik lépéshez parancsot kellene futtatnod, ne kerülőúton próbálkozz: írd le,
+melyik parancsot futtatnád és miért.
+```
+Lásd: [-@sec-cc-beallitasok]. szakasz.
+:::
+
+::: {.prompt title="A feltérképezés eredménye artifactként"}
+```text
+Készíts artifactot az előbbi feltérképezés eredményéből: a fő részek egy ábrán, alatta
+táblázat (rész, mappa, indítási parancs, port), fájlhivatkozásokkal. Ami nem derült ki,
+azt szürkével jelöld. Ne módosíts fájlt a tárolóban.
+```
+Lásd: [-@sec-cc-feluletek]. szakasz.
 :::
 
 ## Követelmény és specifikáció {#sec-mintapromptok-spec}
@@ -770,7 +900,7 @@ Lásd: [-@sec-cicd-2]. és [-@sec-cicd-4]. szakasz.
 írd ki, és állítsd le ezt az ismétlést. Ha valami bukik, foglald össze a hibát a napló
 utolsó soraiból, és javasolj javítást – de ne commitolj, és ne indíts újra semmit.
 ```
-Lásd: [-@sec-halado-4]. szakasz.
+Lásd: [-@sec-halado-6]. szakasz.
 :::
 
 ::: {.prompt title="Kiadási jegyzet"}
@@ -899,44 +1029,6 @@ Lásd: [-@sec-felelos-6]. szakasz.
 :::
 
 ## Csapatkonfiguráció {#sec-mintapromptok-csapat}
-
-::: {.prompt title="Az utasításfájl átvilágítása"}
-```text
-Nézd át a CLAUDE.md-t soronként, de semmit ne módosíts. Minden sorhoz írd oda:
-- marad (minden feladatnál kell);
-- szabályfájlba (csak bizonyos mappáknál kell – melyiknél?);
-- skillbe (eljárás, amelyet csak bizonyos feladatoknál használunk);
-- hookba (kivétel nélkül teljesülnie kell);
-- törölhető (a kódból is kiolvasható, vagy elavult).
-A végén mondd meg, hány sor maradna, és melyik két szabály ellentmondásos, ha van ilyen.
-```
-Lásd: [-@sec-halado-1]. szakasz.
-:::
-
-::: {.prompt title="Skill írása egy ismétlődő promptból"}
-```text
-Az utóbbi három pull request előtt ugyanazt kértem tőled: [a lépések]. Írd meg ebből a
-.claude/skills/[név]/SKILL.md projektskillt a dokumentáció formátumában
-(https://code.claude.com/docs/en/skills); a fejléc mezőit onnan vedd, ne emlékezetből.
-- A leírás első mondata mondja meg, mikor kell használni.
-- Az ág változásait dinamikus tartalommal tedd be (git diff --stat main...HEAD).
-- Az allowed-tools csak azt engedje, ami a projekt engedélylistáján is szerepel.
-- Ha a skillnek mellékhatása van, csak kézzel lehessen indítani.
-Utána mondj öt kérést, amelyre be kell töltődnie, és hármat, amelyre nem.
-```
-Lásd: [-@sec-halado-2]. szakasz.
-:::
-
-::: {.prompt title="Hook írása egy védett mappára"}
-```text
-Írj PreToolUse hookot, amely megakadályozza a [mappa] meglévő fájljainak szerkesztését
-(új fájl létrehozása megengedett). Tagadja meg a műveletet, és adjon érthető indoklást,
-amelyet az ágens is lát; a kimeneti formát és a kilépési kódokat a hookok dokumentációjából
-vedd. Írj hozzá tesztet, amely mintabemenettel mindkét esetet kipróbálja, és mutasd meg,
-hogyan ellenőrzöm a /hooks paranccsal, hogy be van-e kötve.
-```
-Lásd: [-@sec-halado-4]. szakasz.
-:::
 
 ::: {.prompt title="A fő munkamenet mint szervező"}
 ```text

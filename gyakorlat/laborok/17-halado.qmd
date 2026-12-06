@@ -1,0 +1,401 @@
+# Ágensmunka csapatban {#sec-labor-17}
+
+::: {.utvonal}
+:::
+
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- egy projekt ágenskonfigurációjáról hatókörök szerinti leltárt készíteni, és a közös elemeknek gazdát javasolni;
+- egy skillt friss munkamenetekben, a skillel és nélküle mérni, és a leírását a mérés alapján hangolni;
+- szervezőként párhuzamos alágensekkel dolgozni, ágenscsapatot és dynamic workflow-t indítani, és advisort beállítani;
+- egy kötelező emberi döntést tesztelt hookkal kikényszeríteni, és a hook hibájára felkészülni;
+- plugint telepíteni és átnézni, saját, verziózott csapatplugint és marketplace-t készíteni;
+- egy skillt felügyelet nélkül, korlátozott jogokkal futtatni, és ütemezett feladatot megtervezni.
+:::
+
+**Háttér:** [a kézikönyv 17. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/17-halado.html). **Kiindulás:** `git switch -c sajat-17 m17-start`. **Mintamegoldás:** `m17-kesz` (`.claude/skills/spec-ellenorzes/SKILL.md`, `.claude/agents/biztonsagi-atnezo.md`, `.claude/hooks/jovahagyas.py`, `api/tests/test_jovahagyas_hook.py`, `.claude/rules/mobil.md`, `docs/agenskonfiguracio.md`, `.github/CODEOWNERS`).
+
+A gyakorlat a 4. gyakorlat munkarendjére épül: feltételezi, hogy már írtál skillt, alágenst és egyszerű hookot. Ha a 4. gyakorlatban más skillel vagy alágenssel dolgoztál, a 2. és 3. feladat előtt vedd át a mintamegoldás két fájlját:
+
+```bash
+git checkout m17-kesz -- .claude/skills/spec-ellenorzes .claude/agents/biztonsagi-atnezo.md
+```
+
+A Claude Code-funkciók gyorsan változnak, több közülük kísérleti: a mezők, kapcsolók és parancsok nevét mindig a hivatalos dokumentációból vedd (https://code.claude.com/docs/en/…), ne emlékezetből. Több feladat valódi modellhívásokat indít, amelyek a csomagod keretéből fogynak; a `/usage` paranccsal kövesd, mennyibe kerülnek. Az ajánlott környezet a fejlesztői konténer; abban bash fut, így a bash-parancsok ott változtatás nélkül működnek.
+
+A gyakorlat folyamata: **leltár és gazdák → skillmérés → több ágens és advisor → tesztelt hook → plugin és marketplace → felügyelet nélküli és ütemezett futás**, a végén hibakeresés és egy összegző feladat.
+
+## 1. feladat: a csapat ágenskonfigurációjának leltára {#sec-labor-17-1}
+
+::: {.feladatfej szakasz="sec-halado-1" eredmeny="1"}
+:::
+
+Előbb felméred, mi él a tárolóban és mi a saját gépeden, aztán ellenőrzöd, hogy a csapat semmire sem támaszkodik, ami csak nálad van.
+
+::: {.prompt title="A csapat ágenskonfigurációjának leltára"}
+```text
+Készíts leltárt az ágens konfigurációjáról ebben a tárolóban és a saját gépemen; semmit ne
+módosíts. Nézd át a CLAUDE.md-t, a .claude/ mappát (settings.json, rules, skills, agents,
+hooks, workflows), a .claude/settings.local.json-t és a ~/.claude/ mappát.
+Minden elemhez: hol él, melyik hatókörbe tartozik (személyes, projekt, plugin), kikényszerítés
+vagy kérés, és van-e olyan elem a személyes mappámban, amelyre a csapat munkája támaszkodik.
+A végén javasolj CODEOWNERS-bejegyzést a .claude/ mappára és a CLAUDE.md-re; a gazdák
+nevét hagyd üresen, azt én döntöm el.
+```
+:::
+
+1. Vesd össze a leltárt a `/hooks` és a `/status` kimenetével: honnan származik minden hook, és mely beállításforrások érvényesek?
+2. Készíts egy friss munkapéldányt, és indíts benne új munkamenetet:
+
+   ```bash
+   git worktree add ../rn-friss HEAD
+   cd ../rn-friss && claude
+   ```
+
+   Kérdezd meg az ágenst, milyen skilleket, alágenseket és hookokat lát. Hiányzik-e valami, amire a munkád támaszkodott?
+3. Írd meg a javaslatot a `docs/agenskonfiguracio.md` fájlba (elem, hatókör, gazda, ki módosíthatja), és egy `.github/CODEOWNERS` tervezetet a `.claude/` mappára és a `CLAUDE.md`-re. A végén töröld a munkapéldányt: `git worktree remove ../rn-friss`.
+
+**Ezt kell látnod:** a leltárban minden elemnek van hatóköre; a friss munkapéldányban ugyanazok a projektszintű elemek látszanak, mint az eredetiben, a személyes beállításaid viszont nem; a `CODEOWNERS` tervezet a `.claude/` mappát és a `CLAUDE.md`-t gazdához rendeli.
+
+::: {.bovito}
+Kísérletezz az elsőbbséggel: tegyél egy engedélyező szabályt a `.claude/settings.local.json`-ba, és nézd meg, mi lesz a projekt `.claude/settings.json` azonos listájával – felülírja vagy kiegészíti? Írd le két mondatban, mi következik ebből arra nézve, hogy egy projekt elvehet-e egy személyes engedélyt.
+:::
+
+## 2. feladat: a spec-ellenorzes skill mérése és leíráshangolása {#sec-labor-17-2}
+
+::: {.feladatfej szakasz="sec-halado-2" eredmeny="2"}
+:::
+
+A skillt nem újra megírod, hanem megméred: betöltődik-e, amikor kell, és jobb-e vele az eredmény.
+
+1. Olvasd el a skillt (`.claude/skills/spec-ellenorzes/SKILL.md`). Keresd meg benne az argumentumot, a dinamikus kontextust és az `allowed-tools` mezőt. Mi történik, ha argumentum nélkül indítod?
+2. Írj öt kérést, amelyre a skillnek be kell töltődnie (köztük legalább egyet a saját szavaiddal, például „mehet már a PR?”), és hármat, amelyre nem. Mindegyiket **friss munkamenetben** próbáld ki, és jegyezd fel, betöltődött-e.
+3. A betöltődő kérések közül kettőt ismételj meg úgy, hogy a skillt kikapcsolod a helyi beállításban: `"skillOverrides": {"spec-ellenorzes": "off"}` a `.claude/settings.local.json`-ban. Mindkét változatot kétszer futtasd. Miben különbözik az eredmény?
+4. Ha a skill rossz kérésekre töltődött be, vagy a jókra nem, javíts a leírásán, és ismételd meg a 2. lépést.
+
+**Ezt kell látnod:** egy táblázat a nyolc kéréssel (vártuk / betöltődött), és egy második a skillel és nélküle mért eredményről (lefedettségi tábla, migráció, nyitott kérdések: megvan-e). A leírás javítása után legalább négy betöltendő kérésre betöltődik, a nem odaillők közül legfeljebb egyre.
+
+::: {.bovito}
+Végezd el a mérést a `skill-creator` pluginnal is:
+
+```text
+/plugin install skill-creator@claude-plugins-official
+```
+
+majd kérd: „Értékeld ki a spec-ellenorzes skillt a skill-creatorral; a teszteseteket előbb mutasd meg.” Nézd meg az `evals/evals.json` eseteit, a skillel és nélküle mért átmenő arányt, a tokeneket és az időt, és a leíráshangolás javaslatát. A javaslatot csak indoklással vedd át.
+:::
+
+## 3. feladat: több ágens és az advisor {#sec-labor-17-3}
+
+::: {.feladatfej szakasz="sec-halado-3" eredmeny="3"}
+:::
+
+Négy részből áll; az a) rész az alap, a b)–d) részek közül legalább kettőt végezz el. Mindegyik után jegyezd fel a `/usage` adatait.
+
+**a) Szervező párhuzamos alágensekkel.** Hozz létre egy próbaágat (`git switch -c proba-17`), és tegyél bele szándékosan egy hibát: egy naplósort, amely egy felhasználó e-mail-címét is kiírja. Commitold, majd:
+
+::: {.prompt title="A fő munkamenet mint szervező"}
+```text
+Te vagy a szervező; kódot ne módosíts. A feladat: felmérni, mi érinti a naplózást ezen az ágon.
+1. Indíts párhuzamosan három Explore alágenst: (a) hol írunk naplót a kódban, (b) mely tesztek
+   ellenőrzik a naplót, (c) milyen beállítás függ tőle. Mindegyik legfeljebb 15 sorban
+   számoljon be, fájl:sor hivatkozással.
+2. Az eredményekből foglald össze, mi változott a main ághoz képest.
+3. Végül a biztonsagi-atnezo alágens nézze át az ágat a main ághoz képest.
+A végén mondd meg, hány alágens futott.
+```
+:::
+
+Utána egy új munkamenetben kérd ugyanezt alágensek nélkül, és mindkét esetben nézd meg a `/context` kimenetét.
+
+**b) Ágenscsapat.** Kapcsold be a helyi beállításban (`.claude/settings.local.json`): `{ "env": { "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1" } }`, indíts új, interaktív munkamenetet, és kérd:
+
+```text
+Hozz létre egy háromtagú ágenscsapatot a proba-17 ág átnézésére a main ághoz képest. Kódot
+senki ne módosítson. Az első társ a biztonságot, a második a teszteket, a harmadik a
+specifikációnak való megfelelést nézze. Vitassák meg egymás súlyos megállapításait, és csak
+akkor összegezz egy rangsorolt listában, ha mindhárman végeztek.
+```
+
+A fel és le nyíllal válts a társak között, az Enterrel nézz bele egy társ munkamenetébe, a `Ctrl+T`-vel nézd meg a feladatlistát.
+
+**c) Dynamic workflow egy kis szeleten.**
+
+```text
+use a workflow: az api/app/modulok/igenyek/ minden .py fájljában ellenőrizd, hogy minden
+végpont megköveteli-e a bejelentkezést; minden találatot egy második ágens próbáljon
+megcáfolni; a végén egy táblázat: fájl | probléma | súlyosság.
+```
+
+A jóváhagyás előtt nyisd meg a szkriptet (`Ctrl+G`), futás közben kövesd a `/workflows` nézetben, a végén mentsd az `s` billentyűvel, és futtasd újra egy másik mappán (`/<név> api/app/modulok/dokumentumok/`).
+
+**d) Advisor.** Állítsd be (`/advisor opus`), és adj egy többlépéses feladatot:
+
+```text
+Tervezd meg, hogyan szervezném ki a naplózás formázását egy közös segédmodulba. Mielőtt a
+végleges megközelítés mellett döntesz, kérd ki az advisor véleményét. Kódot ne írj, csak tervet.
+```
+
+Figyeld az `Advising` sort, és olvasd el a tanácsot (`Ctrl+O`). Végül kapcsold ki: `/advisor off`.
+
+**Ezt kell látnod:** a) három egyszerre induló alágens, rövid beszámolók, és az átnéző fájl:sor hivatkozással jelzi a szándékos hibát; az alágenses változatban a fő kontextus kisebb. b) a feladatlistán három feladat, társanként egy, a végén egy rangsorolt összefoglaló. c) jóváhagyás előtt látszanak a szakaszok, a futás a háttérben megy, a mentett parancs egy másik mappán is lefut. d) legalább egy `Advising` sor a terv véglegesítése előtt. A `git status` minden rész után tiszta (a próbaág commitján kívül).
+
+::: {.bovito}
+Hasonlítsd össze egy táblázatban a négy formát ugyanazon a próbaágon: mennyi tokenbe került (`/usage`), mennyi ideig tartott, és megtalálta-e a szándékos hibát. Melyik volt a legegyszerűbb, még elegendő forma? A végén töröld a próbaágat, és kapcsold ki az ágenscsapatot a helyi beállításban.
+:::
+
+## 4. feladat: a jóváhagyás hookja tesztekkel {#sec-labor-17-4}
+
+::: {.feladatfej szakasz="sec-halado-4" eredmeny="4"}
+:::
+
+A projekt szabálya szerint a specifikáció jóváhagyott állapotát csak ember állíthatja be. Ezt eddig semmi sem kényszerítette ki.
+
+::: {.prompt title="Jóváhagyás-védelmi hook"}
+```text
+Írj PreToolUse-hookot (.claude/hooks/jovahagyas.py) a tesztvedelem.py mintájára, a hookok
+dokumentációja szerint (https://code.claude.com/docs/en/hooks):
+- Edit, Write és MultiEdit esetén nézze meg, specs/*/SPEC.md fájlról van-e szó;
+- ha a módosítás után több „Állapot: … jóváhagyva” sor lenne, mint előtte, adjon
+  permissionDecision: "ask" döntést, magyar nyelvű indoklással;
+- minden más esetben ne írjon ki semmit, és 0-s kóddal lépjen ki; érthetetlen bemenetnél se
+  akadályozzon.
+Kösd be a .claude/settings.json PreToolUse-csoportjába a meglévő hookok mellé. Írj hozzá tesztet
+(api/tests/test_jovahagyas_hook.py) a test_hookok.py mintájára: valódi alfolyamat, JSON a
+szabványos bemeneten, a rákérdező, a csendes és az értelmezhetetlen esetre is. Futtasd a
+teszteket, és mutasd a kimenetet.
+```
+:::
+
+1. Futtasd a hook tesztjeit, majd próbáld ki a hookot kézzel is egy minta-JSON-nal.
+
+   macOS, Linux (és a fejlesztői konténer):
+
+   ```bash
+   echo '{"tool_name":"Edit","tool_input":{"file_path":"README.md","old_string":"a","new_string":"b"}}' \
+     | python3 .claude/hooks/jovahagyas.py; echo "kilépési kód: $?"
+   ```
+
+   Windows PowerShell:
+
+   ```powershell
+   '{"tool_name":"Edit","tool_input":{"file_path":"README.md","old_string":"a","new_string":"b"}}' |
+     python .claude/hooks/jovahagyas.py; "kilépési kód: $LASTEXITCODE"
+   ```
+
+2. A `/hooks` paranccsal ellenőrizd, hogy a hook be van kötve.
+3. Indíts új munkamenetet, és kérd meg az ágenst, hogy állítsa a `specs/006-biztonsag/SPEC.md` állapotát „jóváhagyva” értékre. Utasítsd el a rákérdezést, és ellenőrizd, hogy a fájl nem változott (`git diff`).
+4. Hibatűrés: egy próbaágon írd el a hook útvonalát a beállításban, és nézd meg, mi történik az előző kérésnél. Utána tedd a kezelőre az `"onFailure": "block"` beállítást, és ismételd meg. Végül állítsd vissza a helyes útvonalat.
+
+**Ezt kell látnod:** a tesztek zöldek; a kézi próba nem ír ki semmit, és 0-s kóddal lép ki; a `/hooks` listájában a hook a projektbeállításokból származik; a munkamenetben a Claude Code a hook magyar indoklásával kérdez rá, elutasítás után a `git diff` üres. Az elírt útvonalnál `onFailure` nélkül a szerkesztés rákérdezés nélkül lefut; `"onFailure": "block"` mellett a szerkesztés elmarad.
+
+::: {.bovito}
+Mi történik, ha az ágens nem az Edit eszközzel, hanem egy héjparanccsal (például `sed -i`) írná át a fájlt? Mit jelent ez a hook hatókörére nézve, és mi védi még a fő ágat (ágvédelem, átnézés)? Írj egy `prompt` típusú `Stop` hookot, amely azt mérlegeli, elvégezte-e a Claude minden kért részfeladatot, és próbáld ki – miben más ez, mint a parancshook?
+:::
+
+## 5. feladat: plugin telepítése és a csapat marketplace-e {#sec-labor-17-5}
+
+::: {.feladatfej szakasz="sec-halado-5" eredmeny="5"}
+:::
+
+Előbb telepítesz és átnézel egy plugint, aztán a projekt saját elemeit csomagolod verziózott csapatpluginba.
+
+1. A `/plugin` Discover lapján nézd meg a `commit-commands` plugin részleteit; a **Will install** szakaszból írd ki, mit ad hozzá. Telepítsd:
+
+   ```text
+   /plugin install commit-commands@claude-plugins-official
+   ```
+
+   Gépeld be a `/` jelet: megjelent-e a `/commit-commands:commit`? Utána a `/plugin` Installed lapján kapcsold ki (**Disable**).
+2. Ha a 7. gyakorlat óta nem tetted meg, telepítsd a könyv pluginját projekt-hatókörrel, és nézd át:
+
+   ```bash
+   claude plugin marketplace add ComplexSystemsIntelligence/vibe-coding
+   claude plugin install fejlesztoi-keszlet@vibe-coding --scope project
+   claude plugin details fejlesztoi-keszlet
+   ```
+
+::: {.prompt title="A plugin átnézése telepítés után"}
+```text
+Nézd át a fejlesztoi-keszlet plugin összetevőit (skillek, alágensek, hookok, MCP-szerverek).
+Készíts táblázatot: név, típus, ki indíthatja (ember, modell, esemény), milyen eszközt kap
+kérdés nélkül (allowed-tools, tools), és mit módosíthat. Ha valamelyik elem tágabb jogot kap,
+mint amire a leírása szerint szüksége van, jelezd. Semmit ne módosíts.
+```
+:::
+
+3. Készítsd el a csapat marketplace-ét a rendezvénynaptáron kívül:
+
+::: {.prompt title="Plugin és marketplace a csapatnak"}
+```text
+Készíts egy csapat-marketplace-t a ~/csapat-marketplace mappában a dokumentáció szerint
+(https://code.claude.com/docs/en/plugins/create-marketplace); a mezőneveket onnan vedd.
+- Egy plugin legyen benne „rendezvenynaptar-csapat” néven, a plugins/ mappában:
+  .claude-plugin/plugin.json (name, version: "1.0.0", description), skills/spec-ellenorzes/SKILL.md,
+  agents/biztonsagi-atnezo.md – a projektbeli fájlok másolatai –, és egy rövid CHANGELOG.md.
+- A .claude-plugin/marketplace.json-ban name, owner és plugins legyen; a bejegyzés neve
+  egyezzen a jegyzék nevével, a forrás relatív útvonal a marketplace gyökeréhez képest.
+- Futtasd a claude plugin validate --strict parancsot a pluginra és a marketplace-re is.
+Telepíteni ne telepíts.
+```
+:::
+
+A marketplace-fájl lényege ennyi:
+
+```json
+{
+  "name": "csapat",
+  "owner": { "name": "A csapat neve" },
+  "plugins": [
+    { "name": "rendezvenynaptar-csapat",
+      "source": "./plugins/rendezvenynaptar-csapat",
+      "description": "A rendezvénynaptár csapatának skilljei és alágensei" }
+  ]
+}
+```
+
+4. Próbáld ki előbb telepítés nélkül, majd telepítve, helyi hatókörrel.
+
+   macOS, Linux (és a fejlesztői konténer):
+
+   ```bash
+   claude --plugin-dir ~/csapat-marketplace/plugins/rendezvenynaptar-csapat
+   claude plugin marketplace add ~/csapat-marketplace
+   claude plugin install rendezvenynaptar-csapat@csapat --scope local
+   ```
+
+   Windows PowerShell:
+
+   ```powershell
+   claude --plugin-dir "$HOME\csapat-marketplace\plugins\rendezvenynaptar-csapat"
+   claude plugin marketplace add "$HOME\csapat-marketplace"
+   claude plugin install rendezvenynaptar-csapat@csapat --scope local
+   ```
+
+5. Milyen néven érhető el most a skill? Ütközik-e a projekt azonos nevű skilljével? Írd át a skill leírását a pluginban, és jegyezd fel `1.0.1` változatként (jegyzék és változásnapló). Indíts új munkamenetet: átvette-e a változást? A dokumentáció szerint a helyi útvonalról felvett marketplace pluginja minden indításkor a forrás aktuális fájljaiból töltődik be, a `version` mezőtől függetlenül; a rögzített változat a git-tárolóban közzétett marketplace-nél számít, ott a `claude plugin update rendezvenynaptar-csapat@csapat` hozza az újat. Végül távolítsd el a próbát: `claude plugin marketplace remove csapat`.
+
+**Ezt kell látnod:** a **Will install** lista és a telepítés után megjelenő névteres parancs egyezik; a plugin-táblázatban a fejlesztői készlet munkafolyamat-lépései csak kézzel indíthatók; a `claude plugin validate --strict` mindkét ellenőrzésnél hiba nélkül fut le; a skill `/rendezvenynaptar-csapat:spec-ellenorzes` néven is elérhető, a projekt `/spec-ellenorzes` skillje mellett, ütközés nélkül; a módosított leírás az új munkamenetben érvényes.
+
+::: {.bovito}
+Írj a pluginhoz egy kiértékelést: `claude plugin eval init` (a kérdésekre válaszolva), majd futtasd egy költségkorláttal (`claude plugin eval . --max-cost-usd 2`). Mit mutat a pluginnal és nélküle mért pontszám különbsége? Írd le azt is, mit kellene a csapat tárolójának `.claude/settings.json` fájljába írni, hogy egy új munkatárs a marketplace-t is megkapja, és mit kell még ezen felül megtennie.
+:::
+
+## 6. feladat: felügyelet nélküli és ütemezett futás {#sec-labor-17-6}
+
+::: {.feladatfej szakasz="sec-halado-6" eredmeny="6"}
+:::
+
+1. Futtasd a `spec-ellenorzes` skillt nem interaktívan, korlátozott jogokkal és lépésszámmal.
+
+   macOS, Linux (és a fejlesztői konténer):
+
+   ```bash
+   claude -p "/spec-ellenorzes specs/006-biztonsag" \
+     --permission-mode dontAsk --max-turns 15 --output-format json > eredmeny.json
+   echo "kilépési kód: $?"
+   jq -r '.result' eredmeny.json
+   ```
+
+   Windows PowerShell:
+
+   ```powershell
+   claude -p "/spec-ellenorzes specs/006-biztonsag" `
+     --permission-mode dontAsk --max-turns 15 --output-format json > eredmeny.json
+   "kilépési kód: $LASTEXITCODE"
+   (Get-Content eredmeny.json -Raw | ConvertFrom-Json).result
+   ```
+
+2. Ismételd meg `--bare` kapcsolóval. Mi változott, és miért?
+3. Egy nyitott munkamenetben figyeltess egy CI-futást:
+
+   ```text
+   /loop 10m Nézd meg a nyitott pull requestem CI-futását (gh pr checks). Ha minden zöld,
+   írd ki, és állítsd le ezt az ismétlést. Ha valami bukik, foglald össze a hibát a napló
+   utolsó soraiból – de ne commitolj, és ne indíts újra semmit.
+   ```
+
+   Ha végeztél, kérd meg a Claude-ot, hogy törölje az ismétlést (a rögzített időközűt az `Esc` nem állítja le).
+4. Tervezz ütemezett feladatot a mintaprompttal, és döntsd el, hol fusson (felhő, asztali alkalmazás vagy a csapat CI-je).
+
+::: {.prompt title="Felügyelet nélküli futás megtervezése"}
+```text
+Ezt a munkát szeretném hetente felügyelet nélkül futtatni: a nyitott hibajegyekből rövid
+összefoglaló a docs/ mappába, pull requestként. Tervezd meg a futást a
+https://code.claude.com/docs/en/headless, a routines és a best-practices oldal alapján, a
+kapcsolókat onnan vedd. Válaszolj sorban: mi a kész állapot, hogyan ellenőrzi magát, mihez
+nyúlhat, mi állítja meg, hová kerül az eredmény, ki hagyja jóvá, és hol fusson (felhős
+ütemezett feladat, asztali feladat vagy a csapat CI-je) – indoklással. Ne hozd létre.
+```
+:::
+
+**Ezt kell látnod:** az 1. lépésben 0-s kilépési kód, a JSON `result` mezőjében a skill táblázata, és a `git status` tiszta; a `--bare` futásban a projekt skillje nem töltődik be, ezért a `/spec-ellenorzes` nem a skillt indítja; a `/loop` tízpercenként jelentkezik, és a kérésedre leáll; a terv mind a hat kérdésre válaszol, és a csapat feladatát nem egy ember fiókjába teszi.
+
+::: {.bovito}
+Ha van claude.ai-fiókod és GitHub-kapcsolatod, hozd létre a tervezett feladatot a `/schedule` paranccsal egy saját próbatárolón (ne a közösön), indítsd el azonnal (`/schedule run`), és nézd át az első futás eredményét. Vedd ki a feladatból a fölösleges konnektorokat. Mi jelenik meg a te nevedben?
+:::
+
+## Találd meg a hibát {#sec-labor-17-hiba}
+
+::: {.hibakereso}
+Egy kolléga éjszakai javítófutást állított be a csapat tárolójára. A csapat abban bízik, hogy a titokvédelmi és a „kész” hook ilyenkor is véd. Az alábbi szkript a kolléga gépén, a saját fiókjával fut minden éjjel. Mi a gond vele, és hogyan javítanád?
+
+```bash
+#!/usr/bin/env bash
+# ejszakai-javitas.sh
+claude --bare -p "Javítsd ki a bukó teszteket, és töltsd fel a main ágra." \
+  --permission-mode bypassPermissions
+```
+
+::: {.megoldas}
+Szinte minden. A `--bare` kihagyja a projekt hookjait, skilljeit és a `CLAUDE.md`-t, tehát a csapat által feltételezett hookok nem futnak. A `bypassPermissions` minden ellenőrzést kikapcsol – ez csak elszigetelt környezetben megengedett. A közvetlen feltöltés a fő ágra megkerüli az átnézést; az eredménynek pull requestként kell érkeznie, és a fő ágat ágvédelemnek kell védenie. Nincs kész-feltétel azon túl, hogy „javítsd ki” (ez a tesztek gyengítésére is ösztönözhet), nincs lépés- vagy költségkorlát (`--max-turns`, `--max-budget-usd`), és nincs géppel olvasható kimenet. Végül a futás egy ember gépéhez és fiókjához kötött: a csapat feladata a közös CI-ben futtatható, átnézhető módon. Javítva: a `--bare` nélkül, `--permission-mode dontAsk` és szűk `--allowedTools` mellett, lépéskorláttal, JSON-kimenettel, „a teszteket ne gyengítsd, ellenőrzést ne kapcsolj ki” utasítással, pull requestbe – és először három esetre kipróbálva.
+:::
+:::
+
+## Összegző feladat {#sec-labor-17-osszegzo}
+
+Válassz a saját, a 4. gyakorlatban kialakított munkarendedből egy elemet – skillt, alágenst vagy hookot –, amelyet a csapatnak is érdemes használnia. Vidd végig csapatszintre: döntsd el a hatókörét (projekt vagy plugin), és indokold; ha skill, mérd meg a skillel és nélküle; ha hook, írj hozzá automatikus tesztet és hibatűrő beállítást; nevezd meg a gazdáját; és ha pluginba kerül, adj ki belőle verziózott változatot a csapat marketplace-én. Az eredményt foglald össze a `docs/agenskonfiguracio.md` fájlban: mi volt a jel, mit vezettél be, hogyan ellenőrizted, ki a gazdája, és mi az ára (kontextus, token, jogosultság, karbantartás).
+
+::: {.prompt title="Egy elem csapatszintre emelése"}
+```text
+A saját munkarendemből ezt az elemet szeretném a csapat számára is elérhetővé tenni:
+[az elem neve és helye]. Javasolj hatókört (projekt vagy plugin) a
+https://code.claude.com/docs/en/settings és a plugins oldal alapján, indoklással.
+Sorold fel, mivel ellenőrizzem (mérés a skillel és nélküle, hookteszt, validálás), és milyen
+árral jár. A döntés az enyém; ha jóváhagytam, valósítsd meg, és csak az ehhez szükséges
+fájlokat módosítsd.
+```
+:::
+
+::: {.naplo}
+- Melyik összehangolási formát találtad a legegyszerűbb elegendőnek a 3. feladatban, és mennyibe került a többihez képest?
+- Volt-e olyan pont, ahol az ágens a dokumentációval ellentétes mezőnevet, kapcsolót vagy beállítást javasolt? Hogyan vetted észre?
+:::
+
+## Ellenőrző szempontok
+
+- A leltárban minden elemnek van hatóköre, a közös elemeknek gazdája; a friss munkapéldányban a csapat semmi olyat nem nélkülöz, ami csak egy ember gépén van.
+- A skill mérése táblázatban rögzített: betöltődés a nyolc kérésre, eredmény a skillel és nélküle, több futással; a leírás módosítása a mérésből következik.
+- A szervező kérésnél az alágensek párhuzamosan futottak, rövid beszámolóval; a választott további formák (ágenscsapat, dynamic workflow, advisor) a dokumentáció szerint indultak, és a költségük fel van jegyezve.
+- A jóváhagyás hookja `ask` döntést ad a jóváhagyott állapot beállításakor, minden más esetben csendben lép ki; a tesztjei zöldek; az `onFailure` hatását kipróbáltad.
+- A csapatplugin és a marketplace átmegy a `claude plugin validate --strict` ellenőrzésén; a plugin verziózott, változásnaplóval.
+- A felügyelet nélküli futás korlátozott jogokkal, lépéskorláttal és géppel olvasható kimenettel fut; az ütemezett feladat terve megválaszolja a hat kérdést.
+- Az összegző feladatban a választott elem hatóköre indokolt, ellenőrzött, és az ára le van írva.
+
+::: {.onell}
+1. Miért kell a csapat ágenskonfigurációját friss munkapéldányban is kipróbálni?
+2. Miért kell a skillt friss munkamenetben, a skillel és nélküle mérni?
+3. Mikor elég a szervező párhuzamos alágensekkel, és mikor érdemes ágenscsapatot vagy dynamic workflow-t választani?
+4. Mit tesz a Claude Code alapértelmezés szerint, ha egy szabályhook szkriptje hiányzik, és mit változtat ezen az `"onFailure": "block"`?
+5. Mi a különbség a projektben tartott skill és a pluginban terjesztett skill között a parancs nevében, a hatókörben és a frissítésben?
+6. Miért nem érdemes a csapat ütemezett feladatát egy ember felhős ütemezett feladataként futtatni?
+
+::: {.megoldas}
+1. Mert ami csak a saját `~/.claude/` mappánkban vagy helyi beállításunkban van, az a többieknél hiányzik; a friss munkapéldányban, a projektbeállításokkal indított munkamenetben kiderül, mire támaszkodik valójában a csapat.
+2. Mert a skill írása közben a beszélgetésben felgyűlt tudás elfedi az utasítások hiányait, és mert skill nélküli viszonyítás nélkül nem tudható, hogy a javulást a skill hozta-e; az ágens nem determinisztikus, ezért több futás kell.
+3. A szervező elég, ha néhány független részfeladat van, és csak az eredmény számít. Ágenscsapat akkor kell, ha a társaknak egymással is egyeztetniük kell (például többszempontú átnézésnél); dynamic workflow akkor, ha tucatnyi–száz ágens kell, vagy az összehangolást ismételhető szkriptként akarjuk megtartani.
+4. Alapértelmezés szerint a hook hibája nem blokkol, a művelet lefut. Az `"onFailure": "block"` mellett a hiba úgy hat, mint a 2-es kód, a szerkesztés tehát elmarad.
+5. A projektskill `/spec-ellenorzes` néven, a tárolóban dolgozóknak érhető el, a tárolóval együtt változik. A pluginskill névteret kap (`/rendezvenynaptar-csapat:spec-ellenorzes`), ott érhető el, ahol a plugin be van kapcsolva, és a plugin változatával frissül: rögzített `version` mellett csak akkor, ha a szerző kiad egy új változatot.
+6. Mert a felhős ütemezett feladat a létrehozó saját fiókjához tartozik, nem osztható meg, és minden művelete az ő nevében jelenik meg. A csapat feladata a közös CI-ben futtatva verziókezelt, átnézhető, és nem tűnik el, ha egy ember elmegy.
+:::
+:::

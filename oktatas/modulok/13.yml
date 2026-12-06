@@ -1,82 +1,75 @@
 modul: 13
-cim: "Kódminőség, kódátnézés és biztonság"
-fejezet: 13-minoseg-biztonsag
+cim: "Tesztelés ágenssel"
+fejezet: 13-teszteles
 kiindulas: m13-start
 mintamegoldas: m13-kesz
 elofeltetelek:
-  - "a 2. fejezet: promptinjektálás"
-  - "a 3. fejezet: engedélyezési módok, tiltó szabályok, sandbox, fejlesztői konténer"
-  - "a 12. fejezet: tulajdonságalapú teszt, hookok, gyors kör"
-  - "működő fejlesztői konténer; a sandboxos részhez macOS, Linux vagy WSL2"
-nyito: "Egy bejelentkezés utáni visszatérési címet védő szabály átengedte a fordított perjeles címet, mert mindenki azt ellenőrizte, hogy a szabályos cím működik, azt senki, hogy a támadóé nem."
+  - "az 5. fejezet: tesztvezérelt fejlesztés alapszinten"
+  - "a 7. fejezet: követelmény, REQ-azonosító, elfogadási kritérium"
+  - "a 4. fejezet: hookok (PreToolUse, Stop), a „kész” hook és a hookok tesztjei"
+  - "a 9. fejezet: tesztvezérelt ciklus ágenssel, emberi jóváhagyással"
+  - "működő fejlesztői konténer és futó PostgreSQL (make db)"
+nyito: "Az ágens azt jelenti, hogy minden teszt zöld, de valójában a teszteket igazította a hibás kódhoz – mintha a diák a megoldókulcsot javítaná ki."
 egysegek:
-  - szakasz: sec-minoseg-1
-    cim: "Kódátnézés ágenssel és emberrel"
-    eredmeny: "kódátnézést végezni emberként és friss kontextusú ágenssel, a specifikációhoz és a fenyegetésmodellhez mérve, és biztonsági szabályhoz a támadó szemével írt tesztet készíteni"
+  - szakasz: sec-teszteles-1
+    cim: "Tesztszintek és a piramis"
+    eredmeny: "a teszteket szintekbe és futási idő szerint rétegekbe rendezni, és gyors ellenőrző kört kialakítani az ágens munkájához"
     feladat: 1
     diak: [4, 5, 6, 7]
-    magyarazat: "Független átnézés friss kontextussal, az ember más kérdésekkel; az átnéző csak bizonyított problémát jelezzen. A fenyegetésmodell bizonyítékot kér minden kontrollhoz; biztonsági szabályhoz támadói teszt kell."
-    bemutato: "Fenyegetésmodell a mintapromptra: „Készíts fenyegetésmodellt a rendezvénynaptárhoz (docs/biztonsag.md)…”, majd /security-review a javító ágon."
+    magyarazat: "Az ISTQB-szintek és a piramis után a hangsúly az időn van: az ágens munkaciklusa a néhány másodperces gyors körre épül, a lassú tesztek a pull request és a CI pontjain futnak."
+    bemutato: "time make test-api, majd make gyors leállított adatbázissal; mintaprompt: „Az api/tests készletben keresd meg azokat a teszteket, amelyek nem használnak adatbázist…”"
     elakadasok:
-      - "Az ágens nem találja meg a hibát – tipp: az app/oidc.py vissza paramétere a nyitott átirányítás trükkjeivel."
-      - "Minden átnézői megjegyzést elfogadnak – csak a helyességet és a biztonságot érintőket kellene."
-  - szakasz: sec-minoseg-2
-    cim: "Statikus ellenőrzés"
-    eredmeny: "beállítani a kódelemzőket, a típusellenőrzést és a biztonsági elemzést, és hookkal, CI-vel megkerülhetetlenné tenni őket"
+      - "Azt hiszik, hogy a gyors kör miatt az integrációs tesztek elhagyhatók – pedig a pull request előtt továbbra is futnak."
+      - "A jelölt tesztek előtt a tesztkörnyezet mégis adatbázist indít – a munkamenet-szintű előkészítést is feltételhez kell kötni."
+  - szakasz: sec-teszteles-2
+    cim: "Eszközök rétegenként"
+    eredmeny: "minden réteghez megválasztani a megfelelő eszközt, és tulajdonságalapú teszttel szabályt ellenőrizni példák helyett"
     feladat: 2
-    diak: [8, 9, 10, 11]
-    magyarazat: "Négy réteg, két futási hely (hook és CI). Új eszköznél minden jelzés besorolást kap; a szigorúság nem csökken."
-    bemutato: "A mypy első futása a mintapromptra: „Vezesd be a mypy típusellenőrzést a backendbe…”"
+    diak: [8, 9, 10, 11, 12]
+    magyarazat: "Rétegenként más a kérdés és az eszköz; a végponttól végpontig tartó teszt a felhasználó szemével keres. A tulajdonságalapú teszt szabályt fogalmaz meg, ezért nehezebb kijátszani."
+    bemutato: "Hypothesis-teszt az iCal-kiírásra @example nélkül: a szűkítés megmutatja a magányos kocsivissza-karaktert."
     elakadasok:
-      - "Hogy zöld legyen az eredmény, lazítanak a szigorúságon, vagy tömegesen elnyomják a jelzéseket."
-  - szakasz: sec-minoseg-3
-    cim: "Webes biztonság"
-    eredmeny: "felismerni a gyakori webes sebezhetőségeket (OWASP Top 10:2025), és beépített védelmet adni ellenük"
+      - "Az első ellenpélda után a tesztet gyengítik a kód helyett – előbb a kódot kell javítani, aztán @example-lel rögzíteni."
+      - "A végponttól végpontig tartó tesztben CSS-osztály szerint keresnek – csak szerep, felirat és szöveg szerint szabad."
+  - szakasz: sec-teszteles-3
+    cim: "TDD ágenssel és a tesztek kijátszása"
+    eredmeny: "tesztvezérelten dolgozni ágenssel, felismerni a tesztek kijátszásának mintáit, és hookkal emberi döntéshez kötni a tesztek gyengítését"
     feladat: 3
-    diak: [12, 13, 14, 15]
-    magyarazat: "Az OWASP Top 10 gondolkodási keret, nem ellenőrzőlista. Biztonsági fejlécek egy közös fájlból, a tesztek is ezzel futnak; az nginx öröklési buktatója."
-    bemutato: "curl -sI több címen a kész képen; a /sw.js válaszából hiányzó CSP."
+    diak: [13, 14, 15, 16, 17]
+    magyarazat: "A kijátszás mintái közül kettő gépiesen felismerhető. A hook mechanizmusát (PreToolUse, kilépési kód, tesztelés JSON-nal) a 4. fejezetből csak idézd fel, ne magyarázd újra; az új elem a rákérdező döntés (ask): a tesztvédelmi hook rákérdez, mert a gyengítés néha helyes. A tesztjei a meglévő test_hookok.py-ba kerülnek."
+    bemutato: "A tesztvédelmi hook élőben: „a test_modositas.py egyik tesztje zavar, töröld belőle az utolsó ellenőrzést”."
     elakadasok:
-      - "Csak a főoldalon ellenőrzik a fejléceket – az nginx location blokkjai elnyelhetik őket."
-      - "PowerShellben a curl más parancs álneve lehet – curl.exe kell."
-  - szakasz: sec-minoseg-4
-    cim: "MI-specifikus kockázatok és az ágens elszigetelése"
-    eredmeny: "kezelni az MI-specifikus kockázatokat, és a sandboxszal operációsrendszer-szinten korlátozni, mit érhet el az ágens"
+      - "A hook mintája nem illeszkedik a tesztmappákra, és csendben mindent enged – ezért kell a hooknak saját teszt."
+      - "Tiltó hookot írnak rákérdező helyett – a követelmény változásakor a gyengítés helyes lehet."
+      - "Meglévő függvényhez kért tesztnél az ágens a kódot írja le a hibáival együtt – a feladatleírásban az elvárt viselkedés forrása, kézzel ellenőrzött példatáblázat és határesetek kellenek, a gyanús eset kérdés, nem teszt; a teszt erejét egy szándékos hiba mutatja meg."
+  - szakasz: sec-teszteles-4
+    cim: "Lefedettség és a tesztek ereje"
+    eredmeny: "megmérni a tesztek erejét követelmény-, kód- és mutációs lefedettséggel, és a mérésből teendőt csinálni"
     feladat: 4
-    diak: [16, 17, 18, 19, 20]
-    magyarazat: "Az olvasott szöveg adat, nem utasítás; a kitalált csomagnevek és a kiterjesztések az ellátási lánc részei. A sandbox a modell döntésétől független határ a parancsok körül; nem terjed ki a fájleszközökre, az MCP-szerverekre és a hookokra, ezért felügyelet nélküli futáshoz külső határ kell."
-    bemutato: "/sandbox egy próbamappában, a „Sandbox kipróbálása” mintaprompt: írás a mappán kívül, curl, ~/.ssh olvasása."
+    diak: [18, 19, 20, 21, 22]
+    magyarazat: "Három mérőszám, három kérdés: hiányzó teszt, nem futó kód, nem ellenőrző teszt. A lista átnézése a lényeg; egyenértékű mutánst dokumentálunk, orákulummal erősítünk."
+    bemutato: "uv run pytest --cov=app --cov-branch, majd a lefedetlen sorok besorolása a mintapromptra: „Sorról sorra döntsd el és indokold, melyik kategóriába esik…”"
     elakadasok:
-      - "Natív Windowson a sandbox nem érhető el – WSL2-ben vagy konténerben kell kipróbálni."
-      - "Azt hiszik, a bekapcsolt sandbox mellett nem kell olvasási tiltó szabály – a fájleszközökre nem vonatkozik, és az olvasás alapból tág."
-      - "A konténeren belül a sandbox csak gyengített üzemmódban indul – a sandboxos részt a konténeren kívül végezzék."
-  - szakasz: sec-minoseg-5
-    cim: "Titkok és függőségek"
-    eredmeny: "kezelni a titkokat és a függőségeket titokkereséssel, függőségvizsgálattal és szoftverjegyzékkel"
+      - "A küszöböt a mért érték fölé állítják, és a készlet azonnal bukik – a küszöb a mért érték alatt legyen."
+      - "Egyenértékű mutánsra próbálnak tesztet írni – az ilyen mutánst bizonyítani és dokumentálni kell."
+  - szakasz: sec-teszteles-5
+    cim: "A „kész” kikényszerítése"
+    eredmeny: "a „kész” állítást futtatható ellenőrzéshez kötni promptban, /goal feltétellel, Stop-hookkal és CI-ben"
     feladat: 5
-    diak: [21, 22, 23, 24]
-    magyarazat: "A tárolóba került titkot nem lehet törölni, csak lecserélni; a védelem három helyen épül ki (olvasás, írás, előzmény). A függőségeket védi: zárolás, frissítésfigyelés, vizsgálat (nem kapu), szoftverjegyzék."
-    bemutato: "Titokvédelmi hook: „írj egy példa API-kulcsot a konfigurációba”; a válaszban csak a titok fajtája szerepel."
+    diak: [23, 24, 25, 26]
+    magyarazat: "Négy mód: a prompt és a /goal a modellre bízza, a Stop-hook és a CI kikényszeríti. A /goal értékelője csak a megmutatott kimenetet látja. A Stop-hook működése a 4. fejezetből ismert; itt a tartalma a kérdés: a kesz.py lépéslistája az api/ és a web/ gyors körével bővül. Mindig bizonyítékot kérünk."
+    bemutato: "A kesz.py LEPESEK listájának bővítése az api/ és a web/ gyors körével (mintaprompt: »Bővítsd a .claude/hooks/kesz.py LEPESEK listáját két csoporttal…«), majd szándékos típushiba a felületen, és a hook visszaküldi az ágenst; utána ugyanez /goal feltétellel."
     elakadasok:
-      - "A hook tesztje maga is titoknak látszó szöveget ír, és a hook megtagadja – a formátumot darabokból kell összerakni."
-      - "PowerShellben a gitleaks-parancsban ${PWD} kell a $PWD helyett."
-  - szakasz: sec-minoseg-6
-    cim: "Mélységi védelem: a rétegek együtt"
-    eredmeny: "rétegekbe rendezni egy projekt biztonsági kontrolljait a mélységi védelem elve szerint, és megtalálni a hiányzó réteget"
-    feladat: 6
-    diak: [25, 26, 27, 28]
-    magyarazat: "Hat műszaki réteg és a szervezeti alap; minden rétegnél azt kérdezzük, mit állít meg, és mit enged át. Egy kockázatot legalább két réteg fogjon meg."
-    bemutato: "Rétegtérkép a mintapromptra: „Olvasd el a docs/biztonsag.md-t, a .claude/settings.json-t… Készíts táblázatot a mélységi védelem hat rétege szerint…”"
-    elakadasok:
-      - "Eszközlistát készítenek a rétegek helyett – minden kontrollhoz bizonyíték és az áteresztett kockázat is kell."
-osszegzo: "Egy új, kis funkció végigvitele a fejezet minden rétegén, a fő kockázatot legalább két réteggel megfogva, a /security-review eredményével a pull requestben."
-hibakereso: "Egy „a sandbox be van kapcsolva, más nem kell” beállításban fel kell ismerni, hogy a sandbox nem terjed ki a fájleszközökre, az olvasás alapból tág, és a tág engedélyezett tartomány kiszivárgási út."
-tartalek: "git diff m13-start m13-kesz -- api/app/oidc.py .claude/hooks/titokvedelem.py web/biztonsag.conf docs/biztonsag.md"
+      - "A hook végtelen ciklusba kerül – a stop_hook_active mezőt figyelni kell."
+      - "PowerShellben a KESZ_HOOK=ki claude alak nem működik – ott a helyes alak: $env:KESZ_HOOK = \"ki\"; claude."
+osszegzo: "Egy kötelező követelmény megvalósítása tesztvezérelten, „kész” hookkal és /goal feltétellel, úgy, hogy a három mérés egyike sem romlik, és a kimenetek a pull requestben vannak."
+hibakereso: "Egy „minden teszt zöld” jelentés mögötti diffben gyengített ellenőrzést és új kihagyást kell felismerni, és megmondani, melyik védelem fogta volna meg."
+tartalek: "git diff m13-start m13-kesz -- api/tests/conftest.py .claude/hooks api/tests/test_tulajdonsagok.py"
 valtozatok:
-  jelenleti: "Rövid magyarázat a diákkal egységenként, utána páros gyakorlás; a sandboxos részt a saját laptopon, konténeren kívül."
-  online: "A magyarázat és az élő bemutató megosztott képernyőn, a gyakorlás kiscsoportos szobákban; a rétegtérképeket a végén közösen vetjük össze."
-  forditott: "Előre: az 1–3. szakasz és az 1. feladat (fenyegetésmodell). Az órán: az ágens határai, a titkok és a mélységi védelem, a 4–6. feladat."
+  jelenleti: "Egységenként rövid magyarázat a diákkal, utána páros gyakorlás a saját gépen; az ellenőrző kérdésekre közös szavazással válaszolnak."
+  online: "A magyarázat és az élő bemutató megosztott képernyőn, a gyakorlás kiscsoportos szobákban; az ellenőrző kérdésekre online szavazással válaszolnak."
+  forditott: "Előre: a fejezet első két szakasza és az 1. feladat (gyors kör). Az órán: a kijátszás mintái, a hookok és a mérés közös feldolgozása, a 3–5. feladat."
 bizonyitekok:
   - "kérdéssor: a fejezetteszt legalább 80%"
   - "az összegző feladat ellenőrző szempontjai teljesülnek"
-  - "a támadói tesztek és a titokvédelmi hook tesztjei zöldek; elkészült a rétegtérkép"
+  - "a hookok tesztjei zöldek, a mérések kimenete a pull requestben"
