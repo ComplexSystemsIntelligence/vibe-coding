@@ -29,7 +29,7 @@ def ellenorzo(rovat, kerdes, valaszok, helyes, magyarazat, tevkep):
 
 
 def gyakorolj(n, cim, mit, jegyzet):
-    s = d.tartalom("Most gyakorolj", f"{n}. feladat: {cim}", jegyzet, lead=f"{LAB}#sec-labor-06-{n}")
+    s = d.tartalom("Most gyakorolj", f"{n}. feladat: {cim}", jegyzet, lead=f"Gyakorlati útmutató, 6. gyakorlat, {n}. feladat")
     d.oldalkartya(s, "Alapfeladat", mit, x=0.95, y=2.0, w=11.45, h=3.2, meret=15)
     d.kulcs(s, "Ellenőrzés a feladat végén: „Ezt kell látnod”. Aki kész, a bővítő feladattal folytatja.", y=5.45)
 

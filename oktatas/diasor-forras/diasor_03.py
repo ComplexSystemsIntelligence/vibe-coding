@@ -18,16 +18,16 @@ def ellenorzo(rovat, kerdes, valaszok, helyes, magyarazat, tevkep):
     jegyzet = (f"Ellenőrző kérdés. Hagyj időt a gondolkodásra, kérj kézfeltartást vagy szavazást. "
                f"Helyes válasz: {betuk[helyes]}. {magyarazat} Tipikus tévképzet: {tevkep}")
     s = d.tartalom(rovat, "Ellenőrizd magad", jegyzet, lead=kerdes)
-    d.kartyak(s, [(f"{betuk[i]}", [v]) for i, v in enumerate(valaszok)], y=2.1, h=2.6, meret=14, cimmeret=18,
+    d.kartyak(s, [(f"{betuk[i]}", [v]) for i, v in enumerate(valaszok)], y=2.1, h=2.2, meret=14, cimmeret=18,
               szin=[KEK, TURKIZ, NARANCS, SOTET])
-    d.kulcs(s, "Döntsd el előbb egyedül, aztán beszéljétek meg párban.", y=5.2)
+    d.kulcs(s, "Döntsd el előbb egyedül, aztán beszéljétek meg párban.", y=4.6)
 
 
 def gyakorolj(n, cim, mit, jegyzet):
     s = d.tartalom("Most gyakorolj", f"{n}. feladat: {cim}", jegyzet)
     d.oldalkartya(s, "A feladat", mit, x=0.95, y=1.6, w=7.2, h=3.6, meret=15)
-    d.oldalkartya(s, "Hol találod?", [f"Gyakorlati útmutató, 3. gyakorlat, {n}. feladat", "", LABOR + f"#sec-labor-03-{n}"],
-                  x=8.5, y=1.6, w=3.9, h=3.6, meret=12)
+    d.oldalkartya(s, "Hol találod?", ["Gyakorlati útmutató, 3. gyakorlat", (f"Ugrás a(z) {n}. feladatra", {"link": LABOR + f"#sec-labor-03-{n}"})],
+                  x=8.5, y=1.6, w=3.9, h=3.6, meret=14)
     d.kulcs(s, "Az eredményt a feladat „Ezt kell látnod” pontja alapján ellenőrizd.", y=5.5)
 
 
@@ -69,10 +69,10 @@ A felületek ugyanazt az ágenst, ugyanazt a CLAUDE.md-t és ugyanazokat a felha
 Használathoz fizetős csomag (Pro, Max, Ultra, Team, Enterprise) vagy Console-fiók kell (2026. decemberi állapot).
 Tipikus tévképzet: „a VS Code-os Claude okosabb, mint a terminálos” – ugyanaz a modell és ugyanaz az ágens.""",
                lead="Egy ágens – a felület csak az ablak.")
-d.kep(s, str(KEP / "feluletek.png"), y=1.9, h=2.6)
-d.tablazat(s, ["Felület", "Mikor?"], [["Terminál", "automatizálás, szerver"], ["VS Code-bővítmény", "napi fejlesztés"],
-                                      ["Asztali alkalmazás", "terminál nélkül, párhuzamosan"], ["Felhő", "hosszabb, jól körülírt feladat"]],
-           y=4.6, oszlop=[3.4, 8.05], meret=12, sormag=0.3)
+d.kep(s, str(KEP / "feluletek.png"), x=0.95, y=1.95, w=7.4, h=3.9)
+d.tablazat(s, ["Felület", "Mikor?"], [["Terminál", "automatizálás, szerver"], ["VS Code", "napi fejlesztés"],
+                                      ["Asztali alk.", "terminál nélkül, párhuzamosan"], ["Felhő", "hosszabb, jól körülírt feladat"]],
+           x=8.55, y=2.05, w=3.85, oszlop=[1.45, 2.4], meret=12, sormag=0.62)
 
 s = d.tartalom("1 · Artifact", "Az eredmény megosztása: artifact a munkamenetből", """Ha az eredményt könnyebb megnézni, mint végigolvasni (jegyzetelt változtatás, összesítő tábla, változatok egymás mellett, haladást mutató lista), kérjünk artifactot: a munkamenet egy privát claude.ai-címre teszi közzé, és a munka folytatásával ugyanazon a címen frissül.
 Kezdetben csak a készítője látja; a megosztás a lap fejlécéből, a csomagtól függően a szervezeten belül vagy nyilvános hivatkozással. Ctrl+] a legutóbbit nyitja meg, a /artifacts listázza, és másik munkamenethez is csatolja.
@@ -84,7 +84,7 @@ d.kod(s, "Mintaprompt", ["Készíts artifactot az előbbi feltérképezés", "er
 d.oldalkartya(s, "Mire jó?", ["átnézés jegyzetekkel", "összesítő tábla", "változatok egymás mellett", "haladás egy hosszú feladaton", "", "**nem**: alkalmazás üzemeltetése"], x=8.2, y=1.95, w=4.2, h=3.5, meret=13)
 
 ellenorzo("1 · Felületek", "A felhős munkamenet a tegnapi kódot látja. Mi a legvalószínűbb ok?",
-          ["A felhő mindig egy nappal késik.", "A helyi változtatások még nincsenek feltöltve a távtárolóba.", "A felhős munkamenet nem használ verziókezelést.", "A CLAUDE.md hibás."],
+          ["A helyi másolatot csak naponta egyszer szinkronizálja.", "A távtároló ágát klónozza, a helyi változtatások még nincsenek feltöltve.", "A verziókezelést nem használja, csak a fájlokat másolja.", "A projekt CLAUDE.md-je hibás, ezért régi állapotot tölt be."],
           1, "A felhős munkamenet a GitHub-távtároló ágát klónozza, nem a helyi másolatot.",
           "a felhő „látja” a saját gépemet.")
 
@@ -115,7 +115,7 @@ d.kod(s, "Terminál", ["# macOS, Linux, WSL", "curl -fsSL https://claude.ai/inst
 d.oldalkartya(s, "A siker jelei", ["verziószám", "a doctor nem jelez hibát", "a /status a jó fiókot mutatja", "", "Konténerben: már telepítve"], h=3.9)
 
 ellenorzo("2 · Terminál", "Telepítés után a terminál azt írja: „command not found: claude”. Mi az első teendő?",
-          ["A gép újratelepítése.", "Újratelepítés sudo-val.", "Új terminálablak nyitása.", "A CLAUDE.md módosítása."],
+          ["Újratelepítés sudo-val.", "Az operációs rendszer frissítése.", "Új terminálablak nyitása.", "Bejegyzés a CLAUDE.md-be."],
           2, "A parancsértelmező a PATH-t induláskor olvassa be; ha az új ablak sem segít, a telepítő által kiírt mappát kell a PATH-hoz adni.",
           "a hiba azt jelenti, hogy a telepítés nem sikerült; a sudo pedig jogosultsági gondokat okoz.")
 
@@ -147,7 +147,7 @@ d.kartyak(s, [("Beszélgetés", ["Csevegés, mint a böngészőben.", "", "Az 1�
 d.kulcs(s, "Kis projekthez önmagában is elég; a mintaprojekthez konténer kell.", y=5.4)
 
 ellenorzo("3 · VS Code", "Mire való a VS Code Portok nézete a fejlesztői konténerrel?",
-          ["A konténer újraépítésére.", "Megmutatja, melyik konténerbeli port melyik helyi címen érhető el.", "A Git-ágak kezelésére.", "Az engedélyezési mód váltására."],
+          ["A konténert újraépíti, ha a beállítása megváltozott.", "Megmutatja, melyik konténerbeli port melyik helyi címen érhető el.", "Git-ágak között vált, és mutatja a módosított fájlokat.", "Az engedélyezési módot váltja a beviteli mező alatt."],
           1, "A szerkesztő a konténerben figyelő portokat a saját gépre továbbítja; foglalt helyi port esetén másik számot választ.",
           "a konténerben futó program automatikusan elérhető a hálózatról, például a telefonról is.")
 
@@ -175,7 +175,7 @@ d.oldalkartya(s, "Hol él?", ["~/.claude/settings.json – te, mindenhol", ".cla
 d.kulcs(s, "A CLAUDE.md tanács; a tiltó szabály kikényszerít.", y=5.75)
 
 ellenorzo("4 · Szabályok", "Hová kerüljön a „soha ne olvasd a .env fájlt” szabály?",
-          ["A CLAUDE.md-be.", "Tiltó szabályként a .claude/settings.json-ba.", "A README-be.", "Egy kódkommentbe."],
+          ["A CLAUDE.md-be, nagybetűs figyelmeztetésként.", "Tiltó szabályként a .claude/settings.json deny listájába.", "A README-be, hogy minden csapattárs elolvassa.", "A .env fájl első sorába, megjegyzésként."],
           1, "Ami nem lehet kivétel, az determinisztikus utasítás: tiltó szabály; a CLAUDE.md csak kérés.",
           "„ha leírom a CLAUDE.md-be, az ágens biztosan betartja”.")
 
@@ -187,23 +187,31 @@ d.szakasz("5", "Reprodukálható és elszigetelt környezet", "Hogyan lesz a kö
           ["Fejlesztői konténerben és sandboxszal dolgozik", "Elmagyarázza a program részeit és indítását"],
           "Az egység célja: a hallgató reprodukálható és elszigetelt környezetet használjon, és elmagyarázza, milyen részekből áll és hogyan indul egy futó webalkalmazás.")
 
-s = d.tartalom("5 · Környezet", "Fejlesztői konténer és sandbox", """Fejlesztői konténer: a projektben fájllal leírt környezet; a szerkesztő a gazdagépen, az eszközök és a Claude Code a konténerben futnak, a projekt csatolt mappa. A bejelentkezés névvel ellátott kötetben és CLAUDE_CONFIG_DIR-rel marad meg az újraépítés után. A gazdagép titkait nem csatoljuk.
-Sandbox: operációsrendszer-szintű határ a parancsok körül (macOS: Seatbelt, Linux és WSL 2: bubblewrap; natív Windows-on nincs). Írás a munkakönyvtárba, hálózat csak engedélyezett tartományokra; a beépített fájleszközökre nem vonatkozik.
+s = d.tartalom("5 · Környezet", "A fejlesztői konténer", """Fejlesztői konténer: a projektben fájllal leírt környezet; a szerkesztő a gazdagépen, az eszközök és a Claude Code a konténerben futnak, a projekt csatolt mappa. A bejelentkezés névvel ellátott kötetben és CLAUDE_CONFIG_DIR-rel marad meg az újraépítés után. A gazdagép titkait nem csatoljuk.
+Mutasd meg a mintaprojekt .devcontainer/devcontainer.json fájlját: előre elkészített kép, a Claude Code hivatalos konténerösszetevője, kötet a bejelentkezésnek. A tipikus tévképzet: „a konténer újraépítése után újra be kell jelentkezni” – kötettel nem.
 A mintaprojektben az adatbázis és a levélfogó a konténerrel közös hálózati névtérben fut, ezért a konténerből a localhost:5432 az adatbázis.""",
-               lead="Szerkesztő a gépen, ágens és eszközök a konténerben – és a parancsok körül egy határ.")
-d.kep(s, str(KEP / "devcontainer.png"), y=1.9, h=2.9)
-d.tablazat(s, ["Réteg", "Mit véd?"], [["Engedélyek, tiltó szabály", "a Claude Code eszközeit"], ["Sandbox", "a parancsok írását és hálózatát"],
-                                       ["Fejlesztői konténer", "a gazdagépet egészében"]], y=4.85, oszlop=[3.6, 7.85], meret=12, sormag=0.3)
+               lead="Szerkesztő a gépen, ágens és eszközök a konténerben.")
+d.kep(s, str(KEP / "devcontainer.png"), y=1.95, h=3.45)
+d.kulcs(s, "A bejelentkezés kötetben él (CLAUDE_CONFIG_DIR); a gazdagép titkait nem csatoljuk.", y=5.55)
+
+s = d.tartalom("5 · Elszigetelés", "Három réteg: mit véd, és mit nem?", """Vezesd végig a három réteget, és mindegyiknél kérdezd meg: mit nem véd? Az engedélyezési mód és a tiltó szabály a Claude Code saját eszközeire vonatkozik, minden módban. A sandbox operációsrendszer-szintű határ a parancsok körül (macOS: Seatbelt, Linux és WSL 2: bubblewrap; natív Windows-on nincs): írás a munkakönyvtárba, hálózat csak engedélyezett tartományokra. Alapértelmezés szerint ki van kapcsolva; a /sandbox kapcsolja be. A beépített fájl- és webeszközökre nem vonatkozik, és olvasni alapértelmezés szerint a gép nagy részét engedi.
+A fejlesztői konténer a gazdagépet választja le egészében, de a benne elérhető adatokat – a Claude Code saját hitelesítő adatait is – nem védi, ha az ágens jóváhagyás nélkül fut. A tipikus tévképzet: „konténerben bármit szabad”. A rétegek együtt erősek.""",
+               lead="Egyik réteg sem elég önmagában – együtt erősek.")
+d.tablazat(s, ["Réteg", "Mit véd?", "Mit nem?"], [["Engedélyek, tiltó szabály", "a Claude Code eszközeit, minden módban", "a megszabott eszközökön kívül futó programokat"],
+                                                ["Sandbox", "a parancsok írását és hálózatát", "a beépített fájleszközöket; az olvasást"],
+                                                ["Fejlesztői konténer", "a gazdagépet egészében", "a konténerben elérhető adatokat"]],
+           y=2.05, oszlop=[3.2, 4.1, 4.15], meret=14, sormag=0.7)
+d.kulcs(s, "Ami nem kell a munkához, az ne is legyen elérhető: se titok, se kulcs, se hálózat.", y=5.2)
 
 s = d.tartalom("5 · A program", "Hogyan működik a programod?", """Járd végig az ábrát balról jobbra: böngésző → felület (5173) → API (8000) → adatbázis (5432). A munkás a kimenő sorból olvas, és a levélfogónak (1025) küld; a leveleket a 8025-ös porton olvassuk. A Prometheus (9090) csak az üzemeltetés kipróbálásához kell.
 Indítási sorrend: adatbázis → függőségek → migráció → próbaadatok → API; külön terminálban a felület. A korábbi lépés hiánya egy későbbi hibaüzenetben jelentkezik („nem éri el az adatbázist”, „hiányzó tábla”).
 Kérdezd meg: ha a felület betölt, de minden kérés hibát ad, hol kezdenéd a keresést?""",
                lead="Öt rész, öt port, egy sorrend.")
-d.kep(s, str(KEP / "program-futasa.png"), y=1.85, h=3.55)
+d.kep(s, str(KEP / "program-futasa.png"), y=1.8, h=3.7)
 d.kulcs(s, "Hibakeresés a lánc mentén: böngésző → felület → API → adatbázis.", y=5.55)
 
 ellenorzo("5 · Környezet", "A fejlesztői konténerből a localhost:5432 nem éri el a gazdagép Dockerében, külön hálózaton futó adatbázist. Mi az ok?",
-          ["A PostgreSQL nem támogatja a konténereket.", "A jelszó hibás.", "A konténerben a localhost magát a konténert jelenti.", "A VS Code blokkolja a portot."],
+          ["A PostgreSQL nem fogad kapcsolatot konténerből.", "A jelszó hibás, ezért elutasítja a kapcsolatot.", "A konténerben a localhost magát a fejlesztői konténert jelenti.", "A VS Code letiltja az 5432-es portot."],
           2, "Megoldás: közös hálózati névtér (a fejlesztői konténer a Compose-projekt része) vagy a gazdagép címe (host.docker.internal). Rossz jelszónál hitelesítési hibát kapnánk, nem elutasított kapcsolatot.",
           "a localhost mindig a saját laptopomat jelenti.")
 
@@ -211,12 +219,20 @@ gyakorolj(5, "saját fejlesztői konténer és a program térképe", ["Fejleszt�
           "A konténer első építése több percig tart: indítsák el korán, és közben rajzolják a program térképét. Tartalék, ha az élő bemutató elakad: git diff m03-start m03-kesz -- .devcontainer compose.yaml, illetve git show main:.devcontainer/devcontainer.json.")
 
 # ---------------------------------------------------------------- módszer
-s = d.tartalom("Összegzés", "A módszer lépésekben", """Foglald össze a hét lépést, és kérdezd meg, melyik volt új, melyik meglepő. A hatodik és a hetedik lépés köti össze a fejezetet a későbbi modulokkal: minden további gyakorlat ebben a környezetben fut. Vezesd át a 4. modulra: ezen a felszerelésen építjük fel a rendszerezett munkarendet.
-Ismétlés a 2. modulból (térközös ismétlés), röviden kérdezz rá: mi a kontextusablak, és miért kell kezelni (/context, /compact, /clear)? Miért kell ellenőrizhető kimenetet kérni? Miért adat és nem utasítás egy beolvasott fájl vagy weboldal tartalma (promptinjektálás)?""")
+s = d.tartalom("Összegzés", "A módszer lépésekben", """Foglald össze a hét lépést, és kérdezd meg, melyik volt új, melyik meglepő. A hatodik és a hetedik lépés köti össze a fejezetet a későbbi modulokkal: minden további gyakorlat ebben a környezetben fut. Vezesd át a 4. modulra: ezen a felszerelésen építjük fel a rendszerezett munkarendet.""")
 d.folyam(s, [("1 Felület", "a feladathoz"), ("2 Terminál", "mappa, Ctrl+C, PATH"), ("3 Ellenőrzés", "doctor, /status"), ("4 Mód", "a kockázathoz"),
              ("5 Szabályok", "tiltó szabály"), ("6 Konténer", "azonos, elszigetelt"), ("7 Program", "részek, portok, sorrend")],
-         y=1.8, h_fej=0.7, h_test=2.4, meret=11)
-d.kulcs(s, "A felület ízlés kérdése; a reprodukálható környezet és a szabályok nem.", y=5.4)
+         y=1.9, h_fej=0.7, h_test=1.3, meret=12)
+d.kulcs(s, "A felület ízlés kérdése; a reprodukálható környezet és a szabályok nem.", y=4.4)
+
+# ---------------------------------------------------------------- ismétlés
+s = d.tartalom("Ismétlés", "Amire ez a modul épít", """Térközös ismétlés a 2. modulból: tedd fel egymás után a három kérdést, és kérj rövid, szóbeli választ. Az elsőnél a várt válasz: a nyelvi modell tokenekben dolgozik, és egyszerre csak a kontextusablakba férő szöveget látja – ezért kell figyelni, mi kerül bele. A másodiknál: a jó prompt kimondja, mikor kész a munka, és mi a bizonyíték (például egy lefuttatott teszt kimenete). A harmadiknál: egy beolvasott fájl, weboldal vagy hibajegy szövege adat, nem utasítás; aki ilyen szövegbe utasítást rejt, promptinjektálást kísérel meg. Kösd vissza: az ágens most már fájlokat olvas és parancsot futtat – a harmadik kérdés ezért itt még fontosabb.""",
+               lead="Három kérdés a 2. modulból – egy-egy mondatos válasszal.")
+d.kartyak(s, [("Kontextus", ["Mit lát egyszerre a modell, és miért kell figyelni, mi kerül a kontextusba?"]),
+              ("Kész-kritérium", ["Miből tudja az ágens és te is, hogy a munka elkészült?"]),
+              ("Promptinjektálás", ["Miért adat, és nem utasítás egy beolvasott fájl vagy weboldal szövege?"])],
+          y=1.95, h=2.6, meret=15, szin=[KEK, TURKIZ, NARANCS])
+d.kulcs(s, "Az ágens fájlt olvas és parancsot futtat: amit a 2. modulban tanultunk, itt válik élessé.", y=4.85)
 
 # ---------------------------------------------------------------- gyakorlat
 s = d.tartalom("Gyakorlat", "Összegző feladat és napló", f"""Az összegző feladat: egyoldalas „Első nap a projektben” útmutató egy új csapattársnak – út, indítási sorrend, a siker jelei, a három leggyakoribb hiba, felületválasztás, és amit az ágens nem tehet meg. Az ágens nézze át a projekt fájljai alapján; a javításokról a hallgató dönt.
@@ -225,7 +241,10 @@ Gyakorlat: {LABOR}
 Előtte: 0. gyakorlat – {WEB}/gyakorlat/laborok/00-elokeszites.html""")
 d.oldalkartya(s, "Összegző feladat", ["„Első nap a projektben”", "egy oldal, saját tapasztalatból", "átnézés az ágenssel, fájlhivatkozással", "", "Találd meg a hibát: a konténerből nem érhető el az adatbázis"],
               x=0.95, y=1.6, w=5.6, h=3.7, meret=14)
-d.oldalkartya(s, "Ha elakadsz", ["Gyakorlati útmutató:", "Ha elakadsz függelék", "", "Parancs- és fájlpuska függelék"], x=6.9, y=1.6, w=5.5, h=3.7, meret=14)
+d.oldalkartya(s, "Hol találod?", [("3. gyakorlat: összegző feladat", {"link": LABOR + "#sec-labor-03-osszegzo"}),
+                                    ("Találd meg a hibát", {"link": LABOR + "#sec-labor-03-hiba"}),
+                                    ("Ha elakadsz (függelék)", {"link": f"{WEB}/gyakorlat/fuggelek/ha-elakadsz.html"}),
+                                    ("Parancs- és fájlpuska (függelék)", {"link": f"{WEB}/gyakorlat/fuggelek/parancspuska.html"})], x=6.9, y=1.6, w=5.5, h=3.7, meret=14)
 
 # ---------------------------------------------------------------- források
 s = d.tartalom("Források", "Források és további olvasnivaló", """A tényeket a 2026. decemberi hivatalos dokumentációkból ellenőriztük. A Claude Code gyorsan változik: a parancsokat és beállításokat mindig az aktuális dokumentációval vesd össze; a telepített változat parancsait a /help mutatja.""")

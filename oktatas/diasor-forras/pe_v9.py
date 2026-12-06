@@ -58,11 +58,16 @@ def szoveg(tf, sorok, meret=14, szin=SZOVEG, betu=BETU, igazit=PP_ALIGN.LEFT, so
         p.line_spacing = sorkoz
         p.space_after = Pt(opt.get("ter", ter))
         m = opt.get("meret", meret); sz = opt.get("szin", szin); b = opt.get("betu", betu)
-        elo = "• " if (opt.get("felsorolas", felsorolas)) else ""
+        # üres sor: térköz, felsorolásjel nélkül
+        elo = "• " if (opt.get("felsorolas", felsorolas) and s.strip()) else ""
         darabok = (elo + s).split("**")
         for i, d in enumerate(darabok):
             if d:
-                _futam(p, d, m, sz, b, felkover=opt.get("felkover", felkover) or i % 2 == 1, dolt=opt.get("dolt", False))
+                r = _futam(p, d, m, sz, b, felkover=opt.get("felkover", felkover) or i % 2 == 1, dolt=opt.get("dolt", False))
+                if opt.get("link"):  # kattintható hivatkozás rövid, olvasható szöveggel
+                    r.hyperlink.address = opt["link"]
+                    r.font.underline = True
+                    r.font.color.rgb = opt.get("szin", KEK if sz == SZOVEG else sz)
     return tf
 
 

@@ -23,7 +23,7 @@ Helyes válasz: {jo}. {magyarazat}
 
 
 def gyakorolj(n, cim, mit, jegyzet):
-    s = d.tartalom("Most gyakorolj", f"{n}. feladat: {cim}", jegyzet, lead=f"Gyakorlati útmutató: {LAB}#sec-labor-10-{n}")
+    s = d.tartalom("Most gyakorolj", f"{n}. feladat: {cim}", jegyzet, lead=f"Gyakorlati útmutató, 10. gyakorlat, {n}. feladat")
     d.oldalkartya(s, "Mit csinálsz?", mit, x=0.95, y=2.0, w=11.45, h=3.0, meret=15)
     d.kulcs(s, "Nézd meg a böngészőben is – a kivételes állapotokat szándékosan idézd elő.", y=5.35)
     return s

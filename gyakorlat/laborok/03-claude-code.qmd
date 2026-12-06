@@ -15,6 +15,8 @@ A gyakorlat végére képes leszel
 
 **Háttér:** [a kézikönyv 3. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/03-claude-code.html). **Kiindulás:** a [0. gyakorlatban](00-elokeszites.qmd) előkészített gép és a mintaprojekt fő ága, megnyitva a fejlesztői konténerben; az 5. feladathoz a `m03-start` címke (`git switch -c sajat-03 m03-start`). **Mintamegoldás:** a `m03-kesz` címke (közös beállítások, CLAUDE.md, az első fejlesztői konténer), a fejlesztői konténer mai, az adatbázist is elérő változata pedig a fő ágon: `git show main:.devcontainer/devcontainer.json`.
 
+A fő ág a könyv végi állapotot tartalmazza. A `.claude/` mappájában olyan elemek is vannak (például a munka végén lefutó ellenőrzések és a könyv bővítménycsomagja), amelyeket csak a 4. fejezet mutat be; ezek ebben a gyakorlatban a háttérben dolgoznak. Ha a Claude Code az első indításkor a mappa megbízhatóságáról, egy projektbeli kiszolgáló jóváhagyásáról vagy a bővítmények forrásáról kérdez, fogadd el – a mintaprojekt a könyv saját, nyilvános tárolója.
+
 A gyakorlat folyamata: **két felület egy feladaton → terminál és ellenőrzés → VS Code és asztali alkalmazás → engedélyezési módok, plan mód, tiltó szabály → saját fejlesztői konténer és a program térképe.** Ha a 0. gyakorlatot még nem végezted el, előbb azt csináld meg; ha bármelyik lépésnél elakadsz, nézd meg a [Ha elakadsz](../fuggelek/ha-elakadsz.qmd) függeléket. A parancsok a fejlesztői konténer termináljában (bash) futnak.
 
 ## 1. feladat: ugyanaz a feladat két felületen {#sec-labor-03-1}
@@ -25,7 +27,7 @@ A gyakorlat folyamata: **két felület egy feladaton → terminál és ellenőrz
 A feladat: egy `api/scripts/kornyezet_ellenor.py` szkript, amely kiírja a Python, a Node.js, a uv és a pnpm verzióját, és nem nulla kilépési kóddal áll le, ha valamelyik hiányzik vagy túl régi.
 
 1. Hozz létre egy saját ágat a fő ágról: `git switch -c sajat-03-feluletek`.
-2. **Terminálban** (`claude` a konténer termináljában): kérd meg az ágenst, hogy írja meg a szkriptet és a hozzá tartozó tesztet, és futtassa le mindkettőt. A változtatásokat a `git diff` kimenetében nézd át.
+2. **Terminálban** (`claude` a konténer termináljában; a mai változatok automatikus módban indulnak, ezt most nem kell átállítanod): kérd meg az ágenst, hogy írja meg a szkriptet és a hozzá tartozó tesztet, és futtassa le mindkettőt. A változtatásokat a `git diff` kimenetében nézd át.
 3. Állítsd vissza a munkakönyvtárat: `git restore . && git clean -fd api/scripts api/tests` – előtte a `git status`-szal nézd meg, mit törölne.
 4. **VS Code-ban** (Claude-panel, *Manual* módban): ugyanez a kérés. Most minden szerkesztést kétoszlopos összevetésben fogadj el vagy utasíts el, és egy részletről kérdezz a kijelölés segítségével.
 
@@ -68,11 +70,11 @@ Utána kérj egy módosítást („adj hozzá egy sort arról, melyik felületet
 :::
 
 1. A konténer termináljában járd be a projektet: `pwd`, `ls`, `cd api`, `ls tests | head`, `cd ..`. Hol van a munkakönyvtár, és mi a különbség a `cd api/tests` (relatív) és a `cd /workspaces/rendezvenynaptar/api/tests` (abszolút) útvonal között?
-2. Indítsd el az API-t (`make api`), majd nyiss egy **második** terminált, és abban kérdezd le: `curl -s http://localhost:8000/api/health`. Állítsd le az API-t az első terminálban Ctrl+C-vel, és futtasd újra a `curl`-t. Mi változott?
-3. Ellenőrizd a Claude Code-ot: `claude --version`, `claude doctor`, majd egy munkamenetben `/status` és `/help`. Jegyezd fel, mit jelez a `doctor` (frissítés, beállítási fájlok, figyelmeztetések).
+2. Indítsd el az API-t (`make api`; ha a 0. gyakorlatban még nem tetted meg, előtte `make api-telepites` és `make migracio`), majd nyiss egy **második** terminált, és abban kérdezd le: `curl -s http://localhost:8000/api/health`. Állítsd le az API-t az első terminálban Ctrl+C-vel, és futtasd újra a `curl`-t. Mi változott?
+3. Ellenőrizd a Claude Code-ot: `claude --version`, `claude doctor`, majd egy munkamenetben `/status` és `/help`. Jegyezd fel, mit jelez a `doctor` (frissítés, beállítási fájlok, figyelmeztetések). Nézd meg a `/model` és az `/effort` paranccsal, melyik modell és erőfeszítési szint van beállítva – a munka közepén nem váltunk, csak megnézzük.
 4. Írd be a munkamenetben a `/` jelet, majd a `co` betűket. Mely parancsok maradnak a listában? Nézd meg a [Parancs- és fájlpuska](../fuggelek/parancspuska.qmd) függelékben, melyik mire való.
 
-**Ezt kell látnod:** futó API mellett a `curl` válasza `{"allapot":"rendben",…}`; leállítás után `Connection refused` jellegű hiba (vagy üres válasz és nem nulla kilépési kód). A `/status` a fiókodat és a modellt mutatja.
+**Ezt kell látnod:** futó API mellett a `curl` válasza `{"allapot":"rendben","env":…}`; leállítás után a `curl` üres választ ad, és nem nulla kilépési kóddal áll le (a `-s` kapcsoló elnyeli a hibaüzenetet; `-s` nélkül `Connection refused` jellegű hiba látszik). A `/status` a verziót, a modellt és a fiókodat mutatja; a `co` szűrés után például a `/compact`, a `/config` és a `/context` marad a listában.
 
 ::: {.prompt title="A doctor kimenetének értelmezése"}
 Ez a claude doctor kimenete: <beillesztve>. Magyarázd el soronként, mit jelent, van-e benne olyan figyelmeztetés, amellyel foglalkoznom kell, és ha igen, mi a legkisebb beavatkozás. Ne futtass semmit.
@@ -107,7 +109,7 @@ Nyisd meg az asztali alkalmazás Code fülén egy saját, kis mappádat (példá
 ::: {.feladatfej szakasz="sec-cc-beallitasok" eredmeny="4"}
 :::
 
-1. **A módok köre.** Indíts egy munkamenetet (`claude`), és nézd meg az állapotsorban, melyik módban indult. Nyomd meg többször a Shift+Tab-ot, és jegyezd fel, milyen sorrendben követik egymást a módok. Melyik hiányzik a körből, és miért?
+1. **A módok köre.** Indíts egy munkamenetet (`claude`), és nézd meg a beviteli mező alatti sorban, melyik módban indult. Nyomd meg többször a Shift+Tab-ot, és jegyezd fel, milyen sorrendben követik egymást a módok. Melyik hiányzik a körből, és miért?
 2. **Indítás kapcsolóval.** Lépj ki, és indítsd újra plan módban:
 
    ```bash
@@ -131,8 +133,8 @@ Nyisd meg az asztali alkalmazás Code fülén egy saját, kis mappádat (példá
    Kérd meg, hogy írjon egy sort a README végére. Mit válaszol? Miben más ez, mint a plan mód, amelyből a terv jóváhagyása után szerkesztés is következhet?
 
 4. **Ugyanaz a kis feladat két módban.** Egy új ágon (`git switch -c sajat-03-modok`) kérd meg az ágenst, hogy a `README.md` végére írjon egy egymondatos megjegyzést arról, hogy a parancsok a fejlesztői konténerben futnak. Egyszer kézi módban (`claude --permission-mode manual`), egyszer a szerkesztések elfogadása módban (`acceptEdits`). Az utóbbinál a változást utólag nézd át: `git diff`. Utána állítsd vissza: `git restore README.md`.
-5. **A tiltó szabály.** Nézd meg a `.claude/settings.json`-t, majd a munkamenetben a `/permissions` paranccsal ugyanezeket a szabályokat: mely parancsok futhatnak kérdés nélkül, és mi tilos? Kérd meg az ágenst, hogy olvassa be a `.env` fájlt. Mit válaszol, és miért nem tudja megkerülni a tiltást a promptban adott engedéllyel?
-6. **A projekt kezdő módja.** Írd a `.claude/settings.local.json` fájlba: `{"permissions": {"defaultMode": "bypassPermissions"}}`, és indíts új munkamenetet. Melyik módban indult? Utána töröld a fájlt, és válts vissza a fő ágra: `git switch main && git branch -D sajat-03-modok`.
+5. **A CLAUDE.md és a tiltó szabály.** Nyisd meg a projekt `CLAUDE.md`-jét, és keress benne két olyan sort, amely a kódból nem derül ki (például a munkarend vagy egy szabály); a karbantartásával a 4. gyakorlat foglalkozik. Ezután nézd meg a `.claude/settings.json`-t, majd a munkamenetben a `/permissions` paranccsal ugyanezeket a szabályokat: mely parancsok futhatnak kérdés nélkül, és mi tilos? Kérd meg az ágenst, hogy olvassa be a `.env` fájlt. Mit válaszol, és miért nem tudja megkerülni a tiltást a promptban adott engedéllyel?
+6. **A projekt kezdő módja.** Írd a `.claude/settings.local.json` fájlba: `{"permissions": {"defaultMode": "bypassPermissions"}}`, és indíts új munkamenetet a terminálban (a VS Code-bővítmény a kezdő módot nem a projekt beállításaiból veszi). Melyik módban indult? Utána töröld a fájlt (`rm .claude/settings.local.json`), és válts vissza a fő ágra: `git switch main && git branch -D sajat-03-modok`.
 7. Töltsd ki a táblázatot a saját szavaiddal:
 
    | Mód | Mire használnám? | Mi a kockázata? |
@@ -144,7 +146,7 @@ Nyisd meg az asztali alkalmazás Code fülén egy saját, kis mappádat (példá
    | csak előre engedélyezett (`dontAsk`) | | |
    | ellenőrzés nélkül | | |
 
-**Ezt kell látnod:** a Shift+Tab a kézi, a szerkesztések elfogadása és a plan módot mindig váltja, az automatikusat akkor, ha elérhető; a `dontAsk` nincs a körben (csak kapcsolóval állítható). Plan módban az ágens nem kér engedélyt fájl írására; kézi módban a README módosítása előtt kérdez, `acceptEdits` módban nem. A `--tools "Read,Grep,Glob"` munkamenetben az ágens jelzi, hogy nincs szerkesztő eszköze. A `.env` olvasását a Claude Code megtagadja. A projekt helyi beállításában megadott ellenőrzés nélküli mód nem lép életbe: a munkamenet kézi módban indul [@anthropic2026permissions].
+**Ezt kell látnod:** a mai változatok automatikus módban indulnak; innen az első Shift+Tab a kézi módra vált, utána kézi → szerkesztések elfogadása → plan, majd ha elérhető, újra az automatikus következik. A `dontAsk` nincs a körben (csak kapcsolóval vagy beállítással állítható). Plan módban az ágens nem módosít fájlt, csak olvas és tervet ír; kézi módban a README módosítása előtt kérdez, `acceptEdits` módban nem. A `--tools "Read,Grep,Glob"` munkamenetben az ágens jelzi, hogy nincs szerkesztő eszköze. A `.env` olvasását a Claude Code megtagadja. A projekt helyi beállításában megadott ellenőrzés nélküli mód nem lép életbe: a munkamenet kézi módban indul [@anthropic2026permissions].
 
 ::: {.bovito}
 A VS Code-ban plan módban a terv Markdown-dokumentumként nyílik meg: fűzz hozzá két soron belüli megjegyzést, és nézd meg, hogyan változik a terv. Próbáld ki a nem interaktív futást is kézi módban: `claude -p "Írd a README.md végére: teszt"`. Mi történik, és miért? (A dokumentáció szerint a `-p` futás kézi módban indul, és ami jóváhagyást kérne, azt elutasítja.)
@@ -163,7 +165,7 @@ A VS Code-ban plan módban a terv Markdown-dokumentumként nyílik meg: fűzz ho
    cd rn-03 && git switch -c sajat-03 m03-start
    ```
 
-   Nyisd meg a mappát a VS Code-ban (helyben, nem konténerben), és indíts egy Claude Code-munkamenetet plan módban (a saját gépre telepített terminálos változattal vagy az asztali alkalmazással).
+   Nyisd meg a mappát a VS Code-ban (helyben, nem konténerben), és indíts egy Claude Code-munkamenetet plan módban: a VS Code-bővítményben a beviteli mező alatti jelzővel, a saját gépre telepített terminálos változattal (`claude --permission-mode plan`) vagy az asztali alkalmazás Code fülén.
 
 2. Készíttesd el a fejlesztői konténert:
 
@@ -229,7 +231,7 @@ A `docker-outside-of-docker` összetevővel a konténerből kiadott `docker comp
 
 ## Ellenőrző szempontok
 
-A jó megoldásban: az 1. feladat táblázata megindokolt választást tartalmaz a felületek között; a terminálban magabiztosan váltasz mappát és állítasz le futó programot; a Portok nézetben azonosítod a program részeit; a CLAUDE.md rövid, és csak a kódból nem kiolvasható tudást tartalmazza; a tiltó szabályok a `.claude/settings.json`-ban vannak, nem a CLAUDE.md-ben; a saját fejlesztői konténerből az adatbázis elérhető, a bejelentkezés újraépítés után is megmarad, és a gazdagép titkai nincsenek csatolva; a program térképe minden részt, portot és az indítási sorrendet tartalmazza; az engedélyezési módok táblázata mindegyik módhoz indokolt helyzetet és kockázatot rendel.
+A jó megoldásban: az 1. feladat táblázata megindokolt választást tartalmaz a felületek között; a terminálban magabiztosan váltasz mappát és állítasz le futó programot; a Portok nézetben azonosítod a program részeit; meg tudod mondani, mi áll a projekt CLAUDE.md-jében, ami a kódból nem derül ki; a tiltó szabályok a `.claude/settings.json`-ban vannak, nem a CLAUDE.md-ben; a saját fejlesztői konténerből az adatbázis elérhető, a bejelentkezés újraépítés után is megmarad, és a gazdagép titkai nincsenek csatolva; a program térképe minden részt, portot és az indítási sorrendet tartalmazza; az engedélyezési módok táblázata mindegyik módhoz indokolt helyzetet és kockázatot rendel.
 
 ::: {.onell}
 1. Miért nem marad meg a bejelentkezés a konténer újraépítése után, ha nincs kötet és `CLAUDE_CONFIG_DIR`?

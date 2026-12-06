@@ -29,7 +29,7 @@ def ellenorzo(rovat, kerdes, valaszok, helyes, magyarazat, tevhit):
 
 def gyakorolj(n, cim, mit, jegyzet):
     s = d.tartalom("Most gyakorolj", f"{n}. feladat: {cim}", jegyzet, lead=mit)
-    d.kulcs(s, f"{LAB}#sec-labor-11-{n}", y=4.6)
+    d.kulcs(s, f"Gyakorlati útmutató, 11. gyakorlat, {n}. feladat", y=4.6)
     return s
 
 

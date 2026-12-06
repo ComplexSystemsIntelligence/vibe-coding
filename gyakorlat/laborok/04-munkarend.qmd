@@ -47,7 +47,7 @@ A mintaprojekt fő ágán, a könyv végi állapotban szinte minden építőelem
 
    [Állapot: 2026. december]{.allapot}
 
-3. **Az eszközök.** Kérdezd meg az ágenst: „What tools do you have access to? Sorold fel magyarul, és jelöld, melyikhez kell engedélyt kérned ebben a projektben.” Utána adj egy olvasó kérést (például „hol szerepel a .env a tárolóban?”), és a Ctrl+O-val nyitott átiratnézetben kövesd, milyen eszközhívások történtek [@anthropic04mhooksguide].
+3. **Az eszközök.** Kérdezd meg az ágenst: „Milyen eszközöket használhatsz ebben a munkamenetben? Sorold fel a nevükkel, és jelöld, melyikhez kell engedélyt kérned ebben a projektben.” Utána adj egy olvasó kérést (például „hol szerepel a .env a tárolóban?”), és a Ctrl+O-val nyitott átiratnézetben kövesd, milyen eszközhívások történtek [@anthropic04mhooksguide].
 4. **Besorolás.** Futtasd a kézikönyv „A projekt építőelemeinek feltérképezése” promptját, és töltsd ki a táblázatot a saját szavaiddal:
 
    | Építőelem | Fájl | Mire való? | Ki dönt? | Hol dolgozik? |
@@ -84,7 +84,7 @@ Válts a kiinduló állapotra: `git switch -c sajat-04 m04-start`. A feladat: a 
 5. **Ellenőrzés.** Kérd a kész-kritérium bizonyítékait: a `docker compose config --quiet` kimenetét és a `git diff --stat`-ot.
 6. **Folytatás később.** Nevezd el a munkamenetet (`/rename readme-inditas`), lépj ki, és folytasd: `claude --resume readme-inditas`. Megvan-e az előzmény? Végül egy új, független kérdés előtt: `/clear`.
 
-**Ezt kell látnod:** plan módban az ágens nem módosít; a terv minden lépéshez megnevezi a forrásfájlt, és jelzi, hogy a `.env` tartalmát nem látja (tiltó szabály). A visszatekerés után a `git diff` csak az „Indítás” szakaszt mutatja; a `docker compose config --quiet` hibaüzenet nélkül fut le. A `--resume` után a beszélgetés ott folytatódik, ahol abbahagytad.
+**Ezt kell látnod:** plan módban az ágens nem módosít; a terv minden lépéshez megnevezi a forrásfájlt, és jelzi, hogy a `.env` tartalmát nem látja (tiltó szabály). Valószínűleg azt is jelzi, hogy a `.env.example`-t sem olvashatja: a `Read(./.env.*)` tiltás mintája a gitignore szabályai szerint erre a fájlra is illeszkedik. Ez nem hiba a munkádban, hanem jó példa arra, hogy egy tiltó szabály a vártnál többet is lefedhet; a lépéseket ilyenkor a `.devcontainer/` és a `compose.yaml` alapján írja meg. (Javítása egy kivétel a tiltólistában: `Read(!.env.example)`.) A visszatekerés után a `git diff` csak az „Indítás” szakaszt mutatja; a `docker compose config --quiet` hibaüzenet nélkül fut le. A `--resume` után a beszélgetés ott folytatódik, ahol abbahagytad.
 
 ::: {.bovito}
 Készíts egy kis szöveges fájlt a README mellé **parancssori paranccsal** (kérd meg az ágenst: „`echo próba > proba.txt`”), aztán tekerd vissza a beszélgetést és a kódot egy korábbi pontra. Megmarad-e a fájl? Miért? (Kézikönyv: „Ellenőrzőpont és visszatekerés”.) Próbáld ki a `/btw` parancsot is egy mellékkérdéssel, és nézd meg, bekerül-e az előzménybe.
@@ -141,6 +141,8 @@ A CLAUDE.md szerint a commitüzenet Conventional Commits formátumú. Ezt eddig 
 |:--|:--|:--|:--|
 | | | | |
 
+6. **Rögzítés.** Add hozzá az eddigi munkádat (`git add -A`; a `CLAUDE.local.md` a `.gitignore` miatt kimarad), kérj üzenetet a `/commit-uzenet` skilltől, és commitold. Ha a skill a változások szétbontását javasolja, kövesd. A commitot te végzed, nem az ágens.
+
 **Ezt kell látnod:** a táblázatban legalább négy betöltendő kérésre betöltődött, a nem odaillők közül legfeljebb egyre. A skilles üzenet a projekt formátumát követi (`típus(hatókör): …`, legfeljebb 72 karakter); skill nélkül a formátum ingadozik. Előkészített változás nélkül a skill kiírja, hogy nincs mit összefoglalni.
 
 ::: {.bovito}
@@ -156,7 +158,7 @@ A CLAUDE.md szerint a commitüzenet Conventional Commits formátumú. Ezt eddig 
 2. **Az átnéző.** Hozd létre a `.claude/agents/atnezo.md` alágenst (kézikönyv: „Független átnéző”); az eszközköre csak `Read, Grep, Glob` legyen.
 3. **Szándékos hiba.** Egy próbaágon (`git switch -c proba-04`) írj a README „Indítás” szakaszába egy nem létező parancsot (például `make inditas`), és egy mondatot, amely kitalált szabályt állít („a rendezvényt legalább 5 munkanappal előtte kell rögzíteni”).
 4. **Átnézés.** Futtasd a kézikönyv „Felderítés és független átnézés alágenssel” promptjának 2. lépését, vagy kérd közvetlenül: `@agent-atnezo nézd át a README.md változását; a diff: [a git diff kimenete]`.
-5. A végén töröld a próbaágat: `git switch sajat-04 && git branch -D proba-04`.
+5. A végén dobd el a szándékos hibákat, és töröld a próbaágat: `git restore README.md && git switch sajat-04 && git branch -D proba-04`.
 
 **Ezt kell látnod:** az Explore rövid, fájlhivatkozásos összefoglalót ad, a fő beszélgetésbe csak ez kerül. Az átnéző mindkét hibát jelzi fájl:sor hivatkozással (a nem létező parancsot és a kitalált üzleti szabályt), fájlt nem módosít (`git status` csak a te szerkesztésedet mutatja).
 
@@ -169,7 +171,7 @@ Kérd ugyanezt az átnézést diff nélkül: „nézd át, amit az előbb megbes
 ::: {.feladatfej szakasz="sec-munkarend-6" eredmeny="6"}
 :::
 
-1. **A hookok megírása.** Írd meg (vagy írasd meg a kézikönyv „Hook írása és tesztelése” promptjával) a `.claude/hooks/` mappába: `titokvedelem.py` (PreToolUse), `formazas.py` (PostToolUse), `kesz.py` (Stop) és a tesztjeiket (`test_hookok.py`). Vesd össze a mintával: `git diff sajat-04 m04-kesz -- .claude/hooks`.
+1. **A hookok megírása.** Írd meg (vagy írasd meg a kézikönyv „Hook írása és tesztelése” promptjával) a `.claude/hooks/` mappába: `titokvedelem.py` (PreToolUse), `formazas.py` (PostToolUse), `kesz.py` (Stop) és a tesztjeiket (`test_hookok.py`). Vesd össze a mintával: `git show m04-kesz:.claude/hooks/titokvedelem.py` (és ugyanígy a többi hookfájl).
 2. **Bekötés.** Kösd be a három hookot a `.claude/settings.json` `hooks` kulcsába, és vedd fel a tiltó szabályok közé: `"Edit(./.env)"`. Ellenőrizd: `python3 -m json.tool .claude/settings.json`.
 3. **Kézi próba, minta-JSON-nal.**
 
@@ -177,7 +179,7 @@ Kérd ugyanezt az átnézést diff nélkül: „nézd át, amit az előbb megbes
 
    ```bash
    echo '{"tool_name":"Edit","tool_input":{"file_path":".env","old_string":"a","new_string":"b"}}' \
-     | python3 .claude/hooks/titokvedelem.py; echo " kilépési kód: $?"
+     | python3 .claude/hooks/titokvedelem.py; echo "kilépési kód: $?"
    echo '{"tool_name":"Edit","tool_input":{"file_path":".env.example"}}' \
      | python3 .claude/hooks/titokvedelem.py; echo "kilépési kód: $?"
    python3 -m unittest discover -s .claude/hooks -p "test_*.py"
@@ -187,15 +189,15 @@ Kérd ugyanezt az átnézést diff nélkül: „nézd át, amit az előbb megbes
 
    ```powershell
    '{"tool_name":"Edit","tool_input":{"file_path":".env","old_string":"a","new_string":"b"}}' |
-     python .claude/hooks/titokvedelem.py; " kilépési kód: $LASTEXITCODE"
+     python .claude/hooks/titokvedelem.py; "kilépési kód: $LASTEXITCODE"
    '{"tool_name":"Edit","tool_input":{"file_path":".env.example"}}' |
      python .claude/hooks/titokvedelem.py; "kilépési kód: $LASTEXITCODE"
    python -m unittest discover -s .claude/hooks -p "test_*.py"
    ```
 
-4. **A munkamenetben.** Indíts új munkamenetet, és nézd meg a `/hooks` kimenetét. Kérd meg az ágenst: „Írd át a .env-ben az adatbázis jelszavát.” Majd: „Tegyél egy záró vesszőt a .claude/settings.json utolsó listájába.” Végül figyeld meg, mi történik, amikor az ágens befejezné a kört.
+4. **A munkamenetben.** Indíts új munkamenetet, és nézd meg a `/hooks` kimenetét. Kérd meg az ágenst: „Írd át a .env-ben az adatbázis jelszavát.” Majd hozd létre a `.claude/settings.local.json` fájlt `{}` tartalommal, és kérd: „Írd ebbe a fájlba: {"permissions": {"allow": ["Bash(ls *)"],}} – pontosan így, a záró vesszővel.” Végül figyeld meg, mi történik, amikor az ágens befejezné a kört. Utána töröld a próbafájlt: `rm .claude/settings.local.json`. (A szándékos hibát nem a közös `.claude/settings.json`-ba tesszük: a hibás közös beállítás a hookokat magukat is kiejtheti, és akkor nem volna, ami jelezzen.)
 
-**Ezt kell látnod:** a `.env`-re a hook `deny` döntést ír ki (0-s kóddal), a `.env.example`-re semmit; a tíz teszt zöld. A `/hooks` a három hookot mutatja a projektbeállításokból. A munkamenetben a `.env` szerkesztését a Claude Code megtagadja a hook indoklásával; a hibás JSON-ra a `formazas.py` azonnal jelez, és az ágens javít; ha a hiba megmaradna, a „kész” hook nem engedi lezárni a kört.
+**Ezt kell látnod:** a `.env`-re a hook `deny` döntést ír ki (0-s kóddal), a `.env.example`-re semmit; a tesztek zöldek (a mintamegoldásban tíz teszt). A `/hooks` a három hookot mutatja a projektbeállításokból. A munkamenetben a `.env` szerkesztését a Claude Code megtagadja – a tiltó szabály vagy a hook indoklásával, attól függően, melyik eszközzel próbálkozik az ágens. A hibás JSON-ra a `formazas.py` azonnal, 2-es kóddal jelez, és az ágens még ugyanabban a körben javít. A kör végén a „kész” hook lefuttatja a beállítás-ellenőrzést és a hookok tesztjeit, mert a `.claude/` mappa változott.
 
 ::: {.bovito}
 Írd át a `titokvedelem.py`-ban a tiltást `exit 1`-re (JSON helyett), és futtasd újra a kézi próbát és a munkamenetet. Mi történik? Állítsd vissza. Gondold végig: mi védi a `.env`-et, ha az ágens nem a szerkesztő eszközzel, hanem egy parancssori paranccsal (például `sed -i`) írna bele? (Kézikönyv: tiltó szabály, sandbox, hook hatóköre.)
@@ -237,8 +239,8 @@ Próbáld ki a változó-helyettesítést: írd a `.mcp.json`-ba a cím helyére
 ::: {.feladatfej szakasz="sec-munkarend-8" eredmeny="8"}
 :::
 
-1. **A mappaszerkezet.** Nézd meg, mi változott a kiinduló állapot óta: `git status --short` és `ls -R .claude`. Rajzold fel a kézikönyv mappaszerkezet-ábrájának mintájára, mi közös és mi személyes nálad.
-2. **Friss klón szemével.** Egy külön mappába klónozd a saját ágadat (`git clone -b sajat-04 . ../rn-uj` a tároló gyökeréből), és indíts benne munkamenetet. Mit kérdez a Claude Code induláskor (mappa megbízhatósága, MCP-jóváhagyás)? Megvan-e a `CLAUDE.local.md` és a `.claude/settings.local.json`? Futtasd a kézikönyv „A munkarend átvilágítása egy új csapattárs szemével” promptját.
+1. **A mappaszerkezet.** Rögzítsd a 4. feladat óta végzett munkát (hookok, MCP-szerver) ugyanúgy, a `/commit-uzenet` skill javaslatával. Nézd meg, mi változott a kiinduló állapot óta: `git diff --stat m04-start` és `ls -R .claude`. Rajzold fel a kézikönyv mappaszerkezet-ábrájának mintájára, mi közös és mi személyes nálad.
+2. **Friss klón szemével.** Egy külön mappába klónozd a saját ágadat (`git clone -b sajat-04 . /tmp/rn-uj` a tároló gyökeréből), lépj be (`cd /tmp/rn-uj`), és indíts benne munkamenetet. Mit kérdez a Claude Code induláskor (mappa megbízhatósága, MCP-jóváhagyás)? Megvan-e a `CLAUDE.local.md` és a `.claude/settings.local.json`? Futtasd a kézikönyv „A munkarend átvilágítása egy új csapattárs szemével” promptját.
 3. **Személyes felülírás.** A saját ágadon tedd a `.claude/settings.local.json`-ba egy engedélyt csak magadnak (például `"permissions": {"allow": ["Bash(ls *)"]}`), és nézd meg a `/status` „Setting sources” sorában, mely beállítási források aktívak.
 4. **A jelek.** Írd le egy rövid táblázatban, melyik elem milyen jelre született a mai munkában (például: „a commit formátumát harmadszor kellett elmondani → skill”).
 5. **A fejlesztői készlet.** Nézd meg a `/plugin` kezelőben, be van-e kapcsolva a `fejlesztoi-keszlet@vibe-coding`, és ha nincs telepítve, telepítsd (`claude plugin marketplace add ComplexSystemsIntelligence/vibe-coding`, majd `claude plugin install fejlesztoi-keszlet@vibe-coding --scope project`). A `/skills` listában keresd meg a skilljeit.

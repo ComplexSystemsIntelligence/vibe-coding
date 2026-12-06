@@ -22,7 +22,7 @@ def ellenorzo(szam, kerdes, valaszok, megoldas):
 def gyakorolj(n, cim, alap, bovito, jegyzet):
     s = d.tartalom(f"{n:02d} · Gyakorlat", f"Most gyakorolj: {n}. feladat", jegyzet, lead=cim)
     d.kartyak(s, [("Alapfeladat", alap), ("Bővítés (választható)", bovito)], y=2.05, h=3.0, szin=[KEK, TURKIZ], meret=14)
-    d.kulcs(s, f"…/gyakorlat/laborok/14-minoseg-biztonsag.html#sec-labor-14-{n}", y=5.4)
+    d.kulcs(s, f"Gyakorlati útmutató, 14. gyakorlat, {n}. feladat", y=5.4)
 
 
 d.cimdia("Kódminőség, kódátnézés és biztonság", "A vibe codingtól az ágensalapú szoftverfejlesztésig – 14. modul\nifj. Abonyi János · dr. Abonyi János · Pannon Egyetem",

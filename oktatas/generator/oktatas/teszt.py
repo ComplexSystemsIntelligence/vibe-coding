@@ -28,7 +28,7 @@ header{background:var(--kek);color:#fff;padding:12px 20px;position:relative;over
 header::after{content:"";position:absolute;right:-50px;top:0;bottom:0;width:190px;background:var(--kiemel);transform:skewX(-20deg);opacity:.9}
 header .pe-logo{flex:0 0 auto;position:relative;z-index:1;padding-right:16px;border-right:1px solid rgba(255,255,255,.35)}
 header .pe-logo img{height:44px;display:block}
-header .szoveg{position:relative;z-index:1;max-width:calc(100% - 170px)}
+header .szoveg{position:relative;z-index:1;flex:1 1 auto;min-width:0;margin-right:150px}
 header h1{font-family:'Raleway','Segoe UI',sans-serif;font-weight:800;font-size:1.3rem;margin:0}
 header p{margin:.15rem 0 0;font-size:.9rem;opacity:.92}
 main{max-width:860px;margin:0 auto;padding:18px 18px 40px}
@@ -74,7 +74,7 @@ table{border-collapse:collapse;width:100%;font-size:.95rem}
 th{background:var(--halvany);color:var(--sotet);text-align:left;padding:7px 8px;border-bottom:2px solid var(--kek)}
 td{padding:7px 8px;border-bottom:1px solid #e3e8ee;vertical-align:top}
 td.sz{white-space:nowrap;font-weight:700;color:var(--kek)}
-@media (max-width:600px){header .szoveg{max-width:calc(100% - 60px)}header::after{width:80px}.parsor{grid-template-columns:1fr}body{font-size:16px}}
+@media (max-width:600px){header .szoveg{margin-right:60px}header::after{width:80px}.parsor{grid-template-columns:1fr}body{font-size:16px}}
 """
 
 

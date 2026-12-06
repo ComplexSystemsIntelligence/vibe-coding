@@ -27,7 +27,7 @@ Tipikus tévképzet: {tevkep}""", lead=kerdes)
 def gyakorolj(n, cim, lead, lepesek, jegyzet):
     s = d.tartalom("Most gyakorolj", f"{n}. feladat: {cim}", jegyzet, lead=lead)
     d.kartyak(s, lepesek, y=2.05, h=2.85, meret=13.5, cimmeret=14.5)
-    d.kulcs(s, f"{LAB}#sec-labor-07-{n}", y=5.3)
+    d.kulcs(s, f"Gyakorlati útmutató, 7. gyakorlat, {n}. feladat", y=5.3)
 
 
 # 1 Címdia --------------------------------------------------------------------

@@ -43,7 +43,7 @@ def ellenorzo(rovat, kerdes, valaszok, helyes, magyarazat, instrukcio):
 def gyakorolj(n, cim, lepesek, jegyzet):
     s = d.tartalom(f"Gyakorlat · {n}. feladat", f"Most gyakorolj: {n}. feladat", jegyzet, lead=cim)
     d.folyam(s, lepesek, y=2.15, h_fej=0.62, h_test=1.55, meret=12.5)
-    d.kulcs(s, f"{LABOR}#sec-labor-18-{n}", y=4.75)
+    d.kulcs(s, f"Gyakorlati útmutató, 18. gyakorlat, {n}. feladat", y=4.75)
 
 
 # 1 – címdia

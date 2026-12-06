@@ -1,25 +1,25 @@
-# 4. Rendszerezett munka ágenssel: CLAUDE.md, skillek, hookok
+# 4. Rendszerezett munka ágenssel: útmutató, eljárások, védőkorlátok
 
 @ sec-cc-epitoelemek
 E: Mi a lényeges különbség aközött, hogy egy szabályt a CLAUDE.md-be írunk, vagy hookkal kényszerítünk ki?
-+ a CLAUDE.md-ben kérés, amelyet a modell értelmez; a hookot a Claude Code minden alkalommal lefuttatja
-- a CLAUDE.md-be írt szabály szigorúbb, mert minden munkamenetbe betöltődik
-- nincs különbség, a hook csak a CLAUDE.md rövidített változata
-- a hook csak a felhőben futó munkamenetekben érvényes
++ a CLAUDE.md-sor kérés, amelyet a modell értelmez; a hookot a Claude Code mindig lefuttatja
+- a CLAUDE.md-sor szigorúbb, mert minden munkamenetbe betöltődik, a hook csak néha
+- nincs érdemi különbség, a hook csak a CLAUDE.md rövidített, gépi változata
+- a hook csak a felhős munkamenetekben érvényes, a CLAUDE.md mindenhol
 = A dokumentáció szerint a CLAUDE.md-be vagy skillbe írt tiltás kérés, nem garancia; ami alól nincs kivétel, az hookba vagy tiltó szabályba való.
 
 E: Hetente többször ugyanazt a négylépéses ellenőrzési eljárást gépeled be az ágensnek. Melyik építőelem való erre?
-+ skill, amelyet a modell a leírása alapján betölt, vagy te indítasz /név alakban
-- hook, amely minden fájlírás előtt lefut
-- MCP-szerver, amely egy külső rendszert köt be
-- plugin, amely egyetlen skillhez is kötelező
++ skill, amelyet a modell a leírása alapján betölt, vagy te indítasz
+- hook, amely minden fájlírás előtt automatikusan lefut
+- MCP-szerver, amely egy külső rendszer adatait köti be
+- plugin, mert egyetlen skillt is csak csomagban lehet használni
 = Az ismétlődő eljárás skillbe való: csak a neve és a leírása foglal helyet a kontextusban, a teljes szöveg használatkor töltődik be.
 
 E: Mit kap vissza a fő beszélgetés egy alágenstől?
-+ csak a munkája összefoglalóját; a részletek az alágens saját kontextusában maradnak
-- a teljes munkamenetét, minden beolvasott fájllal együtt
-- semmit, az alágens közvetlenül a fájlokba írja az eredményt
-- a fő beszélgetés teljes előzményét, kiegészítve
++ az alágens eredményét; a részletek a saját kontextusában maradnak
+- a teljes munkamenetét, minden beolvasott fájl tartalmával együtt
+- semmit, mert az alágens az eredményt csak a fájlokba írhatja
+- a fő beszélgetés teljes előzményét, az alágens kiegészítéseivel
 = Az alágens saját kontextusablakban dolgozik, ezért egy terjedelmes mellékfeladat sem tölti meg a fő beszélgetést, az átnézése pedig független marad.
 
 P: Párosítsd a jelet a hozzá illő építőelemmel!
@@ -35,33 +35,34 @@ T: Mely építőelemek tartoznak a kikényszerítés oldalra, ahol nem a modell 
 - skill
 - CLAUDE.md
 = A hookot és a tiltó szabályt a Claude Code hajtja végre, a skillt és a CLAUDE.md-t a modell olvassa és értelmezi.
+
 E: Mit mutat meg a terminálban a Ctrl+O?
-+ az átiratnézetet, benne az ágens eszközhívásaival és azok eredményével
-- a beállítási fájlokat
-- a CLAUDE.md tartalmát
-- a futó alágensek listáját
-= Az átiratban látszik, milyen eszközt (Read, Bash, MCP-eszköz…) hívott az ágens egy kérés közben.
++ az átiratnézetet az ágens eszközhívásaival
+- a betöltött beállítási fájlok listáját
+- a projekt CLAUDE.md-jének teljes szövegét
+- a háttérben futó alágensek állapotát
+= Az átiratban látszik, milyen eszközt (Read, Bash, MCP-eszköz…) hívott az ágens egy kérés közben, és mit kapott vissza.
 
 @ sec-munkarend-2
 E: Mi a munkaciklus helyes sorrendje egy több fájlt érintő, bizonytalan feladatnál?
 + felderítés, terv, megvalósítás, ellenőrzés, rögzítés
-- megvalósítás, ellenőrzés, terv, rögzítés
-- terv, rögzítés, megvalósítás, ellenőrzés
-- felderítés, megvalósítás, rögzítés, terv
+- megvalósítás, ellenőrzés, terv, felderítés, rögzítés
+- terv, rögzítés, felderítés, megvalósítás, ellenőrzés
+- felderítés, megvalósítás, rögzítés, terv, ellenőrzés
 = A megértés megelőzi a változtatást, és a „kész” állítás helyett futtatható ellenőrzés a bizonyíték.
 
 E: Mikor hagyható el a terv a munkaciklusból?
-+ ha a változtatás egy mondatban leírható, például egy elírás javítása
-- ha az ágens automatikus módban fut
-- ha a feladat több fájlt érint, de sürgős
-- soha
++ ha a változtatás egy mondatban leírható, például egy elírásnál
+- ha az ágens automatikus módban fut, mert ott maga tervez
+- ha a feladat több fájlt érint, de nagyon sürgős a határidő
+- soha, a terv minden változtatásnál kötelező lépés
 = A dokumentáció szerint a terv bizonytalan megközelítésnél, több fájlt érintő változásnál és ismeretlen kódnál kell.
 
 E: Kétszer javíttattad ugyanazt a hibát, és még mindig rossz. Mi a legjobb lépés?
-+ /clear, és egy új prompt, amely beépíti a tanulságokat
-- egy harmadik, hangsúlyosabb javítási kérés ugyanabban a munkamenetben
-- /compact, majd ugyanaz a kérés
-- automatikus módra váltás
++ /clear, és új prompt, amely beépíti a tanulságokat
+- egy harmadik, hangsúlyosabb javítási kérés ugyanitt
+- /compact, majd pontosan ugyanaz a javítási kérés
+- váltás automatikus módra, hogy ne kelljen figyelni
 = A harmadik javítás a két sikertelen kísérlettel teli előzményt duzzasztja; egy tiszta munkamenet jobb prompttal szinte mindig jobb.
 
 I-: Az ellenőrzőpont visszaállítja azt a fájlt is, amelyet csak egy parancssori parancs módosított.
@@ -81,43 +82,43 @@ E: Hogyan folytathatsz holnap egy ma elnevezett munkamenetet?
 - /compact <név>
 = A /rename után a munkamenet név szerint folytatható, az ellenőrzőpontokkal együtt.
 
-T: Melyek a Claude Code-os munka gyakori hibamintái, és mi az ellenszerük?
+T: Melyek a Claude Code-os munka gyakori hibamintái és ellenszereik?
 + mindent egy munkamenetben – független feladatok között /clear
-+ kései korrekció – az első lépéseket figyelni, és rossz iránynál korán Esc, majd terelés vagy /rewind
-+ végtelen felderítés – szűk hatókör vagy alágens
++ kései korrekció – az első lépéseket figyelni, rossz iránynál korán Esc
++ végtelen felderítés – szűk hatókör vagy a felderítés alágensre bízása
 - túl rövid CLAUDE.md – minden szabályt nagybetűvel bele kell írni
-= A dokumentáció hibaminta-listája szerint egy tiszta munkamenet jobb prompttal szinte mindig jobb, mint egy hosszú javítgatás; a túlírt CLAUDE.md a hiba, nem a rövid.
+= A dokumentáció hibaminta-listája szerint a túlírt CLAUDE.md a hiba, nem a rövid; egy tiszta munkamenet jobb prompttal szinte mindig jobb, mint egy hosszú javítgatás.
 
 I+: A /btw gyors mellékkérdésre válaszol úgy, hogy a kérdés és a válasz nem kerül a beszélgetés előzményébe.
 = Így a munkamenet kontextusa nem telik meg mellékes témával.
 
 @ sec-munkarend-3
 E: Mi a jó próba egy CLAUDE.md-sorra?
-+ ha törölném, hibázna-e nélküle az ágens – és ki tudná-e olvasni a kódból
-- elég hangsúlyos-e (nagybetű, felkiáltójel)
-- hosszabb-e tíz szónál
-- szerepel-e benne a projekt neve
++ ha törölném, hibázna-e nélküle az ágens
+- elég hangsúlyos-e, van-e benne nagybetű
+- legalább tíz szóból áll-e a megfogalmazás
+- szerepel-e benne a projekt pontos neve
 = Ami a kódból kiolvasható, felesleges; ami minden munkamenetben kell, és nem derül ki a tárolóból, az marad.
 
 E: Egy szabály csak a docs/ mappa fájljainál számít. Hová kerüljön?
-+ paths fejlécmezős szabályfájlba a .claude/rules/ mappában
-- a CLAUDE.md elejére, nagybetűvel
-- hookba
++ paths fejlécmezős szabályfájlba a .claude/rules/ alatt
+- a CLAUDE.md elejére, nagybetűs figyelmeztetéssel
+- egy PreToolUse-hookba, amely minden írásnál lefut
 - a .claude/settings.json engedélylistájába
 = Az útvonalhoz kötött szabály csak akkor töltődik be, amikor az ágens illeszkedő fájllal dolgozik.
 
 E: Mi a teendő a /init által javasolt CLAUDE.md-vel?
-+ vágd rövidre: csak a parancsok, az eltérő konvenciók, a munkarend és a buktatók maradjanak
-- fogadd el változatlanul
-- egészítsd ki a teljes architektúra-leírással
-- másold bele a projekt összes dokumentációját
-= A CLAUDE.md minden munkamenetbe betöltődik, ezért minden sora figyelmet köt le.
++ rövidre vágni: ami a kódból kiolvasható, kimegy
+- változatlanul elfogadni, mert a kódból készült
+- kiegészíteni a teljes architektúra-leírással
+- belemásolni a projekt összes dokumentációját
+= A CLAUDE.md minden munkamenetbe betöltődik, ezért minden sora figyelmet köt le; a parancsok, az eltérő konvenciók, a munkarend és a buktatók maradnak.
 
 E: Hová írod a csak rád vonatkozó, ebben a projektben érvényes utasítást?
 + a CLAUDE.local.md-be, amely nem kerül a tárolóba
-- a projekt CLAUDE.md-jébe
-- a .mcp.json-ba
-- a .claude/rules/ mappába paths nélkül
+- a projekt közös CLAUDE.md-jébe, a végére
+- a projekt gyökerében álló .mcp.json-ba
+- a .claude/rules/ mappába, paths mező nélkül
 = A CLAUDE.local.md a projekt CLAUDE.md-je mellé töltődik be, és a .gitignore-ba kerül.
 
 I-: Az @útvonal beemelés csökkenti a CLAUDE.md kontextusköltségét.
@@ -125,31 +126,31 @@ I-: Az @útvonal beemelés csökkenti a CLAUDE.md kontextusköltségét.
 
 @ sec-munkarend-4
 E: Mi dönti el leginkább, hogy a modell magától betölt-e egy skillt?
-+ a skill leírása (description), a felhasználó szavaival
++ a skill leírása (description)
 - a skill mappájának neve
-- a SKILL.md hossza
-- az, hogy hány segédfájl van mellette
-= A modell a kérést a leírásokkal veti össze; ha a leírásból hiányoznak a kérési szavak, a skill nem töltődik be.
+- a SKILL.md fájl hossza
+- a segédfájlok száma
+= A modell a kérést a leírásokkal veti össze; ha a leírásból hiányoznak a felhasználó szavai, a skill nem töltődik be.
 
 E: Miért friss munkamenetben teszteljük az új skillt?
-+ mert az írás közben felgyűlt kontextus elfedi az utasítások hiányait
-- mert a skill csak új munkamenetben érvényes
-- mert a régi munkamenet lassabb
-- mert a friss munkamenet olcsóbb
++ mert az írás közben felgyűlt kontextus elfedi a hiányokat
+- mert a skill csak új munkamenetben válik érvényessé
+- mert a régi munkamenetben a modell lassabban válaszol
+- mert a friss munkamenet kevesebb tokenbe kerül
 = A régi munkamenetben a skill akkor is jól működhet, ha a szövege önmagában nem elég.
 
 E: Egy skill kiadást készít és címkét tölt fel. Melyik fejlécbeállítás illik hozzá?
-+ disable-model-invocation: true – csak a felhasználó indíthatja
-- allowed-tools: Bash
-- user-invocable: false
-- context: fork
-= Mellékhatással járó eljárásnál arról, hogy mikor fusson, az ember dönt.
++ disable-model-invocation: true
+- allowed-tools: Bash(git *)
+- context: fork, model: inherit
+- argument-hint: "[címke]"
+= Mellékhatással járó eljárásnál arról, hogy mikor fusson, az ember dönt: csak /név alakban indítható.
 
 E: Mi kerül a kontextusba egy skillből a munkamenet elején?
 + csak a neve és a leírása
-- a teljes SKILL.md
-- a segédfájlok is
-- semmi, amíg a felhasználó nem kéri
+- a teljes SKILL.md szövege
+- a SKILL.md és a segédfájlok
+- semmi, amíg nem hívjuk meg
 = Ez a fokozatos betöltés; a teljes szöveg meghíváskor töltődik be.
 
 I+: Az allowed-tools mezőben felsorolt eszközök a skill futása alatt kérdés nélkül használhatók.
@@ -157,63 +158,63 @@ I+: Az allowed-tools mezőben felsorolt eszközök a skill futása alatt kérdé
 
 @ sec-munkarend-5
 E: Melyik helyzetben éri meg leginkább alágenst használni?
-+ független átnézéshez, amely nem látta, hogyan készült a munka
-- egy egysoros elírás javításához
-- sok oda-vissza egyeztetést igénylő tervezéshez
-- hogy okosabb választ kapjunk ugyanarra a kérdésre
++ független átnézésnél, amely nem látta a munka menetét
+- egy egysoros elírás gyors javításánál a fő munkamenetben
+- sok oda-vissza egyeztetést kívánó, közös tervezésnél
+- hogy ugyanarra a kérdésre okosabb választ kapjunk
 = Az alágens ugyanaz (vagy kisebb) modell; a független nézőpont, a szűk eszközkör és a zajos kimenet elkülönítése miatt hasznos.
 
 E: Mit nem lát egy saját alágens a fő beszélgetésből?
-+ a beszélgetés előzményeit és a már elolvasott fájlokat
-- a neki írt feladatleírást
-- a saját utasítását
-- a projekt CLAUDE.md-jét
-= Ezért a delegáló kérésnek önállónak kell lennie.
++ az előzményeket és a már elolvasott fájlokat
+- a neki írt, önálló feladatleírást
+- a saját fájljában álló utasítását
+- a projekt gyökerében álló CLAUDE.md-t
+= Ezért a delegáló kérésnek önállónak kell lennie: benne a feladat, a fájlok vagy a változás, a szempont és a válasz formája.
 
 E: Miért a tools mezővel tesszük csak olvasóvá az átnézőt, és nem csak a rendszerpromptjával?
-+ mert az eszközkört a Claude Code kényszeríti ki, a rendszerpromptot csak a modell olvassa
-- mert a rendszerprompt nem lehet hosszabb egy sornál
-- mert a tools mező gyorsítja az alágenst
-- nincs különbség
-= Egy átnézett szövegbe rejtett utasítás a promptot felülírhatja, az eszközkört nem.
++ mert az eszközkört a Claude Code kényszeríti ki
+- mert a rendszerprompt legfeljebb egy sor lehet
+- mert a tools mező gyorsabbá teszi az alágenst
+- semmi különbség, a kettő egyformán megbízható
+= A promptot csak a modell olvassa; egy átnézett szövegbe rejtett utasítás felülírhatja, az eszközkört nem.
 
 I+: A beépített Explore alágens a gyorsaság kedvéért a CLAUDE.md nélkül indul.
-= A dokumentáció szerint az Explore és a Plan alágens a CLAUDE.md és a git-állapot nélkül indul.
+= A dokumentáció szerint a beépített Explore és Plan alágens a CLAUDE.md nélkül indul.
 
 E: Hogyan indítható biztosan egy adott saját alágens?
-+ @-említéssel (például @agent-atnezo), amely biztosan az adott alágenst hívja
-- csak úgy, hogy a CLAUDE.md-be írjuk a nevét
-- a /agents paranccsal, amely mindig azonnal elindítja
-- sehogy: a fő ágens mindig maga dönt
++ @-említéssel, például @agent-atnezo
+- úgy, hogy a nevét a CLAUDE.md-be írjuk
+- a /agents paranccsal, amely azonnal indítja
+- sehogy, mert a fő ágens mindig maga dönt
 = Három út van: a fő ágens magától delegál a leírás alapján, név szerint kérjük, vagy @-említéssel biztosan az adott alágens indul.
 
 @ sec-munkarend-6
 E: Egy PreToolUse-hook 1-es kóddal lép ki. Mi történik?
-+ a művelet folytatódik, csak egy hibajelzés marad utána
-- a művelet elmarad
-- a Claude Code leáll
-- az ágens rákérdez
++ a művelet folytatódik, csak hibajelzés marad
+- a művelet elmarad, mint egy tiltásnál
+- a Claude Code a munkamenettel együtt leáll
+- az ágens engedélyt kér a felhasználótól
 = Az 1-es kód nem blokkoló hiba; tiltásra a 2-es kód vagy a JSON-kimenet deny döntése való.
 
 E: Mit tesz egy Stop-hook, ha 2-es kóddal tér vissza?
-+ nem engedi az ágenst megállni, és a hibakimenetet okként visszaadja neki
-- visszavonja az utolsó szerkesztést
-- kilépteti a felhasználót
-- törli a munkamenetet
++ nem engedi megállni az ágenst, és okként visszaadja a hibát
+- visszavonja az ágens utolsó szerkesztését a munkakönyvtárban
+- kilépteti a felhasználót, és lezárja a munkamenetet
+- törli a munkamenet előzményeit és ellenőrzőpontjait
 = Így köthető a „kész” futtatható ellenőrzéshez; a stop_hook_active mező a végtelen ciklus ellen véd.
 
 E: Miért nem vonja vissza a szerkesztést egy PostToolUse-hook 2-es kódja?
-+ mert az eszköz már lefutott; a hook csak jelezni vagy javítani tud
-- mert a PostToolUse-hook nem kap bemenetet
-- mert a 2-es kód ott sikert jelent
-- mert a PostToolUse-hook csak a munkamenet végén fut
++ mert az eszköz már lefutott; a hook csak jelezhet vagy javíthat
+- mert a PostToolUse-hook a szabványos bemenetén nem kap adatot
+- mert a 2-es kód ennél az eseménynél sikeres futást jelent
+- mert a PostToolUse-hook csak a munkamenet végén fut le
 = A hibaüzenetet az ágens látja, és még ugyanabban a körben javíthat.
 
 E: Hogyan teszteled megbízhatóan egy hook működését?
-+ külön folyamatként indítod, JSON-nal a szabványos bemenetén, és a kilépési kódot is ellenőrzöd
-- elolvasod a kódját
-- megkérdezed az ágenst, hogy működik-e
-- elég, ha a /hooks kilistázza
++ külön folyamatként, JSON-bemenettel, a kilépési kódot is nézve
+- elolvasod a kódját, és ellenőrzöd, hogy jól van-e megírva
+- megkérdezed az ágenst, hogy a hook szerinte működik-e
+- elég, ha a /hooks parancs kilistázza a hookot
 = Egy hibás útvonalú vagy mindig engedélyező hook csendben semmit sem véd.
 
 P: Párosítsd az eseményt a tipikus hookkal!
@@ -224,24 +225,24 @@ P: Párosítsd az eseményt a tipikus hookkal!
 
 @ sec-munkarend-7
 E: Melyik hatókörbe kerüljön a csapat közös, titok nélküli dokumentációs MCP-szervere?
-+ projekt-hatókörbe, a verziókezelt .mcp.json-ba
-- helyi hatókörbe
-- felhasználói hatókörbe
-- a CLAUDE.md-be
++ projekt-hatókörbe, a .mcp.json-ba
+- helyi hatókörbe, a ~/.claude.json-ba
+- felhasználói hatókörbe, minden projektre
+- a projekt CLAUDE.md-jébe, leírásként
 = A projekt-hatókörű szervert mindenki megkapja, aki a tárolót klónozza, és használat előtt jóváhagyja.
 
 E: Miért kér jóváhagyást a Claude Code egy klónozott tároló .mcp.json-jában leírt szerverhez?
-+ mert a szerver egy program, amelyet a saját jogainkkal indítana, és amelynek eszközeit az ágens használja
-- mert a szerver fizetős
-- mert a .mcp.json mindig hibás
-- mert a szerver lassú
-= Egy idegen tároló így nem indíthat programot a gépünkön a tudtunk nélkül.
++ mert egy idegen tároló programot indítana a gépünkön
+- mert a projektben leírt szerverek mind fizetősek
+- mert a .mcp.json fájl mindig hibás szokott lenni
+- mert a szerver kapcsolódása lassú és megszakadhat
+= A szerver egy program, amelyet a saját jogainkkal indítana, és amelynek eszközeit az ágens használja; így egy idegen tároló sem indíthat semmit a tudtunk nélkül.
 
 E: Egy szerverhez API-token kell. Hogyan kerüljön a .mcp.json-ba?
 + környezeti változóként: ${VAR}
-- közvetlenül, a headers mezőbe
-- a CLAUDE.md-be
-- a szerver nevébe
+- közvetlenül a headers mezőbe
+- a projekt CLAUDE.md-jébe
+- a szerver nevébe kódolva
 = A .mcp.json a tárolóba kerül, ezért titkot nem tartalmazhat.
 
 I+: Ha egy rendszernek jó parancssori eszköze van (például a GitHubnak a gh), az gyakran egyszerűbb út, mint egy MCP-szerver.
@@ -256,22 +257,22 @@ E: Melyik fájl NEM kerül a közös tárolóba?
 = A helyi beállítási fájl személyes; a Claude Code az első írásakor kizárja a verziókezelésből.
 
 E: Mi a jel alapján bővítés elve?
-+ új építőelemet akkor vezetünk be, amikor a jele megjelenik
-- minden építőelemet az első napon bevezetünk
-- csak hookot vezetünk be
-- az építőelemeket a csapat létszáma szerint választjuk
++ új építőelem akkor jön, amikor a jele megjelenik
+- minden építőelemet már az első napon bevezetünk
+- a munkarendet csak hookokkal bővítjük, mert azok biztosak
+- az építőelemeket a csapat létszáma alapján választjuk
 = A jeltáblázat tünetjegyzék, nem bevásárlólista.
 
-E: Mi történik egy frissen klónozott tároló .claude/settings.json hookjaival a mappa megbízhatónak jelölése előtt?
-+ a munkaterület-bizalom előtt nem futnak; a tiltó szabályok viszont azonnal érvényesek
-- azonnal lefutnak
-- törlődnek
-- csak felhőben futnak
-= A közös fájl engedélyező szabályai és hookjai a bizalom után lépnek életbe.
+E: Mi történik egy frissen klónozott tároló .claude/settings.json engedélylistájával (permissions.allow), amíg a mappát nem jelölted megbízhatónak?
++ nem érvényes; a tiltó szabályok viszont azonnal élnek
+- azonnal érvényes, a tiltó szabályokkal együtt
+- törlődik, és újra meg kell írni a saját gépen
+- csak a felhős munkamenetekben lép életbe
+= Az engedélyező szabály képességet ad, ezért csak a munkaterület-bizalom után érvényes; a tiltó és a rákérdező szabály csak korlátoz, ezért azonnal.
 
 E: Két beállítási fájl ugyanazt az engedélylistát (permissions.allow) bővíti. Mi az eredmény?
-+ a listák összeadódnak
++ a két lista összeadódik
 - a felhasználói fájl nyer
 - a projektfájl nyer
-- hibaüzenet
+- a Claude Code hibát jelez
 = Az egyértékű kulcsoknál a magasabb szint nyer, a listák viszont összeadódnak.

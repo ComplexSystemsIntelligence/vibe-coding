@@ -24,7 +24,7 @@ Helyes válasz: {jo}. {magyarazat}
 
 
 def gyakorolj(n, cim, mit, jegyzet):
-    s = d.tartalom("Most gyakorolj", f"{n}. feladat: {cim}", jegyzet, lead=f"Gyakorlati útmutató: {LAB}#sec-labor-09-{n}")
+    s = d.tartalom("Most gyakorolj", f"{n}. feladat: {cim}", jegyzet, lead=f"Gyakorlati útmutató, 9. gyakorlat, {n}. feladat")
     d.oldalkartya(s, "Mit csinálsz?", mit, x=0.95, y=2.0, w=11.45, h=3.0, meret=15)
     d.kulcs(s, "A bukó teszt után állj meg, és nézd át – a zöld eredményért a jóváhagyott tesztet nem írjuk át.", y=5.35)
     return s

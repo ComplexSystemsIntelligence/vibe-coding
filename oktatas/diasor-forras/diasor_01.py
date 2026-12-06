@@ -26,7 +26,7 @@ def ellenorzo(szam, kerdes, valaszok, jegyzet):
 
 def gyakorolj(n, cim, mit, jegyzet):
     s = d.tartalom(f"0{n} · Gyakorlat", f"Most gyakorolj: {n}. feladat", jegyzet, lead=cim)
-    d.kartyak(s, [("Mit csinálsz?", mit), ("Hol találod?", [f"{LAB}#sec-labor-01-{n}", "", "Eszköz: böngésző és MI-csevegő; telepíteni nem kell semmit."])],
+    d.kartyak(s, [("Mit csinálsz?", mit), ("Hol találod?", [f"Gyakorlati útmutató, 1. gyakorlat, {n}. feladat", "Eszköz: böngésző és MI-csevegő; telepíteni nem kell semmit."])],
               y=2.0, h=3.2, szin=[KEK, TURKIZ], meret=14)
 
 
