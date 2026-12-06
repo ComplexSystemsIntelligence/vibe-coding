@@ -11,7 +11,7 @@ WEB = "https://complexsystemsintelligence.github.io/vibe-coding"
 d = Diasor(Path(__file__).parent / "sablon.pptx", "Vibe coding és MI-ágensek · 16. modul")
 
 d.cimdia("Haladó Claude Code: skillek, alágensek, hookok, pluginok", "Vibe coding és hatékony szoftverfejlesztés MI-ágensekkel – 16. modul\nifj. Abonyi János · dr. Abonyi János · Pannon Egyetem",
-         f"Kézikönyv: {WEB}/kezikonyv/fejezetek/16-halado.html\nGyakorlat: {WEB}/gyakorlat/laborok/16-halado.html\nMintamegoldás: rendezvenynaptar, m16-start → m17-kesz; .claude/rules/mobil.md, .claude/skills/spec-ellenorzes, .claude/agents/biztonsagi-atnezo.md, .claude/hooks/jovahagyas.py. A Claude Code-funkciók a hivatalos dokumentáció 2026. december 6-i állapota szerint.")
+         f"Kézikönyv: {WEB}/kezikonyv/fejezetek/16-halado.html\nGyakorlat: {WEB}/gyakorlat/laborok/16-halado.html\nMintamegoldás: rendezvenynaptar, m16-start → m16-kesz; .claude/rules/mobil.md, .claude/skills/spec-ellenorzes, .claude/agents/biztonsagi-atnezo.md, .claude/hooks/jovahagyas.py. A Claude Code-funkciók a hivatalos dokumentáció 2026. december 6-i állapota szerint.")
 
 s = d.tartalom("Bevezetés", "A mai alkalom: felépítés és eredmények", "Öt szakasz. A futó esetben a rendezvénynaptár egy útvonalhoz kötött szabályt, egy saját skillt, egy saját biztonsági átnéző alágenst és egy jóváhagyás-védelmi hookot kap, a csapat pedig saját marketplace-t.")
 for i, (a, b) in enumerate([("01", "Az építőelemek térképe"), ("02", "Skillek"), ("03", "Alágensek és orchestrálás"), ("04", "Hookok és ütemezés"), ("05", "Pluginok és marketplace")]):
@@ -99,7 +99,7 @@ s = d.tartalom("Zárás", "Ellenőrző kérdések", """Megoldások: 1. A modell 
 d.oldalkartya(s, "Gondold végig", ["Determinisztikus vagy nem?", "Mikor töltődik be a paths-szabály?", "Mi kerül a kontextusba a skillből?", "Miért friss munkamenet?", "Mit nem lát az alágens?", "Ki tartja a tervet?", "Exit 2 vagy exit 1?", "Miért ask, nem deny?", "Melyik hatókör kinek szól?"], x=0.95, y=1.45, w=11.45, h=4.15, meret=14)
 d.kulcs(s, f"Önellenőrző teszt: {WEB}/oktatas/tesztek/16.html", y=5.8)
 
-s = d.tartalom("Zárás", "A 16. gyakorlat", f"Gyakorlat: {WEB}/gyakorlat/laborok/16-halado.html · Kiindulás: m16-start · Minta: m17-kesz", lead="Hat feladat a plugin megismerésétől a csapat marketplace-éig.")
+s = d.tartalom("Zárás", "A 16. gyakorlat", f"Gyakorlat: {WEB}/gyakorlat/laborok/16-halado.html · Kiindulás: m16-start · Minta: m16-kesz", lead="Hat feladat a plugin megismerésétől a csapat marketplace-éig.")
 d.kartyak(s, [("1 Plugin", ["details, jogok"]), ("2 Szabály", ["Mobil → paths"]), ("3 Skill", ["spec-ellenorzes, teszt"]), ("4 Alágens", ["biztonsagi-atnezo"]), ("5 Hook", ["jóváhagyás: ask"]), ("6 Marketplace", ["validate, hatókör"])], y=1.95, h=2.6, meret=12, cimmeret=13)
 d.kulcs(s, "Leadandó: a négy projektfájl, zöld hooktesztek, a skill mérési eredménye.", y=4.85)
 

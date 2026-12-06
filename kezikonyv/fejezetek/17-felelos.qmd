@@ -2,11 +2,9 @@
 
 ![](../abrak/gen/terkep-17.svg){width=100%}
 
-Az MI-ágensek használata a szervezetben nem egyéni döntések összessége. Kell egy közös szabály arról, milyen adat kerülhet a modellhez, ki hagy jóvá mit, és hogyan mérjük, hogy a változás tényleg javít-e. Ez a fejezet a vezetői és szervezeti kérdéseket tárgyalja, az EU MI-rendeletétől a mérésig.
+A rendezvénynaptár egy félév alatt eljutott az ötlettől az éles üzemig. A tároló rendben van: specifikációk, döntésnaplók, tesztek, CI, üzemeltetési kézikönyv, és a projekt beállításai tiltják, hogy az ágens titkot olvasson. Amikor azonban a csapat leül azokkal a kollégákkal, akik a fejlesztést támogatták, kiderül, hogy a tárolón kívül sok minden nincs rendben. Egy kolléga a résztvevői listát a saját, magáncélú csevegőfiókjába másolta be, hogy rendezze. Egy másik azt mondja, az ágenssel „legalább kétszer gyorsabb”, de ezt senki sem mérte. A havi számlán az MI-eszközök költsége egy hónap alatt megduplázódott, és nem tudni, miért. A kérdésre, hogy kinek a dolga mindezt rendben tartani, mindenki a másikra néz.
 
-::: {.kitekintes title="Készülő fejezet"}
-Ez a fejezet a tananyag vázát rögzíti: a tanulási eredményeket, a szakaszok tartalmát és a kapcsolódó gyakorlatot. A kidolgozás a [-@sec-specifikacio]. fejezet mintáját követi (nyitó eset, elmélet, futó eset, buktatók, összefoglalás, önellenőrzés, források).
-:::
+Ezek nem fejlesztési hibák, hanem a működtetés hiányai. Az ágenses fejlesztés egy csapatban fegyelmezetten működhet, egy szervezetben mégis kockázatot jelent, ha nincs közös megállapodás arról, milyen eszközt használunk, milyen adat kerülhet a modellhez, ki hagy jóvá mit, és honnan tudjuk, hogy a változás tényleg javít. Ez a fejezet ezt a közös keretet építi fel: kevés, világos szabályt, amelyet a beállítások és a folyamat kikényszerítenek, és mérést, amely a döntéseket megalapozza.
 
 ::: {.cel}
 A fejezet végére képes leszel
@@ -18,33 +16,249 @@ A fejezet végére képes leszel
 - kezelni a költséget és az „árnyék-MI” jelenséget.
 :::
 
-A fejezet öt lépésben halad: *Miért kell szervezeti keret?*; *Szerepek és jóváhagyás*; *Szabályzat és jog*; *Mérés*; *Költség és képzés*.
+A fejezet öt lépésben halad. Először azt nézzük meg, miért nem elég az egyéni fegyelem, és miért kell szervezeti keret ([-@sec-felelos-1]. szakasz). Ezután kijelöljük a szerepeket és a jóváhagyási pontok felelőseit ([-@sec-felelos-2]. szakasz). A harmadik szakasz az egyoldalas szabályzatot és a jogi kereteket tárgyalja: az EU MI-rendeletét és a GDPR-t ([-@sec-felelos-3]. szakasz). A negyedik a méréssel foglalkozik, a jó és a félrevezető mérőszámokkal ([-@sec-felelos-4]. szakasz), az ötödik a költséggel és a tudás megtartásával zárja a fejezetet ([-@sec-felelos-5]. szakasz).
 
 ## Miért kell szervezeti keret? {#sec-felelos-1}
 
-Egyéni hatékonyság és szervezeti kockázat; a DORA-tétel szervezeti olvasata.
+Ebben a szakaszban azt vizsgáljuk meg, miért válik az egyéni hatékonyság szervezeti kockázattá, ha nincs közös keret, és mit mondanak erről a kutatások.
+
+Az MI-eszközök használata a szoftverfejlesztésben ma általános. A DORA kutatási program 2025-ös felmérése szerint a szoftverfejlesztésben dolgozók 90%-a használ mesterséges intelligenciát, és több mint 80%-uk szerint ez növelte a termelékenységét; a megkérdezettek mégis csak kisebb része bízik meg igazán a kimenetében [@dora2025report]. A jelentés legfontosabb megállapítása, hogy az MI *erősítő*: a jól szervezett csapatok hatékonyságát növeli, a széttagolt szervezetekben pedig a meglévő gyengeségeket nagyítja fel [@dora2025report]. Ugyanez a kutatás hét olyan szervezeti képességet azonosított, amely felerősíti az MI előnyeit. Az első közülük a **világos és ismert MI-álláspont**: a szervezet tagjai tudják, mit szabad, mit kell és mit tilos, és ki felel érte [@dora2025aicapabilities]. A hét képesség között szerepel még a jó verziókezelési gyakorlat, a kis lépésekben haladó munka, a felhasználó szempontjainak előtérbe helyezése és a jó minőségű belső platform – ezek mind a könyv korábbi fejezeteinek témái voltak.
+
+Ha a szervezet nem mondja ki az álláspontját, két rossz végkimenetel jellemző. Az egyik a csendes, ellenőrizetlen használat: mindenki a saját eszközével, a saját szabályai szerint dolgozik. A Microsoft és a LinkedIn 2024-es, 31 országra kiterjedő felmérésében a munkájukban MI-t használók 78%-a saját eszközt vitt be a munkahelyére [@microsoft2024worktrend]. A másik a túlszabályozás: a tiltások miatt a jóváhagyott eszköz érdemben nem használható, a használat pedig a szabályok megkerülésével folytatódik. A szervezeti keret célja a kettő között van: kevés, világos szabály, amelyet a technikai beállítások és a folyamat kikényszerítenek, nem a jóindulat.
+
+::: {.fogalom title="Árnyék-MI"}
+**Árnyék-MI**nek nevezzük azt, amikor a munkatársak a szervezet tudta és jóváhagyása nélkül használnak MI-eszközt munkára, jellemzően magáncélú fiókkal. A „bring your own AI” (BYOAI) jelenség a régebbi „árnyék-informatika” rokona. A kockázata nem az eszközben, hanem a feltételekben rejlik. A Claude Code dokumentációja szerint például az üzleti feltételek mellett küldött kódot és promptot a szolgáltató nem használja modelltanításra, a magáncélú csomagoknál viszont ez a felhasználó beállításán múlik, és a megőrzési idő is eltér [@anthropic2026datausage]. Ugyanaz az eszköz tehát más szerződéses keretben egészen más adatkezelést jelent. Az árnyék-MI ellen a tiltás ritkán hatásos; a jóváhagyott, kényelmesen elérhető eszköz és a világos adatszabály az.
+:::
+
+A keretet egy további tapasztalat is indokolja: a fejlesztők érzete és a mért hatás eltérhet. A METR 2025-ös, randomizált kísérletében tapasztalt nyílt forrású fejlesztők 246 valós feladaton dolgoztak, és az MI-eszközök használata 19%-kal *növelte* a megoldási időt – miközben a résztvevők előzetesen 24%-os gyorsulást vártak, és utólag is úgy érezték, hogy 20%-kal gyorsabbak voltak [@becker2025metr]. Ez nem azt bizonyítja, hogy az ágens mindig lassít: egyetlen, jól körülírt helyzet eredménye. Azt viszont igen, hogy a „szerintem gyorsabb vagyok” nem elég alap egy szervezeti döntéshez. Erről szól a [-@sec-felelos-4]. szakasz.
+
+::: {.eset eset="A" title="Rendezvénynaptár: ami a tárolóban megvan, és ami hiányzik"}
+A rendezvénynaptár projektszinten sok mindent rendezett. Az alapelvek (`docs/alapelvek.md`) kimondják, hogy személyes adat nem kerül naplóba és nyilvános felületre, és hogy az ágens nem fér hozzá éles adathoz (5. és 7. pont). A `.claude/settings.json` tiltja a `.env`-fájlok olvasását, két hook védi a teszteket és a „kész” állítást, a pull request sablonja külön szakaszt kér az MI-közreműködésnek. Ami nincs: szabály arról, hogy a csapaton kívül, a fejlesztést támogató munkatársak milyen eszközzel és milyen adattal dolgozhatnak; megállapodás arról, ki dönt egy új MCP-szerverről vagy pluginról; mérés, amely megmutatná, mit hozott az ágens; és költségkeret. Ezek nem a tároló dolgai – ezért kell egy szint, amely a tároló fölött áll.
+:::
 
 ## Szerepek és jóváhagyás {#sec-felelos-2}
 
-Termékgazda, vezető fejlesztő, fejlesztő, átnéző, biztonsági felelős; RACI a J1–J5 pontokra.
+Ebben a szakaszban kijelöljük, kinek mi a felelőssége az ágenses fejlesztésben, és ki hagyja jóvá az egyes átmeneteket.
+
+Az ágenses fejlesztéshez nem kell új szervezeti egység, de a meglévő szerepek felelőssége kiegészül. A **fejlesztő** vezeti a munkamenetet, és szerzőként felel minden commitolt sorért, akár ő írta, akár az ágens: ha nem tudja elmagyarázni, nem commitolja. A **vezető fejlesztő** jóváhagyja a tervet és az architekturális döntéseket, és gazdája a tároló Claude Code-beállításainak. A **termékgazda** jóváhagyja a specifikációt, rögzíti a kockázati osztályt, és dönt a nyitott üzleti kérdésekről – a rendezvénynaptárban a platformról, a szolgáltatási szintről és a mentések megőrzéséről is ([-@sec-felho]. fejezet). Az **átnéző** a specifikáció ellen nézi át a változást; mellette egy friss kontextusú ágens tanácsot ad, de nem dönt. A **biztonsági felelős** meghatározza a jogosultsági és MCP-szabályokat, és a kritikus változásoknál maga is jóváhagy. Nagyobb szervezetben ehhez jön a **konfigurációgazda**, aki a közös skilleket, hookokat és a szervezeti beállításokat karbantartja, az **adatvédelmi tisztviselő** és a jogi terület, valamint az a vezető, aki az előfizetésről és a költségkeretről dönt.
+
+A jóváhagyási pontok (J1–J5) a könyv elejétől végigkísértek. A [-@fig-jovahagyasok]. ábra a teljes sort mutatja, a munka elejétől (J0, a projekt bekapcsolása) a tanulság beépítéséig (J7), mindegyiknél a felelőssel és azzal a technikai támasszal, amely a jóváhagyást kikényszeríthetővé teszi.
+
+![A jóváhagyási pontok sora és felelőseik. Mindegyik pontnál egy ember dönt; a dőlt betűs sor azt a technikai támaszt nevezi meg, amely nélkül a jóváhagyás csak szándék maradna. A tanulság a konfigurációba tér vissza.](../abrak/gen/jovahagyasok.svg){#fig-jovahagyasok width=98%}
+
+A felelősség kiosztását a **RACI**-táblázat rögzíti. Minden döntésnél négy szerep lehet: aki végrehajtja (*R, responsible*), aki jóváhagyja és felel érte (*A, accountable*), akivel egyeztetni kell (*C, consulted*), és akit tájékoztatni kell (*I, informed*). A legfontosabb szabály: döntésenként pontosan egy A van. Ha kettő, akkor egy sincs.
+
+| Döntés | Fejlesztő | Vezető fejlesztő | Termékgazda | Átnéző | Biztonsági felelős |
+|:--|:--:|:--:|:--:|:--:|:--:|
+| J1 – SPEC jóváhagyása | C | C | A/R | I | C (R2-nél A is) |
+| J2 – terv és ADR | R | A | C | I | C (R2-nél A is) |
+| J3 – lépés commitja | A/R | I | – | – | – |
+| J4 – átnézés | C | I | – | R | C (R2-nél A is) |
+| J5 – beolvasztás a fő ágba | R | A | I | C | I |
+
+: Ki mit hagy jóvá a rendezvénynaptár csapatában. R2 (kritikus) változásnál a biztonsági felelős jóváhagyása is kell. {#tbl-raci}
+
+A táblázat a csapaton belüli döntéseket rögzíti. A szervezeti szintű döntéseket – mely eszköz és csomag használható, mi kerül a szervezeti beállításokba, mekkora a költségkeret – nem a csapat hozza meg, ezek a szabályzat részei ([-@sec-felelos-3]. szakasz).
+
+::: {.hiba title="Jóváhagyás, amely csak papíron létezik"}
+A leggyakoribb hiba, hogy a jóváhagyás szabályként él, de semmi sem kényszeríti ki. „A fő ágra csak átnézett kód kerülhet” – amíg az ágvédelem nincs bekapcsolva, egy fáradt pénteki délután ez a szabály nem létezik. Ugyanígy: ha a SPEC fejlécében nincs jóváhagyó és dátum, utólag senki sem tudja megmondani, mire mondott igent a termékgazda. A rendezvénynaptárban ezért a J5-öt a tároló ágvédelme és a kötelező CI kényszeríti ki (ADR-0007), a J1-et a SPEC fejléce és a jóváhagyó pull request rögzíti, a J3-at pedig a tesztvédelmi hook támogatja, amely rákérdez, ha valaki a tesztet gyengítené. A Claude-átnézés a CI-ban tanácsot ad, de nem kapu: az összefésülés emberi döntés.
+:::
+
+::: {.prompt title="RACI-táblázat ágenssel"}
+```text
+Olvasd el a docs/alapelvek.md-t, a CLAUDE.md-t, a docs/kiadas.md-t, a .github/ mappát
+és a specs/*/SPEC.md fejléceit. Készíts RACI-táblázatot a J1–J5 jóváhagyási pontokra
+a rendezvénynaptár csapatára (fejlesztő, vezető fejlesztő, termékgazda, átnéző, biztonsági felelős).
+Szabályok: döntésenként pontosan egy A; R2-es változásnál jelöld a biztonsági felelőst.
+Minden sorhoz írd oda, mi kényszeríti ki technikailag a tárolóban (fájl vagy beállítás),
+és jelöld külön, ahol ilyen nincs. Nevet ne találj ki: a szerepekhez én rendelek embert.
+```
+:::
 
 ## Szabályzat és jog {#sec-felelos-3}
 
-EU MI-rendelet, GDPR, szerzői jog és licencek, belső szabályzat egy oldalon, incidenskezelés.
+Ebben a szakaszban megírjuk az egyoldalas szervezeti szabályzatot, megmutatjuk, hogyan kényszerítik ki a beállítások, és sorra vesszük a fejlesztőt érintő jogi követelményeket: az EU MI-rendeletét és a GDPR-t.
+
+**A szabályzat egy oldalon.** A jó szabályzat rövid, mert csak a rövidet olvassák el és tartják be. A [-@fig-szabalyzat-felepites]. ábra a felépítését mutatja: az egyoldalas szöveg azt mondja ki, mit szabad, mit kell, mit tilos, és ki felel érte; a betartását három szinten támogatják a beállítások és a folyamat. A tartalma nyolc pont: (1) hatály – minden szoftverfejlesztés MI-ágenssel, beleértve a hallgatói projekteket a szervezet kódján; (2) engedélyezett eszközök és fiókok – csak szervezeti fiók, üzleti feltételekkel; (3) adatbesorolás; (4) kötelező munkamód a kockázati osztály szerint; (5) felelősség és jelölés – a commit szerzője felel, az MI-közreműködést a pull request jelöli; (6) külső kapcsolatok – új MCP-szerver, plugin és függőség csak átnézéssel; (7) incidens – mit kell jelenteni és kinek; (8) képzés és felülvizsgálat. A rendezvénynaptár csapatának szabályzata a mintaprojektben a `docs/mi-szabalyzat.md` fájlban található.
+
+![Az egyoldalas szabályzat és a három szint, amely kikényszeríti. A szervezeti beállításokat a felhasználó nem írhatja felül; a projektszintet a csapat alakítja; a folyamatot a kódtár-szolgáltató kényszeríti ki. A mérés eredménye pull requestben módosítja a szabályzatot.](../abrak/gen/szabalyzat-felepites.svg){#fig-szabalyzat-felepites width=95%}
+
+A szabályzat lelke az **adatbesorolás**: mi kerülhet a munkamenetbe, és milyen feltétellel. A munkamenet itt mindent jelent, amit az ágens lát: a beolvasott fájlokat, a parancsok kimenetét, a beillesztett szöveget.
+
+| Adat | Kerülhet a munkamenetbe? | Feltétel |
+|:--|:--|:--|
+| nyilvános (nyílt forráskód, közzétett dokumentáció) | igen | – |
+| belső forráskód és dokumentáció | igen | szervezeti fiók, üzleti feltételek |
+| bizalmas (nem publikált kutatási eredmény, partner kódja) | korlátozottan | a partner hozzájárulása; szükség esetén nulla adatmegőrzés |
+| személyes adat (hallgatói, munkavállalói, résztvevői) | csak mintaadatként vagy anonimizálva | éles személyes adat nem; kétség esetén az adatvédelmi tisztviselő |
+| titok (jelszó, kulcs, token) | nem | tiltó szabály a beállításokban; ha mégis bekerült: azonnali csere |
+
+: Adatbesorolás az ágenses munkamenethez. {#tbl-adatbesorolas}
+
+**Kikényszerítés a beállításokkal.** A Claude Code *managed* (szervezetileg kezelt) beállításait a szervezet minden fejlesztői gépre telepítheti, és ezeket semmilyen felhasználói, projekt- vagy parancssori beállítás nem írja felül [@anthropic2026managedsettings]. Linuxon a `/etc/claude-code/managed-settings.json` fájl hordozza (macOS-en és Windowson más rendszerkönyvtár, nagyobb flottán MDM-szabály vagy a szervezeti felületről letöltött beállítás). Hogy érvényben van-e, a `/status` parancs `Setting sources` sora mutatja [@anthropic2026managedsettings]. Az alábbi minta a rendezvénynaptárt fejlesztő szervezet tervezete; minden kulcs a dokumentáció beállítási referenciájából való.
+
+::: {.pelda title="Szervezeti beállítások tervezete (managed-settings.json)"}
+```json
+{
+  "forceLoginMethod": "claudeai",
+  "forceLoginOrgUUID": "<a szervezet azonosítója>",
+  "availableModels": ["sonnet", "opus", "haiku"],
+  "permissions": {
+    "deny": ["Read(./.env)", "Read(./.env.*)", "Read(./secrets/**)"],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "allowManagedMcpServersOnly": true,
+  "allowedMcpServers": [{ "serverName": "rendezvenynaptar" }],
+  "strictKnownMarketplaces": [
+    { "source": "github", "repo": "ComplexSystemsIntelligence/vibe-coding" }
+  ],
+  "cleanupPeriodDays": 14,
+  "claudeMd": "Éles személyes adatot és titkot ne kérj, és ne olvass be. Minden változáshoz SPEC- vagy jegyhivatkozás kell."
+}
+```
+:::
+
+Soronként: csak claude.ai-fiókkal, és csak a szervezet fiókjával lehet bejelentkezni, magáncélú előfizetéssel nem; a modellválaszték rögzített; a titkok olvasása tiltott, és a jóváhagyásokat megkerülő mód sem kapcsolható be; MCP-szerver és plugin-forrás csak az engedélyezett listáról jöhet; a helyi munkamenet-átiratok 14 nap után törlődnek; a szervezeti CLAUDE.md minden projektben betöltődik [@anthropic2026managedsettings]. Az átiratok megőrzése nem mellékes: a Claude Code a munkameneteket alapértelmezés szerint 30 napig, titkosítatlan szövegként tárolja a gépen [@anthropic2026datausage], és ha valaki mégis személyes adatot illesztett be, az ott marad.
+
+**Az EU MI-rendelete.** Az (EU) 2024/1689 rendelet kockázatalapú: a tiltott gyakorlatoktól a nagy kockázatú rendszereken át az átláthatósági kötelezettségekig fokozatosan szigorodik [@euaiact2024]. A fejlesztőnek két szerepet kell megkülönböztetnie. Az **alkalmazó** (deployer) a saját felelősségére használ egy MI-rendszert – ilyen a szervezet, amely a fejlesztői munkához Claude Code-ot használ. A **szolgáltató** (provider) MI-rendszert fejleszt vagy fejlesztet, és a saját nevén forgalomba hozza vagy üzembe helyezi – ilyenné válik a szervezet, ha a saját alkalmazásába MI-funkciót épít, például egy csevegőt, amely a látogatók kérdéseire válaszol [@euaiact2024]. A kódoló ágens használata önmagában nem teszi nagy kockázatúvá a fejlesztett szoftvert; az a szoftver *rendeltetésén* múlik. Egyetemi környezetben ez kézzelfogható: a III. melléklet szerint nagy kockázatú többek között az az MI-rendszer, amely a felvételről dönt, vagy a tanulási eredményeket értékeli [@euaiact2024].
+
+A rendelet alkalmazási határidejét 2026-ban módosították. Az (EU) 2026/1744 rendelet („digitális omnibusz”) 2026. július 27-én lépett hatályba [@euomnibus2026], és a nagy kockázatú rendszerekre vonatkozó követelmények alkalmazását elhalasztotta [@cuatrecasas2026omnibus]:
+
+| Rendelkezés | Alkalmazandó |
+|:--|:--|
+| tiltott gyakorlatok, MI-jártasság (4. cikk) | 2025. február 2. óta |
+| általános célú MI-modellek szolgáltatóinak kötelezettségei | 2025. augusztus 2. óta |
+| átláthatósági kötelezettségek (50. cikk) | 2026. augusztus 2. óta; a 2026. augusztus 2. előtt forgalomba hozott generatív rendszerek jelölésére (50. cikk (2)) 2026. december 2-ától |
+| nagy kockázatú rendszerek a III. melléklet szerint (például oktatás, foglalkoztatás) | 2027. december 2-ától (korábban 2026. augusztus 2.) |
+| termékbe épített nagy kockázatú rendszerek (I. melléklet) | 2028. augusztus 2-ától (korábban 2027. augusztus 2.) |
+
+: Az MI-rendelet alkalmazási határidői a 2026/1744 rendelettel módosított szöveg szerint [@euaiact2024; @cuatrecasas2026omnibus]. {#tbl-mi-rendelet}
+
+A fejlesztői munkát két kötelezettség érinti közvetlenül. Az **MI-jártasság** (4. cikk) a szolgáltatót és az alkalmazót egyaránt kötelezi. A módosított szöveg szerint intézkedéseket kell hozniuk a munkatársak MI-jártasságának támogatására, figyelembe véve a műszaki ismereteiket, a tapasztalatukat, a képzettségüket és a használat körülményeit; meghatározott jártassági szintet viszont nem ír elő senkinek [@cuatrecasas2026omnibus]. A gyakorlatban ez egy dokumentált képzés a hozzáférés előtt – erről az [-@sec-felelos-5]. szakaszban lesz szó. Az **átláthatósági kötelezettségek** (50. cikk) akkor számítanak, ha a fejlesztett alkalmazás maga tartalmaz MI-t: az embereket tájékoztatni kell arról, hogy MI-rendszerrel lépnek kapcsolatba, hacsak ez a körülményekből nem nyilvánvaló; a generált szöveget, képet, hangot géppel olvasható módon jelölni kell; a közérdekű tájékoztatásra közzétett, MI által generált szöveget pedig fel kell tüntetni, kivéve, ha ember szerkesztőként átnézte, és valaki szerkesztői felelősséget vállal érte [@euaiact2024].
+
+::: {.eset eset="A" title="Rendezvénynaptár: hol érint minket az MI-rendelet?"}
+A rendezvénynaptár nem MI-rendszer: szabályok szerint működik, nem következtet a bemenetből. Az MCP-szervere (`app/mcp_szerver.py`) csak a nyilvános adatokat adja ki egy MI-asszisztensnek, írási eszköze nincs – ez a csapatot nem teszi szolgáltatóvá. A szervezet a Claude Code alkalmazójaként a 4. cikk alá tartozik: a fejlesztőknek és a fejlesztést támogató munkatársaknak képzés kell. Ha a csapat egyszer olyan funkciót építene, amely a rendezvényleírást MI-vel írja meg és automatikusan közzéteszi, az 50. cikk is megszólalna; a mintaprojektben a leírást a szervező írja, és a jóváhagyás emberi döntés. Ez nem jogi minősítés, hanem a csapat értelmezése: a szabályzat ezért előírja, hogy MI-funkció csak az adatvédelmi tisztviselő és a jogi terület bevonásával kerülhet specifikációba.
+:::
+
+**GDPR.** A fejlesztő számára három cikk a legfontosabb [@gdpr2016]. Az **5. cikk** az alapelveket rögzíti: célhoz kötöttség, *adattakarékosság* (csak a szükséges adat), *korlátozott tárolhatóság*, integritás és bizalmas jelleg, és az *elszámoltathatóság* – az adatkezelőnek igazolnia is kell, hogy betartja ezeket. A **25. cikk** a *beépített és alapértelmezett adatvédelmet* írja elő: az adatvédelmet már a tervezéskor be kell építeni, és alapértelmezés szerint csak a célhoz szükséges személyes adat kezelhető. A **32. cikk** az adatkezelés biztonságáról szól: álnevesítés és titkosítás, a rendszerek bizalmassága és ellenálló képessége, a kellő időben való visszaállíthatóság, és az intézkedések rendszeres tesztelése. A rendezvénynaptárban mindhárom kézzelfogható nyomot hagyott: a nyilvános API nem ad ki nevet és e-mail-címet (25. cikk), a naplóba személyes adat nem kerül, és ezt teszt ellenőrzi (5. és 32. cikk), a visszaállítást kipróbáltuk (32. cikk), a mentések megőrzéséről pedig az adatvédelmi tisztviselő dönt (5. cikk, K-18). Az ágenses munkára ugyanez érvényes: a fejlesztéshez mintaadat kell (`app/mintaadatok.py`), nem éles kivonat.
+
+**Szerzői jog, licencek, incidens.** A generált kódra a szervezet szokásos licencpolitikája vonatkozik: új függőség csak átnézéssel kerülhet be, és a CI ellenőrzi a licencét. A generált kód jogi helyzetének kérdéseiben a jogi terület állásfoglalása irányadó, nem a fejlesztőé. Incidens az is, ha titok vagy személyes adat került egy munkamenetbe: a titkot azonnal le kell cserélni, a személyes adat esetét pedig jelenteni kell az adatvédelmi tisztviselőnek, aki a bejelentésről dönt ([-@sec-felho]. fejezet).
+
+::: {.prompt title="Szabályzattervezet ágenssel"}
+```text
+Írd meg a docs/mi-szabalyzat.md első változatát egy oldalon, tegező, közvetlen hangnemben.
+Pontok: hatály; engedélyezett eszközök és fiókok; adatbesorolás táblázatban; munkamód
+kockázati osztály szerint (hivatkozz a SPEC-sablonra); felelősség és az MI-közreműködés jelölése
+(a .github/pull_request_template.md szerint); külső kapcsolatok (MCP, plugin, függőség);
+incidens; képzés és felülvizsgálat. Minden szabály mellé írd oda, mi kényszeríti ki
+(managed beállítás, .claude/settings.json, hook, ágvédelem, CI), vagy jelöld: „csak megállapodás”.
+Jogszabályt ne idézz emlékezetből: ahol az MI-rendeletre vagy a GDPR-ra hivatkozol, jelöld,
+melyik cikket kell ellenőriznem. Ne írj ütemtervet, és ne találj ki neveket.
+```
+:::
 
 ## Mérés {#sec-felelos-4}
 
-DORA-mérőszámok, hibaarány, átnézési idő, fejlesztői elégedettség; mit ne mérjünk.
+Ebben a szakaszban kiválasztjuk, mit mérünk, hogy megítélhessük az ágenses fejlesztés hatását, és megmutatjuk, mely mérőszámok vezetnek félre.
+
+**A DORA-mérőszámok.** A DORA kutatási program a szoftverszállítás teljesítményét öt mérőszámmal írja le, két csoportban [@dora2026metrics]. Az *átbocsátást* a változtatás átfutási ideje (a commit és az éles telepítés között eltelt idő), a telepítési gyakoriság és a sikertelen telepítés utáni helyreállítás ideje mutatja. Az *instabilitást* a változtatási hibaarány (a telepítések hány százaléka után kellett azonnal beavatkozni, például visszaállítással vagy gyorsjavítással) és az újramunka-arány (a nem tervezett, éles hiba miatti telepítések aránya) méri. A DORA 2025-ös felmérése szerint az MI használata már a nagyobb átbocsátással jár együtt, ami fordulat az előző évhez képest; az instabilitásra gyakorolt hatása viszont továbbra is kedvezőtlen [@dora2025report; @techtarget2025dora]. Éppen ezért kell a két csoportot együtt nézni: a gyorsabb szállítás önmagában semmit sem ér, ha közben több hibás kiadás jut élesbe.
+
+A DORA maga is óv a mérőszámok rossz használatától: ne legyenek célok, mert akkor a csapat a számot fogja javítani, nem a munkát; ne egyetlen mérőszámra figyeljünk, hanem többre, amelyek egymást ellensúlyozzák; és ne hasonlítsunk össze egymástól eltérő rendszereket vagy csapatokat – a mérőszám egy alkalmazás saját fejlődését mutatja [@dora2026metrics].
+
+**Minőség és elégedettség: a SPACE-keretrendszer.** A szállítási mérőszámok nem mondanak semmit arról, hogyan érzik magukat a fejlesztők, és értik-e még a kódot. Forsgren és szerzőtársai SPACE-keretrendszere öt dimenzióban írja le a fejlesztői termelékenységet: elégedettség és jóllét (*Satisfaction*), teljesítmény (*Performance*, a munka eredménye, például a minőség), aktivitás (*Activity*), kommunikáció és együttműködés (*Communication*), hatékonyság és zavartalan munka (*Efficiency and flow*) [@forsgren2021space]. A szerzők legalább három dimenzió együttes mérését ajánlják, és figyelmeztetnek: az aktivitási mérőszámok önmagukban soha nem használhatók, mert nem mutatják meg, hogy a sok munka érték-e vagy zaj [@forsgren2021space].
+
+::: {.hiba title="Félrevezető mérőszámok"}
+Az ágenses fejlesztésben a legkönnyebben mérhető számok a legkevésbé informatívak. A **kódsorok száma** és a **pull requestek száma** az ágenssel szinte korlátlanul nő; a Thoughtworks Technology Radarja szerint ha ezeket önmagukban, célként használják, rosszul illeszkedő kód áradatát idézik elő, amely lassítja az átnézést, rontja a szállítást, és biztonsági kockázatot hoz [@thoughtworks2026throughput]. A **generált kód aránya** és az **elhasznált tokenek** a használatot mutatják, nem a hasznot; célként Goodhart törvényének esnek áldozatul: ha egy mutatóból cél lesz, megszűnik jó mutató lenni [@thoughtworks2026throughput]. Ugyanez igaz az **elfogadott javaslatok arányára**: az, hogy a fejlesztő elfogad egy javaslatot, nem jelenti, hogy az jó volt – csak azt, hogy nem utasította el. Ezek a számok a bevezetés követésére jók, teljesítményértékelésre soha. Egyéni rangsort pedig semmilyen mérőszámból nem készítünk.
+:::
+
+**Hogyan mérjünk?** Négy szabály elég. Először: alapmérés a változás előtt, mert enélkül a változás nem értelmezhető. Másodszor: becslés és tényleges idő feladatonként, legalább egy mintán – a METR-kísérlet tanulsága szerint ez mutatja meg az érzet és a valóság eltérését [@becker2025metr]. Harmadszor: a mérőszámokat a csapat együtt értelmezi, és egy romló szám okkeresést indít, nem hibáztatást. Negyedszer: a mérés költsége legyen kicsi – amit a tároló, a CI és a kiadások már rögzítenek, azt nem kell kézzel gyűjteni.
+
+::: {.eset eset="A" title="Rendezvénynaptár: a mérési terv"}
+A rendezvénynaptár mérési terve (`docs/meresi-terv.md`) szinte csak meglévő adatból dolgozik. A kiadások GitHub Release-ek, a telepítéseket az üzemeltetési kézikönyv rögzíti, az incidensek a sablon szerint készülnek: ebből adódik a DORA öt mérőszáma. A minőséget az élesben talált hibák száma kiadásonként, a mutációs pontszám heti trendje és a lefedettségi küszöb mutatja. A folyamatot a pull requestek mérete és az átnézésig eltelt idő, valamint az, hogy a pull requestek mekkora részében van kitöltve a követelmény–teszt tábla és az MI-közreműködés szakasza. Az elégedettséget félévente egy ötkérdéses kérdőív méri (elégedettség, terhelés, a kód megértése, tanulás, együttműködés). A legfontosabb mérőszám azonban üzleti: a SPEC 001 K-01-es nyitott kérdése szerint a nyilvános rendezvények mekkora része jelenik meg a rendszeren keresztül. Ezt a termékgazda méri – a fejlesztés csak eszköz hozzá.
+:::
+
+::: {.prompt title="DORA-mérőszámok a tároló adataiból"}
+```text
+Írj egy szkriptet (scripts/dora.py), amely a gh CLI-vel és a git előzményekből kiszámítja
+a rendezvénynaptár DORA-mérőszámait egy megadott időszakra:
+- telepítési gyakoriság: a GitHub Release-ek száma (vX.Y.Z címkék);
+- átfutási idő: kiadásonként a benne lévő commitok és a kiadás közti idő mediánja;
+- változtatási hibaarány és újramunka-arány: azok a kiadások, amelyeket 7 napon belül
+  PATCH-kiadás követett „fix” típusú commitokkal – ezt jelöld közelítésnek;
+- helyreállítási idő: a docs/templates/incidens.md sablonnal készült elemzések
+  idővonalából, ha vannak; ha nincsenek, ezt írd ki.
+A kimenet Markdown-táblázat legyen. Ahol az adat hiányzik vagy a közelítés gyenge, írd ki,
+ne becsülj. Személyhez kötött bontást ne készíts.
+```
+:::
 
 ## Költség és képzés {#sec-felelos-5}
 
-Költségkeret, modellválasztás, a tudás megtartása; a kurzus tanulási eredményeinek igazolása.
+Ebben a szakaszban azt nézzük meg, mi határozza meg az ágenses fejlesztés költségét, hogyan tartható kordában a minőség romlása nélkül, és hogyan marad meg a tudás a csapatban.
 
-::: {.forras title="Felhasznált előzetes anyagok"}
-- Útmutató v2.1: 10. fejezet (governance), 11. fejezet (képzési tematika)
-- 1. alkalom diasora (v9): 09 (EU MI-rendelet, GDPR, belső szabályzat, árnyék-MI, incidens)
+**Mi határozza meg a költséget?** A Claude Code a felhasznált tokenek alapján számláz, és a tokenhasználat a kontextus méretével nő: minden kérés a teljes addigi beszélgetést elküldi, gyorsítótárazással [@anthropic2026costs]. A dokumentáció szerint nagyvállalati telepítésekben az átlagos költség fejlesztőnként és aktív naponként nagyjából 13 dollár, havonta 150–250 dollár, és a felhasználók 90%-ánál aktív naponként 30 dollár alatt marad; a saját igényt egy kisebb kísérleti csoporttal érdemes felmérni, mielőtt a használat szélesebb lesz [@anthropic2026costs]. Ahol a költség látszik: a saját munkamenetét mindenki a `/usage` paranccsal követheti; Team- és Enterprise-csomagban a szervezeti elemzés felhasználónkénti és modellenkénti költésjelentést ad, a költéskorlát pedig szervezeti, csoport- és egyéni szinten is beállítható; API-alapú hozzáférésnél a munkaterületek költéskorlátja szolgál erre [@anthropic2026costs].
+
+A költséget többnyire néhány szokás dönti el, és ezek a minőséget sem rontják [@anthropic2026costs]:
+
+- **`/clear` a feladatok között.** A régi, már nem szükséges kontextus minden további üzenetnél költség.
+- **A feladathoz illő modell.** A legtöbb kódolási feladatra a középső modell elég, a legerősebbet összetett tervezésre érdemes tartani, egyszerű alágensfeladatra a kicsi is jó.
+- **Rövid CLAUDE.md, a részletek skillekben.** A skill csak meghíváskor töltődik be; a dokumentáció 200 sor alatti CLAUDE.md-t ajánl.
+- **Kevesebb MCP, több parancssori eszköz.** A nem használt szervereket érdemes kikapcsolni.
+- **Előfeldolgozás hookkal.** Egy tízezer soros napló helyett néhány száz token is elég, ha egy hook csak a hibasorokat adja tovább.
+- **Pontos prompt.** A homályos kérés széles felderítést indít, a pontos kevés fájlt olvas.
+- **Óvatosan a párhuzamos ágensekkel.** Az ágenscsapatok plan módban nagyjából hétszer annyi tokent használnak, mint egy szokásos munkamenet.
+
+::: {.hiba title="A költség mint teljesítménymutató"}
+A költség jelzés, nem mérce. Ha a tokenfogyasztásból vagy a költésből egyéni teljesítménymutató lesz, a fejlesztők vagy spórolnak az ellenőrzésen (kevesebb tesztfuttatás, kevesebb átnézés), vagy éppen ellenkezőleg: látszatmunkával növelik a használatot [@thoughtworks2026throughput]. A költséget fajlagosan érdemes nézni – például egy szállított specifikációra vetítve –, és egy hirtelen ugrást ugyanúgy jelzésnek tekinteni, mint egy riasztást: okot keresünk, nem bűnöst.
+:::
+
+**Képzés és a tudás megtartása.** A szabályzat csak akkor működik, ha mindenki ismeri, és érti, miért van. Ezért a hozzáférés feltétele egy rövid képzés: az eszköz működése és korlátai, az adatbesorolás, a jóváhagyási pontok, az incidens bejelentése. Ez egyben az MI-rendelet 4. cikkének dokumentált teljesítése is, amely a jártasság támogatását kéri, nem vizsgát [@cuatrecasas2026omnibus]. A nagyobb kockázat azonban nem a jogi, hanem a szakmai: ha a fejlesztő nem érti a beolvasztott kódot, a csapat tudása elsorvad, és a hibák megtalálása egyre nehezebb. Ellenszere az, amit a könyv végig gyakorolt: kis lépések, a commit szerzőjének felelőssége, és a szóbeli kérdés az átnézésen – „miért így?”. Az árnyék-MI ellen is ez a legjobb válasz: ha a jóváhagyott eszköz kényelmes, a szabályok érthetők, és van kitől kérdezni, nincs ok a megkerülésükre.
+
+A kurzus tanulási eredményeit ugyanez az elv igazolja: nem a leadott kód mennyisége, hanem az, hogy a résztvevő végig tud vinni egy kis alkalmazást a könyv munkafolyamatán, és meg tudja magyarázni minden döntését. Erről szól a 18. gyakorlat, a vizsgaprojekt.
+
+::: {.osszefoglalo}
+**A módszer lépésekben.**
+
+1. **Mondd ki az álláspontot.** Mit szabad, mit kell, mit tilos, és ki felel érte – egy oldalon, a csapattal együtt megírva.
+2. **Adj jóváhagyott eszközt.** Szervezeti fiók üzleti feltételekkel; az árnyék-MI ellen az elérhető, kényelmes eszköz hat, nem a tiltás.
+3. **Sorold be az adatot.** Nyilvános, belső, bizalmas, személyes, titok: mindegyikhez világos feltétel; éles személyes adat és titok soha nem kerül a munkamenetbe.
+4. **Jelöld ki a felelősöket.** RACI a J1–J5 pontokra, döntésenként egy jóváhagyóval; R2-nél a biztonsági felelős is jóváhagy.
+5. **Kényszerítsd ki.** Managed beállítások, projektbeállítások és hookok, ágvédelem és CI: ami kötelező, annak technikai támasza van.
+6. **Ismerd a jogi keretet.** Az MI-rendeletben az alkalmazó és a szolgáltató szerepe, a 4. és az 50. cikk, a módosított határidők; a GDPR 5., 25. és 32. cikke. Kétség esetén az adatvédelmi tisztviselő és a jogi terület dönt.
+7. **Mérj kiegyensúlyozottan.** Alapmérés; DORA öt mérőszáma együtt; minőség és elégedettség a SPACE szerint; kódsor, PR-szám, generált arány és token soha nem cél.
+8. **Kezeld a költséget és a tudást.** Kísérleti csoporttal felmért igény, költéskorlát, takarékos szokások; képzés a hozzáférés előtt, és a megértés ellenőrzése az átnézésen.
+:::
+
+::: {.onell}
+1. Mit jelent, hogy az MI „erősítő”, és mi ebből a következtetés egy szervezet számára?
+2. Mi az árnyék-MI, és miért nem elég ellene a tiltás?
+3. Miért csak egy A lehet egy RACI-sorban, és ki hagyja jóvá a rendezvénynaptárban a tervet?
+4. Mi a különbség a projektszintű `.claude/settings.json` és a szervezeti managed beállítások között?
+5. Mikor válik egy szervezet az MI-rendelet szerint szolgáltatóvá, és mikor alkalmazó?
+6. Melyik határidőt halasztotta el a 2026/1744 rendelet, és mi alkalmazandó már ma?
+7. Hogyan jelenik meg a GDPR 25. cikke a rendezvénynaptárban?
+8. Miért kell a DORA átbocsátási és instabilitási mérőszámait együtt nézni?
+9. Miért félrevezető a kódsorok száma és a generált kód aránya, és mire használhatók mégis?
+10. Mi a METR-kísérlet tanulsága a méréshez?
+
+::: {.megoldas}
+1. Hogy a jól szervezett csapatok hatékonyságát növeli, a széttagolt szervezetek gyengeségeit felnagyítja. Előbb a szervezeti képességeket kell rendbe tenni – világos álláspont, verziókezelés, kis lépések, felhasználói fókusz –, és csak utána várható tartós haszon.
+2. A szervezet tudta és jóváhagyása nélküli, jellemzően magáncélú fiókkal végzett MI-használat. A tiltás a használatot nem szünteti meg, csak láthatatlanná teszi; a jóváhagyott, kényelmes eszköz és a világos adatszabály viszont kiváltja.
+3. Mert ha két jóváhagyó van, mindkettő a másikra hagyatkozik, és végül senki sem felel. A tervet (J2) a vezető fejlesztő hagyja jóvá; R2-nél a biztonsági felelős is.
+4. A projektbeállításokat a csapat alakítja a tárolóban; a managed beállításokat a szervezet telepíti minden gépre, és ezeket semmilyen más szint nem írja felül.
+5. Szolgáltató, ha MI-rendszert fejleszt vagy fejlesztet, és a saját nevén forgalomba hozza vagy üzembe helyezi (például egy saját csevegőt); alkalmazó, ha egy MI-rendszert a saját felelősségére használ (például a kódoló ágenst).
+6. A nagy kockázatú rendszerekét: a III. melléklet szerintiekét 2027. december 2-ára, a termékbe építettekét 2028. augusztus 2-ára. A tiltások és az MI-jártasság 2025 februárja óta, az átláthatósági kötelezettségek 2026. augusztus 2. óta alkalmazandók.
+7. Beépített és alapértelmezett adatvédelemként: a nyilvános API és a nyilvános felület nem ad ki nevet és e-mail-címet, a naplóba személyes adat nem kerül, és ezt teszt ellenőrzi.
+8. Mert a gyorsabb szállítás csak akkor érték, ha nem jár több hibás kiadással; a DORA 2025-ös adatai szerint az MI az átbocsátást már javítja, az instabilitást viszont nem.
+9. Mert az ágenssel szinte korlátlanul nőnek, és nem mutatják, hogy a munka érték-e; célként a látszatmunkát jutalmazzák. A bevezetés követésére – ki és mennyit használja az eszközt – alkalmasak, teljesítményértékelésre nem.
+10. Hogy az érzet és a mért hatás eltérhet: a résztvevők gyorsulást éreztek, miközben lassabbak voltak. Ezért kell alapmérés, és legalább egy mintán becsült és tényleges idő.
+:::
+:::
+
+::: {.forras}
+A szervezeti képességekhez és az MI hatásához a DORA 2025-ös kutatása [@dora2025report; @dora2025aicapabilities; @techtarget2025dora], a szállítási mérőszámokhoz a DORA útmutatója [@dora2026metrics] és korábbi összefoglalója [@forsgren2018accelerate], a fejlesztői termelékenység dimenzióihoz a SPACE-keretrendszer [@forsgren2021space], a félrevezető mérőszámokhoz a Thoughtworks Technology Radarja [@thoughtworks2026throughput], az érzet és a mért hatás eltéréséhez a METR kísérlete [@becker2025metr], az árnyék-MI elterjedtségéhez a Microsoft és a LinkedIn felmérése [@microsoft2024worktrend]. A Claude Code szervezeti beállításai, adatkezelése és költségei a hivatalos dokumentáció szerint [@anthropic2026managedsettings; @anthropic2026datausage; @anthropic2026costs]. A jogi keret az (EU) 2024/1689 rendelet és módosítása, az (EU) 2026/1744 rendelet [@euaiact2024; @euomnibus2026; @cuatrecasas2026omnibus], valamint a GDPR 5., 25. és 32. cikke [@gdpr2016]. A fejezet jogi tartalma tájékoztató jellegű, nem jogi tanácsadás.
 :::
 
 ::: {.labor}
-[17. gyakorlat](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/17-felelos.html): Egyoldalas szervezeti MI-fejlesztési szabályzat és projektszintű managed beállítások a rendezvénynaptár csapatának; mérési terv.
+A [17. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/17-felelos.html) megírjuk a rendezvénynaptár csapatának egyoldalas MI-fejlesztési szabályzatát és RACI-táblázatát, a fejlesztői konténerben kipróbáljuk a szervezeti beállításokat, végigvesszük a projekt MI-rendeleti és GDPR-vonatkozásait, és elkészítjük a mérési tervet a DORA-mérőszámokat számoló szkripttel.
 :::

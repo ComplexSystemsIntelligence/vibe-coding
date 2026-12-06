@@ -1,0 +1,142 @@
+# 17. Felelős működtetés: szabályzat, szerepek, mérés
+
+@ sec-felelos-1
+E: Mit jelent a DORA 2025-ös jelentése szerint, hogy az MI „erősítő”?
++ a jól szervezett csapatok hatékonyságát növeli, a széttagolt szervezetek gyengeségeit felnagyítja
+- minden csapatban egyformán növeli a szállítás sebességét
+- a kódminőséget automatikusan javítja
+- kizárólag a kezdő fejlesztők munkáját gyorsítja
+= Ezért előbb a szervezeti képességeket kell rendbe tenni, például a világos MI-álláspontot.
+
+E: Melyik a DORA MI-képességmodelljének első eleme?
++ a világos és ismert MI-álláspont
+- a legerősebb modell használata minden feladatra
+- a generált kód arányának növelése
+- a teljes automatizálás emberi jóváhagyás nélkül
+= A szervezet tagjai tudják, mit szabad, mit kell és mit tilos, és ki felel érte.
+
+E: Mi az árnyék-MI?
++ MI-eszköz munkára használata a szervezet tudta és jóváhagyása nélkül, jellemzően magáncélú fiókkal
+- az MI-ágens háttérben futó alágense
+- a modell által generált, de be nem olvasztott kód
+- a szervezeti beállítások által tiltott parancs
+= A kockázat a feltételekben rejlik: a magáncélú fiókok adatkezelése eltér az üzleti feltételekétől.
+
+I-: Az árnyék-MI ellen a leghatásosabb eszköz az MI-eszközök teljes tiltása.
+= A tiltás láthatatlanná teszi a használatot; a jóváhagyott, kényelmes eszköz és a világos adatszabály váltja ki.
+
+E: Mi volt a METR 2025-ös kísérletének fő tanulsága a méréshez?
++ a fejlesztők gyorsulást éreztek, miközben a mért megoldási idő nőtt
+- az MI-eszközök minden feladatot felére rövidítettek
+- a fejlesztők érzete pontosan egyezett a mért hatással
+- az MI-eszközök csak a dokumentációírást gyorsították
+= A résztvevők 20%-os gyorsulást éreztek, a megoldási idő 19%-kal nőtt; ezért kell alapmérés.
+
+@ sec-felelos-2
+E: Hány A (jóváhagyó, elszámoltatható) szerepelhet egy RACI-táblázat egy sorában?
++ pontosan egy
+- legalább kettő, a biztonság kedvéért
+- bármennyi, ha egyetértenek
+- egy sem, ha van R
+= Ha kettő van, mindkettő a másikra hagyatkozik.
+
+E: Ki hagyja jóvá a rendezvénynaptárban a tervet és az ADR-t (J2)?
++ a vezető fejlesztő
+- a termékgazda
+- az átnéző ágens
+- a fejlesztő, aki a tervet írta
+= R2-es változásnál a biztonsági felelős jóváhagyása is kell.
+
+T: Mi teszi a rendezvénynaptárban a jóváhagyásokat technikailag kikényszeríthetővé?
++ az ágvédelem és a kötelező CI a fő ágon
++ a jóváhagyó neve és a dátum a SPEC fejlécében, pull requestben
++ a tesztvédelmi hook, amely rákérdez a teszt gyengítésére
+- a Claude-átnézés megjegyzése a pull requesten
+- a fejlesztők jóindulata
+= A Claude-átnézés tanácsot ad, nem kapu.
+
+I+: A commit szerzője felel minden commitolt sorért, akkor is, ha azt az ágens írta.
+= Ha nem tudja elmagyarázni, nem commitolja (J3).
+
+@ sec-felelos-3
+E: Mi különbözteti meg a managed (szervezetileg kezelt) beállításokat a projekt .claude/settings.json fájljától?
++ a managed beállításokat semmilyen felhasználói, projekt- vagy parancssori beállítás nem írja felül
+- a managed beállítások csak a CI-ban érvényesek
+- a managed beállítások csak tanácsok, a projektbeállítás kötelező
+- nincs különbség, csak a fájl helye más
+= Linuxon a /etc/claude-code/managed-settings.json hordozza; a /status mutatja a forrást.
+
+T: Mely adatok nem kerülhetnek a szabályzat szerint egy ágenses munkamenetbe?
++ jelszó, kulcs, token
++ éles személyes adat
+- belső forráskód szervezeti fiókkal
+- nyilvános dokumentáció
+- anonimizált mintaadat
+= Személyes adat csak mintaadatként vagy anonimizálva; titok soha.
+
+E: Mikor válik egy szervezet az MI-rendelet szerint szolgáltatóvá?
++ ha MI-rendszert fejleszt vagy fejlesztet, és a saját nevén forgalomba hozza vagy üzembe helyezi
+- ha a fejlesztői munkához kódoló ágenst használ
+- ha a fejlesztett szoftver adatbázist használ
+- ha a munkatársai MI-képzésen vesznek részt
+= A kódoló ágens használója alkalmazó; szolgáltató például az, aki saját csevegőt épít az alkalmazásába.
+
+E: Mikortól alkalmazandók a III. melléklet szerinti nagy kockázatú rendszerekre vonatkozó követelmények a 2026/1744 rendelettel módosított szöveg szerint?
++ 2027. december 2-ától
+- 2025. február 2. óta
+- 2026. augusztus 2. óta
+- 2030. január 1-jétől
+= A határidőt a digitális omnibusz halasztotta el; eredetileg 2026. augusztus 2. lett volna.
+
+I+: Az MI-jártasságra vonatkozó 4. cikk a szolgáltatókat és az alkalmazókat is kötelezi, de meghatározott jártassági szintet nem ír elő.
+= A módosított szöveg a jártasság támogatására irányuló intézkedéseket kéri.
+
+E: Melyik GDPR-cikk írja elő a beépített és alapértelmezett adatvédelmet?
++ 25. cikk
+- 5. cikk
+- 32. cikk
+- 33. cikk
+= Az 5. cikk az alapelveket, a 32. a biztonságot, a 33. az incidens bejelentését szabályozza.
+
+@ sec-felelos-4
+T: Melyek a DORA szállítási teljesítményt leíró mérőszámai?
++ változtatás átfutási ideje
++ telepítési gyakoriság
++ változtatási hibaarány
++ sikertelen telepítés utáni helyreállítási idő
+- kódsorok száma fejlesztőnként
+- elfogadott javaslatok aránya
+= Az ötödik az újramunka-arány; az első három az átbocsátást, az utolsó kettő az instabilitást méri.
+
+E: Miért kell a DORA átbocsátási és instabilitási mérőszámait együtt nézni?
++ mert a gyorsabb szállítás csak akkor érték, ha nem jár több hibás kiadással
+- mert külön-külön nem számíthatók ki
+- mert az instabilitás mindig az átbocsátás fordítottja
+- mert a DORA csak egyetlen összesített számot közöl
+= A DORA 2025 szerint az MI az átbocsátást már javítja, az instabilitást nem.
+
+E: Hány SPACE-dimenzió együttes mérését ajánlják a keretrendszer szerzői?
++ legalább hármat
+- egyet, a legfontosabbat
+- pontosan kettőt
+- csak az aktivitást
+= Az aktivitási mérőszámok önmagukban soha nem használhatók.
+
+I-: A generált kód aránya jó célmutató az ágenses fejlesztés hasznának mérésére.
+= A használatot mutatja, nem a hasznot; célként Goodhart törvényének esik áldozatul.
+
+@ sec-felelos-5
+E: Mi határozza meg leginkább a Claude Code tokenhasználatát?
++ a kontextus mérete, mert minden kérés a teljes addigi beszélgetést elküldi
+- a gépelt prompt hossza egyedül
+- a fejlesztő gépének teljesítménye
+- a tároló fájljainak száma, akkor is, ha nem olvassa be őket
+= Ezért a /clear a feladatok között az egyik leghatásosabb takarékossági szokás.
+
+T: Melyik szokás csökkenti a költséget a minőség romlása nélkül?
++ /clear a nem kapcsolódó feladatok között
++ rövid CLAUDE.md, a részletek skillekben
++ a nem használt MCP-szerverek kikapcsolása
+- a tesztfuttatások elhagyása
+- az átnézés kihagyása
+= A tesztek és az átnézés elhagyása a minőség rovására spórol.
