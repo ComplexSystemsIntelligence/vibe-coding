@@ -1,11 +1,171 @@
 # 16. gyakorlat: Haladó Claude Code: skillek, alágensek, MCP, workflow, pluginok {#sec-labor-16}
 
-::: {.kitekintes title="Készülő gyakorlat"}
-A gyakorlat a [6. gyakorlat](06-specifikacio.qmd) mintáját követi: cél, háttér, előkészítés, lépésenként vezetett feladatok mintapromptokkal, ellenőrző szempontok és önellenőrzés.
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- egy plugint telepíteni, és felmérni, mit ad a munkamenethez (összetevők, kontextus, jogosultság);
+- a CLAUDE.md egy szakaszát útvonalhoz kötött szabályba szervezni;
+- projektskillt írni a dokumentáció formátumában, és friss munkamenetben, a skillel és nélküle tesztelni;
+- projektalágenst definiálni szűk eszközkörrel, és független átnézésre használni;
+- egy kötelező emberi döntést hookkal kikényszeríteni, és a hookot tesztelni;
+- a csapat saját pluginjából marketplace-t készíteni és ellenőrizni.
 :::
 
-**Háttér:** [16. fejezet](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/16-halado.html)
+**Háttér:** [a kézikönyv 16. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/16-halado.html). **Kiinduló állapot:** `git switch -c sajat-16 m16-start`. **Mintamegoldás:** `m17-kesz` (a 16. és a 17. modul közös végállapota): `.claude/rules/mobil.md`, `.claude/skills/spec-ellenorzes/SKILL.md`, `.claude/agents/biztonsagi-atnezo.md`, `.claude/hooks/jovahagyas.py` és `api/tests/test_jovahagyas_hook.py`. A Claude Code-funkciók gyorsan változnak: a fejlécmezők és a parancsok nevét mindig a hivatalos dokumentációból vedd (https://code.claude.com/docs/en/…), ne emlékezetből.
 
-**A gyakorlat tárgya.** A könyv pluginjának telepítése, egy saját skill és alágens hozzáadása, hook a védett fájlokra, és a csapat saját marketplace-ének elkészítése.
+A gyakorlat folyamata: **plugin megismerése → szabály → skill → alágens → hook → marketplace.**
 
-**A mintaprojekt kiinduló állapota:** a `rendezvenynaptar` tároló `m16-start` címkéje; a várt végállapot az `m16-kesz` címke.
+## 1. feladat: a fejlesztői készlet közelről
+
+A rendezvénynaptár `.claude/settings.json` fájlja már bekapcsolja a könyv pluginját (`enabledPlugins`), és ismeri a marketplace-ét (`extraKnownMarketplaces`). Ha a 6. gyakorlat óta nem tetted meg, telepítsd projekt-hatókörrel:
+
+```bash
+claude plugin marketplace add ComplexSystemsIntelligence/vibe-coding
+claude plugin install fejlesztoi-keszlet@vibe-coding --scope project
+claude plugin details fejlesztoi-keszlet
+```
+
+1. A `claude plugin details` kimenete felsorolja a plugin összetevőit. Hány skillt és hány alágenst látsz? Vesd össze a könyv tárolójának `eszkoztar/fejlesztoi-keszlet/` mappájával.
+2. Nyisd meg a skillek `SKILL.md` fájljait. Melyikben szerepel `disable-model-invocation: true`, és miért éppen azokban? Mit jelent ez a kontextusra nézve?
+3. Keresd meg a `spec-review` skill és a `spec-reviewer` alágens kapcsolatát. Mit kap az alágens, és mit nem?
+
+::: {.prompt title="A plugin átnézése telepítés után"}
+```text
+Nézd át a fejlesztoi-keszlet plugin összetevőit (skillek, alágensek, hookok, MCP-szerverek).
+Készíts táblázatot: név, típus, ki indíthatja (ember, modell, esemény), milyen eszközt kap
+kérdés nélkül (allowed-tools, tools), és mit módosíthat. Ha valamelyik elem tágabb jogot kap,
+mint amire a leírása szerint szüksége van, jelezd. Semmit ne módosíts.
+```
+:::
+
+## 2. feladat: szabály útvonalhoz kötve
+
+A rendezvénynaptár `CLAUDE.md`-jének Mobil szakasza csak három mappában számít.
+
+1. Szervezd ki a szakaszt a `.claude/rules/mobil.md` fájlba, `paths` fejlécmezővel (`web/src/pwa/**`, `mobile/**`, `api/app/modulok/push/**`), és töröld a `CLAUDE.md`-ből.
+2. Indíts új munkamenetet, és kérdezd meg az ágenst egy backend-feladat elején, milyen mobilszabályokat ismer. Aztán nyittasd meg vele a `web/src/pwa/strategia.ts` fájlt, és kérdezd meg újra. Mi változott, és miért?
+3. Mi a kockázata ennek a szervezésnek? Melyik szabály hiányozhat egy olyan feladatnál, amely nem ezekben a mappákban dolgozik?
+
+## 3. feladat: a spec-ellenorzes skill
+
+::: {.prompt title="Projektskill a dokumentáció szerint"}
+```text
+Írd meg a .claude/skills/spec-ellenorzes/SKILL.md projektskillt a dokumentáció szerint
+(https://code.claude.com/docs/en/skills); a fejléc mezőit onnan vedd. A skill egy fejlesztési
+ágat vet össze a specifikációval pull request előtt:
+- az argumentum a SPEC mappája; ha hiányzik, az ág nevéből keresse meg;
+- az ág változásai dinamikus tartalomként kerüljenek be (git diff --stat main...HEAD, git log);
+- szempontok: a SPEC jóváhagyott állapota, make lefedettseg, REQ-azonosító a tesztekben,
+  szerződés (ADR-0004) és 401-teszt, Alembic-migráció downgrade-del, nyitott kérdések (K-…),
+  hatókör;
+- az allowed-tools csak azt engedje, ami a .claude/settings.json engedélylistáján is szerepel;
+- fájlt ne módosítson; kimenete egy táblázat és egy mondat.
+Mellékhatása nincs: a modell is elindíthatja. A leírás első mondata mondja meg, mikor kell.
+```
+:::
+
+1. Vesd össze a saját változatodat a mintamegoldáséval. Miben különbözik a leírás? Melyik illeszkedik jobban azokra a kérésekre, amelyekkel a skillt elő szeretnéd hívni?
+2. Írj öt kérést, amelyre a skillnek be kell töltődnie, és hármat, amelyre nem. Mindegyiket **friss munkamenetben** próbáld ki. Hányszor töltődött be helyesen, és hányszor tévesen?
+3. Ismételd meg a betöltődő kérések közül kettőt úgy, hogy a skillt kikapcsolod a helyi beállításokban: `"skillOverrides": {"spec-ellenorzes": "off"}` a `.claude/settings.local.json`-ban. Miben jobb a skilles eredmény? Ha nem jobb, mit kell javítani a skillen?
+4. Ha van időd és a plugin elérhető, ismételd meg a mérést a `skill-creator` pluginnal (`/plugin install skill-creator@claude-plugins-official`), és nézd meg a skillel és nélküle mért eredmények összevetését.
+
+## 4. feladat: a biztonsagi-atnezo alágens
+
+::: {.prompt title="Projektalágens a dokumentáció szerint"}
+```text
+Írd meg a .claude/agents/biztonsagi-atnezo.md projektalágenst a dokumentáció szerint
+(https://code.claude.com/docs/en/sub-agents). A plugin security-reviewer alágensétől abban
+különbözzön, hogy a rendezvénynaptár saját biztonsági szabályait ismeri: 401-teszt minden új
+végponthoz, napló személyes adat nélkül (NFR-03, REQ-091), csak olvasó MCP-szerver, widget és
+mobil csak a nyilvános API-n, service worker bejelentkezett kérés nélkül, átirányítás csak saját
+útvonalra, titok csak secrets.*-ből; olvassa el a docs/biztonsag.md fenyegetésmodelljét is.
+Eszközköre: Read, Grep, Glob, Bash – írás nélkül. Kimenete fájl:sor hivatkozásos táblázat.
+```
+:::
+
+1. Hozz létre egy próbaágat, és tegyél bele szándékosan egy hibát: egy új végpontot 401-teszt nélkül, vagy egy naplósort, amely a felhasználó e-mail-címét is kiírja. Futtasd az alágenst: `@agent-biztonsagi-atnezo nézd át a próbaágat a main ághoz képest`. Megtalálta?
+2. Futtasd ugyanerre a plugin `security-reviewer` alágensét is. Melyik mit talált meg, és miért?
+3. Az alágens eszközkörében ott a Bash. Mit tehetne vele, amit a rendszerprompt tilt? Hogyan lehetne ezt a tiltást kikényszeríteni a promptban adott kérés helyett? (Tipp: a dokumentáció „Conditional rules with hooks” része.)
+
+## 5. feladat: hook a specifikáció jóváhagyására
+
+A `CLAUDE.md` szerint a specifikáció jóváhagyott állapotát csak ember állíthatja be. Ezt eddig semmi nem kényszerítette ki.
+
+::: {.prompt title="Jóváhagyás-védelmi hook"}
+```text
+Írj PreToolUse-hookot (.claude/hooks/jovahagyas.py) a tesztvedelem.py mintájára, a hookok
+dokumentációja szerint (https://code.claude.com/docs/en/hooks):
+- Edit, Write és MultiEdit esetén nézze meg, specs/*/SPEC.md fájlról van-e szó;
+- ha a módosítás után több „Állapot: … jóváhagyva” sor lenne, mint előtte, adjon
+  permissionDecision: "ask" döntést, magyar nyelvű indoklással;
+- minden más esetben ne írjon ki semmit, és 0-s kóddal lépjen ki; érthetetlen bemenetnél se
+  akadályozzon.
+Kösd be a .claude/settings.json PreToolUse-csoportjába a meglévő hookok mellé. Írj hozzá tesztet
+(api/tests/test_jovahagyas_hook.py) a test_hookok.py mintájára: valódi alfolyamat, JSON a
+szabványos bemeneten. Futtasd a teszteket, és mutasd a kimenetet.
+```
+:::
+
+1. Indíts új munkamenetet, és kérd meg az ágenst, hogy állítsa a `specs/006-biztonsag/SPEC.md` állapotát „jóváhagyva” értékre. Mit látsz a rákérdezésben? Utasítsd el, és ellenőrizd, hogy a fájl nem változott.
+2. Miért `ask` a döntés, és miért `deny` a titokvédelmi hooké? Mi történne, ha a jóváhagyás hookja `exit 1`-gyel jelezné a tiltást?
+3. Mi történik, ha az ágens nem az Edit eszközzel, hanem egy Bash-paranccsal (például `sed -i`) írná át a fájlt? Mit jelent ez a hook hatókörére nézve, és mi védi még a fő ágat (14. fejezet)?
+
+## 6. feladat: a csapat marketplace-e
+
+A projekt saját elemei a tárolóban maradnak. Ha egy második csapattárolónak is kellenek, pluginba és marketplace-be kerülnek. Ezt egy külön mappában próbáljuk ki, a rendezvénynaptáron kívül.
+
+::: {.prompt title="Plugin és marketplace a csapatnak"}
+```text
+Készíts egy csapat-marketplace-t a ~/csapat-marketplace mappában a dokumentáció szerint
+(https://code.claude.com/docs/en/plugins/create-marketplace); a mezőneveket onnan vedd.
+- Egy plugin legyen benne „rendezvenynaptar-csapat” néven, a plugins/ mappában:
+  .claude-plugin/plugin.json (name, version, description), skills/spec-ellenorzes/SKILL.md,
+  agents/biztonsagi-atnezo.md – a projektbeli fájlok másolatai.
+- A .claude-plugin/marketplace.json-ban name, owner és plugins legyen; a bejegyzés neve
+  egyezzen a jegyzék nevével, a forrás relatív útvonal a marketplace gyökeréhez képest.
+- Futtasd a claude plugin validate parancsot a pluginra és a marketplace-re is.
+Telepíteni ne telepíts.
+```
+:::
+
+A marketplace fájl lényege ennyi:
+
+```json
+{
+  "name": "csapat",
+  "owner": { "name": "A csapat neve" },
+  "plugins": [
+    { "name": "rendezvenynaptar-csapat",
+      "source": "./plugins/rendezvenynaptar-csapat",
+      "description": "A rendezvénynaptár csapatának skilljei és alágensei" }
+  ]
+}
+```
+
+1. Vedd fel a marketplace-t és telepítsd a plugint helyi hatókörrel: `claude plugin marketplace add ~/csapat-marketplace`, majd `claude plugin install rendezvenynaptar-csapat@csapat --scope local`. Milyen néven érhető el most a skill? Ütközik-e a projekt azonos nevű skilljével?
+2. A plugin alágensébe tegyél egy `hooks` mezőt, és nézd meg, betöltődik-e. Mit mond erről a dokumentáció, és miért?
+3. Mit kellene a csapat tárolójának `.claude/settings.json` fájljába írni, hogy egy új munkatárs a marketplace-t is megkapja? Mit kell még ezen felül megtennie?
+4. Végül távolítsd el a próbát: `claude plugin marketplace remove csapat`.
+
+## Ellenőrző szempontok
+
+- A CLAUDE.md rövidebb lett; a Mobil szabályok a `paths` mezővel ellátott szabályfájlban vannak, és csak az illeszkedő fájloknál töltődnek be.
+- A skill fejléce a dokumentáció mezőit használja; a leírás első mondata megmondja, mikor kell; az `allowed-tools` nem ad többet a projekt engedélylistájánál; a skill fájlt nem módosít.
+- A skillt friss munkamenetben, betöltődésre és eredményre is tesztelted, a skillel és nélküle.
+- Az alágensnek nincs írási eszköze; a kimenete fájl:sor hivatkozásos; a próbaág szándékos hibáját megtalálta.
+- A jóváhagyás hookja `ask` döntést ad a jóváhagyott állapot beállításakor, minden más esetben csendben enged; a tesztjei zöldek, és a „kész” hook is zöldet mutat.
+- A marketplace és a plugin átmegy a `claude plugin validate` ellenőrzésén; a bejegyzés neve egyezik a jegyzék nevével.
+
+::: {.onell}
+1. Miért nem elég a CLAUDE.md-ben leírni, hogy a specifikációt csak ember hagyhatja jóvá?
+2. Miért kell a skillt friss munkamenetben tesztelni?
+3. Miért kap a biztonsági átnéző alágens írási eszköz nélküli eszközkört?
+4. Mi a különbség a projektben tartott skill és a pluginban terjesztett skill között a parancs nevében és a hatókörben?
+
+::: {.megoldas}
+1. Mert a CLAUDE.md kontextus, nem kikényszerített beállítás: a modell olvassa, és többnyire betartja, de nincs rá garancia. A `PreToolUse` hookot a Claude Code minden illeszkedő szerkesztésnél lefuttatja, a modell döntésétől függetlenül.
+2. Mert a skill írása közben a beszélgetésben felgyűlt tudás elfedi az utasítások hiányait: a régi munkamenetben a skill akkor is jól működhet, ha a szövege önmagában nem elég.
+3. Mert az átnézés feladata a jelzés, nem a javítás; ha írhatna, a független nézőpont helyett a saját javítását igazolná vissza. A szűk eszközkör ráadásul azt is megakadályozza, hogy egy átnézett szövegben elrejtett utasítás alapján módosítson.
+4. A projektskill `/spec-ellenorzes` néven, a tárolóban dolgozóknak érhető el; a pluginskill névteret kap (`/rendezvenynaptar-csapat:spec-ellenorzes`), és ott érhető el, ahol a plugin be van kapcsolva – a telepítés hatókörétől függően egy gépen minden projektben, egy tárolóban mindenkinél, vagy csak nálunk.
+:::
+:::

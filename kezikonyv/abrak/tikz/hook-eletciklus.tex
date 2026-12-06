@@ -1,0 +1,40 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  l/.style={font=\scriptsize, text=peSzurke, fill=white, inner sep=1pt, align=center},
+  ev/.style={font=\scriptsize, minimum height=12mm, text width=30mm, align=center},
+  rn/.style={liladoboz, font=\scriptsize, minimum height=9mm, text width=34mm, align=center}]
+  % munkamenet
+  \node[sotetdoboz, ev] (ss) at (0,0) {\textbf{SessionStart}\\munkamenet indul\\vagy folytatódik};
+  \node[sotetdoboz, ev] (se) at (0,-4.4) {\textbf{SessionEnd}\\munkamenet vége};
+  % kör
+  \node[kiemeltdoboz, ev] (ups) at (4.2,0) {\textbf{UserPromptSubmit}\\a prompt elküldése után,\\a feldolgozás előtt};
+  \node[kiemeltdoboz, ev] (stop) at (4.2,-4.4) {\textbf{Stop}\\a Claude befejezné\\a válaszát};
+  % ágensciklus
+  \draw[draw=peKek, szaggatott, rounded corners=3pt, line width=0.7pt] (6.55,1.25) rectangle (16.25,-3.0);
+  \node[panelcim, text=peKek] at (6.7,0.95) {ágensciklus: minden eszközhívásnál};
+  \node[kiemeltdoboz, ev] (pre) at (8.6,-0.3) {\textbf{PreToolUse}\\az eszközhívás előtt;\\engedi, tiltja, rákérdez};
+  \node[doboz, ev] (perm) at (14.0,-0.3) {\textbf{PermissionRequest}\\ha engedélyt kellene\\kérni};
+  \node[szurkedoboz, ev] (tool) at (14.0,-2.15) {\textbf{az eszköz lefut}\\Edit, Write, Bash, MCP…};
+  \node[doboz, ev] (post) at (8.6,-2.15) {\textbf{PostToolUse}\\(sikertelennél\\PostToolUseFailure)};
+  \draw[nyil] (ss) -- (ups);
+  \draw[nyil] (ups.east) -- ++(0.55,0) |- (pre.west);
+  \draw[nyil] (pre) -- node[l, above=2pt, fill=none] {engedély kellene} (perm);
+  \draw[nyil] (perm) -- (tool);
+  \draw[nyil] (tool) -- (post);
+  \draw[nyil] (pre.south east) ++(-0.2,0) .. controls (11.3,-1.2) .. node[l, pos=0.45, fill=none, below left=1pt] {engedélyezett} (tool.north west);
+  \draw[nyil, szaggatott] (post.north) -- node[l, left=2pt, fill=none] {következő\\eszközhívás} (pre.south);
+  \draw[nyil] (post.west) -- ++(-0.9,0) |- node[l, pos=0.25, left=2pt, fill=none] {nincs több\\eszközhívás} ([yshift=2.5mm]stop.east);
+  \draw[nyil] (stop) -- (se);
+  \draw[nyil, szaggatott] (stop.north) -- node[l, left=2pt, fill=none] {következő\\prompt} (ups.south);
+  % mintaprojekt
+  \node[rn, text width=52mm] (tv) at (8.6,2.45) {\texttt{tesztvedelem.py}, \texttt{jovahagyas.py}: „ask”, az ember dönt\\\texttt{titokvedelem.py}: „deny”, megtagadja};
+  \draw[nyilv] (tv) -- (pre.north);
+  \node[rn] (ks) at (8.6,-4.65) {\texttt{kesz.py}: gyors kör;\\bukáskor 2-es kód};
+  \draw[nyilv] (ks.west) -- ([yshift=-2.5mm]stop.east);
+    \draw[nyil, draw=pePiros, szaggatott] (stop.south) -- (4.2,-5.25) -- node[l, pos=0.55, below=1pt, fill=none, text=pePiros] {2-es kód: nem áll meg, a hibaüzenettel folytatja} (11.6,-5.25) -- (11.6,-3.0);
+  % jelmagyarázat
+  \node[felirat, align=left, anchor=north west] at (-1.6,-5.8) {Narancs: az esemény blokkolható a 2-es kilépési kóddal (a PreToolUse a hívást, a UserPromptSubmit a promptot, a Stop a befejezést állítja meg).\\Kilépési kódok: 0 – siker, a kiírt JSON mezői érvényesülnek; 2 – blokkoló hiba, az ok a szabványos hibakimenet; más kód – nem blokkoló hiba, a művelet folytatódik.\\A PostToolUse 2-es kódja nem von vissza semmit: az eszköz már lefutott, a hibakimenetet a Claude látja.};
+\end{tikzpicture}
+\end{document}

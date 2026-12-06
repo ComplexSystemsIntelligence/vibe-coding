@@ -1,0 +1,165 @@
+# 1. Vibe codingtól a fegyelmezett fejlesztésig
+
+@ sec-vibe-1
+E: Mi a vibe coding lényege Karpathy eredeti leírása szerint?
++ a kódot a modell írja, és senki nem nézi át: minden javaslatot elfogadunk, a változtatásokat nem olvassuk el
+- minden programozás, amelyben nyelvi modell is részt vesz
+- a kód megírása természetes nyelvű specifikációból, tesztekkel
+- páros programozás egy MI-asszisztenssel, átnézéssel
+= Karpathy szerint az ember „elfelejti, hogy a kód egyáltalán létezik”; eldobható hétvégi projektekhez szánta.
+
+I-: Ha egy nyelvi modell írta a kód minden sorát, az mindenképpen vibe coding, akkor is, ha átnéztük, teszteltük és értjük.
+= Willison szerint ilyenkor egyszerűen szoftverfejlesztésről van szó; a döntő az, hogy átnézi-e valaki a kódot.
+
+E: Mit hangsúlyoz Karpathy 2026-os kifejezése, az „ágensmérnökség” (agentic engineering)?
++ a fejlesztő ágenseket irányít és felügyel, és ennek szakértelme van
+- az ágens teljesen önállóan dolgozik, ember nélkül
+- a kódot ismét kézzel írjuk, az ágens csak dokumentál
+- az ágens csak a tesztelésben vesz részt
+= A „mérnökség” szó arra utal, hogy a munkának tudománya és szakértelme van.
+
+T: Mire jó választás a vibe coding?
++ egy felület kinézetének gyors kipróbálására
++ egyszeri, eldobható adatátalakító szkriptre
++ egy ismeretlen könyvtár megismerésére
+- a jogosultsági modell módosítására
+- egy adatbázis-migrációra
+= Mindarra, ami eldobható és nem kerül a közös, karbantartott kódba.
+
+@ sec-vibe-2
+E: Mit talált a METR 2025-ös randomizált kísérlete tapasztalt nyílt forrású fejlesztőkkel?
++ MI-vel a feladatok 19%-kal tovább tartottak, a résztvevők mégis gyorsulást éreztek
+- MI-vel a feladatok 55,8%-kal gyorsabban készültek el
+- az MI-nek nem volt mérhető hatása, és a résztvevők is így érezték
+- az MI a kezdőket lassította, a tapasztaltakat gyorsította
+= Előzetesen 24%-os gyorsulást vártak, utólag 20%-os gyorsulást véltek.
+
+I+: A METR 2026-os folytatásában a becslés már gyorsulást mutatott, de a szerzők maguk is nagyon gyenge bizonyítéknak tartják a szelekciós torzítás miatt.
+= Sokan nem vállalták az MI nélküli munkát, és a legnagyobb gyorsulást ígérő feladatok egy része kimaradt.
+
+E: Miért adhatott Peng és munkatársai kísérlete egészen más eredményt (55,8%-os gyorsulás), mint a METR 2025-ös vizsgálata?
++ önálló, jól körülhatárolt feladatot mértek, nem tapasztalt fejlesztők munkáját saját, nagy kódbázisukon
+- mert más programozási nyelvet használtak
+- mert a METR-kísérletben nem volt kontrollcsoport
+- mert Peng kísérletében a résztvevők maguk mérték az időt
+= A hatás erősen függ a feladattól és a kontextustól.
+
+E: Mit jelent a DORA 2025-ös jelentésének tétele, hogy az MI „erősítő”?
++ a szervezet meglévő erősségeit és gyengeségeit egyaránt felnagyítja
+- az MI minden csapat teljesítményét egyformán növeli
+- az MI csak a jól működő csapatokban használható
+- az MI a kód mennyiségét növeli, a minőségét nem befolyásolja
+= A legnagyobb haszon a mögöttes szervezeti rendszer fejlesztéséből származik.
+
+T: Mely elemek szerepelnek a DORA MI-képességmodelljének hét képessége között?
++ erős verziókezelési gyakorlat
++ kis lépésekben végzett munka
++ világos és ismert MI-szabályzat
+- a lehető legtöbb kódsor generálása
+- a kódátnézés elhagyása
+= A további képességek: egészséges adatkörnyezet, elérhető belső adatok, felhasználóközpontú szemlélet, jó belső platform.
+
+I-: A DORA 2024-es jelentése szerint az MI-használat növekedése a szállítás stabilitását is javította.
+= Becslésük szerint a stabilitás 7,2%-kal, az áteresztőképesség 1,5%-kal csökkent, miközben a dokumentáció és a kódminőség javult.
+
+E: Mit jelent az „egyenetlen képességhatár”?
++ hasonlóan nehéznek látszó feladatok közül a modell az egyiket kiválóan, a másikat rosszul oldja meg, és a határ előre nehezen látható
+- a modell képességei egyenletesen nőnek minden új változattal
+- a modell csak rövid feladatokat old meg jól, hosszúakat nem
+- a modell képességei programozási nyelvenként különböznek
+= Dell'Acqua és munkatársai kísérletében a határon kívüli feladatnál az MI-t használók 19 százalékponttal kisebb eséllyel jutottak helyes megoldásra.
+
+E: Melyik munkaszabály következik közvetlenül az egyenetlen képességhatárból?
++ a kimenet helyességét teszt és átnézés igazolja, nem a meggyőző hangvétel
+- a modellt csak egyszerű feladatokra használjuk
+- a modell válaszát mindig elfogadjuk, ha magabiztos
+- minden feladatot két különböző modellel is megoldatunk
+= A modell a határon kívül is ugyanolyan magabiztosan válaszol.
+
+@ sec-vibe-3
+E: Mit talált a Veracode 2025-ös vizsgálata a generált kód biztonságáról?
++ több mint száz modell 80 feladatán az esetek 45%-ában ismert sebezhetőség került a kódba
+- a generált kód biztonságosabb volt az ember írta kódnál
+- csak a régebbi, kisebb modellek írtak sebezhető kódot
+- a sebezhetőségek kizárólag Java nyelvű kódban jelentkeztek
+= A nagyobb vagy újabb modellek biztonság szempontjából nem teljesítettek érdemben jobban.
+
+E: Miért teszi a csomaghallucinációt támadhatóvá, hogy a kitalált nevek ismétlődnek?
++ mert a támadó a gyakran hallucinált néven rosszindulatú csomagot tehet közzé, amelyet egy ellenőrizetlen telepítés letölt
+- mert az ismétlődő nevek lassítják a csomagregisztert
+- mert a modell ilyenkor a valódi csomagot nem találja meg
+- mert a kitalált csomag licence ismeretlen
+= Spracklen és munkatársai szerint a javasolt csomagok 19,7%-a nem létezett, és a kitalált nevek 43%-a mind a tíz ismétlésben újra előkerült.
+
+I+: A Claude Code dokumentációja szerint a jóváhagyásokat teljesen kikapcsoló mód (bypassPermissions) nem véd a promptinjektálás ellen, ezért csak elszigetelt környezetben használható.
+= Konténerben vagy virtuális gépen, ahol az ágens nem tehet kárt a gazdagépben.
+
+E: Mi az éles adatbázist törlő ágens esetének fő tanulsága?
++ a tilalmat jogosultságban kell kifejezni, nem utasításban: amihez az ágens hozzáfér, azt el is ronthatja
+- az ágenst soha nem szabad fejlesztésre használni
+- elég, ha a promptban többször megismételjük a tilalmat
+- a mentés fölösleges, ha az ágens óvatos
+= A platform válaszul szétválasztotta a fejlesztői és az éles adatbázist; a rendezvénynaptárban az ágensnek nincs éles hozzáférése.
+
+E: Mit mutatott Shen és Tamkin 2026-os kísérlete a tanulásról?
++ az MI-segítséget használók gyengébben teljesítettek a tudásfelmérőn, főleg a hibakeresési kérdéseknél
+- az MI-segítséget használók gyorsabbak és jobbak is lettek
+- a tudásfelmérőn nem volt különbség a két csoport között
+- az MI csak a tapasztalt fejlesztők tanulását rontotta
+= A magyarázatot kérők és a hibákat maguk javítók megőrizték a tanulás nagy részét.
+
+T: Milyen technikai ellenszerek védik a rendezvénynaptárban a titkokat?
++ a .claude/settings.json tiltja a .env fájlok olvasását
++ a titokvedelem.py hook megtagadja a titkot tartalmazó írást
++ a munkafolyamatokban titok csak secrets.*-ből jöhet
+- a titkokat a CLAUDE.md-ben tároljuk, hogy az ágens ismerje őket
+- a titkokat a konténerképbe építjük
+= A titok soha nem kerül a tárolóba és az ágens kontextusába.
+
+@ sec-vibe-4
+E: Melyik kockázati osztályba tartozik a havi nézet kinézetének eldobható prototípusa?
++ R0 – felfedező
+- R1 – standard
+- R2 – kritikus
+- egyikbe sem, mert nincs hozzá jegy
+= Feltétel: eldobható mappában vagy külön ágon készül, és nem kerül a main ágra.
+
+E: Miért R2-es a szervező e-mail-címének megjelenítése a nyilvános adatlapon?
++ mert személyes adat kerülne nyilvános felületre, amit az alapelvek 5. pontja eleve tilt
+- mert új végpontot kell hozzá írni
+- mert a felület színeit is módosítani kell
+- mert minden adatlap-módosítás R2-es
+= Az ilyen kérés a termékgazda és az adatvédelmi szempontok elé kerül, nem az ágens dönti el.
+
+E: Mi az átlépés szabálya?
++ prototípusból csak jóváhagyott specifikációval lesz termék; a prototípus kódja nem öröklődik automatikusan
+- a jól működő prototípus átnézés után a main ágra kerülhet
+- a prototípust tesztekkel kell kiegészíteni, és akkor termék lesz
+- a prototípusból R1-es funkció lesz, ha a termékgazdának tetszik
+= A prototípus feltételezéseiből nyitott kérdések, ezekből döntések és követelmények lesznek.
+
+I-: Kritikus (R2) feladatnál az ágens Bypass módban is dolgozhat, ha a tesztek zöldek.
+= R2-nél Plan mód és a kényes részeken Manual mód; Bypass csak elszigetelt környezetben, felfedező munkánál.
+
+@ sec-vibe-5
+E: Melyik jóváhagyási pont tartozik a SPEC.md-hez, és ki adja meg?
++ J1, a termékgazda
+- J2, a vezető fejlesztő
+- J4, az átnéző
+- J5, a kiadásért felelős
+= A J2 a terv, a J3 a commit, a J4 a pull request, a J5 a kiadás jóváhagyása.
+
+E: Mi történik a munkafolyamatban, ha megvalósítás közben kiderül, hogy a specifikáció nem tartható?
++ a SPEC.md pull requestben módosul, és a jóváhagyó újra ránéz
+- az ágens a legjobb belátása szerint eltér a specifikációtól
+- a fejlesztő a kódban dönt, és a kommentben jelzi
+- a funkciót elhalasztjuk a következő kiadásra
+= Az eltérésről nem az ágens dönt csendben.
+
+T: Melyek a rendezvénynaptár alapelvei (docs/alapelvek.md) közül valók?
++ ellenőrizhetőség nélkül nincs kész
++ független ellenőrzés
++ legkisebb jogosultság
+- a kód az elsődleges termék
+- minden változtatás közvetlenül a main ágra kerül
+= A specifikáció az elsődleges termék, és a main ágra csak pull requesten át kerül változás.

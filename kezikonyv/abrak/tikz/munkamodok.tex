@@ -1,0 +1,32 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  sor/.style={font=\scriptsize\bfseries, text=peSotet, align=right, text width=21mm, anchor=east},
+  c/.style={font=\scriptsize, minimum height=11mm, text width=44mm, inner sep=3pt, align=center}]
+  % oszlopfejek
+  \node[zolddoboz=44mm, font=\small\bfseries, minimum height=10mm] (h0) at (0,0) {R0 -- felfedező\\[-1pt]{\scriptsize\mdseries tanulás, ötlet, eldobható kód}};
+  \node[doboz=44mm, font=\small\bfseries, minimum height=10mm] (h1) at (5.1,0) {R1 -- standard\\[-1pt]{\scriptsize\mdseries a napi termékfejlesztés}};
+  \node[pirosdoboz=44mm, font=\small\bfseries, minimum height=10mm] (h2) at (10.2,0) {R2 -- kritikus\\[-1pt]{\scriptsize\mdseries jogosultság, személyes adat, séma}};
+  % sorok
+  \foreach \y/\cim/\a/\b/\cc in {
+    -1.25/{Példa}/{a havi nézet kinézetének\\prototípusa; egyszeri importszkript}/{új szűrő a naptárban;\\iCal-export}/{szerepkörök és jogosultságok;\\személyes adat; adatbázis-migráció},
+    -2.45/{Kötelező\\dokumentum}/{rövid célleírás a jegyben}/{rövid SPEC.md és PLAN.md}/{teljes SPEC.md, PLAN.md, ADR,\\visszaállítási terv},
+    -3.65/{Ellenőrzés}/{kipróbálás; a kód a main ágra\\nem kerül}/{tesztek a követelményekhez,\\CI-kapu, független átnézés}/{mint R1, továbbá biztonsági\\és adatvédelmi átnézés},
+    -4.85/{Jóváhagyás}/{nincs: a döntés az, hogy\\nem lesz belőle termék}/{J1 termékgazda, J2 vezető\\fejlesztő, J4 egy átnéző}/{J1, J2; J4 két átnéző,\\köztük a biztonsági felelős},
+    -6.05/{Az ágens\\engedélyezési módja}/{Auto vagy Accept edits; Bypass\\csak elszigetelt konténerben}/{Plan a tervhez, utána\\Auto vagy Accept edits}/{Plan; a kényes részeken Manual;\\éles hozzáférés soha}} {
+    \node[sor] at (-2.45,\y) {\cim};
+    \node[c, draw=peZold, fill=white, rounded corners=2pt, line width=0.6pt] at (0,\y) {\a};
+    \node[c, draw=peKek, fill=white, rounded corners=2pt, line width=0.6pt] at (5.1,\y) {\b};
+    \node[c, draw=pePiros, fill=white, rounded corners=2pt, line width=0.6pt] at (10.2,\y) {\cc};
+  }
+  % növekvő kockázat
+  \shade[left color=peZoldH, right color=pePirosH, rounded corners=3pt] (-2.25,0.85) rectangle (12.45,1.15);
+  \node[font=\scriptsize, text=peZold, anchor=west] at (-2.25,1.42) {gyors kísérlet, kevés kötelező lépés};
+  \node[font=\scriptsize, text=pePiros, anchor=east] at (12.45,1.42) {nagyobb kár hiba esetén, több ellenőrzés és jóváhagyás};
+  % átlépés
+  \draw[nyil, draw=peKiemel] (0,-6.6) -- ++(0,-0.55) -| node[pos=0.25, below, font=\scriptsize, text=peKiemel, align=center]
+    {átlépés: prototípusból csak jóváhagyott specifikációval (J1) lesz termék;\\a prototípus kódja nem öröklődik automatikusan} (5.1,-6.6);
+  \node[felirat, align=center] at (5.1,-8.35) {Az osztályt a termékgazda és a vezető fejlesztő közösen rögzíti a jegyben és a SPEC.md fejlécében.};
+\end{tikzpicture}
+\end{document}

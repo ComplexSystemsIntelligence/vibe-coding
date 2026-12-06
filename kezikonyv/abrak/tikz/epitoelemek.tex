@@ -1,0 +1,33 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  l/.style={font=\scriptsize, text=peSzurke, fill=white, inner sep=1pt, align=center},
+  e/.style={font=\scriptsize, minimum height=17mm, text width=45mm, align=left}]
+  % oszlopfejek
+  \node[alcim] at (0,3.0) {Mindig jelen};
+  \node[felirat] at (0,2.55) {a munkamenet elején betöltődik};
+  \node[alcim] at (5.4,3.0) {Igény szerint};
+  \node[felirat] at (5.4,2.55) {te hívod, vagy a modell a leírás alapján};
+  \node[alcim] at (10.8,3.0) {Eseményre vagy időre};
+  \node[felirat] at (10.8,2.55) {életciklus-esemény vagy időzítés};
+  % 1. oszlop
+  \node[doboz, e] (cm) at (0,1.2) {\textbf{CLAUDE.md}\\parancsok, konvenciók, „mindig/soha”\\\textit{Mikor?} az ágens kétszer hibázik\\ugyanabban a szabályban};
+  \node[doboz, e] (sz) at (0,-0.9) {\textbf{Szabályok} (\texttt{.claude/rules/})\\témánként egy fájl; \texttt{paths} esetén\\csak illeszkedő fájlnál töltődik be\\\textit{Mikor?} a CLAUDE.md túl hosszú};
+  % 2. oszlop
+  \node[doboz, e] (sk) at (5.4,1.2) {\textbf{Skill} (\texttt{SKILL.md})\\utasítás, tudás, munkafolyamat\\\texttt{/név} vagy automatikus betöltés\\\textit{Mikor?} ugyanazt a promptot gépeled};
+  \node[doboz, e] (ag) at (5.4,-0.9) {\textbf{Alágens} (\texttt{.claude/agents/})\\saját kontextus, saját eszközkör;\\csak az összefoglaló jön vissza\\\textit{Mikor?} a mellékfeladat elárasztaná};
+  \node[doboz, e] (mcp) at (5.4,-3.0) {\textbf{MCP-szerver} (\texttt{.mcp.json})\\külső rendszer eszközei és adatai\\\textit{Mikor?} adatot másolsz egy\\rendszerből, amelyet az ágens nem lát};
+  % 3. oszlop
+  \node[kiemeltdoboz, e] (hk) at (10.8,1.2) {\textbf{Hook}\\parancs, HTTP-kérés, MCP-eszköz,\\prompt vagy alágens egy eseményre\\\textit{Mikor?} ami alól nincs kivétel};
+  \node[kiemeltdoboz, e] (ut) at (10.8,-0.9) {\textbf{Ütemezett feladat}\\\texttt{/loop} a munkamenetben; felhőben\\vagy az asztali alkalmazásban tartósan\\\textit{Mikor?} ismétlődő, felügyelet nélkül};
+  % determinizmus sáv
+  \draw[ketnyil, draw=peSzurke] (-2.2,-4.55) -- (13.3,-4.55);
+  \node[l, fill=white] at (2.5,-4.55) {a modell olvassa és értelmezi: kérés, nem garancia};
+  \node[l, fill=white, text=peKiemel] at (10.6,-4.55) {az indítás nem a modell döntése};
+  % plugin
+  \node[sotetdoboz, font=\scriptsize, minimum height=12mm, text width=150mm, align=center] (pl) at (5.4,-5.9)
+    {\textbf{Plugin} (\texttt{.claude-plugin/plugin.json}) – skillek, alágensek, hookok és MCP-szerverek egy telepíthető egységben;\\a skillek névtérrel (\texttt{/fejlesztoi-keszlet:spec-interview}); terjesztés \textbf{marketplace}-ből (\texttt{marketplace.json})};
+  \node[felirat, align=center] at (5.4,-6.95) {Ami alól nincs kivétel, az hookba vagy tiltó szabályba kerül; a CLAUDE.md, a szabályok és a skill betartása a modell döntésén múlik.};
+\end{tikzpicture}
+\end{document}

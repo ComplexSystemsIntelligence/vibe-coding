@@ -1,11 +1,157 @@
 # 1. gyakorlat: Vibe codingtól a fegyelmezett fejlesztésig {#sec-labor-01}
 
-::: {.kitekintes title="Készülő gyakorlat"}
-A gyakorlat a [6. gyakorlat](06-specifikacio.qmd) mintáját követi: cél, háttér, előkészítés, lépésenként vezetett feladatok mintapromptokkal, ellenőrző szempontok és önellenőrzés.
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- egy kis feladatot tudatosan felfedező módban (vibe codinggal) megoldani, és megnevezni, mit hagytál ki közben;
+- egy prototípus viselkedését szélsőséges esetekkel ellenőrizni, és a feltételezéseiből nyitott kérdéseket írni;
+- ugyanazt a feladatot rövid specifikációval és tesztekkel újra megoldani, és a két eredményt mérhető szempontok szerint összevetni;
+- egy jegyet kockázati osztályba (R0, R1, R2) sorolni, és megindokolni a hozzá illő munkamódot.
 :::
 
-**Háttér:** [1. fejezet](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/01-vibe-coding.html)
+**Háttér:** [a kézikönyv 1. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/01-vibe-coding.html). **Kiinduló állapot:** egy üres mappa (például `havi-nezet-proba`), a mintaprojekt tárolóján kívül. **Mintamegoldás:** külön címke nincs; az összevetés alapja a rendezvénynaptár valódi havi nézete az `m09-kesz` címkénél (`web/src/oldalak/Naptar.tsx`, `web/src/ido.ts` és a tesztjeik). Bármely MI-asszisztens megfelel; ha a Claude Code már telepítve van (3. gyakorlat), azt használd. A második körhöz Node.js kell a tesztek futtatásához.
 
-**A gyakorlat tárgya.** Ugyanazt a kis feladatot (a rendezvénynaptár havi nézetének prototípusa) kétszer oldjuk meg: egyszer vibe codinggal, egyszer specifikációval és tesztekkel, majd összevetjük az eredményt, az időt és a kód érthetőségét.
+A gyakorlat folyamata: **vibe coding → vizsgálat → rövid specifikáció → újra, tesztekkel → összevetés → kockázati osztály.**
 
-**A mintaprojekt kiinduló állapota:** a `rendezvenynaptar` tároló `m01-start` címkéje; a várt végállapot az `m01-kesz` címke.
+A két körben ugyanezt a mintaadatot használd. Az időpontok szándékosan vegyesen, eltolással és UTC-ben (`Z`) érkeznek, ahogy egy valódi rendszerben is előfordul.
+
+```json
+[
+  {"id": 1, "cim": "Nyílt nap", "kezdes": "2027-05-03T09:00:00+02:00",
+   "befejezes": "2027-05-03T15:00:00+02:00", "helyszin": "A épület", "elmarad": false},
+  {"id": 2, "cim": "Csillagászati bemutató", "kezdes": "2027-05-10T23:30:00Z",
+   "befejezes": "2027-05-11T01:30:00Z", "helyszin": "Csillagvizsgáló", "elmarad": false},
+  {"id": 3, "cim": "Kari sportnap", "kezdes": "2027-05-14T10:00:00+02:00",
+   "befejezes": "2027-05-14T16:00:00+02:00", "helyszin": "Sporttelep", "elmarad": true},
+  {"id": 4, "cim": "Előadás a mesterséges intelligencia jogi szabályozásáról, kérdezz-felelek beszélgetéssel és állófogadással",
+   "kezdes": "2027-05-14T17:00:00+02:00", "befejezes": "2027-05-14T19:00:00+02:00",
+   "helyszin": "Aula", "elmarad": false},
+  {"id": 5, "cim": "Doktori konferencia", "kezdes": "2027-05-30T09:00:00+02:00",
+   "befejezes": "2027-06-01T16:00:00+02:00", "helyszin": "B épület", "elmarad": false},
+  {"id": 6, "cim": "Tavaszi kiállítás", "kezdes": "2027-04-28T10:00:00+02:00",
+   "befejezes": "2027-05-02T18:00:00+02:00", "helyszin": "Galéria", "elmarad": false}
+]
+```
+
+## 1. feladat: első kör vibe codinggal
+
+Ebben a körben szándékosan a vibe coding szabályai szerint dolgozz: a kódot ne olvasd el, minden javaslatot fogadj el, hibánál a hibaüzenetet másold vissza. Jegyezd fel, mennyi ideig tartott, és hány promptot írtál.
+
+::: {.prompt title="Havi nézet – felfedező módban"}
+```text
+Ez egy eldobható prototípus. Készíts egyetlen HTML-fájlt (havi-nezet.html), amely a
+beillesztett rendezvényeket 2027 májusának havi naptárnézetében mutatja: rács a hét napjaival,
+a rendezvények címe és kezdési ideje a napjuk cellájában. Legyen előző/következő hónap gomb.
+A lemondott rendezvény (elmarad: true) legyen jól láthatóan megjelölve.
+Csomagot ne telepíts, a mintaadat legyen a fájlban.
+[a mintaadat beillesztve]
+```
+:::
+
+1. Nyisd meg a fájlt a böngészőben. Első ránézésre mit látsz jónak, és mit nem?
+2. Csak a képernyő alapján kérj legfeljebb három javítást.
+
+## 2. feladat: a prototípus vizsgálata
+
+Most nézd meg a prototípust úgy, ahogy egy felhasználó és egy átnéző nézné. Minden ponthoz írd fel: helyes, hibás vagy nem eldönthető.
+
+1. Melyik napon jelenik meg a csillagászati bemutató? (Budapesti idő szerint május 11-én, 1:30-kor kezdődik.)
+2. Melyik napokon jelenik meg a doktori konferencia és a tavaszi kiállítás? Mi történik velük júniusban, illetve áprilisban?
+3. Hétfővel kezdődik-e a hét? Megjelenik-e a hosszú című előadás olvashatóan?
+4. Állítsd át a számítógéped időzónáját például Lisszabonra vagy New Yorkra, és töltsd újra az oldalt. Változott-e valami?
+5. Most olvasd el a kódot: hogyan dönti el, melyik napra kerül egy rendezvény? Meg tudod-e magyarázni egy társadnak?
+
+Gyűjtsd ki a prototípus **feltételezéseit**, és mindegyikből írj nyitott kérdést a termékgazdának (például: „A több napos rendezvény minden napján jelenjen meg, vagy csak a kezdés napján?”).
+
+## 3. feladat: rövid specifikáció
+
+A havi nézet egy R1-es funkció rövid specifikációját kapja. Ha párban dolgoztok, a társad a termékgazda: ő dönt a nyitott kérdésekről, nem az ágens és nem te.
+
+::: {.prompt title="Rövid SPEC interjúval – ágensnek"}
+```text
+A havi naptárnézethez rövid specifikációt írunk (kockázati osztály: R1).
+Kérdezz tőlem egyesével, legfeljebb nyolc kérdést: időzóna, hét első napja, több napos
+és hónapokon átnyúló rendezvény, lemondott rendezvény, hosszú cím, üres hónap,
+billentyűzetes használat és képernyőolvasó.
+Üzleti szabályt ne találj ki; amire nem tudok válaszolni, az nyitott kérdés marad.
+A végén írj SPEC.md-t: cél, nem-célok, 4–8 követelmény (REQ-azonosítóval, egy ellenőrizhető
+állítással), mindegyikhez Given–When–Then elfogadási kritérium, nyitott kérdések.
+```
+:::
+
+1. Ellenőrizd: minden követelményhez tartozik-e elfogadási kritérium? Van-e homályos szó („szép”, „gyors”, „megfelelő”)?
+2. A termékgazda jóváhagyja a specifikációt (J1): írja be a nevét és a dátumot a fejlécbe.
+
+## 4. feladat: második kör tesztekkel
+
+Új munkamenetben dolgozz, hogy az első kör kontextusa ne befolyásolja az ágenst. A napokra bontás logikája legyen külön, tesztelhető függvény, és a tesztek előbb készüljenek el, mint a megvalósítás.
+
+::: {.prompt title="Megvalósítás a SPEC alapján – ágensnek"}
+```text
+Olvasd el a SPEC.md-t. A havi nézet logikáját külön modulba írd (honap.js):
+napokraBont(rendezvenyek, ev, honap) → a hónap napjai (hétfővel kezdődő hetekben),
+mindegyikben a rá eső rendezvények a SPEC szerint.
+1. Először írd meg a teszteket (node --test, honap.test.js): minden elfogadási kritériumhoz
+   legalább egyet, a teszt nevében a REQ-azonosítóval. Mutasd meg, hogy elbuknak.
+2. Utána írd meg a függvényt, és mutasd a teljes, zöld tesztkimenetet.
+3. Végül a HTML-oldalt, amely csak ezt a függvényt használja.
+Ha a SPEC valamit nem dönt el, ne találd ki: állj meg, és kérdezz.
+```
+:::
+
+1. Futtasd te is: `node --test`. Hány teszt van, és mindegyik egy-egy elfogadási kritériumhoz tartozik?
+2. Ismételd meg a 2. feladat vizsgálatát az új változaton, az időzóna-váltással együtt.
+
+## 5. feladat: összevetés a valódi havi nézettel
+
+1. Töltsd ki a táblázatot a két körről:
+
+| Szempont | 1. kör (vibe coding) | 2. kör (SPEC és tesztek) |
+|:--|:--|:--|
+| ráfordított idő, promptok száma | | |
+| a 2. feladat hány pontja helyes | | |
+| van-e teszt, és mit bizonyít | | |
+| el tudod-e magyarázni a napokra bontást | | |
+| ki döntött a nyitott kérdésekről | | |
+
+2. Nézd meg a mintaprojektben (`git switch --detach m09-kesz`) a `web/src/ido.ts` `napKulcs` függvényét és a `web/src/teszt/ido.test.ts` „késő esti UTC már másnap” tesztjét. Melyik követelmény (`specs/001-rendezvenyek/SPEC.md`) és melyik CLAUDE.md-szabály indokolja?
+3. A `web/src/oldalak/Naptar.tsx` melyik időpont szerint teszi napra a rendezvényt? Hogyan jelenne meg ott a doktori konferencia? Benne van-e ez a döntés a SPEC 001-ben, vagy nyitott kérdés volna?
+
+## 6. feladat: kockázati osztály
+
+Sorold osztályba az alábbi három jegyet, és mindegyikhez írd meg, milyen dokumentum, ellenőrzés és jóváhagyás kell, és milyen engedélyezési módban dolgozhat az ágens (a kézikönyv 1. fejezetének munkamód-ábrája szerint).
+
+1. „A havi nézet színeit próbáljuk ki a kari arculat szerint – csak megmutatni a dékánnak.”
+2. „Az iCal-exportban jelenjen meg a rendezvény helyszíne is.”
+3. „A nyilvános adatlapon legyen ott a szervező e-mail-címe, hogy lehessen kérdezni.”
+
+::: {.prompt title="Kockázati osztály javaslata – ágensnek"}
+```text
+Olvasd el a docs/alapelvek.md-t és a specs/ mappa SPEC.md fejléceit. Az alábbi jegyhez
+javasolj kockázati osztályt (R0, R1 vagy R2), és indokold: érint-e jogosultságot,
+személyes adatot, sémát, külső rendszert, nyilvános végpontot; mi a legrosszabb, ami
+egy észrevétlen hiba esetén történhet. Ne dönts; bizonytalanságnál a magasabbat javasold.
+[a jegy szövege]
+```
+:::
+
+## Ellenőrző szempontok
+
+- Az első kör valóban felfedező módban készült, és a prototípus nem került semmilyen közös tárolóba.
+- A prototípus vizsgálata minden pontra eredményt ad, az időzóna-váltással együtt; a feltételezésekből nyitott kérdések lettek.
+- A specifikációban minden követelménynek van azonosítója és elfogadási kritériuma; a nyitott kérdésekről a termékgazda döntött, nem az ágens.
+- A második körben a tesztek a megvalósítás előtt készültek, a nevük hivatkozik a követelményre, és a teljes kimenet zöld.
+- Az összevető táblázat ki van töltve, és a valódi havi nézet vizsgálata megnevezi a REQ-004 követelményt és a CLAUDE.md időzóna-szabályát.
+- A három jegy osztálya indokolt, és a harmadiknál szerepel, hogy az alapelvek 5. pontja eleve tiltja a kérést.
+
+::: {.onell}
+1. Mit hagytál ki az első körben, amit a második körben elvégeztél – és melyik hiányzott volna leginkább, ha a prototípus élesbe kerül?
+2. Miért kell új munkamenetben kezdeni a második kört?
+3. Miért nem az ágens dönti el, hogy a több napos rendezvény minden napján megjelenjen-e?
+
+::: {.megoldas}
+1. A kód elolvasását, a specifikációt, a teszteket és a döntést a nyitott kérdésekről. Élesben leginkább az időzóna-kezelés és a tesztek hiánya fájna: a hiba csendes, és csak a felhasználó veszi észre.
+2. Mert az első kör kontextusa (a kész prototípus, a hibás feltételezések) befolyásolná az ágenst; a második kör csak a jóváhagyott specifikációból induljon.
+3. Mert üzleti döntés: azt határozza meg, mit lát a látogató. Az ágens javasolhat, és megmutathatja a következményeket, de a döntés a termékgazdáé, és a specifikációba kerül.
+:::
+:::

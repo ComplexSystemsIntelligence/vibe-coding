@@ -1,0 +1,157 @@
+# 16. Haladó Claude Code: skillek, alágensek, MCP, workflow, pluginok
+
+@ sec-halado-1
+E: Melyik építőelem determinisztikus, vagyis a modell döntésétől függetlenül fut le?
++ a hook
+- a CLAUDE.md
+- a .claude/rules/ alatti szabály
+- a skill
+= A hookot a Claude Code indítja egy életciklus-eseményre; a CLAUDE.md, a szabály és a skill a modell előtt van, de a betartásuk a modell döntésén múlik.
+
+E: Mikor töltődik be a .claude/rules/ mappa egy paths fejlécmezővel ellátott szabálya?
++ amikor az ágens illeszkedő fájlt olvas vagy szerkeszt
+- minden munkamenet elején, a CLAUDE.md-vel együtt
+- csak akkor, ha a felhasználó /név alakban meghívja
+- soha, a paths mezőt a Claude Code figyelmen kívül hagyja
+= A paths nélküli szabály a CLAUDE.md-vel együtt, a paths mezővel ellátott csak illeszkedő fájlnál töltődik be.
+
+T: Melyik állítás igaz a kontextusköltségre?
++ a CLAUDE.md teljes szövege minden kérésben jelen van
++ a skillekből a munkamenet elején csak a név és a leírás kerül a kontextusba
++ a hook semmit sem foglal a kontextusból, hacsak nem ad vissza szöveget
+- az alágens a fő beszélgetés kontextusában dolgozik
+- az MCP-szerverek minden eszközének teljes leírása a munkamenet elején betöltődik
+= Az alágens külön kontextusablakban dolgozik; az MCP-eszközöknek kezdetben csak a neve töltődik be.
+
+I-: Ha egy szabálynak kivétel nélkül teljesülnie kell, elég nagybetűvel a CLAUDE.md-be írni.
+= A CLAUDE.md kontextus, nem kikényszerített beállítás; ami alól nincs kivétel, az hookba vagy tiltó szabályba kerül.
+
+@ sec-halado-2
+E: Melyik fejlécmező alapján dönti el a modell, hogy betöltsön-e egy skillt?
++ description
+- argument-hint
+- allowed-tools
+- context
+= A leírás (és a kiegészítő when_to_use) kerül a modell elé; ezért a fő felhasználási eset legyen az elején.
+
+E: Mit jelent a disable-model-invocation: true egy skill fejlécében?
++ a skillt csak a felhasználó indíthatja, a modell magától nem, és a leírása sem kerül a kontextusba
+- a skillt csak a modell töltheti be, a / menüben nem jelenik meg
+- a skill alágensben fut
+- a skill minden eszközt kérdés nélkül használhat
+= Mellékhatással járó munkafolyamatokhoz való; a fejlesztői készlet skilljei többnyire így készültek.
+
+E: Mit kap a skill szövegében a $ARGUMENTS helyőrző?
++ a parancs neve után írt teljes szöveget
+- a munkamenet azonosítóját
+- a skill mappájának útvonalát
+- az ág nevét
+= A $0, $1 … az egyes argumentumokat adja; ha nincs helyőrző, a Claude Code a szöveg végére fűzi az argumentumokat.
+
+I+: A !`parancs` alak a skill betöltése előtt lefuttat egy parancsot, és a kimenetét illeszti a helyére.
+= A modell így már a valódi adatot kapja; a parancsot a Claude Code az engedélyezési szabályokkal veti össze.
+
+E: Miért kell egy skillt friss munkamenetben tesztelni?
++ mert a skill írása közben felgyűlt kontextus elfedi az utasítások hiányait
+- mert a skill csak új munkamenetben töltődik be
+- mert a régi munkamenetben a skill mindig hibát ad
+- mert a skill-creator csak friss munkamenetben fut
+= A dokumentáció szerint a betöltődést és az eredményt külön, a skillel és nélküle összevetve kell mérni.
+
+I+: A projektskill allowed-tools mezője a felsorolt eszközöket a skill futása alatt kérdés nélkül engedi, ezért egy idegen tároló skilljeit telepítés előtt át kell nézni.
+= A dokumentáció szerint a projektskill ezt a jogot nem interaktív futásban, nem megbízhatónak jelölt mappában is megkapja.
+
+@ sec-halado-3
+E: Mit nem lát egy (nem elágaztatott) alágens indításkor?
++ a fő beszélgetés előzményeit
+- a tároló fájljait
+- a fő ágens által megírt feladatleírást
+- a saját rendszerpromptját
+= Az alágens friss kontextusból indul: a feladatleírást, a saját promptját és a CLAUDE.md-t kapja, az előzményeket nem.
+
+E: Melyik két fejlécmező kötelező egy alágens definíciójában?
++ name és description
+- name és tools
+- description és model
+- tools és permissionMode
+= A többi mező (tools, model, skills, hooks, memory stb.) opcionális.
+
+T: Mely mezőket hagyja figyelmen kívül a Claude Code, ha az alágens egy pluginból érkezik?
++ hooks
++ mcpServers
++ permissionMode
+- description
+- tools
+= Biztonsági okból; ha ezek kellenek, az alágenst a projekt vagy a felhasználó agents mappájába kell másolni.
+
+E: Miben különbözik a dynamic workflow az alágensektől?
++ a tervet egy szkript tartja: a ciklust, az elágazásokat és a részeredményeket, és akár több száz alágenst futtat
+- a dynamic workflow egyetlen alágenst futtat, de hosszabb ideig
+- a dynamic workflow a felhasználó gépén kívül, ütemezetten fut
+- a dynamic workflow csak a Plan alágenst használhatja
+= Alágensnél és agent teamnél egy ágens dönt lépésenként; a workflow-ban a szkript.
+
+I-: Az agent team alapértelmezés szerint be van kapcsolva, és kevesebb tokent használ, mint egyetlen munkamenet.
+= Kísérleti funkció, a CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1 kapcsolja be, és lényegesen több tokent használ.
+
+@ sec-halado-4
+E: Mit tesz a Claude Code, ha egy PreToolUse hook 2-es kóddal lép ki?
++ blokkolja az eszközhívást, és a hibakimenet lesz az oka
+- lefuttatja az eszközt, és utána jelzi a hibát
+- a hookot kikapcsolja a munkamenet végéig
+- újraindítja a munkamenetet
+= A 2-es kód blokkoló hiba; az ok a szabványos hibakimenet.
+
+E: Mi történik, ha egy hook 1-es kóddal lép ki, érvényes JSON nélkül?
++ nem blokkoló hiba: a művelet folytatódik
+- a művelet blokkolódik
+- a Claude Code rákérdez a felhasználónál
+- a munkamenet leáll
+= Szabály kikényszerítésére a 2-es kód vagy a JSON-kimenet döntése való.
+
+E: Mit okoz a Stop hook 2-es kilépési kódja?
++ a Claude nem áll meg, hanem a hibaüzenettel folytatja a munkát
+- a munkamenet azonnal véget ér
+- az utolsó eszközhívás visszavonódik
+- semmit, a Stop esemény nem blokkolható
+= A rendezvénynaptár kesz.py hookja így köti a „kész” állítást a gyors ellenőrzésekhez; a stop_hook_active mező a végtelen ciklus ellen véd.
+
+E: Miért ask a jóváhagyás hookjának döntése, és nem deny?
++ mert a jóváhagyás nem tilos, csak emberi döntés: a rákérdezésre igennel felelő ember a jóváhagyó
+- mert a PreToolUse hook nem adhat deny döntést
+- mert a deny csak Bash-parancsokra érvényes
+- mert az ask gyorsabb
+= A titokvédelmi hook ezzel szemben deny-t ad: titoknak nincs jogos helye a tárolóban.
+
+E: Melyik ütemezési mód fut akkor is, ha a fejlesztő gépe ki van kapcsolva?
++ a felhőben futó ütemezett feladat (/schedule)
+- a /loop
+- az asztali alkalmazás ütemezett feladata
+- egyik sem
+= A felhőben futó feladat minden futáskor a tároló friss klónjával indul; a legkisebb köz egy óra.
+
+@ sec-halado-5
+E: Hol van egy plugin jegyzékfájlja, és melyik mezője kötelező?
++ .claude-plugin/plugin.json, csak a name kötelező
+- plugin.json a plugin gyökerében, a name és a version kötelező
+- .claude/settings.json, az enabledPlugins kötelező
+- .claude-plugin/marketplace.json, a plugins tömb kötelező
+= A .claude-plugin mappába csak a jegyzék kerülhet; a skills, agents, hooks és .mcp.json a plugin gyökerében van.
+
+T: Mi kötelező egy marketplace.json fájlban?
++ name
++ owner
++ plugins tömb, bejegyzésenként name és source
+- version
+- homepage
+= A relatív forrásútvonal a marketplace gyökeréhez képest értendő; a bejegyzés neve egyezzen a plugin jegyzékének nevével.
+
+E: Mi történik, ha a plugint projekt-hatókörrel kapcsoljuk be?
++ a bekapcsolás a verziókezelt .claude/settings.json-ba kerül, de minden munkatársnak a saját gépén telepítenie is kell
+- a plugin automatikusan települ mindenki gépére a klónozáskor
+- a plugin csak nálunk, csak ebben a tárolóban lesz bekapcsolva
+- a plugin a saját gép minden projektjében bekapcsol
+= A helyi hatókör a .claude/settings.local.json, a felhasználói a ~/.claude/settings.json.
+
+I+: Egy plugin skilljei, hookjai és MCP-szerverei a telepítő felhasználó jogosultságaival futnak, akármelyik marketplace-ből érkeznek.
+= Ezért telepítés előtt ugyanúgy át kell nézni, mint egy függőséget.
