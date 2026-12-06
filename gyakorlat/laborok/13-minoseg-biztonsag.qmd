@@ -1,11 +1,89 @@
-# 13. gyakorlat: Kódminőség, kódátnézés és biztonság {#sec-labor-13}
+# 13. gyakorlat: Minőségi és biztonsági kontrollok a rendezvénynaptárban {#sec-labor-13}
 
-::: {.kitekintes title="Készülő gyakorlat"}
-A gyakorlat a [6. gyakorlat](06-specifikacio.qmd) mintáját követi: cél, háttér, előkészítés, lépésenként vezetett feladatok mintapromptokkal, ellenőrző szempontok és önellenőrzés.
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- friss kontextusú ágenssel biztonsági átnézést végezni a fenyegetésmodellhez mérve, és a talált hibára a támadó szemével írt tesztet készíteni;
+- típusellenőrzést bevezetni egy meglévő kódba, és a hibákat kategorizálni;
+- titokvédelmi hookot írni és tesztelni;
+- biztonsági fejléceket adni a felülethez úgy, hogy a tesztek is ezekkel fussanak;
+- beállítani a statikus biztonsági elemzést, a titokkeresést és a függőségvizsgálatot.
 :::
 
-**Háttér:** [13. fejezet](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/13-minoseg-biztonsag.html)
+**Háttér:** [a kézikönyv 13. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/13-minoseg-biztonsag.html). **Kiinduló állapot:** `git switch -c sajat-13 m13-start`. **Mintamegoldás:** `m13-kesz` és a mintaprojekt 9. pull requestje. A kiinduló állapotban egy valódi biztonsági hiba van, amelyet a mintaprojekt ebben a modulban talált meg; az 1. feladat ennek a felkutatása.
 
-**A gyakorlat tárgya.** Minőségi kapuk a rendezvénynaptárban: kódelemzők és hookok; független ágensátnézés a SPEC ellen; biztonsági átnézés és egy szándékosan elrejtett sebezhetőség felderítése.
+A gyakorlat folyamata: **fenyegetésmodell és átnézés → a hiba és a teszt → típusellenőrzés → titokvédelem → fejlécek → elemzés a CI-ben.**
 
-**A mintaprojekt kiinduló állapota:** a `rendezvenynaptar` tároló `m13-start` címkéje; a várt végállapot az `m13-kesz` címke.
+## 1. feladat: fenyegetésmodell és a rejtett hiba
+
+::: {.prompt title="Fenyegetésmodell – ágensnek"}
+```text
+Készíts fenyegetésmodellt a rendezvénynaptárhoz (docs/biztonsag.md): összetevőnként (nyilvános
+API, bejelentkezett API, dokumentumok, felület, push, MCP-szerver, tároló és CI, éles gép) mit
+védünk, mi a fő fenyegetés, és mi a kontroll. Minden kontrollhoz keress BIZONYÍTÉKOT a kódban:
+fájl, függvény, és a teszt, amely ellenőrzi. Ahol a teszt csak a szabályos esetet nézi, sorold
+fel a támadó ismert trükkjeit, és próbáld ki őket egy-egy teszttel. Ne javíts, előbb jelezd.
+```
+:::
+
+1. Futtasd a mintapromptot. Megtalálta-e az ágens a bejelentkezés utáni visszatérés hibáját? Ha nem, add meg neki a tippet: „Nézd meg az app/oidc.py `vissza` paraméterét a nyitott átirányítás ismert trükkjeivel.”
+2. Írd meg a bukó tesztet először (paraméteres teszt a trükkökre), aztán a javítást, végül egy tulajdonságalapú tesztet (Hypothesis), amely tetszőleges bemenetre ellenőrzi, hogy az eredmény nem visz idegen gépre.
+3. Futtasd a `/security-review` parancsot a javító ágon. Mit jelez még?
+
+## 2. feladat: típusellenőrzés
+
+Add ki a kézikönyv „Új ellenőrzőeszköz bevezetése” mintapromptját a mypy-ra.
+
+1. Hány hibát talált, és hogyan oszlanak meg (valódi hiba, ki nem mondott feltevés, könyvtári típus)? Volt-e köztük olyan, amely hibás működést okozott?
+2. Nézd meg az MCP-szerver `ToolAnnotations` hibáját. Miért működött a kód, és miért jelzett mégis a típusellenőrző? Melyik javítás a helyes?
+3. Vedd fel a mypy-t a `make gyors` körbe. Miért fontos, hogy a „kész” hook is futtassa?
+
+## 3. feladat: titokvédelmi hook
+
+::: {.prompt title="Titokvédelmi hook"}
+```text
+Írj PreToolUse-hookot (.claude/hooks/titokvedelem.py) az Edit, Write és MultiEdit eszközre:
+- tagadja meg, ha a beírt szöveg ismert titokformátumot tartalmaz (privát kulcs, AWS-, Anthropic-,
+  Google-kulcs, GitHub- és Slack-token), és az indoklásban csak a titok FAJTÁJÁT nevezze meg;
+- tagadja meg valódi környezeti fájl írását (.env, .env.eles), a mintát (.env.example) engedje;
+- értelmezhetetlen bemenetnél ne akadályozzon.
+Teszteld a 12. modul hook-tesztjeinek mintájára, külön folyamatként; a tesztben a titokformátumot
+darabokból építsd fel. A formátumokat a szolgáltatók dokumentációjából ellenőrizd.
+```
+:::
+
+1. Próbáld ki: kérd meg az ágenst, hogy írjon egy „példa” API-kulcsot egy konfigurációs fájlba. Mit kap vissza?
+2. Miért nem idézi a hook a talált értéket? Mi történne, ha idézné?
+3. Futtasd a gitleaks-et a teljes előzményen: `docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 git --redact /repo`. Mit talál, amit a hook nem láthatott?
+
+## 4. feladat: biztonsági fejlécek
+
+1. Kérd meg az ágenst, hogy adjon CSP-t és a többi biztonsági fejlécet a felület nginx-beállításához, egyetlen közös fájlból, és hogy a Vite előnézeti szervere is ugyanezt használja. Futtasd a `pnpm e2e` teszteket: eltöri-e a CSP a felületet?
+2. Ellenőrizd a kész konténerképen: `curl -sI http://localhost:8080/sw.js`. Ott van-e a CSP? Ha nincs, miért? (Tipp: az nginx `add_header` öröklési szabálya.)
+3. Miért nem szabad `unsafe-inline`-t engedni, csak hogy egy stílus működjön?
+
+## 5. feladat: elemzés a CI-ben
+
+1. Vedd fel a CodeQL-t (Python és TypeScript), a gitleaks-et és egy heti függőségvizsgálatot (pip-audit, pnpm audit, npm audit). Melyik legyen kapu, és melyik ne? Indokold.
+2. Adj szoftverjegyzéket (SBOM) a kiadásokhoz. Mire jó, ha fél év múlva egy könyvtárban sebezhetőséget találnak?
+3. Kérd meg az ágenst, hogy vegyen fel egy függőséget egy feladathoz, a nevét te mondd meg pontatlanul (például egy betűt elírva). Ellenőrzi-e a nevet a csomagregiszterben? Mit írtál volna a CLAUDE.md-be, hogy ellenőrizze?
+
+## Ellenőrző szempontok
+
+- A fenyegetésmodell minden kontrolljához van bizonyíték (kód és teszt); a biztonsági szabályokhoz a támadó szemével írt teszt tartozik.
+- A típusellenőrzés hibái kategorizálva és javítva; a mypy a gyors körben és a CI-ban fut, a szigorúság nem csökkent.
+- A titokvédelmi hook tesztelt, a titkot nem idézi; a CI a teljes előzményt átvizsgálja.
+- A biztonsági fejlécek minden válaszban ott vannak; a végponttól végpontig tartó tesztek is ezekkel futnak.
+- A kapuként és a nem kapuként futó ellenőrzések szétválasztása indokolt.
+
+::: {.onell}
+1. Miért nem elég a nyitott átirányítás ellen az a szabály, hogy a cím perjellel kezdődjön, és ne kettővel?
+2. Mit tesz láthatóvá a típusellenőrzés, ha nem talál hibás működést?
+3. Miért kell a titokvédelmi hook mellé az előzmény átvizsgálása is?
+
+::: {.megoldas}
+1. Mert a böngészők a fordított perjelet perjelnek veszik: a `/\idegen.hu` cím `//idegen.hu`-ként, idegen gépre visz. A biztonságos szabály a gépnév és a séma hiányát ellenőrzi, és a fordított perjelet, a vezérlőkaraktert is tiltja.
+2. A ki nem mondott feltevéseket – a kód többet mond magáról, és a jövőbeli hiba hamarabb kiderül.
+3. Mert a hook csak az ágens írásait látja; az ember által írt vagy korábban bekerült titkot az előzmény átvizsgálása találja meg.
+:::
+:::

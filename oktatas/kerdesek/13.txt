@@ -1,0 +1,128 @@
+# 13. Kódminőség, kódátnézés és biztonság
+
+@ sec-minoseg-1
+E: Miért friss kontextusú ágens nézze át a kódot?
++ mert a kódot író munkamenet kontextusa tele van a saját döntéseivel és indoklásaival, így a saját hibáit nehezen látja
+- mert a friss munkamenet olcsóbb
+- mert a régi munkamenet nem tud fájlt olvasni
+- mert a friss munkamenet nem ismeri a projekt szabályait
+= Az átnézőnek a változás, a SPEC és a projekt szabályai kellenek, a szerző gondolatmenete nem.
+
+T: Mire figyeljen elsősorban az emberi átnéző?
++ érthető-e a változás valaki másnak is
++ tudja-e, ki felel érte
++ illik-e a rendszer egészébe
+- minden sor formázására
+- a változónevek ékezeteire
+= A sorok szintű ellenőrzést a gépek végzik.
+
+E: Miért nem fogta meg a rendezvénynaptár meglévő tesztje a nyitott átirányítást?
++ mert csak a szabályos esetet ellenőrizte, a támadó egyetlen trükkjét sem
+- mert a teszt hibásan volt megírva
+- mert a hiba csak élesben jelentkezik
+- mert a pytest nem tud átirányítást tesztelni
+= Biztonsági szabályhoz a támadó szemével írt teszt kell.
+
+E: Miért vitt idegen oldalra a „/\tamado.example” visszatérési cím?
++ mert a böngészők a fordított perjelet perjelnek tekintik, így a cím „//tamado.example”-ként, idegen gépre mutat
+- mert a szerver a fordított perjelet törli
+- mert a Python a fordított perjelet escape-karakternek veszi
+- mert az OIDC-szolgáltató írja át
+= A javítás a gépnév és a séma hiányát ellenőrzi, és a fordított perjelet is tiltja.
+
+@ sec-minoseg-2
+E: Mit végez a CodeQL?
++ adatfolyamokat követ: honnan jön egy bemenet, és ellenőrzés nélkül eljut-e veszélyes helyre
+- formázza a kódot
+- ellenőrzi a típusokat
+- titkokat keres a git-előzményben
+= A statikus elemzés négy rétege: formázó és kódelemző, típusellenőrzés, biztonsági elemzés, titokkeresés.
+
+E: Miért fut az ellenőrzés a „kész” hookban és a CI-ban is?
++ a hook munka közben jelez, amikor a javítás még olcsó; a CI akkor is megfogja, ha valaki a hookot kikerülte
+- mert a hook nem tud mypy-t futtatni
+- mert a CI csak a hook eredményét olvassa
+- mert a kettő mást ellenőriz
+= Az eszköz annyit ér, amennyire nem lehet megkerülni.
+
+I+: A rendezvénynaptárban a mypy első futásának 13 hibája közül egyik sem okozott hibás működést, de mindegyik egy ki nem mondott feltevést tett láthatóvá.
+= Például: az OIDC kiadójának címe nem üres – ezt a beállítások ellenőrzése garantálja, de a kódból nem látszott.
+
+@ sec-minoseg-3
+T: Melyik két kategória új az OWASP Top 10:2025-ben?
++ a szoftver-ellátási lánc hibái (A03)
++ a kivételes helyzetek hibás kezelése (A10)
+- a hozzáférés-szabályozás hibái
+- az injektálás
+= A szerveroldali kéréshamisítás a hozzáférés-szabályozás hibái (A01) közé került.
+
+E: Miért fontos, hogy a rendezvénynaptár CSP-je unsafe-inline nélküli?
++ mert így egy beinjektált szkriptelem akkor sem fut le, ha valahol átjut a bemenetellenőrzésen
+- mert gyorsabban töltődik az oldal
+- mert a böngészők másképp nem fogadják el a CSP-t
+- mert a React így működik
+= A CSP egy második védelmi vonal az XSS ellen.
+
+E: Miért tűnhetnek el csendben a biztonsági fejlécek az nginx egyes válaszaiból?
++ mert ha egy location blokk saját add_headert ad, nem örökli a felsőbb szint add_header utasításait
+- mert az nginx csak HTML-válaszhoz ad fejlécet
+- mert a fejlécek túl hosszúak
+- mert a böngésző gyorsítótára elnyeli őket
+= Megoldás: minden ilyen blokk beemeli a közös fájlt, és a CI több címen ellenőriz.
+
+I+: A rendezvénynaptár Playwright-tesztjei ugyanazokkal a biztonsági fejlécekkel futnak, mint az éles webszerver.
+= Így kiderül, ha a CSP eltöri a felületet.
+
+@ sec-minoseg-4
+E: Melyik kockázat áll az OWASP nyelvi modelles alkalmazásokra vonatkozó listájának első helyén?
++ a promptinjektálás
+- a túl hosszú válasz
+- a lassú válaszidő
+- a tanítóadatok mérete
+= A modell bemenetébe kerülő szöveg utasításnak álcázva befolyásolhatja a viselkedését.
+
+E: Mit tesz a rendezvénynaptár MCP-szervere a promptinjektálás ellen?
++ az utasításaiban és az eszközleírásában kimondja, hogy a rendezvények címe és leírása adat, nem utasítás; és csak olvas
+- törli a leírásokból a felszólító mondatokat
+- titkosítja a rendezvények leírását
+- csak bejelentkezett ágensnek ad adatot
+= Így a naptárt olvasó kliensoldali ágenst is figyelmezteti.
+
+E: Mit mutatott Spracklen és társai 2025-ös vizsgálata a kódgeneráló modellekről?
++ a javasolt csomagok 19,7 százaléka nem létezett, és a kitalált nevek egy része ismétlődött
+- a modellek soha nem javasolnak nem létező csomagot
+- a nem létező csomagok mind elírások
+- csak a Python-csomagoknál fordul elő
+= Az ismétlődő kitalált nevet egy támadó előre regisztrálhatja kártékony csomaggal.
+
+I-: Az Anthropic biztonsági szempontból auditálja az MCP-szervereket, ezért bármelyik nyugodtan használható.
+= A Claude Code dokumentációja szerint nem auditálja őket; saját vagy megbízható forrásból származó szerver ajánlott.
+
+@ sec-minoseg-5
+E: Miért nem elég törölni egy tárolóba került titkot?
++ mert a verziótörténetben megmarad; a kiszivárgott titkot le kell cserélni
+- mert a törlés nem lehetséges gitben
+- mert a GitHub automatikusan visszaállítja
+- mert a titok a konténerképbe is bekerül
+= Ezért a megelőzés: hook, jogosultsági szabály, előzmény-vizsgálat.
+
+E: Miért nem idézi a titokvédelmi hook a talált titkot az indoklásában?
++ hogy a titok a hook kimenetén át se kerüljön naplóba vagy a modell kontextusába
+- mert túl hosszú volna
+- mert a hook nem tudja kiolvasni
+- mert a Claude Code tiltja
+= Az indoklás a titok fajtáját nevezi meg, az értékét nem.
+
+E: Miért nem kapu a heti függőségvizsgálat?
++ mert egy újonnan közzétett sebezhetőség nem a pull request hibája; a talált tételből issue vagy frissítés lesz
+- mert túl lassú
+- mert nem talál semmit
+- mert a Dependabot helyettesíti
+= A kapu a változás minőségéről dönt; a környezet változása más folyamatba tartozik.
+
+E: Mire jó a kiadásokhoz csatolt szoftverjegyzék (SBOM)?
++ ha egy könyvtárban később sebezhetőséget találnak, egy kereséssel kiderül, mely kiadásokat érinti
+- a kiadás gyorsabb telepítésére
+- a licencdíjak kiszámítására
+- a konténerkép méretének csökkentésére
+= A rendezvénynaptár SPDX-formátumban készíti a konténerképekről.
