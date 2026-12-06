@@ -10,12 +10,13 @@ A gyakorlat végére képes leszel
 - terminálban tájékozódni, több terminállal dolgozni, és ellenőrizni a Claude Code telepítését és fiókját;
 - a VS Code fájlkezelőjét, terminálját, Portok nézetét és Claude-panelét együtt használni, és kipróbálni az asztali alkalmazás Code fülét;
 - plan módban feltérképezni egy projektet, rövid CLAUDE.md-t készíteni, és tiltó szabállyal védeni a titkokat;
-- fejlesztői konténert írni egy projekthez, és elmagyarázni, melyik programrész melyik porton fut és milyen sorrendben indul.
+- fejlesztői konténert írni egy projekthez, és elmagyarázni, melyik programrész melyik porton fut és milyen sorrendben indul;
+- felderíteni egy projekt Claude Code-építőelemeit, és mindegyikről megmondani, mire való, ki dönt a használatáról és hol él.
 :::
 
-**Háttér:** [a kézikönyv 3. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/03-claude-code.html). **Kiindulás:** a [0. gyakorlatban](00-elokeszites.qmd) előkészített gép és a mintaprojekt fő ága, megnyitva a fejlesztői konténerben; az 5. feladathoz a `m03-start` címke (`git switch -c sajat-03 m03-start`). **Mintamegoldás:** a `m03-kesz` címke (közös beállítások, CLAUDE.md, az első fejlesztői konténer), a fejlesztői konténer mai, az adatbázist is elérő változata pedig a fő ágon: `git show main:.devcontainer/devcontainer.json`.
+**Háttér:** [a kézikönyv 3. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/03-claude-code.html). **Kiindulás:** a [0. gyakorlatban](00-elokeszites.qmd) előkészített gép és a mintaprojekt fő ága, megnyitva a fejlesztői konténerben; az 5. feladathoz a `m03-start` címke (`git switch -c sajat-03 m03-start`), a 6. feladathoz ismét a fő ág. **Mintamegoldás:** a `m03-kesz` címke (közös beállítások, CLAUDE.md, az első fejlesztői konténer), a fejlesztői konténer mai, az adatbázist is elérő változata pedig a fő ágon: `git show main:.devcontainer/devcontainer.json`.
 
-A gyakorlat folyamata: **két felület egy feladaton → terminál és ellenőrzés → VS Code és asztali alkalmazás → plan mód, CLAUDE.md, tiltó szabály → saját fejlesztői konténer és a program térképe.** Ha a 0. gyakorlatot még nem végezted el, előbb azt csináld meg; ha bármelyik lépésnél elakadsz, nézd meg a [Ha elakadsz](../fuggelek/ha-elakadsz.qmd) függeléket. A parancsok a fejlesztői konténer termináljában (bash) futnak.
+A gyakorlat folyamata: **két felület egy feladaton → terminál és ellenőrzés → VS Code és asztali alkalmazás → plan mód, CLAUDE.md, tiltó szabály → saját fejlesztői konténer és a program térképe → a projekt építőelemeinek felderítése.** Ha a 0. gyakorlatot még nem végezted el, előbb azt csináld meg; ha bármelyik lépésnél elakadsz, nézd meg a [Ha elakadsz](../fuggelek/ha-elakadsz.qmd) függeléket. A parancsok a fejlesztői konténer termináljában (bash) futnak.
 
 ## 1. feladat: ugyanaz a feladat két felületen {#sec-labor-03-1}
 
@@ -152,6 +153,61 @@ A VS Code-ban plan módban a terv Markdown-dokumentumként nyílik meg: fűzz ho
 Ha macOS-en vagy WSL 2-ben dolgozol a saját gépeden, kapcsold be a sandboxot egy konténeren kívüli munkamenetben (`/sandbox`), és kérd meg az ágenst, hogy töltsön le valamit a hálózatról, illetve írjon a projektmappán kívülre. Mit enged, mit nem, és mit kérdez? Hasonlítsd össze, mit véd a sandbox és mit a konténer (kézikönyv, „Az elszigetelés rétegei” táblázat).
 :::
 
+## 6. feladat: a projekt építőelemeinek felderítése {#sec-labor-03-6}
+
+::: {.feladatfej szakasz="sec-cc-epitoelemek" eredmeny="6"}
+:::
+
+A mintaprojekt fő ágán szinte minden építőelemre van példa. Ebben a feladatban nem írsz újat, hanem felderíted, mi van, hol él, és melyik a térkép melyik mezőjébe tartozik (kézikönyv, „Az ágens építőelemei” ábra). Mindent a fő ágon, a fejlesztői konténer termináljában végzel; ha az 5. feladat után még a saját ágadon vagy, előbb válts vissza: `git switch main`.
+
+1. **A fájlok.** Nézd meg, mi van a `.claude/` mappában és a tároló gyökerében:
+
+   ```bash
+   find .claude -type f | sort
+   cat .mcp.json
+   grep -n '"command"' .claude/settings.json
+   ```
+
+   Melyik fájl melyik építőelem? Mi köti a `.claude/hooks/` szkriptjeit az eseményekhez?
+
+2. **A munkamenet szemével.** Indíts egy munkamenetet plan módban (`claude`, majd Shift+Tab). Ha a Claude Code jóváhagyást kér a projekt MCP-szerveréhez, olvasd el, mit indítana, és csak utána döntsd el, engedélyezed-e: a `.mcp.json`-ban leírt szervereket a Claude Code csak a felhasználó jóváhagyása után használja [@anthropic2026mcp]. Ezután futtasd sorban:
+
+   - `/memory` – a felhasználói és a projektszintű utasításfájlok (`CLAUDE.md` és társai) listája [@anthropic16memory]; hogy ténylegesen mi foglal helyet a kontextusban, azt a `/context` mutatja;
+   - `/skills` – az elérhető skillek forrásuk szerint; a `t` billentyűvel tokenköltség szerint rendezhetők [@anthropic03commands];
+   - `/hooks` – a beállított hookok, mindegyiknél azzal, honnan származnak [@anthropic2026hooks];
+   - `/mcp` – az MCP-szerverek és a kapcsolatuk állapota [@anthropic03commands];
+   - `/agents` – a mai változatokban csak emlékeztetőt ír ki: alágenst a Claude-dal vagy a `.claude/agents/` mappában lehet létrehozni [@anthropic03commands]. A projekt alágenseit ezért a mappában vagy kérdéssel nézd meg.
+
+   [Állapot: 2026. december]{.allapot}
+
+3. **Besorolás.** Futtasd a kézikönyv promptját, és vesd össze a válaszát azzal, amit a parancsok mutattak.
+
+   ::: {.prompt title="A projekt építőelemeinek feltérképezése (plan mód)"}
+   Sorold fel, milyen építőelemek vannak ebben a projektben: CLAUDE.md és szabályfájlok, skillek, alágensek, hookok, MCP-szerverek, bekapcsolt pluginok. Mindegyiknél add meg a fájl helyét, egy mondatban azt, hogy mire való, és hogy kérés-e (a modell dönt) vagy kikényszerítés (a Claude Code hajtja végre). Ne módosíts semmit.
+   :::
+
+4. Töltsd ki a táblázatot a saját szavaiddal:
+
+   | Építőelem | Fájl | Mire való? | Ki dönt? | Hol dolgozik? |
+   |:--|:--|:--|:--|:--|
+   | | | | | |
+
+5. **Melyik kell?** Az alábbi prompttal próbáld ki, mennyire biztosan választasz építőelemet. Előbb írd le a saját válaszodat, csak utána olvasd el az ágensét.
+
+   ::: {.prompt title="Helyzetek és építőelemek"}
+   Négy helyzetet írok le. Mindegyikhez mondd meg, melyik Claude Code-építőelem való rá (CLAUDE.md, skill, MCP-szerver, alágens, hook, ütemezett feladat vagy plugin), egy mondatban indokold, és mondd meg, hol élne a projektben. Ne módosíts semmit.
+   1. Hetente ugyanazt a négylépéses kiadási ellenőrzést kérem tőled.
+   2. Az ágens néha a .env fájlba is írna, pedig ennek soha nem szabad megtörténnie.
+   3. A hibajegyeket a böngészőből másolom be, mert a hibajegykezelőt nem látod.
+   4. A második projektünkben is ugyanezek a skillek és hookok kellenek.
+   :::
+
+**Ezt kell látnod:** a `.claude/` mappában a `settings.json`, négy hookszkript a `hooks/` alatt, egy skill a `skills/spec-ellenorzes/` mappában, egy alágens az `agents/` alatt és egy szabályfájl a `rules/` alatt; a gyökérben a `.mcp.json` egy `rendezvenynaptar` nevű szerverrel. A `/hooks` a `.claude/settings.json`-ból származó hookokat mutatja (három fájlírás előtti, egy a munka befejezésekor), a `/skills` a projekt skillje mellett a beépített és – ha telepítetted – a plugin skilljeit is. A táblázatodban a hookok a „kikényszerítés”, a skill, az alágens és az MCP-szerver a „kérés” oldalra kerül. A négy helyzetre adott jó válasz: skill, hook (vagy tiltó szabály), MCP-szerver, plugin.
+
+::: {.bovito}
+Nézd meg, melyik építőelem mikor került a projektbe: a `git ls-tree -r --name-only m03-kesz -- .claude .mcp.json` paranccsal sorban a `m03-kesz`, `m10-kesz`, `m12-kesz`, `m13-kesz` és `m16-kesz` címkén. Melyik fejezetben jelent meg az első hook, és melyikben az MCP-szerver? Ezután kérdezd meg az ágenst, milyen beépített eszközei vannak ebben a munkamenetben, és melyikhez kell engedélyt kérnie; vesd össze a választ a projekt engedélylistájával.
+:::
+
 ## Találd meg a hibát {#sec-labor-03-hiba}
 
 ::: {.hibakereso}
@@ -193,18 +249,20 @@ A `docker-outside-of-docker` összetevővel a konténerből kiadott `docker comp
 
 ## Ellenőrző szempontok
 
-A jó megoldásban: az 1. feladat táblázata megindokolt választást tartalmaz a felületek között; a terminálban magabiztosan váltasz mappát és állítasz le futó programot; a Portok nézetben azonosítod a program részeit; a CLAUDE.md rövid, és csak a kódból nem kiolvasható tudást tartalmazza; a tiltó szabályok a `.claude/settings.json`-ban vannak, nem a CLAUDE.md-ben; a saját fejlesztői konténerből az adatbázis elérhető, a bejelentkezés újraépítés után is megmarad, és a gazdagép titkai nincsenek csatolva; a program térképe minden részt, portot és az indítási sorrendet tartalmazza.
+A jó megoldásban: az 1. feladat táblázata megindokolt választást tartalmaz a felületek között; a terminálban magabiztosan váltasz mappát és állítasz le futó programot; a Portok nézetben azonosítod a program részeit; a CLAUDE.md rövid, és csak a kódból nem kiolvasható tudást tartalmazza; a tiltó szabályok a `.claude/settings.json`-ban vannak, nem a CLAUDE.md-ben; a saját fejlesztői konténerből az adatbázis elérhető, a bejelentkezés újraépítés után is megmarad, és a gazdagép titkai nincsenek csatolva; a program térképe minden részt, portot és az indítási sorrendet tartalmazza; a 6. feladat táblázatában a projekt minden építőeleme szerepel a helyével, és a kérés–kikényszerítés besorolás indokolt.
 
 ::: {.onell}
 1. Miért nem marad meg a bejelentkezés a konténer újraépítése után, ha nincs kötet és `CLAUDE_CONFIG_DIR`?
 2. Mi történik, ha a projekt beállításaiban `"defaultMode": "bypassPermissions"` áll?
 3. Mikor érdemes a terminált választani a VS Code-bővítmény helyett?
 4. Miért nem elég a konténerben a `localhost`-ra hivatkozni, ha az adatbázis a gazdagép Dockerében, külön hálózaton fut?
+5. Miért kér jóváhagyást a Claude Code, mielőtt egy klónozott tároló `.mcp.json`-jában leírt MCP-szervert használná?
 
 ::: {.megoldas}
 1. A Claude Code a hitelesítést és a beállításokat a `~/.claude` mappában és a `~/.claude.json` fájlban tárolja; a konténer saját mappája újraépítéskor elvész. A kötet és a `CLAUDE_CONFIG_DIR` együtt tartja meg mindkettőt [@anthropic2026devcontainer].
 2. A beállítás nem lép életbe: egy projekt nem kapcsolhatja ki a felhasználó helyett a jóváhagyásokat, és ha más beállítás nem ad meg kezdő módot, a munkamenet kézi módban indul [@anthropic2026permissions].
 3. Automatizáláshoz és szkripteléshez (`claude -p`), szerveren, és amikor a terminál összes parancsára szükség van.
 4. Mert a konténerben a `localhost` magát a konténert jelenti; a külön hálózaton futó adatbázis vagy a közös hálózati névtérrel, vagy a gazdagép címén (`host.docker.internal`) érhető el.
+5. Mert az MCP-szerver egy program, amelyet a Claude Code a saját jogainkkal indít el, és amelynek eszközeit az ágens használni fogja; egy idegen tároló így futtathatna kódot a gépünkön. A jóváhagyás előtt érdemes megnézni, mit indít a szerver, és milyen adatokhoz fér hozzá [@anthropic2026mcp].
 :::
 :::

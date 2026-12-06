@@ -48,11 +48,11 @@ d.szakasz("01", "Tesztszintek és a piramis", "Mit hol tesztelünk – és mi fu
           "Kérdezd meg előbb: kinek mennyi ideig fut most a tesztkészlete? Ebből vezess át a piramisra.")
 s = d.tartalom("01 · Elv", "Szintek, piramis – és az idő", """ISTQB CTFL 4.0: öt szint (komponens, komponensintegráció, rendszer, rendszerintegráció, elfogadás); a teszttípusok külön csoportosítás. Piramis: sok alacsony szintű, kevés felületen át futó teszt. Ágenses új szempont: a gyors rétegre épül az ágens munkaciklusa, ezért a piramist futási idő és futtatás helye szerint is rétegezzük. Futó eset: a rendezvénynaptárban kezdetben minden teszt adatbázist kért, a teljes futás húsz másodperc fölött volt; a db_nelkul jelöléssel lett néhány másodperces gyors kör. Tipikus tévképzet: „a gyors kör miatt elhagyjuk az integrációs teszteket” – nem, azok a pull request előtt futnak.""")
 d.kep(s, str(KEP / "teszt-piramis.png"), y=1.45, h=3.9)
-d.kulcs(s, "Gyors kör minden lépés után (másodpercek); integráció a pull request előtt; néhány végponttól végpontig a CI-ban.", y=5.55)
+d.kulcs(s, "Gyors kör minden lépés után (másodpercek), integráció a pull request előtt, végponttól végpontig a CI-ben.", y=5.55)
 ellenorzo("01", "Milyen új szempontot ad a piramisnak az ágenses fejlesztés?",
           ["az ágens csak felületi teszteket futtat", "a gyors rétegre épül az ágens munkaciklusa", "az ágensnek nem kell gyors teszt", "a statikus ellenőrzés fölösleges"],
           "Helyes: B. Az ágens minden lépés után ellenőrzést futtat, és ez csak néhány másodperces körrel működik. A lassú tesztek a pull request és a CI pontjain futnak. A C válasz csábító lehet annak, aki az ágenst „mindentudónak” képzeli.")
-gyakorolj(1, "A gyors kör", ["teljes készlet futási ideje", "db_nelkul jelölés, make gyors", "leállított adatbázissal is zöld"], ["mely adatbázisos teszt maradjon szándékosan integrációs, és miért"],
+gyakorolj(1, "A gyors kör leválasztása", ["teljes készlet futási ideje", "db_nelkul jelölés, make gyors", "leállított adatbázissal is zöld"], ["mely adatbázisos teszt maradjon szándékosan integrációs, és miért"],
           "Az alapfeladatban a hallgató leválasztja a gyors kört. Figyelj arra, hogy ne töröljenek adatbázisos teszteket. Ha valaki elakad: git diff m12-start m12-kesz -- api/tests/conftest.py.")
 
 # 02
@@ -71,8 +71,8 @@ d.kulcs(s, "Az @example rögzíti a megtalált ellenpéldát, hogy minden futás
 ellenorzo("02", "Miért különösen hasznos a tulajdonságalapú teszt, ha ágens írja a kódot?",
           ["mert gyorsabb a hagyományos tesztnél", "mert nem kell hozzá tesztkeret", "mert egy szabályhoz nehezebb a kódot igazítani, mint egy példához", "mert az ágens nem tud példát írni"],
           "Helyes: C. Beégetett kimenettel vagy tesztesetre szabott külön ággal egy példa kijátszható, egy sok bemenetre ellenőrzött szabály alig.")
-gyakorolj(2, "Tulajdonság és végponttól végpontig", ["Hypothesis-teszt az iCal-kiírásra", "munkanap és állapotgép tulajdonságai", "talált hiba @example-lel rögzítve"], ["Playwright-teszt a fő útra", "csak getByRole, getByLabel, getByText", "idegen időzóna"],
-          "Ha az első futás talál ellenpéldát, ne a tesztet gyengítsék: előbb a kód. A bővítéshez külön adatbázis kell (rendezveny_e2e).")
+gyakorolj(2, "Tulajdonságalapú és végponttól végpontig tartó teszt", ["Hypothesis-teszt az iCal-kiírásra", "munkanap és állapotgép tulajdonságai", "talált hiba @example-lel rögzítve"], ["Playwright-teszt a fő útra", "csak getByRole, getByLabel, getByText", "idegen időzóna"],
+          "Ha az első futás talál ellenpéldát, ne a tesztet gyengítsék: előbb a kódot javítsák. A bővítéshez külön adatbázis kell (rendezveny_e2e).")
 
 # 03
 d.szakasz("03", "TDD ágenssel és a kijátszás", "Hogyan akadályozzuk meg, hogy a teszt igazodjon a kódhoz?",
@@ -98,14 +98,14 @@ d.szakasz("04", "Lefedettség és a tesztek ereje", "Honnan tudjuk, hogy a teszt
 s = d.tartalom("04 · Mérőszámok", "Három kérdés, három mérőszám", """Követelmény-lefedettség: van-e teszt minden kötelező követelményhez (a teszt neve hivatkozik rá, egy szkript ellenőrzi). Kódlefedettség (ág): lefut-e minden elágazás; a lefedetlen sorokat soroljuk be: halott kód, hiányzó teszt, szándékosan teszteletlen. Mutációs pontszám: észrevennék-e a tesztek a szándékos hibát. Futó eset: 93% → 98,7%, de a lényeg a lista volt (három halott függvény). Ha egy mérőszám céllá válik, az ágens arra optimalizál.""")
 d.nagyszamok(s, [("hiányzó", "teszt: követelmény-lefedettség", "van-e teszt minden követelményhez?"), ("nem futó", "kód: kódlefedettség", "lefut-e minden elágazás?"), ("gyenge", "(nem ellenőrző) teszt: mutációs pontszám", "bukik-e a teszt a hibára?")], y=1.55, h=3.3)
 d.kulcs(s, "A lista átnézése a lényeg, nem a szám.", y=5.15)
-s = d.tartalom("04 · Mutáció", "Túlélő mutánsoktól az orákulumig", """A mutációs teszt apró hibákat visz a kódba; a túlélő mutáns gyenge tesztet jelez. Drága, ezért a gyors körrel, szabálysűrű modulokra. Egyenértékű mutáns: nem változtat a viselkedésen, bizonyítani és dokumentálni kell. Orákulum: független, megbízható megvalósítás sok bemenetre. Futó eset: a húsvét képletében a tesztek csak két évet néztek; ismert dátumok, tulajdonság, végül orákulum.""")
+s = d.tartalom("04 · Mutáció", "Túlélő mutánsoktól az orákulumig", """A mutációs teszt apró hibákat visz a kódba; a túlélő mutáns gyenge tesztet jelez. Drága, ezért a gyors kör tesztjeivel, a sok szabályt tartalmazó modulokra. Egyenértékű mutáns: nem változtat a viselkedésen, bizonyítani és dokumentálni kell. Orákulum: független, megbízható megvalósítás sok bemenetre. Futó eset: a húsvét képletében a tesztek csak két évet néztek; ismert dátumok, tulajdonság, végül orákulum.""")
 d.folyam(s, [("Első futás", "216 / 258"), ("Ismert dátumok", "2000, 2008, 2019 …"), ("Tulajdonság", "vasárnap, márc. 22. – ápr. 25."), ("Orákulum", "független megvalósítás, ezer év"), ("Eredmény", "255 / 258; 3 egyenértékű")],
          y=1.6, h_fej=0.62, h_test=1.4, meret=13)
 d.kulcs(s, "Egyenértékű mutáns: a viselkedés nem változik (például +15 helyett −15 egy 30-as maradékos osztásban) – dokumentáljuk.", y=4.35)
 ellenorzo("04", "Mi a teendő egy egyenértékű mutánssal?",
           ["új tesztet írni, amely megöli", "bizonyítani, hogy egyenértékű, és dokumentálni", "a kódot átírni", "a mutációs tesztelést kikapcsolni"],
           "Helyes: B. Egyenértékű mutánst egyetlen teszt sem ölhet meg, mert a viselkedés nem változik; sok bemenetre összevetve bizonyítjuk, és leírjuk, hogy a következő futás ne keltsen felesleges munkát.")
-gyakorolj(4, "Lefedettség és mutáció", ["ág-lefedettség mérése", "lefedetlen sorok kategorizálva", "küszöb a pyproject.toml-ban", "követelmény-lefedettség hiány nélkül"], ["mutmut a gyors körrel", "túlélők elemzése", "orákulum a húsvéthoz"],
+gyakorolj(4, "Lefedettség és mutációs tesztelés", ["ág-lefedettség mérése", "lefedetlen sorok kategorizálva", "küszöb a pyproject.toml-ban", "követelmény-lefedettség hiány nélkül"], ["mutmut a gyors körrel", "túlélők elemzése", "orákulum a húsvéthoz"],
           "Figyelj, hogy a küszöböt a mért érték alá állítsák, ne fölé. A halott kódnál nézzék meg a git log-ot: mikor és miért vált azzá.")
 
 # 05
@@ -120,7 +120,7 @@ ellenorzo("05", "Ki ellenőrzi a teljesítési feltételt a /goal parancsnál?",
           ["a Claude Code lefuttatja a megadott parancsot", "a CI-rendszer", "egy külön modell, a beszélgetésben megmutatottak alapján", "maga a munkát végző modell"],
           "Helyes: C. Az értékelő nem futtat parancsot és nem olvas fájlt; ezért a feltételt úgy kell megfogalmazni, hogy az ágens kimenete bizonyítani tudja. Az A a Stop-hookra igaz.")
 gyakorolj(5, "A „kész” kikényszerítése", ["Stop-hook a gyors körrel", "típushiba: mit kap vissza az ágens?", "ugyanez /goal feltétellel", "bizonyíték a válasz végén"], ["szándékosan elrontott hook: melyik teszt bukik?"],
-          "A hook kikapcsolása: macOS/Linux/konténer: KESZ_HOOK=ki claude; PowerShell: $env:KESZ_HOOK = \"ki\"; claude. Tartalék, ha a demó elakad: git diff m12-start m12-kesz -- .claude/hooks.")
+          "A hook kikapcsolása: macOS/Linux/konténer: KESZ_HOOK=ki claude; PowerShell: $env:KESZ_HOOK = \"ki\"; claude. Tartalék, ha a bemutató elakad: git diff m12-start m12-kesz -- .claude/hooks.")
 
 # Zárás
 s = d.tartalom("Zárás", "A módszer hét lépésben", "A kézikönyv összefoglaló dobozából. Kérd meg a résztvevőket, hogy válasszák ki azt a lépést, amelyet a saját projektjükben elsőként vezetnének be.")

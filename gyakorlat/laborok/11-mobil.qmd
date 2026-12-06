@@ -13,7 +13,7 @@ A gyakorlat végére képes leszel
 - felismerni és a dokumentáció alapján javítani az ágens elavult API-ra épülő javaslatait.
 :::
 
-**Háttér:** [a kézikönyv 11. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/11-mobil.html). **Kiindulás:** `git switch -c sajat-11 m11-start`. **Mintamegoldás:** `m11-kesz` és a mintaprojekt 8. pull requestje. Kell hozzá Node.js 22, a backend futtatókörnyezete és egy telefon az Expo Go alkalmazással. A push kipróbálásához fejlesztői build kell; ha nincs rá mód, a szerveroldali tesztek és a komponenstesztek ezt pótolják.
+**Háttér:** [a kézikönyv 11. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/11-mobil.html). **Kiindulás:** `git switch -c sajat-11 m11-start`. **Mintamegoldás:** `m11-kesz` és a mintaprojekt 8. pull requestje. Szükséged lesz a Node.js 22-es változatára, a backend futtatókörnyezetére és egy telefonra, rajta az Expo Go alkalmazással. A push kipróbálásához fejlesztői build kell; ha nincs rá mód, a szerveroldali tesztek és a komponenstesztek ezt pótolják.
 
 A gyakorlat folyamata: **specifikáció → PWA → Expo-alkalmazás a telefonon → push a szerveren és közzétételi terv → tesztek és elavult API.** Az ajánlott környezet a fejlesztői konténer (ott bash fut); a telefonos kipróbálásnál viszont a gép hálózati címét a saját operációs rendszereden kell megkeresni, ezért ott Windows- és macOS-változatot is adunk. Ha elakadsz, nézd meg a gyakorlati útmutató [„Ha elakadsz” függelékét](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/fuggelek/ha-elakadsz.html).
 
@@ -148,7 +148,7 @@ A részletes hibaelhárítás – foglalt port, tűzfal, proxy, elszigetelt Wi-F
 **Ezt kell látnod:** a telefonon megjelenik a közelgő rendezvények listája; a campusszűrő kiválasztott eleme mellett a felirat is jelzi az állapotot („Veszprém (kiválasztva)”); a részleteknél az időpont budapesti idő szerint áll.
 
 ::: {.bovito}
-Kapcsold ki a gépen az API-t, és frissítsd a listát a telefonon. Mit lát a felhasználó? Kérd meg az ágenst, hogy a hibaüzenet szöveges és érthető legyen, és írasson rá komponenstesztet helyettesített hálózattal.
+Kapcsold ki a gépen az API-t, és frissítsd a listát a telefonon. Mit lát a felhasználó? Kérd meg az ágenst, hogy a hibaüzenet szöveges és érthető legyen, és írjon rá komponenstesztet helyettesített hálózattal.
 :::
 
 ## 4. feladat: push a szerveren és közzétételi terv {#sec-labor-11-4}
@@ -166,20 +166,20 @@ A SPEC 005 REQ-404…407 követelményeit valósítsd meg a backendben, tesztekk
   a kimenő push-sorba, a változás tranzakciójában (ADR-0005 mintájára).
 - A munkás az Expo push API-jának küld, legfeljebb 100 üzenetet kérésenként; a jegyeket elmenti,
   15 perc után lekéri a nyugtákat; DeviceNotRegistered esetén a token feliratkozásait törli.
-  A végpontokat és a korlátokat az Expo dokumentációjából vedd, és hivatkozd meg.
+  A végpontokat és a korlátokat az Expo dokumentációjából vedd, és add meg a forrást.
 - A lejárt rendezvények feliratkozásai egy nappal a befejezés után törlődjenek.
 A külső szolgáltatást a tesztekben helyettesítsd; valódi hálózati hívás a tesztben ne legyen.
 ```
 :::
 
-1. Nézd át: hol kerül a token az adatbázisba, és mikor törlődik? Van-e olyan út, amelyen soha nem törlődik?
+1. Nézd át: hol kerül be a token az adatbázisba, és mikor törlődik? Van-e olyan út, amelyen soha nem törlődik?
 2. Miért nem elég a jegy „ok” állapota? Mit mutat a nyugta, amit a jegy nem?
 3. Írj egyoldalas közzétételi tervet (ütemezés nélkül, lépések és felelősök szerint): kinek a fejlesztői fiókjával jelenik meg az alkalmazás, ki írja alá, mit tartalmaz az adatkezelési nyilatkozat, és mit jelent a Google Play zárt tesztje egy új magánfióknál. Melyik lépést nem bíznád ágensre, és miért?
 
 **Ezt kell látnod:** a szerveroldali tesztek zöldek, valódi hálózati hívás nélkül; a tesztek között van egy, amely a „DeviceNotRegistered” nyugtára a feliratkozások törlését várja.
 
 ::: {.bovito}
-Ha van fejlesztői buildod: kövess egy rendezvényt a telefonon, mondd le a webes felületen, és vedd fel a `.env` fájlba a `PUSH_KULDES=igen` sort, és indítsd a munkást (`make munkas`). Mennyi idő alatt jött meg az értesítés, és mikor érkezett meg a nyugta?
+Ha van fejlesztői buildod: kövess egy rendezvényt a telefonon, és mondd le a webes felületen; ezután vedd fel a `.env` fájlba a `PUSH_KULDES=igen` sort, és indítsd el a munkást (`make munkas`). Mennyi idő alatt jött meg az értesítés, és mikor érkezett meg a nyugta?
 :::
 
 ## 5. feladat: tesztek, elavult API és valódi eszköz {#sec-labor-11-5}

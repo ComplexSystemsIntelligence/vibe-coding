@@ -14,9 +14,9 @@ d = Diasor(Path(__file__).parent / "sablon.pptx", "Az ágensalapú szoftverfejle
 
 def ellenorzo_gyakorlo(n, kerdes, valaszok, megoldas, feladat, lepesek, horgony):
     """Egy dia: bal oldalon ellenőrző kérdés a kérdésbankból, jobb oldalon a laborfeladat."""
-    s = d.tartalom(f"{n:02d} · Ellenőrizd és gyakorold", "Ellenőrizd magad – majd most gyakorolj",
+    s = d.tartalom(f"{n:02d} · Ellenőrizd és gyakorold", "Ellenőrizd magad, aztán gyakorolj",
                    f"Ellenőrző kérdés. Helyes válasz és magyarázat: {megoldas} "
-                   f"Kérd, hogy előbb mindenki egyedül döntsön, utána szavazással nézzétek meg az eloszlást, és a téves válaszokat beszéljétek meg. "
+                   f"Kérd, hogy előbb mindenki egyedül döntsön; utána szavazással nézzétek meg az eloszlást, és beszéljétek meg a téves válaszokat. "
                    f"Ezután a hallgatók a gyakorlati útmutató {n}. feladatán dolgoznak: {feladat}. Webcím: {GYAK}#{horgony}")
     d.tb(s, 0.95, 1.45, 6.6, 0.9, kerdes, meret=17, szin=SOTET, betu=RALEWAY)
     d.tb(s, 0.95, 2.45, 6.6, 3.0, valaszok, meret=14.5, felsorolas=True, ter=8)
@@ -47,10 +47,10 @@ s = d.tartalom("Nyitó eset", "Ugyanaz a kérés, két eredmény",
 d.kartyak(s, [("Új beszélgetés", ["bemásolt rendezvénylista", "csak jóváhagyott, nyilvános tétel", "a végén: mit hagyott ki és miért", "", "**Pontos összefoglaló, kihagyott tételek listájával.**"]),
               ("Reggel óta tartó beszélgetés", ["költségvetés, két elvetett meghívó", "a tavalyi programfüzet", "nincs mérce", "", "**Magabiztos szöveg lemondott és tavalyi eseménnyel.**"])],
           y=2.1, h=3.1, szin=[ZOLD, NARANCS], meret=13.5)
-d.kulcs(s, "Nem a modell más – hanem az, amit a kérés pillanatában látott, és a mérce, amelyhez mérhette magát.", y=5.5)
+d.kulcs(s, "Nem a modell volt más, hanem az, amit a kérés pillanatában látott, és a mérce, amelyhez a munkáját mérhette.", y=5.5)
 
 # 3 napirend
-s = d.tartalom("Napirend", "Hat egység: olvasd – ellenőrizd – gyakorold",
+s = d.tartalom("Napirend", "Hat egység: magyarázat, ellenőrzés, gyakorlat",
                "Mutasd meg a hat egységet. Minden egység ugyanúgy halad: rövid magyarázat a diákkal, egy ellenőrző kérdés, majd a gyakorlati útmutató azonos sorszámú feladata. "
                "Az óra végén összegző feladat (promptkönyvtár), tanulási napló és fejezetteszt.")
 egysegek = [("01", "A nyelvi modelltől az ágensig"), ("02", "A Claude a böngészőben: elemek, modellek, adatok"),
@@ -104,7 +104,7 @@ jelol(2)
 s = d.tartalom("02 · Elemek", "Beszélgetés, projekt, artifact, konnektor",
                "Beszélgetés: kérdés–válasz egy kontextusban; az inkognitó beszélgetés nem kerül az előzményekbe és az emlékezetbe. Projekt: utasítás, tudásbázis, saját beszélgetések; ingyenes fiókkal legfeljebb öt. "
                "Artifact: minden, amit mások elé tennénk; a beszélgetés mellett nyílik, szerkeszthető, megosztható, eleinte csak a készítőé. Konnektor: külső szolgáltatás a felhasználó jogosultságaival – csak megbízható és szükséges. "
-               "A skillt itt csak említjük (16. fejezet). Állapot: 2026. december; a felület gyorsan változik, ezért élőben mutasd.")
+               "A skillt itt csak említjük (áttekintés: 3. fejezet, részletesen: 16. fejezet). Állapot: 2026. december; a felület gyorsan változik, ezért élőben mutasd.")
 d.kartyak(s, [("Beszélgetés", ["egy kontextus", "fájlfeltöltés, kódfuttatás", "inkognitó: nincs előzmény, nincs emlékezet"]),
               ("Projekt", ["projektutasítás", "tudásbázis minden beszélgetéshez", "saját emlékezet"]),
               ("Artifact", ["önálló, szerkeszthető eredmény", "eleinte csak a készítőé", "megosztás csomag szerint"]),
@@ -113,19 +113,19 @@ d.kulcs(s, "Ismétlődő munka: projekt. Megosztandó vagy interaktív eredmény
 jelol(2)
 
 s = d.tartalom("02 · Modell és szint", "Erős modellel kezdj, mérd, próbáld olcsóbbal",
-               "API-listaárak, USD / millió token, 2026. december (platform.claude.com, Models overview). A dokumentáció a legtöbb feladathoz az Opus 5.5-tel javasol kezdeni. "
+               "API-listaárak, USD / millió token, 2026. december (platform.claude.com, Models overview). A dokumentáció a legtöbb feladathoz azt javasolja, hogy az Opus 5.5-tel kezdjünk. "
                "Az erőfeszítési szint viselkedési jelzés, nem tokenkeret; a böngészőben a modell neve melletti menüben választható, „Default” jelöli az ajánlottat. "
                "A gondolkodás az 5.5-ös modelleken nem kapcsolható ki. A „gondolkodj nagyon alaposan!” közönséges szöveg. A magasabb szint gyorsabban fogyasztja a használati keretet.")
 d.tablazat(s, ["Modell", "Ár (be / ki)", "Mire"], [["Fable 5.2", "8 / 40", "legigényesebb érvelés, hosszú ágensmunka"], ["Opus 5.5", "4 / 20", "a legtöbb feladat kiinduló választása"], ["Sonnet 5.5", "2 / 10", "sebesség és intelligencia egyensúlya"], ["Haiku 5.5", "0,10 / 0,50-tól", "osztályozás, kinyerés, útválasztás"]],
            x=0.95, y=1.5, w=6.2, oszlop=[1.5, 1.6, 3.1], meret=12, sormag=0.5)
 d.tablazat(s, ["Szint", "Mikor"], [["low", "ötletelés, vázlat, átnevezés"], ["medium", "napi munka világos hatókörrel"], ["high", "hiba más által írt kódban"], ["xhigh", "hosszú kódolási, ágensfeladat"], ["max", "nehéz probléma önállóan; túlgondolhat"]],
            x=7.4, y=1.5, w=5.0, oszlop=[1.2, 3.8], meret=12, sormag=0.5)
-d.kulcs(s, "Modellt és szintet a munka elején válassz – indokkal, és a váltás a gyorsítótárat is érinti.", y=5.4)
+d.kulcs(s, "Modellt és szintet a munka elején, indokkal válassz: a váltás a gyorsítótárat is érinti.", y=5.4)
 jelol(2)
 
 s = d.tartalom("02 · Adatok és mesterprompt", "Mit hová írunk – és mit soha",
                "Egyéni csomag (Free, Pro, Max): 2025. augusztus 28. óta a felhasználó dönt a tanításról; hozzájárulással legfeljebb öt év megőrzés, anélkül harminc nap. Üzleti feltételek (csapat, vállalati, oktatási, API): alapértelmezésben nincs tanítás. Inkognitó: nem tanítanak rajta, alapból harminc nap megőrzés. "
-               "A „ki tudja kapcsolni” nem szabályzat; részletek a 17. fejezetben. A mesterprompt rétegei: fiók szintű utasítás, projektutasítás, feladatprompt. "
+               "Az, hogy a tanítás kikapcsolható, még nem szabályzat; részletek a 17. fejezetben. A mesterprompt rétegei: fiókszintű utasítás, projektutasítás, feladatprompt. "
                "Kérdezd meg: mi az, amit minden beszélgetés elején újra leírtok? Az kerüljön a mesterpromptba.")
 d.oldalkartya(s, "Adatkezelés", ["szintek: nyilvános, belső, bizalmas, tilos", "gyakorláshoz szintetikus adat", "titok soha nem kerül a promptba", "a szervezet dönt, nem az egyéni beállítás"], x=0.95, y=1.5, w=4.3, h=3.7, meret=13)
 d.kod(s, "Mesterprompt-váz (projektutasítás)", ["# Rólam és a munkáról", "Szerep: [...]. Amit nem kell magyarázni: [...]", "# Hogyan dolgozz velem", "- Magyarul; szakszó elsőre angolul is.", "- Először a lényeg, utána a részletek.", "- Feltevés esetén: „Feltevés:”", "- Tényállításnál forrás; bizonytalanságot mondd ki.", "# Mielőtt befejezed", "Vesd össze a választ a fenti elvárásokkal."],
@@ -134,7 +134,7 @@ d.kulcs(s, "Ami mindig igaz, azt egyszer írd meg jól – a fejlesztőeszközbe
 jelol(2)
 
 ellenorzo_gyakorlo(2, "Mi a mesterprompt három rétege a böngészős Claude-ban?",
-                   ["A) rendszerprompt, eszközleírás, gyorsítótár", "B) fiók szintű utasítás, projektutasítás, feladatprompt", "C) token, kontextus, kimenet", "D) beszélgetés, artifact, konnektor"],
+                   ["A) rendszerprompt, eszközleírás, gyorsítótár", "B) fiókszintű utasítás, projektutasítás, feladatprompt", "C) token, kontextus, kimenet", "D) beszélgetés, artifact, konnektor"],
                    "B. Ami minden beszélgetésben igaz, az a fiók szintjére vagy a projektutasításba kerül; az eseti elvárás a feladatpromptba.",
                    "Projekt mesterprompttal, artifact", ["két dokumentum a GitHubról", "projektutasítás a vázból", "artifact: heti nézet", "modell és szint összevetése"], "sec-labor-02-2")
 jelol(2)
@@ -190,7 +190,7 @@ jelol(4)
 
 s = d.tartalom("04 · Iteráció", "A prompt is munkadarab",
                "Első változat, próba három–öt valós bemeneten, hibaelemzés (hiányzó kontextus? kétértelmű szó?), egyszerre egy javítás indoklással, rögzítés. "
-               "Két sikertelen javítás után ugyanabban a beszélgetésben: új beszélgetés a tanulságokat beépítő kezdőprompttal – a sikertelen kísérletek a kontextusban maradnak. "
+               "Ha ugyanabban a beszélgetésben két javítás is sikertelen volt: új beszélgetés a tanulságokat beépítő kezdőprompttal – a sikertelen kísérletek a kontextusban maradnak. "
                "Hét gyakori hiba: egysoros kérés, minden egy promptban, tiltások halmaza, nincs ellenőrzés, szétfolyó beszélgetés, harmadik javítás, vak átvétel.")
 d.kep(s, str(KEP / "prompt-iteracio.png"), y=1.45, h=2.3)
 d.tablazat(s, ["Hiba", "Javítás", "Hiba", "Javítás"], [["Egysoros kérés", "cél, kontextus, kész-kritérium", "Szétfolyó beszélgetés", "új téma, új beszélgetés"], ["Minden egy promptban", "láncolás", "Harmadik javítás", "új beszélgetés, jobb prompt"], ["Tiltások halmaza", "mit tegyen, indoklással", "Vak átvétel", "emberi átnézés"], ["Nincs ellenőrzés", "bizonyíték: forrás, teszt", "", ""]],
@@ -208,7 +208,7 @@ d.kulcs(s, "A trükkök beépültek a modellekbe – a minták (lánc, bírálat
 jelol(4)
 
 ellenorzo_gyakorlo(4, "Mit tegyél, ha kétszer sikertelenül javíttattad ugyanazt?",
-                   ["A) harmadik, még határozottabb javítási kérés", "B) kétszer modellt váltok a beszélgetésben", "C) új beszélgetés, a tanulságokat beépítő prompttal", "D) újra bemásolom az összes hibás választ"],
+                   ["A) harmadik, még határozottabb javítási kérés", "B) kétszeri modellváltás a beszélgetés közben", "C) új beszélgetés a tanulságokat beépítő prompttal", "D) az összes hibás válasz újbóli bemásolása"],
                    "C. A sikertelen kísérletek a kontextusban maradnak, és a modell újra meg újra elolvassa őket.",
                    "Egy teljes iterációs kör", ["három új tesztbemenet", "hibaelemzés, egyetlen javítás", "rögzítés", "értékelő–javító kör friss bírálóval"], "sec-labor-02-4")
 jelol(4)
@@ -225,7 +225,7 @@ s = d.tartalom("05 · Romlás", "Több kontextus nem jobb kontextus",
                "Kontextusromlás: a tokenek számával romlik a pontosság és a felidézés (Anthropic). Chroma (2025): 18 modell, egyetlen zavaró részlet is ront, a tömör prompt jobb a teljes előzménynél. Liu és mtsai (2024): a kontextus közepén lévő információt rosszabbul használják. "
                "A böngészőben: a hosszú beszélgetést a Claude összefoglalja, ez több keretet fogyaszt; a konnektorok sok tokent igényelnek. A fejlesztőeszköz kategóriánként mutatja a kontextust (3. fejezet).")
 d.nagyszamok(s, [("18", "nyelvi modellen mérte a Chroma a kontextusromlást", "Hong–Troynikov–Huber 2025"), ("n²", "páros kapcsolat n token között: a figyelem felhígul", "Anthropic: context engineering"), ("közép", "ott „vész el” leginkább a lényeges információ", "Liu és mtsai, TACL 2024")], y=1.45, h=2.6)
-d.tablazat(s, ["Tünet", "Ellenszer"], [["visszatér egy elvetett megoldáshoz", "új beszélgetés a tanulságokkal"], ["összekever két feladatot", "új feladat, új beszélgetés"], ["lassul, fogy a keret", "nem kellő konnektorok és fájlok ki"]],
+d.tablazat(s, ["Tünet", "Ellenszer"], [["visszatér egy elvetett megoldáshoz", "új beszélgetés a tanulságokkal"], ["összekever két feladatot", "új feladat, új beszélgetés"], ["lassul, fogy a keret", "a fölösleges konnektorok és fájlok kikapcsolása"]],
            y=4.2, oszlop=[5.2, 6.25], meret=12, sormag=0.36)
 jelol(5)
 
@@ -245,14 +245,14 @@ jelol(5)
 
 # --- 6. egység -------------------------------------------------------------
 d.szakasz("06", "Ellenőrizhető kimenet és biztonság", "Hogyan bízhatunk egy valószínűségi gép válaszában?",
-          ["Idézetet, forrást és „nem tudom”-ot kér", "Futtatott ellenőrzést vár bizonyítékként", "A megbízhatatlan szöveget adatként kezeli"],
+          ["Idézetet és forrást kér, megengedi a „nem tudom” választ", "Futtatott ellenőrzést vár bizonyítékként", "A megbízhatatlan szöveget adatként kezeli"],
           "Célmondat: e szakasz után a hallgató ellenőrizhető kimenetet kér, és védekezik a hallucináció és a promptinjektálás ellen. "
           "Kérdezd meg: láttatok már magabiztos, de hamis választ? Mi buktatta le?")
 jelol(6)
 
 s = d.tartalom("06 · Hallucináció", "Forrás, engedély, ellenőrzés, bírálat, emberi döntés",
                "Anthropic: hallucináció a tényszerűen hibás vagy a kontextussal ellentmondó szöveg. OWASP LLM09: nem létező vagy nem biztonságos könyvtár javaslata. "
-               "Fogások: „nem tudom” engedélye; előbb szó szerinti idézet; minden állításhoz forrás, ami nélküle van, azt vonja vissza; több futás összevetése; csak a megadott anyag. Kódnál: olvasás az állítás előtt, és lefuttatott teszt – a parancs és a kimenete a bizonyíték.")
+               "Fogások: „nem tudom” engedélye; előbb szó szerinti idézet; minden állításhoz forrás, és amihez nincs, azt vonja vissza; több futás összevetése; csak a megadott anyag. Kódnál: olvasás az állítás előtt, és lefuttatott teszt – a parancs és a kimenete a bizonyíték.")
 d.folyam(s, [("Forrás", "csak a megadott anyagból, idézettel"), ("Engedély", "a „nem tudom” kimondható"), ("Ellenőrzés", "olvasás az állítás előtt, futtatott teszt"), ("Bírálat", "friss beszélgetés kritikusként"), ("Ember", "kifelé menő anyagot ember hagy jóvá")],
          y=1.5, h_fej=0.62, h_test=1.4, meret=12.5, szinek=[KEK, KEK, ZOLD, TURKIZ, NARANCS])
 d.kod(s, "Ellenőrizhető kérdés", ["Csak a tudásbázis dokumentumai alapján válaszolj; minden állításhoz", "idézd szó szerint a mondatot és a dokumentumot. Ha nem írnak róla,", "mondd ki, hogy nem találtad, és sorold fel, mire kerestél."], x=0.95, y=3.75, w=11.45, h=1.45, meret=12.5)

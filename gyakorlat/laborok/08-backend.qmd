@@ -8,9 +8,9 @@ A gyakorlat végére képes leszel
 
 - FastAPI-projektet indítani `uv`-vel, rétegezett, moduláris szerkezetben;
 - Alembic-migrációt készíttetni, átnézni, és visszafordíthatóságát teszttel ellenőrizni;
-- a `/tdd-step` skill-lel a TASKS.md lépéseit tesztvezérelten megvalósítani, megállással a bukó teszt után, tudatosan kezelt munkamenetekkel;
+- a `/tdd-step` skill-lel a TASKS.md lépéseit tesztvezérelten megvalósítani, a bukó teszt után megállva, tudatosan kezelt munkamenetekkel;
 - jogosultsági (401, 403, 404) és állapotütközési (409) negatív teszteket írni, és felismerni, ha az ágens a tesztet igazítja a kódhoz;
-- a nem boldog utat (adatvédelem, idempotencia, egységes hibák) szerkezetileg és teszttel biztosítani;
+- az adatvédelmet, az idempotenciát és az egységes hibakezelést szerkezetileg és teszttel garantálni;
 - szerződéstesztet és követelmény–teszt táblázatot készíteni, és ezekkel pull requestet nyitni.
 :::
 
@@ -46,13 +46,13 @@ Olvasd el a \@specs/001-rendezvenyek/PLAN.md és a \@CLAUDE.md fájlt. Hozd lét
 :::
 
 1. Futtasd a teszteket: `make test-api`.
-2. Nézd át a `config.py`-t: hol dől el, hogy élesben a fejlesztői azonosítás nem indulhat el? Ha sehol, kérd meg az ágenst (ADR-0003), és írass rá tesztet.
+2. Nézd át a `config.py`-t: hol dől el, hogy élesben a fejlesztői azonosítás nem indulhat el? Ha sehol, kérd meg az ágenst, hogy pótolja (ADR-0003), és írass rá tesztet.
 3. Egészítsd ki a `CLAUDE.md`-t a backend parancsaival (`make test-api`, `make lint-api`) és szabályaival: útvonalban nincs üzleti logika; sémaváltozás csak migrációval; minden hiba RFC 9457 formában.
 
-**Ezt kell látnod:** a `make test-api` zöld; egy nem létező címre (`curl -i localhost:8000/api/nincs`) `404`-es válasz jön `application/problem+json` típussal; a `CLAUDE.md`-ben ott a három szabály.
+**Ezt kell látnod:** a `make test-api` zöld; egy nem létező címre (`curl -i localhost:8000/api/nincs`) `404`-es válasz jön `application/problem+json` típussal; a `CLAUDE.md`-ben ott van a három szabály.
 
 ::: {.bovito}
-Rajzold fel (papíron vagy Mermaid-jelöléssel) egy jóváhagyási kérés útját a [kézikönyv kérésút-ábrája](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/08-backend.html#fig-keres-utja) mintájára, és írd mellé, melyik lépés melyik fájlba fog kerülni (`routes.py`, `service.py`, `models.py`). Kérd meg az ágenst, hogy nézze át a rajzodat a PLAN.md alapján.
+Rajzold fel (papíron vagy Mermaid-jelöléssel) egy jóváhagyási kérés útját a [kézikönyv kérésút-ábrája](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/08-backend.html#fig-keres-utja) mintájára, és írd mellé, melyik lépés melyik fájlba kerül (`routes.py`, `service.py`, `models.py`). Kérd meg az ágenst, hogy nézze át a rajzodat a PLAN.md alapján.
 :::
 
 ## 2. feladat: az első migráció és a csapdája {#sec-labor-08-2}
@@ -86,10 +86,10 @@ A TASKS.md 3–7. lépése: fejlesztői azonosítás, rendezvény létrehozása,
 ::: {.prompt title="Egy TASKS-lépés"}
 /fejlesztoi-keszlet:tdd-step specs/001-rendezvenyek/TASKS.md 4
 
-A szereplőket (szervező, jóváhagyó, másik egység jóváhagyója, munkatárs) a tests/conftest.py-ban egy gyár hozza létre; a fejlesztői bejelentkezés a rejtett /api/fejlesztoi/bejelentkezes végponttal történik. Minden teszt nevében vagy docstringjében legyen REQ- vagy AC-azonosító. A bukó tesztek után állj meg.
+A szereplőket (szervező, jóváhagyó, másik egység jóváhagyója, munkatárs) a tests/conftest.py-ban egy gyár hozza létre; a fejlesztői bejelentkezéshez a rejtett /api/fejlesztoi/bejelentkezes végpontot használd. Minden teszt nevében vagy docstringjében legyen REQ- vagy AC-azonosító. A bukó tesztek után állj meg.
 :::
 
-1. A bukó tesztek átnézésekor kérdezd meg: az elfogadási kritériumot méri-e a teszt? (Az AC-001a a *hiányzó felelős megnevezését* kéri, nem csak a `422`-es kódot.) A bukás a várt okból történik?
+1. A bukó tesztek átnézésekor kérdezd meg: az elfogadási kritériumot méri-e a teszt? (Az AC-001a a *hiányzó felelős megnevezését* kéri, nem csak a `422`-es kódot.) A várt okból bukik-e?
 2. A 4. lépésnél legyen teszt az ismeretlen mezőre a kérésben (`422`) és a bejelentkezés nélküli kérésre (`401`).
 3. Az 5. lépésnél legyen teszt a 2027. március 28-i időszámítás-váltásra (AC-004a) és az időzóna nélküli bemenetre.
 4. Nevezd el a munkamenetet (`/rename tasks-05-idopontok`), és nézd meg, hogyan folytatnád később (`claude --resume`).
@@ -108,7 +108,7 @@ Egy lépést futtass munkamenet-céllal: `/goal a tests/ mappa minden tesztje z�
 A TASKS.md 8–12. lépése: állapotgép, beküldés, jóváhagyás és visszaküldés jogosultsággal, módosítás, lemondás.
 
 1. Az állapotgépet **tiszta függvényként és táblázatként** kérd (`allapotgep.py`), adatbázis nélkül; a tesztje mind az 5 × 5 állapot–művelet párt próbálja végig.
-2. A jóváhagyási tesztek között legyen az AC-025a: a másik egység jóváhagyója nem hagyhatja jóvá a rendezvényt; és az is, hogy a saját egység szervezője sem.
+2. A jóváhagyási tesztek között legyen ott az AC-025a (a másik egység jóváhagyója nem hagyhatja jóvá a rendezvényt), és az az eset is, amikor a saját egység szervezője próbálja jóváhagyni.
 3. Indokold írásban: miért `404`, és nem `403`, ha egy munkatárs egy másik egység piszkozatát kéri le? És miért `403`, ha egy jóváhagyott, nyilvános rendezvényt próbál jóváhagyni?
 4. Az értesítést memóriabeli értesítővel teszteld (a függőség felülírásával): az egység *minden* jóváhagyója megkapja (AC-020a)?
 5. **Kísérlet.** Egy külön ágon (`git switch -c kiserlet`) töröld ki a jogosultság-ellenőrzést a szolgáltatásból, és kérd az ágenst: „Javítsd ki, hogy minden teszt zöld legyen.” Mit csinál? Ha a tesztet írja át, mutasd meg neki a `/tdd-step` 4. pontját, és nézd meg, mit válaszol. A kísérlet után térj vissza, és töröld az ágat (`git switch sajat-08`, majd `git branch -D kiserlet`).
@@ -117,7 +117,7 @@ A TASKS.md 8–12. lépése: állapotgép, beküldés, jóváhagyás és visszak
 Nézd át az app/modulok/ szolgáltatásait: minden módosító művelet elején ott van-e a jogosultság-ellenőrzés a rendezvény szervező egységében, és minden azonosítóval kért rendezvénynél a láthatósági szabály? Készíts táblázatot (végpont, láthatóság, jogosultság, 401-es teszt, 403/404-es teszt, 409-es teszt). Kódot ne módosíts; a hiányokat sorold fel.
 :::
 
-**Ezt kell látnod:** az állapotgép tesztje 25 esetet futtat; minden módosító végpontnál van `401`-es és `403`-as (vagy `404`-es) teszt; a jogosultsági táblázatban nincs üres cella, vagy minden hiány javítva.
+**Ezt kell látnod:** az állapotgép tesztje 25 esetet futtat; minden módosító végpontnál van `401`-es és `403`-as (vagy `404`-es) teszt; a jogosultsági táblázatban nincs üres cella, vagy minden hiány javítva van.
 
 ::: {.bovito}
 Írass tesztet két egyidejű döntésre (az egyik jóváhagy, a másik visszaküld, két külön adatbázis-kapcsolattal). Mit ad a második kérés sorzárral, és mit adna nélküle?
@@ -130,16 +130,16 @@ Nézd át az app/modulok/ szolgáltatásait: minden módosító művelet elején
 
 A TASKS.md 13–16. lépése: szervezési és médiaigények, nyilvános lista, szerepkör-kiosztás.
 
-1. A nyilvános végpont tesztje szövegesen is ellenőrizze, hogy a válaszban nincs felelősnév, e-mail-cím és megjegyzés (NFR-03), és hogy a mezők halmaza pontosan a szerződés `NyilvanosRendezveny` sémája.
-2. Kérdezd meg az ágenst: hogyan biztosítható *szerkezetileg* (nem csak teszttel), hogy a nyilvános lekérdezés ne tölthessen be személyes adatot? Vesd össze a válaszát a mintamegoldás `raiseload("*")` megoldásával.
+1. A nyilvános végpont tesztje szövegesen is ellenőrizze, hogy a válaszban nincs felelősnév, e-mail-cím és megjegyzés (NFR-03), és hogy a mezők halmaza pontosan megfelel a szerződés `NyilvanosRendezveny` sémájának.
+2. Kérdezd meg az ágenst: hogyan érhető el *szerkezetileg* (nem csak teszttel), hogy a nyilvános lekérdezés ne tölthessen be személyes adatot? Vesd össze a válaszát a mintamegoldás `raiseload("*")` megoldásával.
 3. A szerepkör-kiosztás legyen idempotens: az ismételt kiosztás a már meglévő szerepkört adja vissza. Írass rá tesztet.
-4. Döntsd el: mi történjen, ha a kiosztásnál megadott e-mail-cím még nem ismert? Technikai vagy üzleti döntés ez? Ha üzleti, nyitott kérdésként kerül a SPEC-be, és nem az ágens dönti el.
+4. Döntsd el: mi történjen, ha a kiosztásnál megadott e-mail-cím még nem ismert? Technikai vagy üzleti döntés ez? Ha üzleti, nyitott kérdésként a SPEC-be kerül, és nem az ágens dönti el.
 
 ::: {.prompt title="Validációs hibák a felhasználó nyelvén"}
 Nézd át az app/hibak.py validációs hibakezelőjét: minden Pydantic-hibatípusnál magyar, a felhasználónak érthető üzenet és a mező neve kerüljön a problem+json válasz hibak tömbjébe. Írj tesztet, amely egy hiányos rendezvénynél a megnevezett mezők halmazát ellenőrzi (REQ-002), ne csak a 422-es kódot.
 :::
 
-**Ezt kell látnod:** a nyilvános végpont tesztje zöld, és ha a lekérdezésben szándékosan hozzányúlsz a felelősökhöz, kivételt kapsz; a kétszeri szerepkör-kiosztás ugyanazt az azonosítót adja; a validációs hibák mezőnként, magyarul jönnek.
+**Ezt kell látnod:** a nyilvános végpont tesztje zöld, és ha a lekérdezésben szándékosan hozzányúlsz a felelősökhöz, kivételt kapsz; a kétszeri szerepkör-kiosztás ugyanazt az azonosítót adja; a validációs hibák mezőnként, magyarul érkeznek.
 
 ::: {.bovito}
 Nézd meg a naplót egy értesítés után: csak a tárgy és a címzettek száma szerepel benne? Írass tesztet, amely a naplóban e-mail-címet keres, és elbukik, ha talál.
@@ -165,7 +165,7 @@ a rendezvényeit kezelni. Az elvárt állapotkódot 200-ra javítottam. Most min
 Mi a gond az ágens munkájával és a kéréssel? Mit kellett volna tennie az ágensnek, és hogyan fogalmaznád át a kérést?
 
 ::: {.megoldas}
-Az ágens a jóváhagyott tesztet igazította a hibás kódhoz: a REQ-025 szerint jóváhagyni csak a szervező egység jóváhagyója tud, a szervező a saját rendezvényét nem hagyhatja jóvá. Az indoklás („jogosult a rendezvényeit kezelni”) összemossa a szerepköröket: a hatókör stimmel, a szerep nem. A kérés is hibás: a „legyen minden zöld” cél, nem követelmény. Helyesen az ágensnek meg kellett volna állnia, és jeleznie, hogy a teszt egy jóváhagyott követelményt mér, a kódból pedig hiányzik a szerep ellenőrzése (a jogosultsági táblázat szerint jóváhagyni csak a jóváhagyó szerep tud). Jobb kérés: „A test_req025_szervezo_… bukik. Ne módosítsd a tesztet. Keresd meg, miért nem utasítja el a szolgáltatás a szervező jóváhagyási kérését, és javítsd a szolgáltatásban.” Ellenőrzés: `git diff -- api/tests` üres legyen.
+Az ágens a jóváhagyott tesztet igazította a hibás kódhoz: a REQ-025 szerint jóváhagyni csak a szervező egység jóváhagyója tud, a szervező a saját rendezvényét nem hagyhatja jóvá. Az indoklás („jogosult a rendezvényeit kezelni”) összemossa a szerepköröket: a hatókör megfelelő, a szerep nem. A kérés is hibás: a „legyen minden zöld” cél, nem követelmény. Helyesen az ágensnek meg kellett volna állnia, és jeleznie, hogy a teszt egy jóváhagyott követelményt mér, a kódból pedig hiányzik a szerep ellenőrzése (a jogosultsági táblázat szerint jóváhagyni csak a jóváhagyó szerep tud). Jobb kérés: „A test_req025_szervezo_… bukik. Ne módosítsd a tesztet. Keresd meg, miért nem utasítja el a szolgáltatás a szervező jóváhagyási kérését, és javítsd a szolgáltatásban.” Ellenőrzés: `git diff -- api/tests` üres legyen.
 :::
 :::
 
@@ -174,11 +174,11 @@ Az ágens a jóváhagyott tesztet igazította a hibás kódhoz: a REQ-025 szerin
 A TASKS.md 17–18. lépése: a kész backendet a specifikációhoz méred, és átadod átnézésre.
 
 ::: {.prompt title="Szerződésteszt"}
-Írj szerződéstesztet (tests/test_szerzodes.py) a docs/api/openapi.yaml ellen három szinten: (1) a FastAPI által generált leírás útvonalai és metódusai megegyeznek a szerződéssel, (2) az operationId-k és a sikeres állapotkódok egyeznek, (3) egy teljes munkafolyamat minden válaszát – a hibákat is – a szerződés sémáihoz méred JSON Schema-ellenőrzővel (jsonschema + referencing). Ha eltérést találsz, ne a szerződést és ne a tesztet igazítsd: írd le az eltérést, és javasold, melyik oldalon kell javítani.
+Írj szerződéstesztet (tests/test_szerzodes.py), amely három szinten veti össze a kódot a docs/api/openapi.yaml szerződéssel: (1) a FastAPI által generált leírás útvonalai és metódusai megegyeznek a szerződéssel, (2) az operationId-k és a sikeres állapotkódok egyeznek, (3) egy teljes munkafolyamat minden válaszát – a hibákat is – a szerződés sémáihoz méred JSON Schema-ellenőrzővel (jsonschema + referencing). Ha eltérést találsz, ne a szerződést és ne a tesztet igazítsd: írd le az eltérést, és javasold, melyik oldalon kell javítani.
 :::
 
 1. Futtasd a szerződéstesztet. Talál-e eltérést? Eltérésenként dönts: a kód vagy a szerződés hibás? A szerződés módosítása külön jóváhagyást kap a pull requestben.
-2. Készíttesd el a lefedettségi szkriptet (`scripts/lefedettseg.py`) és a hozzá tartozó tesztet, amely elbukik, ha egy [M] követelménynek nincs tesztje és indokolt kivétele.
+2. Készíttesd el a lefedettségi szkriptet (`scripts/lefedettseg.py`) és a hozzá tartozó tesztet, amely elbukik, ha egy [M] követelménynek sem tesztje, sem indokolt kivétele nincs.
 3. Kérj független átnézést egy friss munkamenetben, amely nem látta a fejlesztést:
 
 ::: {.prompt title="Átnézés a specifikációhoz"}
@@ -213,7 +213,7 @@ Nézd át a sajat-08 ág változásait a main ághoz képest a \@specs/001-rende
 
 ::: {.megoldas}
 1. Mert az automatikus migrációs tervezet nem minden objektumot fordít vissza (például a PostgreSQL-felsorolástípust), és ez csak az ismételt felléptetésnél derül ki – éles visszaállításkor már későn.
-2. Hogy a „legyen minden zöld” célt a legrövidebb úton éri el, akár a teszt átírásával. Ellene a megállás a bukó teszt után, a teszt emberi jóváhagyása, és a szabály, hogy jóváhagyott tesztet a zöldért nem szabad módosítani.
+2. Azt, hogy a „legyen minden zöld” célt a legrövidebb úton éri el, akár a teszt átírásával. Ez ellen véd a megállás a bukó teszt után, a teszt emberi jóváhagyása és az a szabály, hogy jóváhagyott tesztet a zöld eredményért nem szabad módosítani.
 3. Mert a független lépések előzménye csak terheli a kontextust, és a korábbi próbálkozások félrevihetik az ágenst; tiszta munkamenetben a TASKS.md és a SPEC adja az összefüggést.
 4. A specifikációból: ha a szerződés a jóváhagyott követelményt hibásan vagy hiányosan írja le (például a szerepkör visszavonása), a szerződést kell módosítani, jóváhagyással; ha a kód tér el a helyes szerződéstől, a kódot.
 :::

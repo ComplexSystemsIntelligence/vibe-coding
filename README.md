@@ -7,7 +7,7 @@
 
 **A tervezéstől az üzemeltetésig, Claude Code-dal** · ifj. Abonyi János, dr. Abonyi János · Pannon Egyetem · *munkaváltozat*
 
-Nyílt hozzáférésű tankönyv arról, hogyan lehet MI-ágensekkel magabiztosan és kontrolláltan szoftvert fejleszteni: a vibe coding felfedező szabadságától a fegyelmezett, specifikáció-vezérelt, tesztekkel és jóváhagyásokkal biztosított munkáig. A könyv végigvezet egy teljes webes alkalmazás – egy egyetemi rendezvénynaptár – fejlesztésén, a követelményektől a backend, frontend, middleware és mobil rétegen, a tesztelésen és a CI/CD-n át a felhőbe telepítésig.
+Nyílt hozzáférésű tankönyv arról, hogyan lehet MI-ágensekkel magabiztosan és kontrolláltan szoftvert fejleszteni: a vibe coding felfedező szabadságától a fegyelmezett, specifikációvezérelt, tesztekkel és jóváhagyásokkal biztosított munkáig. A könyv végigvezet egy teljes webes alkalmazás – egy egyetemi rendezvénynaptár – fejlesztésén, a követelményektől a backend, frontend, middleware és mobil rétegen, a tesztelésen és a CI/CD-n át a felhőbe telepítésig.
 
 | | Web | Letöltés |
 |---|---|---|
@@ -72,12 +72,12 @@ Szöveg, ábrák, diasorok: [CC BY-NC-SA 4.0](LICENSE) · kód, alkalmazások, p
 ## Hivatkozás
 
 ```bibtex
-@book{abonyi2026vibecoding,
+@book{abonyi2027vibecoding,
   author    = {ifj. Abonyi, János and Abonyi, János},
   title     = {A vibe codingtól az ágensalapú szoftverfejlesztésig. A tervezéstől az üzemeltetésig, Claude Code-dal},
   publisher = {Pannon Egyetem},
   address   = {Veszprém},
-  year      = {2026},
+  year      = {2027},
   note      = {Munkaváltozat},
   url       = {https://complexsystemsintelligence.github.io/vibe-coding/}
 }

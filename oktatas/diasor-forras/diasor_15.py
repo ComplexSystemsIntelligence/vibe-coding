@@ -9,7 +9,7 @@ KEP = Path(__file__).parent / "kepek"
 KI = Path(__file__).parents[1] / "diasorok"; KI.mkdir(exist_ok=True)
 WEB = "https://complexsystemsintelligence.github.io/vibe-coding"
 LAB = f"{WEB}/gyakorlat/laborok/15-felho.html"
-d = Diasor(Path(__file__).parent / "sablon.pptx", "A vibe codingtól az ágensalapú fejlesztésig · 15. modul")
+d = Diasor(Path(__file__).parent / "sablon.pptx", "A vibe codingtól az ágensalapú szoftverfejlesztésig · 15. modul")
 
 
 def celdia(szam, cim, kerdes, eredmeny, jegyzet):
@@ -38,7 +38,7 @@ def gyakorolj(n, cim, mit, jegyzet):
 d.cimdia("Felhőbe telepítés és üzemeltetés", "A vibe codingtól az ágensalapú szoftverfejlesztésig – 15. modul\nifj. Abonyi János · dr. Abonyi János · Pannon Egyetem",
          f"Kézikönyv: {WEB}/kezikonyv/fejezetek/15-felho.html\nGyakorlat: {LAB}\nKiindulás: m15-start · Mintamegoldás: m15-kesz → m15-dontesek; 6–7. pull request; SPEC 004, ADR-0008.")
 
-s = d.tartalom("Nyitó eset", "Minden zöld – és élesben mégsem menne", """Meséld el a nyitó történetet szakszavak nélkül: a szolgáltató adatbázisának címe apróságban eltért, a mentőprogram régebbi volt az adatbázisnál, a próbakörnyezet nem a kipróbálandó kódot futtatta, és a webszerver e-mail-címet naplózott. Kérdezd meg: melyik hibát fogta volna meg egy egységteszt? Egyiket sem – mind a kód és a környezet határán van.""",
+s = d.tartalom("Nyitó eset", "Minden zöld – és élesben mégsem menne", """Meséld el a nyitó történetet szakszavak nélkül: a szolgáltató adatbázisának címe egy apróságban eltért, a mentőprogram régebbi volt az adatbázis-kiszolgálónál, a próbakörnyezet nem a kipróbálandó kódot futtatta, és a webszerver e-mail-címet naplózott. Kérdezd meg: melyik hibát fogta volna meg egy egységteszt? Egyiket sem – mind a kód és a környezet határán van.""",
                lead="Négy hiba az élesítés előtti próbán – egyik sem a program saját logikájában.")
 d.nagyszamok(s, [("4", "hiba a kód és a környezet határán", "egyiket sem mutatta ki addigi teszt"), ("1", "e-mail-cím a naplóban", "egy könyvtár alapbeállítása miatt"), ("0", "éles hozzáférés az ágensnél", "a határt előre ki kell jelölni")], y=2.2, h=2.8)
 d.kulcs(s, "A telepítés néhány perc; az üzemeltetés folyamatos feladat – és benne döntések, amelyek nem a fejlesztőéi.", y=5.3)
@@ -56,7 +56,7 @@ celdia("01", "Felhőmodellek", "Mennyit vegyen át a szolgáltató az üzemeltet
        "Kiválasztja és megindokolja a felhőmodellt, és felismeri, mi a termékgazda döntése.",
        "Kérdezd meg: ki üzemeltetett már szervert? Mit kellett rajta karbantartani?")
 
-s = d.tartalom("01 · Modellek", "Négy szint, négy teher", """Négy kérdés segít: van-e folyamatosan futó része, hány összetevő van, ki üzemelteti, mennyire kritikus. Futó eset: API, folyamatosan futó munkás, statikus felület, PostgreSQL. A fejlesztő PaaS-t javasolt; a termékgazda virtuális gépet választott (K-15), egyszerű üzemeltetéssel (K-16), örök mentéssel (K-17). A váltás olcsó volt: szabványos elemek, csak a telepítés leírása cserélődött.""")
+s = d.tartalom("01 · Modellek", "Négy szint, négy teher", """Négy kérdés segít: van-e folyamatosan futó része, hány összetevő van, ki üzemelteti, mennyire kritikus. Futó eset: API, folyamatosan futó munkás, statikus felület, PostgreSQL. A fejlesztő PaaS-t javasolt; a termékgazda virtuális gépet választott (K-15), egyszerű üzemeltetéssel (K-16), örök mentéssel (K-17). A váltás olcsó volt, mert az alkalmazás szabványos elemekre épül: csak a telepítés leírása cserélődött.""")
 d.tablazat(s, ["Modell", "Amit a csapat visz", "A rendezvénynaptárhoz"], [["IaaS (virtuális gép)", "OS, frissítés, TLS, mentés", "a termékgazda döntése (K-15)"], ["PaaS", "kép és beállítások", "a fejlesztői javaslat"], ["Konténerplatform", "fürt, hálózat, telepítések", "négy összetevőhöz aránytalan"], ["Szerver nélküli", "függvények", "a munkás folyamatosan fut – nem illik"]], y=1.6, oszlop=[3.0, 4.0, 4.45], meret=13, sormag=0.55)
 d.kulcs(s, "A fejlesztő javasol és következményt mutat; a platform a termékgazda döntése.", y=4.7)
 
@@ -71,9 +71,9 @@ celdia("02", "Telepítés kódként", "Hogyan kerül biztonságosan élesbe egy 
        "Kódként leírja a telepítést titok nélkül, és biztonságos sorrendet tervez migrációval és készenléti ellenőrzéssel.",
        "Az elv a 12 faktoros alkalmazásé: beállítás a környezetben, egy kép mindenhol. Kérdezd meg: hol él most a jelszó a saját projektjükben?")
 
-s = d.tartalom("02 · Sorrend", "Egy új változat útja élesbe", """Migráció a telepítés előtti lépésben – ha bukik, a régi fut tovább. Forgalom csak a készenléti ellenőrzés után (adatbázis elérhető, séma a kód fején). Az élő ellenőrzés adatbázis nélkül: egy adatbázis-hiba ne indítsa újra a példányt. Tipikus tévképzet: egy egészség-ellenőrzés elég.""")
+s = d.tartalom("02 · Sorrend", "Egy új változat útja élesbe", """Migráció a telepítés előtti lépésben – ha bukik, a régi fut tovább. Forgalom csak a készenléti ellenőrzés után (adatbázis elérhető, séma a kód fején). Az élő ellenőrzés adatbázis nélkül: egy adatbázis-hiba ne indítsa újra a példányt. Tipikus tévképzet: egyetlen egészség-ellenőrzés elég.""")
 d.kep(s, str(KEP / "telepites-folyamat.png"), y=1.5, h=3.9)
-d.kulcs(s, "Titok nincs a leírásban, csak a neve: a platform képzi, a platform adja, vagy ember viszi fel.", y=5.6)
+d.kulcs(s, "A leírásban titok nincs, csak a neve: az értéket a platform előállítja vagy adja, vagy ember viszi fel.", y=5.6)
 
 s = d.tartalom("02 · Két leírás", "Platformszolgáltatás vagy virtuális gép", """PaaS (render.yaml): előnézet pull requestenként, felügyelt adatbázis belső hálózaton, telepítés előtti migráció, készenléti ellenőrzés. Virtuális gép (compose.eles.yaml): Caddy automatikus TLS-sel, kötelező titkok (${…:?}), napi mentés, újraindulás – előnézet nincs, ez a döntés ára. Futó eset: a postgresql:// előtag és a psycopg 3; az előnézet ne a kiadott képet futtassa.""")
 d.kod(s, "render.yaml (részlet)", ["previews:", "  generation: automatic", "services:", "  - type: web", "    autoDeployTrigger: off", "    healthCheckPath: /api/ready", "    preDeployCommand: alembic upgrade head"], w=5.6, h=3.4, meret=12)
@@ -81,7 +81,7 @@ d.kod(s, "compose.eles.yaml (részlet)", ["db:     nincs ports", "api:    …-ap
 d.kulcs(s, "A konténerképek változatlanok maradtak – csak a telepítés leírása cserélődött.", y=5.55)
 
 ellenorzo("02 · Ellenőrzés", "Mi történik, ha a telepítés előtti lépésben futó migráció elbukik?",
-          ["az új példány migráció nélkül elindul", "a telepítés leáll, és a régi változat fut tovább", "a platform automatikusan visszaállítja az adatbázist", "a háttérfolyamat újrapróbálja"], 1,
+          ["az új példány migráció nélkül elindul", "a telepítés leáll, és a régi változat fut tovább", "a platform automatikusan visszaállítja az adatbázist", "a háttérfolyamat később újrapróbálja"], 1,
           "Ezért fut a migráció a telepítés előtti lépésben.", "a migráció hibája leállítja a szolgáltatást.")
 gyakorolj(2, "Készenlét és telepítés kódként", ["/api/ready a séma ellenőrzésével", "render.yaml, majd compose.eles.yaml titok nélkül", "Ellenőrzés: config a kitöltetlen mintával és próbaértékekkel"],
           "A kitöltetlen mintafájllal a config szándékosan bukik – beszéljétek meg, miért jó ez. Tartalék: git diff m15-kesz m15-dontesek -- compose.eles.yaml")
@@ -108,14 +108,14 @@ gyakorolj(3, "Napló, metrikák és riasztás", ["JSON-napló kérésazonosító
 # --- 4. egység ---------------------------------------------------------------
 celdia("04", "Üzemeltetés ágenssel", "Miben segít az ágens – és hol a határ?",
        "Megnevezi, mit végezhet egy ágens az üzemeltetésben és egy incidensben, és mit nem.",
-       "Két ok a határra: felelősség és a kívülről alakított bemenet (promptinjektálás). Kérdezd meg: ki írhat a naplóba?")
+       "Két oka van a határnak: a felelősség és a kívülről alakított bemenet (promptinjektálás). Kérdezd meg: ki írhat a naplóba?")
 
-s = d.tartalom("04 · Határ és incidens", "Az ágens olvas és javasol", """Az ágens átnézett naplórészletet kap; idővonalat, hipotézist naplósorral, incidensvázlatot ír. Éles adat, titok, telepítési jog nincs nála. Incidens: egy ember irányít, előbb a hatás csökkentése, utána az ok, végül hibáztatás nélküli elemzés; személyes adatnál azonnal az adatvédelmi tisztviselő (GDPR 33. cikk, lehetőleg 72 óra).""")
+s = d.tartalom("04 · Határ és incidens", "Az ágens olvas és javasol", """Az ágens átnézett naplórészletet kap; idővonalat, hipotézist naplósorral, incidensvázlatot ír. Éles adathoz, titokhoz és telepítési joghoz nem fér hozzá. Incidens: egy ember irányít, előbb a hatás csökkentése, utána az ok, végül hibáztatás nélküli elemzés; személyes adatnál azonnal az adatvédelmi tisztviselő (GDPR 33. cikk, lehetőleg 72 óra).""")
 d.tablazat(s, ["Az ágens az üzemeltetésben…", "Szabad?"], [["átnézett naplórészletet elemez", "igen"], ["incidensjelentést vázol a sablonból", "igen, ember átnézi"], ["nyilvános végpontokat ellenőriz ütemezetten", "igen, csak olvasva"], ["éles adatbázis, titok, telepítési jog", "nem"], ["éles migráció, visszaállítás, adatjavítás", "nem"]], y=1.6, oszlop=[7.4, 4.05], meret=13, sormag=0.5)
 d.kulcs(s, "Mintaprompt: tények naplósorral, feltételezések külön, hiányzó adat megnevezve – parancs nélkül.", y=4.9)
 
 ellenorzo("04 · Ellenőrzés", "Mi a helyes sorrend egy incidensben?",
-          ["előbb az okot kell megtalálni, csak utána szabad visszaállítani", "egy ember irányít, előbb csökkenti a hatást, utána keresi az okot, végül hibáztatás nélküli elemzés", "az ágens dönt a visszaállításról, ember utólag jóváhagyja", "a hibát okozó fejlesztő megnevezésével kezdődik"], 1,
+          ["előbb az okot kell megtalálni, csak utána szabad visszaállítani", "egy ember irányít, előbb csökkenti a hatást, utána keresi az okot, végül hibáztatás nélküli elemzés készül", "az ágens dönt a visszaállításról, ember utólag jóváhagyja", "az elemzés a hibát okozó fejlesztő megnevezésével kezdődik"], 1,
           "Az elemzés arra keres választ, mi tette lehetővé a hibát.", "visszaállítani csak akkor szabad, ha már értjük az okot.")
 gyakorolj(4, "Szimulált incidens", ["Riasztási küszöb helyben lecsökkentve (nem commitolni!)", "A levélfogó leállítása, riasztás „pending”, majd „firing”", "Átnézett napló az ágensnek, elemzés a sablonnal"],
           "Ha a riasztás nem vált, ellenőrizd a helyi küszöböt és a for időt. A levélfogó újraindítása után a sornak magától ki kell ürülnie (ADR-0005).")
@@ -142,13 +142,13 @@ lep = [("1 Modell", "a felépítéshez"), ("2 Leírás kódként", "titok nélk�
        ("5 Riasztás", "tünet, idő, teendő"), ("6 Ágens: olvas", "éles jog nélkül"), ("7 Visszaállítás", "kipróbálva"), ("8 Döntés", "a termékgazdáé")]
 d.folyam(s, lep[:4], y=1.45, h_fej=0.62, h_test=1.1, meret=12)
 d.folyam(s, lep[4:], y=3.4, h_fej=0.62, h_test=1.1, meret=12, szinek=[TURKIZ, ZOLD, KEK, NARANCS])
-d.kulcs(s, "Az élesben futó rendszert nem az ágens tartja életben – de jól segít megérteni.", y=5.5)
+d.kulcs(s, "Az élesben futó rendszert nem az ágens tartja életben – de sokat segít megérteni.", y=5.5)
 
 s = d.tartalom("Ismétlés", "Amire ez a modul épül", "Négy korábbi szakasz; kérdezz rá röviden mindegyikre. Válaszok: egy kép mindenhol, migráció külön (14); kiadás és bővítő migráció (14); migráció és adatbázis (8); MI-specifikus kockázatok, promptinjektálás (13).")
 d.kartyak(s, [("14. fejezet", ["Konténerek", "Miért nem indításkor fut a migráció?"]), ("14. fejezet", ["Kiadás", "Miért bővítő a migráció?"]),
               ("8. fejezet", ["Adatbázis és migráció", "Mit tárol az alembic_version?"]), ("13. fejezet", ["MI-specifikus kockázatok", "Ki írhat a naplóba?"])], y=1.6, h=3.0, szin=[KEK, NARANCS, ZOLD, TURKIZ], meret=13)
 
-s = d.tartalom("Összegző feladat", "Üzemeltetési kézikönyv-részlet egy új funkcióhoz", f"Gyakorlat: {LAB}#sec-labor-15-osszegzo. A tanulási napló kérdései a gyakorlat végén. Leadandó: az egyoldalas részlet, a döntések nyitott kérdésként.",
+s = d.tartalom("Összegző feladat", "Részlet az üzemeltetési kézikönyvbe egy új funkcióhoz", f"Gyakorlat: {LAB}#sec-labor-15-osszegzo. A tanulási napló kérdései a gyakorlat végén. Leadandó: az egyoldalas részlet, a döntések nyitott kérdésként.",
                lead="Élesítés, napló, aranyjel, riasztás, az ágens szerepe, mentés – egy oldalon.")
 d.oldalkartya(s, "Ahol döntés kell", ["ne döntsd el", "írd fel nyitott kérdésként", "nevezd meg a felelőst", "mutasd a következményt"], x=0.95, y=2.1, w=11.45, h=2.9, meret=15)
 d.kulcs(s, f"Fejezetteszt: {WEB}/oktatas/tesztek/15.html", y=5.3)

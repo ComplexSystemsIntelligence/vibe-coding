@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A 17. modul diasora: Felelős működtetés – szabályzat, szerepek, mérés.
 Szerkezet: címdia → nyitó eset → napirend → egységenként céldia + tartalom + ellenőrző dia
-+ „Most gyakorolj” → módszer → ismétlés → összegző feladat → a könyv takeaway-ei → források."""
++ „Most gyakorolj” → módszer → ismétlés → összegző feladat → a könyv tanulságai → források."""
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -11,7 +11,7 @@ KEP = Path(__file__).parent / "kepek"
 KI = Path(__file__).parents[1] / "diasorok"; KI.mkdir(exist_ok=True)
 WEB = "https://complexsystemsintelligence.github.io/vibe-coding"
 LABOR = f"{WEB}/gyakorlat/laborok/17-felelos.html"
-d = Diasor(Path(__file__).parent / "sablon.pptx", "A vibe codingtól az ágensalapú fejlesztésig · 17")
+d = Diasor(Path(__file__).parent / "sablon.pptx", "A vibe codingtól az ágensalapú szoftverfejlesztésig · 17")
 
 
 def napirend(egysegek, eredmenyek):
@@ -86,7 +86,7 @@ d.szakasz("02", "Szerepek és jóváhagyás", "Ki dönt, és mi kényszeríti ki
           ["Kijelöli a szerepeket", "RACI-t készít a J1–J5 pontokra", "Technikai támaszt rendel minden jóváhagyáshoz"],
           "Célmondat: e szakasz után a résztvevő kijelöli a szerepeket és a jóváhagyási felelősséget. Idézd fel a 4. fejezet jóváhagyási pontjait.")
 
-s = d.tartalom("02 · RACI", "Döntésenként pontosan egy jóváhagyó", """R végrehajtja, A jóváhagyja és felel érte, C konzultál, I tájékoztatják. Ha egy sorban két A van, egyik sem felel igazán. Minden jóváhagyáshoz technikai támasz kell: a beolvasztáshoz ágvédelem és kötelező CI, a specifikációhoz a fejléc és a jóváhagyó pull request. A CI-ben futó ágensátnézés tanácsot ad, nem kapu. A szervezeti döntések (eszköz, beállítások, költségkeret) nem a csapat táblájába, hanem a szabályzatba tartoznak.""")
+s = d.tartalom("02 · RACI", "Döntésenként pontosan egy jóváhagyó", """R végrehajtja, A jóváhagyja és felel érte, C-vel egyeztetni kell, I-t tájékoztatni kell. Ha egy sorban két A van, egyik sem felel igazán. Minden jóváhagyáshoz technikai támasz kell: a beolvasztáshoz ágvédelem és kötelező CI, a specifikációhoz a fejléc és a jóváhagyó pull request. A CI-ben futó ágensátnézés tanácsot ad, nem kapu. A szervezeti döntések (eszköz, beállítások, költségkeret) nem a csapat táblájába, hanem a szabályzatba tartoznak.""")
 d.tablazat(s, ["Döntés", "Fejlesztő", "Vez. fejl.", "Termékgazda", "Átnéző", "Biztonság"],
            [["J1 specifikáció", "C", "C", "A/R", "I", "C (R2: A)"], ["J2 terv, döntésnapló", "R", "A", "C", "I", "C (R2: A)"], ["J3 commit", "A/R", "I", "–", "–", "–"],
             ["J4 átnézés, fő ág", "R", "C", "–", "A", "C (R2: A)"], ["J5 kiadás", "I", "A/R", "I", "–", "C"]], y=1.6, oszlop=[2.6, 1.6, 1.7, 1.9, 1.5, 2.15], meret=12.5, sormag=0.46)
@@ -199,7 +199,7 @@ s = d.tartalom("Összegző feladat", "Szervezeti keret egy mappában", f"Az öss
 d.folyam(s, [("Szabályzat", "egy oldal"), ("RACI", "egy A soronként"), ("Beállítások", "managed tervezet"), ("Fenyegetések", "OWASP ágenslista"), ("Mérés", "DORA, SPACE")], y=2.3, h_fej=0.62, h_test=1.3, meret=12.5)
 d.kulcs(s, "Találd meg a hibát: két A, papíron létező jóváhagyás, kódsor-rangsor, éles adat a munkamenetben.", y=4.75)
 
-# ---- a könyv takeaway-ei
+# ---- a könyv tanulságai
 s = d.tartalom("A könyv tanulságai", "Amit érdemes megtartani", """Ez a dia a könyv egészét zárja, összhangban a kézikönyv Zárszavával. Ne olvasd fel: kérd meg a résztvevőket, hogy előbb maguk írjanak fel három elvet, amelyet a félévből megtartanának, aztán vessétek össze a listával. A tíz mondat a Zárszó „Amit érdemes megtartani” listája. Mindegyiknél kérdezd meg: hol találkoztunk vele? (1. – 1., 2. – 1. és 2., 3. – 2., 4. – 3., 5. – 6., 6. – 7., 7. – 5. és 12., 8. – 13., 9. – 14. és 15., 10. – 16. és 17. fejezet.)""")
 d.kartyak(s, [("Munkamód és ellenőrzés", ["**1** A munkamódot a feladat kockázata választja, nem az eszköz.",
                            "**2** A magabiztos válasz nem bizonyíték.",

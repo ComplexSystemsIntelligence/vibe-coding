@@ -5,10 +5,10 @@
 ::: {.nyito title="Nálam működik"}
 Egy egyetemi csoport első gyakorlati óráján tizenöt hallgató tölti le ugyanazt a programot, és ugyanazt az útmutatót követi. Fél óra múlva öten dolgoznak. Az egyik gépen egy parancsot „nem talál” a rendszer, pedig a telepítés hibátlanul lefutott. A másikon a program elindul, de nem éri el az adatbázist. A harmadikon minden működik, csak a tesztek buknak el – kiderül, hogy egy régebbi programnyelv-változat van telepítve. Egy hallgató pedig büszkén mutatja, hogy az MI-asszisztens mindent beállított helyette; hogy pontosan mit módosított a gépén, azt nem tudja.
 
-Az oktató a következő órára mást kér: mindenki ugyanazt a, néhány fájlban leírt környezetet indítsa el, amely a saját gépen belül, elkülönítve fut, és amelyben az asszisztens csak azt teheti meg, amit a csoport előre megengedett. Az óra végére mindenkinél ugyanaz a program fut, ugyanazokkal az eredményekkel. A különbséget nem a tehetség, hanem a rendezett környezet és a világos szabályok hozták.
+Az oktató a következő órára mást kér: mindenki ugyanazt a környezetet indítsa el. Ezt néhány fájl írja le, a saját gépen belül, de attól elkülönítve fut, és benne az asszisztens csak azt teheti meg, amit a csoport előre megengedett. Az óra végére mindenkinél ugyanaz a program fut, ugyanazokkal az eredményekkel. A különbséget nem a tehetség, hanem a rendezett környezet és a világos szabályok hozták.
 :::
 
-Ez a fejezet az eszközről és a munkakörnyezetről szól, amelyben a könyv további részei dolgoznak. Megismerjük a Claude Code kódolóágenst és felületeit, az alapvető fejlesztői eszközöket (a terminált és a Visual Studio Code szerkesztőt), az ágens önállóságát szabályozó engedélyeket és beállításokat, végül azt, hogyan lesz a fejlesztői környezet mindenkinél azonos és a saját gépünktől elkülönített. A fejezet kezdőknek is szól: aki még nem használt terminált vagy programozói szerkesztőt, itt megkapja a szükséges alapokat. A gép lépésenkénti előkészítését a gyakorlati útmutató 0. gyakorlata írja le.
+Ez a fejezet azt az eszközt és munkakörnyezetet mutatja be, amellyel a könyv további fejezeteiben dolgozunk. Megismerjük a Claude Code kódolóágenst és felületeit, az alapvető fejlesztői eszközöket (a terminált és a Visual Studio Code szerkesztőt), az ágens önállóságát szabályozó engedélyeket és beállításokat, azt, hogyan lesz a fejlesztői környezet mindenkinél azonos és a saját gépünktől elkülönített, végül az ágens bővíthető építőelemeit. A fejezet kezdőknek is szól: aki még nem használt terminált vagy programozói szerkesztőt, itt megkapja a szükséges alapokat. A gép lépésenkénti előkészítését a gyakorlati útmutató 0. gyakorlata írja le.
 
 ::: {.cel}
 A fejezet végére képes leszel
@@ -17,13 +17,14 @@ A fejezet végére képes leszel
 - terminálban tájékozódni és parancsot futtatni, valamint telepíteni, ellenőrizni és bejelentkezéssel használatba venni a Claude Code-ot ([-@sec-cc-telepites]. szakasz);
 - kezdőként használni a Visual Studio Code-ot és a Claude asztali alkalmazását, és a Claude Code-dal ezekben dolgozni ([-@sec-cc-vscode]. szakasz);
 - megválasztani az engedélyezési módot, elkészíteni egy projekt első CLAUDE.md fájlját, és tiltó szabállyal rögzíteni, amit az ágens soha nem tehet meg ([-@sec-cc-beallitasok]. szakasz);
-- reprodukálható és elszigetelt fejlesztői környezetet használni fejlesztői konténerrel és sandboxszal, és elmagyarázni, milyen részekből áll és hogyan indul egy futó webalkalmazás ([-@sec-cc-kornyezet]. szakasz).
+- reprodukálható és elszigetelt fejlesztői környezetet használni fejlesztői konténerrel és sandboxszal, és elmagyarázni, milyen részekből áll és hogyan indul egy futó webalkalmazás ([-@sec-cc-kornyezet]. szakasz);
+- megnevezni a Claude Code építőelemeit, megmondani, melyik milyen gondot old meg és hol él a projektben, és egy adott helyzethez kiválasztani a megfelelőt ([-@sec-cc-epitoelemek]. szakasz).
 :::
 
 ::: {.mittudsz}
 :::
 
-A fejezet öt lépésben halad. Először azt nézzük meg, mi a Claude Code, és milyen felületeken érhető el ([-@sec-cc-feluletek]. szakasz). Ezután a terminál alapjaitól a telepítésig és az első indításig jutunk ([-@sec-cc-telepites]. szakasz). A harmadik szakasz a két grafikus felületet, a Visual Studio Code-ot és a Claude asztali alkalmazását mutatja be kezdőknek ([-@sec-cc-vscode]. szakasz). A negyedik azt tárgyalja, mennyi önállóságot kap az ágens, és hol rögzítjük a projekt szabályait ([-@sec-cc-beallitasok]. szakasz). Az ötödik a reprodukálható, elszigetelt környezettel zárul, és megmutatja, hogyan működik és hogyan indul a könyv futó webalkalmazása ([-@sec-cc-kornyezet]. szakasz).
+A fejezet hat lépésben halad. Először azt nézzük meg, mi a Claude Code, és milyen felületeken érhető el ([-@sec-cc-feluletek]. szakasz). Ezután a terminál alapjaitól a telepítésig és az első indításig jutunk ([-@sec-cc-telepites]. szakasz). A harmadik szakasz a két grafikus felületet, a Visual Studio Code-ot és a Claude asztali alkalmazását mutatja be kezdőknek ([-@sec-cc-vscode]. szakasz). A negyedik azt tárgyalja, mennyi önállóságot kap az ágens, és hol rögzítjük a projekt szabályait ([-@sec-cc-beallitasok]. szakasz). Az ötödik a reprodukálható, elszigetelt környezetről szól, és megmutatja, hogyan működik és hogyan indul a könyv futó webalkalmazása ([-@sec-cc-kornyezet]. szakasz). A hatodik térképet ad az ágens építőelemeiről – skill, MCP, alágens, hook, ütemezett feladat, plugin és a többi –, amelyeket a könyv későbbi fejezetei fokozatosan munkába állítanak ([-@sec-cc-epitoelemek]. szakasz).
 
 ## Egy ágens, több felület {#sec-cc-feluletek}
 
@@ -37,7 +38,7 @@ A 2. fejezetben megismertük az ágenst: azt a nyelvimodell-alapú rendszert, am
 A **Claude Code** az Anthropic kódolóágense. A gépünkön (vagy egy felhős virtuális gépen) fut, a projekt fájljaiban dolgozik: olvas, keres, szerkeszt, parancsot futtat (teszt, fordítás, ellenőrzés), és az eredmény alapján javít, amíg a feladat teljesül. A nyelvi modell a szolgáltatónál fut; a Claude Code a gépen futó „keret”, amely a modell kéréseit végrehajtja, és a végrehajtás előtt a beállított szabályok szerint engedélyt kér vagy megtagadja a lépést.
 :::
 
-A Claude Code ugyanaz az ágens, bárhonnan indítjuk: ugyanazokat a modelleket és eszközöket használja, ugyanazt a projektszintű utasításfájlt olvassa be, és ugyanazokat a bővítéseket tölti be ([-@fig-feluletek]. ábra). A felhasználói beállítások egy közös fájlban, a `~/.claude/settings.json`-ban élnek, és ezek a terminálra és a szerkesztőbővítményre egyaránt vonatkoznak [@anthropic2026vscode].
+A Claude Code ugyanaz az ágens, bárhonnan indítjuk: ugyanazokat a modelleket és eszközöket használja, ugyanazt a projektszintű utasításfájlt olvassa be, és ugyanazokat a bővítéseket tölti be ([-@fig-feluletek]. ábra; a bővítésekről a [-@sec-cc-epitoelemek]. szakaszban lesz szó). A felhasználói beállítások egy közös fájlban, a `~/.claude/settings.json`-ban élnek, és ezek a terminálra és a szerkesztőbővítményre egyaránt vonatkoznak [@anthropic2026vscode].
 
 ![A Claude Code felületei. A helyi felületek ugyanazt a beállítási és projektkörnyezetet használják; a felhős munkamenet a GitHub-tárolót klónozza, és ágat ad vissza.](../abrak/gen/feluletek.svg){#fig-feluletek width=100%}
 
@@ -51,7 +52,7 @@ A Claude Code ugyanaz az ágens, bárhonnan indítjuk: ugyanazokat a modelleket 
 
 : A Claude Code felületei {#tbl-feluletek}
 
-Néhány különbség a gyakorlatban is számít. A VS Code-bővítmény a parancsoknak csak egy részét támogatja, a terminál mindet [@anthropic2026vscode]. Az asztali alkalmazás egy munkamenetet a projekt elszigetelt másolatában is futtathat, és el tudja indítani a fejlesztői kiszolgálót, majd egy beépített böngészőpanelen ellenőrizni a felületet [@anthropic2026desktop]. A felhős munkamenet az Anthropic infrastruktúráján fut, a laptop lezárása után is dolgozik, és a csomagod felhasználási keretébe számít; a GitHub-távtároló aktuális ágát klónozza, nem a helyi másolatot, ezért a helyi változtatásokat előbb fel kell tölteni [@anthropic2026web]. (A verziókezelés – ág, commit, feltöltés – fogalmait az 5. fejezet vezeti be.)
+Néhány különbség a gyakorlatban is számít. A VS Code-bővítmény a parancsoknak csak egy részét támogatja, a terminál mindet [@anthropic2026vscode]. Az asztali alkalmazás egy munkamenetet a projekt elszigetelt másolatában is futtathat, és el tudja indítani a fejlesztői kiszolgálót, majd egy beépített böngészőpanelen ellenőrizni a felületet [@anthropic2026desktop]. A felhős munkamenet az Anthropic infrastruktúráján fut, a laptop lezárása után is dolgozik, és a csomag felhasználási keretéből fogy; a GitHub-távtároló aktuális ágát klónozza, nem a helyi másolatot, ezért a helyi változtatásokat előbb fel kell tölteni [@anthropic2026web]. (A verziókezelés – ág, commit, feltöltés – fogalmait az 5. fejezet vezeti be.)
 
 A Claude Code használatához fizetős csomag (Pro, Max, Ultra, Team, Enterprise) vagy Console-fiók kell; az ingyenes claude.ai-csomag nem tartalmazza [@anthropic2026setup]. [Állapot: 2026. december]{.allapot}
 
@@ -78,7 +79,7 @@ Ugyanazt a kis feladatot oldd meg a terminálban és a VS Code-ban, és vesd ös
 E szakasz után képes leszel terminálban tájékozódni és parancsot futtatni, valamint telepíteni, ellenőrizni és bejelentkezéssel használatba venni a Claude Code-ot.
 :::
 
-A fejlesztői eszközök többsége – a Claude Code, a verziókezelő, a csomagkezelők, a tesztfuttatók – szöveges parancsokkal irányítható. Ehhez kell a terminál. Aki eddig csak grafikus programokat használt, annak ez az első akadály; néhány fogalommal azonban jól átléphető.
+A fejlesztői eszközök többsége – a Claude Code, a verziókezelő, a csomagkezelők, a tesztfuttatók – szöveges parancsokkal irányítható. Ehhez kell a terminál. Aki eddig csak grafikus programokat használt, annak ez az első akadály, de néhány fogalom ismeretében könnyen leküzdhető.
 
 ### A terminál alapjai kezdőknek
 
@@ -113,7 +114,7 @@ Telepítés után a terminál gyakran azt írja: `command not found` vagy „nem
 
 ### Telepítés, ellenőrzés, bejelentkezés
 
-A Claude Code macOS 13-as vagy újabb, Windows 10 1809-es vagy újabb, Ubuntu 20.04+, Debian 10+ és Alpine 3.19+ rendszeren fut, legalább 4 GB memóriával [@anthropic2026setup]. A javasolt a natív telepítő, amely a háttérben automatikusan frissül [@anthropic2026setup]:
+A Claude Code macOS 13-as vagy újabb, Windows 10 1809-es vagy újabb, Ubuntu 20.04+, Debian 10+ és Alpine 3.19+ rendszeren fut, legalább 4 GB memóriával [@anthropic2026setup]. A natív telepítő az ajánlott, mert a háttérben automatikusan frissül [@anthropic2026setup]:
 
 macOS, Linux, WSL:
 
@@ -215,7 +216,7 @@ Nyisd meg a projektet a VS Code-ban, keresd meg a fájlkezelőben, a terminálba
 E szakasz után képes leszel megválasztani az engedélyezési módot, elkészíteni egy projekt első CLAUDE.md fájlját, és tiltó szabállyal rögzíteni, amit az ágens soha nem tehet meg.
 :::
 
-Az ágens annyit ér, amennyire megbízhatóan korlátozható. Három eszköz szabja meg a mozgásterét: az engedélyezési mód (mit tehet kérdés nélkül), a projekt írásos útmutatója (mit tudjon a projektről) és a beállítások (mit tehet, mit nem, kivétel nélkül).
+Egy ágensre csak akkor bízhatunk önálló munkát, ha a mozgásterét megbízhatóan korlátozni tudjuk. Ezt három eszköz szabja meg: az engedélyezési mód (mit tehet kérdés nélkül), a projekt írásos útmutatója (mit tudjon a projektről) és a beállítások (mit tehet, mit nem, kivétel nélkül).
 
 ### Az engedélyezési módok
 
@@ -238,7 +239,7 @@ Az **engedélyezési mód** azt határozza meg, mit tehet a Claude Code kérdés
 
 A 2.1.283-as és újabb változatok a terminálban és a VS Code-ban automatikus módban indulnak [@anthropic2026permissions]. [Állapot: 2026. december]{.allapot} Az automatikus módban egy osztályozó vizsgálja a műveleteket, mielőtt lefutnak; alapértelmezés szerint letiltja többek között a letöltött kód futtatását, a visszavonhatatlan műveleteket és a biztonsági ellenőrzések kikapcsolását [@anthropic2026permissions]. Ez csökkenti a kérdések számát, de nem garancia: kezdőként és ismeretlen kódon érdemes kézi módban dolgozni, hogy lássuk, mit csinál az ágens.
 
-**A plan mód** külön figyelmet érdemel. A **plan mód** (tervezési mód) az a mód, amelyben az ágens olvas, a feltáráshoz parancsot futtathat, és tervet ír, de a forrásfájlokat nem módosítja, amíg a tervet jóvá nem hagyjuk [@anthropic2026permissions]. Egy ismeretlen projekt első munkamenete ezért plan módban induljon. A VS Code-ban a terv Markdown-dokumentumként nyílik meg, amelyhez a megvalósítás előtt soron belüli megjegyzéseket fűzhetünk [@anthropic2026vscode].
+Külön figyelmet érdemel a **plan mód** (tervezési mód): ebben az ágens olvas, a feltáráshoz parancsot futtathat és tervet ír, de a forrásfájlokat nem módosítja, amíg a tervet jóvá nem hagyjuk [@anthropic2026permissions]. Egy ismeretlen projekt első munkamenete ezért plan módban induljon. A VS Code-ban a terv Markdown-dokumentumként nyílik meg, amelyhez a megvalósítás előtt soron belüli megjegyzéseket fűzhetünk [@anthropic2026vscode].
 
 ::: {.prompt title="Első munkamenet egy ismeretlen projektben (plan mód)"}
 Térképezd fel ezt a projektet: mi a célja, milyen fő részekből áll, hogyan kell elindítani és tesztelni? Fájlhivatkozásokkal válaszolj, és jelöld, amit nem tudtál a kódból megállapítani. Ne módosíts semmit.
@@ -267,7 +268,7 @@ A **beállítások** JSON-fájlokban élnek, több szinten [@anthropic2026settin
 
 A beállításokban három listába kerülnek a jogosultsági szabályok: amit kérdés nélkül megtehet (`allow`), amire mindig kérdezzen (`ask`), és amit soha nem tehet meg (`deny`) [@anthropic2026permrules]. Ez utóbbi a **tiltó szabály**: minden módban érvényes, az ellenőrzés nélküli módban is [@anthropic2026permissions].
 
-A Claude Code dokumentációja két utasításfajtát különböztet meg. A **nem determinisztikus** utasítást (prompt, CLAUDE.md) a modell olvassa el, és ő dönti el, mit kezd vele; a **determinisztikus** utasítást (tiltó szabály, hook, központilag kezelt beállítás) a Claude Code mindig végrehajtja, akármit dönt a modell [@anthropic2026bestpractices]. A **hook** a munkamenet egy meghatározott pontján (például minden fájlírás előtt) automatikusan lefutó parancs, amely egy műveletet meg is akadályozhat [@anthropic2026hooks]; részletesen a 16. fejezet tárgyalja. Ami nem lehet kivétel, az ezért nem a CLAUDE.md-be, hanem tiltó szabályba vagy hookba kerül.
+A Claude Code dokumentációja két utasításfajtát különböztet meg. A **nem determinisztikus** utasítást (prompt, CLAUDE.md) a modell olvassa el, és ő dönti el, mit kezd vele; a **determinisztikus** utasítást (tiltó szabály, hook, központilag kezelt beállítás) a Claude Code mindig végrehajtja, akármit dönt a modell [@anthropic2026bestpractices]. A **hook** a munkamenet egy meghatározott pontján (például minden fájlírás előtt) automatikusan lefutó parancs, amely egy műveletet meg is akadályozhat [@anthropic2026hooks]; a többi építőelem között a [-@sec-cc-epitoelemek]. szakasz helyezi el, részletesen a 16. fejezet tárgyalja. Ami nem lehet kivétel, az ezért nem a CLAUDE.md-be, hanem tiltó szabályba vagy hookba kerül.
 
 Két részlet gyakran meglepi a kezdőket. A projekt beállításaiban megadott automatikus vagy ellenőrzés nélküli kezdő mód nem lép életbe, mert egy letöltött projekt nem kapcsolhatja ki a jóváhagyásokat a felhasználó helyett [@anthropic2026permissions]. A tiltó szabály pedig engedéllyel nem írható felül.
 
@@ -286,10 +287,10 @@ Az engedélylista a gyakori, biztonságos parancsokat engedi kérdés nélkül; 
 
 ### Mi hagyja el a gépet?
 
-A Claude Code a gépünkön fut, a nyelvi modell a szolgáltatónál. A dokumentáció szerint a Claude Code a hálózaton elküldi a promptokat és a modell válaszait, titkosított kapcsolaton [@anthropic2026datausage]; a gyakorlatban így eljut a szolgáltatóhoz minden, ami a kontextusba kerül: a beolvasott fájlrészek, a parancsok kimenete és a projekt útmutatója is. A munkamenetek átirata a gépen, a `~/.claude/projects/` mappában is megmarad, alapértelmezés szerint 30 napig [@anthropic2026datausage]. Hogy a szolgáltató mire használhatja az adatot, a csomagtól függ: egyéni (Free, Pro, Max, Ultra) fióknál a felhasználó beállításán múlik, hogy a beszélgetések a modellek továbbfejlesztéséhez felhasználhatók-e, üzleti feltételek mellett (Team, Enterprise, API) az Anthropic nem tanít a Claude Code-ba küldött kódon vagy prompton [@anthropic2026datausage]. [Állapot: 2026. december]{.allapot} A gyakorlati következmény egyszerű: titok, jelszó és valódi személyes adat nem kerülhet a munkamenetbe – ezt a tiltó szabály és az elszigetelés ([-@sec-cc-kornyezet]. szakasz) biztosítja, nem a jó szándék. A szervezeti szabályokat a 17. fejezet tárgyalja.
+A Claude Code a gépünkön fut, a nyelvi modell a szolgáltatónál. A dokumentáció szerint a Claude Code titkosított kapcsolaton küldi el a hálózaton a promptokat és a modell válaszait [@anthropic2026datausage]; a gyakorlatban így eljut a szolgáltatóhoz minden, ami a kontextusba kerül: a beolvasott fájlrészek, a parancsok kimenete és a projekt útmutatója is. A munkamenetek átirata a gépen, a `~/.claude/projects/` mappában is megmarad, alapértelmezés szerint 30 napig [@anthropic2026datausage]. Hogy a szolgáltató mire használhatja az adatot, az a csomagtól függ. Egyéni (Free, Pro, Max, Ultra) fióknál a felhasználó beállításán múlik, hogy a beszélgetések a modellek továbbfejlesztéséhez felhasználhatók-e; üzleti feltételek mellett (Team, Enterprise, API) az Anthropic a Claude Code-ba küldött kódot és promptot nem használja fel modelltanításra [@anthropic2026datausage]. [Állapot: 2026. december]{.allapot} A gyakorlati következmény egyszerű: titok, jelszó és valódi személyes adat nem kerülhet a munkamenetbe – és ezt a tiltó szabálynak és az elszigetelésnek ([-@sec-cc-kornyezet]. szakasz) kell garantálnia, nem a jó szándéknak. A szervezeti szabályokat a 17. fejezet tárgyalja.
 
 ::: {.eset eset="C" title="Rendezvénynaptár: a közös szabályok"}
-A mintaprojekt `.claude/settings.json` fájlja a fenti mintát követi: kérdés nélkül futhatnak a tesztek és a projekt `make` parancsai, tilos a `.env` fájlok olvasása és a közös fő ág felülírása. A CLAUDE.md rövid: a környezet indítása, a parancsok, a munkarend és néhány projektszabály. A fájlírások előtti ellenőrzéseket hookok végzik; ezeket a 16. fejezetben nézzük meg.
+A mintaprojekt `.claude/settings.json` fájlja a fenti mintát követi: kérdés nélkül futhatnak a tesztek és a projekt `make` parancsai, tilos a `.env` fájlok olvasása és a közös fő ág felülírása. A CLAUDE.md rövid: a környezet indítása, a parancsok, a munkarend és néhány projektszabály. A fájlírások előtti ellenőrzéseket hookok végzik ([-@sec-cc-epitoelemek]. szakasz); ezeket a 16. fejezetben nézzük meg részletesen.
 :::
 
 ::: {.ellenorizd szakasz="sec-cc-beallitasok"}
@@ -334,10 +335,10 @@ A dokumentáció kifejezetten figyelmeztet: ha a konténerben a jóváhagyások 
 ### A sandbox
 
 ::: {.fogalom title="Sandbox"}
-A **sandbox** az operációs rendszer által kikényszerített határ a Claude által futtatott parancsok körül: korlátozza, mely fájlokat írhatják, és mely hálózati címeket érhetik el. macOS-en a beépített Seatbelt, Linuxon és WSL 2-n a bubblewrap biztosítja; natív Windows-on nem érhető el [@anthropic03sandboxing].
+A **sandbox** az operációs rendszer által kikényszerített határ a Claude által futtatott parancsok körül: korlátozza, mely fájlokat írhatják, és mely hálózati címeket érhetik el. macOS-en a beépített Seatbelt, Linuxon és WSL 2-n a bubblewrap valósítja meg; natív Windows-on nem érhető el [@anthropic03sandboxing].
 :::
 
-A sandbox alapértelmezés szerint ki van kapcsolva; a `/sandbox` paranccsal vagy a beállításokban kapcsolható be [@anthropic03sandboxing]. Bekapcsolva a parancsok a munkakönyvtárba és néhány ideiglenes mappába írhatnak, a hálózatot pedig egy helyi közvetítőn át, csak az engedélyezett tartományokra érik el, amelyek listája kezdetben üres [@anthropic03sandboxing]. Mivel a korlátot az operációs rendszer kényszeríti ki, a sandboxban futó parancsokat a Claude Code kérdés nélkül is engedélyezheti [@anthropic03sandboxing]: kevesebb jóváhagyás, ugyanakkora biztonság. Két korlátját ismerni kell. Csak a parancsokra vonatkozik; a beépített fájl- és webeszközökre a jogosultsági szabályok érvényesek, a hookok és a helyi bővítések pedig a sandboxon kívül futnak [@anthropic03sandboxing]. És olvasni alapértelmezés szerint a gép nagy részét olvashatja, a hitelesítő fájlokat is [@anthropic03sandboxing]. A teljes elszigeteléshez ezért a Claude Code-ot magát kell konténerben vagy virtuális gépen futtatni.
+A sandbox alapértelmezés szerint ki van kapcsolva; a `/sandbox` paranccsal vagy a beállításokban kapcsolható be [@anthropic03sandboxing]. Bekapcsolva a parancsok a munkakönyvtárba és néhány ideiglenes mappába írhatnak, a hálózatot pedig egy helyi közvetítőn át, csak az engedélyezett tartományokra érik el, amelyek listája kezdetben üres [@anthropic03sandboxing]. Mivel a korlátot az operációs rendszer kényszeríti ki, a sandboxban futó parancsokat a Claude Code kérdés nélkül is engedélyezheti [@anthropic03sandboxing]: kevesebb jóváhagyás, ugyanakkora biztonság. Két korlátját ismerni kell. Egyrészt csak a parancsokra vonatkozik; a beépített fájl- és webeszközökre a jogosultsági szabályok érvényesek, a hookok és a helyi bővítések pedig a sandboxon kívül futnak [@anthropic03sandboxing]. Másrészt olvasni alapértelmezés szerint a gép nagy részét olvashatják, a hitelesítő fájlokat is [@anthropic03sandboxing]. A teljes elszigeteléshez ezért a Claude Code-ot magát kell konténerben vagy virtuális gépen futtatni.
 
 | Réteg | Mit véd? | Mit nem? |
 |:--|:--|:--|
@@ -387,6 +388,75 @@ A mintaprojekt fejlesztői konténere Python 3.12-t, Node.js 22-t, a GitHub para
 Készíttess fejlesztői konténert a kiinduló projekthez plan módban, vesd össze a mintamegoldással, és rajzold fel, melyik porton melyik programrész figyel.
 :::
 
+## Az ágens építőelemei {#sec-cc-epitoelemek}
+
+::: {.egysegcel}
+E szakasz után képes leszel megnevezni a Claude Code építőelemeit, megmondani, melyik milyen gondot old meg és hol él a projektben, és egy adott helyzethez kiválasztani a megfelelőt.
+:::
+
+Az eddigi szakaszokban az ágens alapfelszerelését ismertük meg: a felületeket, az engedélyezési módokat, a CLAUDE.md-t és a tiltó szabályt. Egy kis projekthez ennyi elég. Ahogy azonban a munka nő, újfajta gondok jelennek meg: ugyanazt a hosszú kérést hétről hétre újra begépeljük, egy mellékes keresés teleírja a kontextusablakot, egy külső rendszer adatait kézzel másoljuk át, és van szabály, amelynek kivétel nélkül teljesülnie kell. A Claude Code mindegyik helyzetre külön építőelemet kínál; a dokumentáció ezeket bővítéseknek nevezi, és mindegyikhez megadja, milyen jel mutatja, hogy szükség van rá [@anthropic16features].
+
+Ez a szakasz térképet ad: minden építőelemnél azt, hogy mi ez, milyen gondot old meg, mikor érdemes választani, és hol él a projektben. A részletes kidolgozás és a gyakorlás a 16. fejezetben következik. Itt az a cél, hogy a következő fejezetekben felbukkanó elemeket már a helyükön lássuk.
+
+**Két kérdés rendezi a térképet** ([-@fig-cc-epitoelemek]. ábra). Az első: ki dönt? A [-@sec-cc-beallitasok]. szakaszban láttuk, hogy a nem determinisztikus utasítást a modell értelmezi, a determinisztikusat a Claude Code hajtja végre. Az építőelemek egy része *kérés*: a modell dönti el, mikor és hogyan használja. A másik része *kikényszerítés*: egy szabály, egy szkript vagy az időzítés dönt, a modell véleményétől függetlenül. A második kérdés: hol dolgozik az elem? A fő beszélgetés kontextusában, egy külön kontextusban (másik ágensben vagy modellben), vagy a munkameneten kívül, egy külső rendszerben vagy időzítve.
+
+![Az ágens építőelemeinek térképe. A felső sávban a modell dönt, az alsóban szabály, szkript vagy időzítés; balról jobbra haladva az elem egyre távolabb dolgozik a fő beszélgetéstől. A plugin mindezt egy telepíthető csomagba fogja.](../abrak/gen/cc-epitoelemek.svg){#fig-cc-epitoelemek width=100%}
+
+**Eszközök.** A modell önmagában csak szöveget ír. Cselekedni **eszközökkel** (*tools*) tud: egy eszköz névvel, leírással és paraméterekkel megadott művelet, amelyet a modell kér, a Claude Code pedig az engedélyek ellenőrzése után végrehajt, és az eredményt visszaadja a kontextusba – ez a 2. fejezet ágenshurka. A Claude Code beépített eszközeit nem kell telepíteni: ilyen a fájlolvasás (`Read`), a szerkesztés (`Edit`, `Write`), a parancsfuttatás (`Bash`), a webes keresés és letöltés (`WebSearch`, `WebFetch`), az alágens indítása (`Agent`) és a skill betöltése (`Skill`) [@anthropic06tools]. Az eszközök neve ugyanaz, mint a jogosultsági szabályokban: a [-@sec-cc-beallitasok]. szakasz `Read(./.env)` tiltása is egy eszközre vonatkozik [@anthropic06tools]. Az összes többi építőelem ezekre épül: új tudást, új eszközt vagy új munkaszervezést ad hozzájuk.
+
+**CLAUDE.md és szabályfájlok.** A CLAUDE.md-t már ismerjük ([-@sec-cc-beallitasok]. szakasz): a mindig érvényes projekttudás helye, minden munkamenet elején betöltődik. Ha egy része csak bizonyos mappákban számít, témánkénti szabályfájlba költözhet a `.claude/rules/` mappában; a `paths` fejlécmezővel ellátott szabály csak akkor töltődik be, amikor az ágens illeszkedő fájlon dolgozik [@anthropic16memory]. A szabályfájlokat a 16. fejezet tárgyalja.
+
+**Skill.** A **skill** egy mappa, benne egy `SKILL.md` fájllal: egy rövid fejléc mondja meg, mire való, utána következnek az utasítások, mellette sablonok és szkriptek is állhatnak. A modell magától betölti, ha a kérés illik a leírására, de mi is elindíthatjuk `/név` alakban [@anthropic2026skills]. Azt a gondot oldja meg, hogy ugyanazt az eljárást ne kelljen újra és újra begépelni, és ne foglalja feleslegesen a kontextust: a munkamenet elején csak a skill neve és leírása kerül a modell elé, a teljes szövege csak használatkor [@anthropic16features]. Ökölszabály: ami mindig kell, az a CLAUDE.md-be való; ami csak néha, az skillbe [@anthropic16features]. Helye a projektben `.claude/skills/<név>/SKILL.md`, a saját gépen minden projekthez `~/.claude/skills/`. A skill nyílt szabványra épül (Agent Skills), ezért más MI-eszközök is értik [@anthropic2026skills]. Írását és tesztelését a 16. fejezet mutatja be.
+
+**MCP.** Az **MCP** (*Model Context Protocol*) nyílt szabvány MI-eszközök és külső rendszerek összekapcsolására [@anthropic2026mcp]. Egy **MCP-szerver** egy rendszer – adatbázis, hibajegykezelő, böngésző – eszközeit és adatait kínálja fel az ágensnek; a modell ugyanúgy kéri őket, mint a beépített eszközöket, csak a végrehajtás a szerverben történik. Akkor kell, ha olyan rendszerből másolunk adatot a beszélgetésbe, amelyet az ágens nem lát [@anthropic16features]. A projekt közös MCP-szerverei a gyökérben álló `.mcp.json` fájlban élnek; a Claude Code az ilyen szervereket biztonsági okból csak a felhasználó jóváhagyása után használja [@anthropic2026mcp]. A modell csak azt kapja meg, amit az eszköz visszaad, ezért a jogosultságot a szerver oldalán kell szűkre szabni. Saját MCP-szervert a 10. fejezetben írunk, a bekötés részleteiről a 16. fejezet szól.
+
+**Alágens.** Az **alágens** (*subagent*) szakosodott segéd: saját kontextusablakban, saját utasítással és szűkíthető eszközkörrel dolgozik, és a munkája végén csak az összefoglalóját adja vissza [@anthropic16subagents]. Két gondot old meg. Egy terjedelmes mellékfeladat – kódbejárás, naplóelemzés – nem tölti meg a fő beszélgetést; egy átnézés pedig független lesz, mert az alágens nem látta, hogyan született a kód. A beépített alágensek (például a csak olvasó felderítő Explore) mellé sajátot is írhatunk: egy Markdown-fájl a `.claude/agents/` mappában [@anthropic16subagents]. Az alágens nem látja a fő beszélgetés előzményeit, ezért a neki szóló feladatleírásnak önállónak kell lennie. Részletesen a 16. fejezetben.
+
+**Szervező, agent team, dynamic workflow.** A 2. fejezet szervező–végrehajtó mintájában ([-@sec-modell-4]. szakasz) egy központi hívás bontja részekre a munkát, osztja ki, majd összegzi. A Claude Code-ban a **szervező** (*orchestrator*) szerepének három formája van, és a különbség abban áll, ki tartja a kezében a tervet [@anthropic16workflows]. A legegyszerűbb, ha maga a fő munkamenet a szervező: lépésenként dönti el, milyen alágenst indít, és az eredmények a kontextusába kerülnek. Az **agent team** (ágenscsapat) több önálló Claude Code-munkamenet együttműködése: egy vezető osztja ki a feladatokat, a társak közös feladatlistán dolgoznak, és egymásnak is üzennek; kísérleti funkció, alapértelmezés szerint ki van kapcsolva, és lényegesen több tokent használ, mint egyetlen munkamenet [@anthropic16agentteams]. A **dynamic workflow** (dinamikus munkafolyamat) egy JavaScript-szkript, amelyet a Claude ír meg a feladathoz, és amely a háttérben akár több száz alágenst indít és fésül össze; itt már a szkript dönti el, mi fut ezután, és a részeredmények a szkript változóiban maradnak, nem a kontextusban [@anthropic16workflows]. Kódbázisnyi átnézésre és nagy, sok fájlt érintő átalakításra való; a bevált munkafolyamat a `.claude/workflows/` mappába menthető, és parancsként újra futtatható [@anthropic16workflows]. A választás szabálya a 2. fejezetből ismerős: a legegyszerűbbel kezdünk, és csak akkor lépünk tovább, ha az már nem elég. Mindhármat a 16. fejezet tárgyalja.
+
+**Advisor.** Az **advisor** (tanácsadó) egy második, jellemzően erősebb modell, amellyel a munkát végző modell a kulcspillanatokban konzultál: mielőtt egy megoldás mellett elköteleződik, ha egy hiba ismétlődik, és mielőtt késznek nyilvánítja a feladatot. A tanácsadó a teljes beszélgetést látja, és útmutatást ad, amelyet a modell a folytatás előtt figyelembe vesz [@anthropic16advisor]. Hosszú, többlépéses munkára való, ahol a körök többsége rutin, de a terv minősége dönt; mivel csak a döntési pontokon fut, jellemzően olcsóbb, mint végig az erősebb modellel dolgozni [@anthropic16advisor]. A modellt mi választjuk (`/advisor`), a konzultáció idejét a Claude dönti el; a funkció kísérleti, és nem minden szolgáltatónál érhető el [@anthropic16advisor]. [Állapot: 2026. december]{.allapot}
+
+**Hook.** A hookot a [-@sec-cc-beallitasok]. szakaszban rövid definícióval már bevezettük: a munkamenet egy meghatározott eseményénél – például minden fájlírás előtt vagy a munka befejezésekor – lefutó parancs, amely egy műveletet meg is akadályozhat [@anthropic2026hooks]. A térképen ő a kikényszerítés fő eszköze. A dokumentáció szerint a CLAUDE.md-be vagy egy skillbe írt „soha ne szerkeszd a `.env`-et” kérés, nem garancia; ha egy szabálynak minden alkalommal teljesülnie kell, hookba kell tenni [@anthropic16features]. A hookok a beállítási fájlok `hooks` kulcsában élnek (a projektben a `.claude/settings.json`-ban), a szkriptjeik szokás szerint a `.claude/hooks/` mappában [@anthropic2026hooks]. Csak kevés, valóban kivétel nélküli szabály kerüljön ide. Felépítésüket és tesztelésüket a 16. fejezet mutatja be.
+
+**Ütemezett feladat és `/loop`.** Az **ütemezett feladat** (*scheduled task*) egy elmentett prompt, amely időre (a felhőben futó változatnál API-hívásra vagy GitHub-eseményre is) új munkamenetként lefut – akkor is, ha nem ülünk a gép előtt [@anthropic16routines]. Háromféle van [@anthropic16scheduled]. A felhőben futó feladat a gépünk kikapcsolt állapotában is dolgozik, de a tároló friss másolatával, a helyi fájlokat nem látja; parancsa a `/schedule` [@anthropic16routines]. Az asztali alkalmazás ütemezett feladata a saját gépen fut, és a helyi fájlokhoz is hozzáfér, de csak akkor, ha a gép ébren és az alkalmazás nyitva van [@anthropic03desktopsched]. A `/loop` pedig a nyitott munkamenetben ismétel egy promptot, például ötpercenként megnézi, véget ért-e egy hosszú folyamat; a munkamenettel együtt megszűnik [@anthropic16scheduled]. Az ütemezett prompt felügyelet nélkül fut, ezért önállónak kell lennie: megmondja a forrásokat, a kimenet helyét, és hogy mit ne tegyen. Az első futásait ember nézi át. Részletesen a 16. fejezetben.
+
+**Plugin.** A **plugin** az előbbi elemek – skillek, alágensek, hookok, MCP-szerverek – telepíthető, verziózott csomagja; a Claude Code egyetlen egységként telepíti és tölti be [@anthropic2026plugins]. A pluginok többnyire egy **marketplace**-ből érkeznek, amely egy katalógus: felsorolja a pluginokat, és megmondja, honnan kell letölteni őket [@anthropic2026plugins]. Akkor kell, ha egy második tárolónak vagy egy másik csapatnak is ugyanaz a beállítás kell; egyetlen skillhez vagy hookhoz nem szükséges [@anthropic16features]. A plugin jegyzékfájlja a `.claude-plugin/plugin.json`, a telepítés és a kezelés parancsa a `/plugin`. A plugin a telepítő jogaival fut, ezért idegen csomagot telepítés előtt ugyanúgy át kell nézni, mint egy ismeretlen szkriptet. Készítését és terjesztését a 16. fejezet mutatja be.
+
+| Építőelem | A jel: mikor válaszd? | Ki dönt? | Hol él? |
+|:--|:--|:--|:--|
+| CLAUDE.md, szabályfájl | az ágens kétszer hibázik ugyanabban a parancsban vagy szokásban | a modell | `CLAUDE.md`, `.claude/rules/` |
+| skill | harmadszor gépeled be ugyanazt az eljárást | a modell (vagy te, `/név`) | `.claude/skills/<név>/SKILL.md` |
+| MCP-szerver | adatot másolsz egy rendszerből, amelyet az ágens nem lát | a modell | `.mcp.json` |
+| alágens | egy mellékfeladat elárasztaná a beszélgetést, vagy független átnézés kell | a modell | `.claude/agents/<név>.md` |
+| agent team | hosszan futó társak, akiknek egyeztetniük kell egymással | a vezető ágens | környezeti változó kapcsolja be |
+| dynamic workflow | a munka kinő néhány alágensből: átnézés vagy átalakítás sok fájlon | a szkript | `.claude/workflows/` |
+| advisor | hosszú munka, ahol a terv minősége dönt | a modell kérdez, a tanácsadó javasol | felhasználói beállítás (`/advisor`) |
+| hook | valaminek minden alkalommal meg kell történnie, vagy soha | a Claude Code | `hooks` kulcs a `.claude/settings.json`-ban |
+| `/loop` | valamit figyelni kell, amíg dolgozol | időköz | a nyitott munkamenet |
+| ütemezett feladat | a munkának nélküled, időre kell lefutnia | időzítés vagy esemény | felhő vagy asztali alkalmazás |
+| plugin | egy második tárolónak vagy csapatnak is ugyanez kell | – (terjesztés) | `.claude-plugin/plugin.json` |
+
+: Melyik építőelemet mikor? [@anthropic16features; @anthropic16workflows; @anthropic16scheduled] {#tbl-cc-epitoelemek}
+
+::: {.hiba title="Minden építőelem egyszerre"}
+Aki először látja ezt a listát, könnyen mindegyiket be akarja vezetni. A sok építőelem azonban nem ingyenes: mindegyik foglal valamennyit a modell kontextusából, és egy elmosódott leírású skill rossz helyen is betöltődhet, zajjal töltve meg a beszélgetést [@anthropic16features]. A dokumentáció azt javasolja, hogy a CLAUDE.md-vel kezdjünk, és a többit csak akkor vegyük fel, amikor a jele megjelenik [@anthropic16features]. A táblázat második oszlopa ezért nem bevásárlólista, hanem tünetjegyzék.
+:::
+
+::: {.prompt title="A projekt építőelemeinek feltérképezése (plan mód)"}
+Sorold fel, milyen építőelemek vannak ebben a projektben: CLAUDE.md és szabályfájlok, skillek, alágensek, hookok, MCP-szerverek, bekapcsolt pluginok. Mindegyiknél add meg a fájl helyét, egy mondatban azt, hogy mire való, és hogy kérés-e (a modell dönt) vagy kikényszerítés (a Claude Code hajtja végre). Ne módosíts semmit.
+:::
+
+::: {.eset eset="E" title="Rendezvénynaptár: az építőelemek a tárolóban"}
+A mintaprojekt fő ágán szinte minden építőelemre van példa, és a könyv későbbi fejezeteiben mindegyik elkészülését végigkövetjük. A `CLAUDE.md` mellett egy szabályfájl (`.claude/rules/mobil.md`) csak a mobilmappáknál töltődik be. A `.claude/skills/` egy skillt, a `.claude/agents/` egy csak olvasó biztonsági átnéző alágenst tartalmaz. A `.claude/settings.json` az engedély- és tiltólistán túl négy hookot köt eseményekhez (szkriptjeik a `.claude/hooks/` mappában), és bekapcsolja a könyv pluginját. A gyökérben álló `.mcp.json` egy csak olvasó MCP-szervert ír le, amely a rendezvények nyilvános adatait adja az ágensnek.
+:::
+
+::: {.ellenorizd szakasz="sec-cc-epitoelemek"}
+:::
+
+::: {.probald feladat="6"}
+Derítsd fel a mintaprojekt építőelemeit a `.claude/` mappában és a `/skills`, `/hooks`, `/mcp` paranccsal, és sorold be mindegyiket a térkép két kérdése szerint.
+:::
+
 ::: {.osszefoglalo}
 **A módszer lépésekben.**
 
@@ -397,6 +467,7 @@ Készíttess fejlesztői konténert a kiinduló projekthez plan módban, vesd ö
 5. **Rögzítsd a szabályokat a projektben.** `.claude/settings.json` engedély- és tiltólistával; ami nem lehet kivétel, az tiltó szabály vagy hook, nem CLAUDE.md-sor. Titok nem kerül a munkamenetbe.
 6. **Tedd reprodukálhatóvá és elszigeteltté a környezetet.** Fejlesztői konténer kötettel a bejelentkezéshez, a gazdagép titkai nélkül; ahol lehet, sandbox.
 7. **Ismerd a programod részeit.** Melyik rész melyik porton figyel, milyen sorrendben indul, és mi a siker jele.
+8. **Bővíts jel alapján.** Ami ismétlődő eljárás, az skill; ami külső rendszer, az MCP-szerver; ami elárasztaná a beszélgetést, az alágens; ami alól nincs kivétel, az hook; ami több tárolóban kell, az plugin. Mindegyiknél tudd, ki dönt és hol él.
 :::
 
 ::: {.ismetles szakaszok="sec-modell-1 sec-modell-3 sec-modell-4"}
@@ -408,6 +479,7 @@ Készíttess fejlesztői konténert a kiinduló projekthez plan módban, vesd ö
 3. Mi a különbség a nem determinisztikus és a determinisztikus utasítás között? Hova kerül a „soha ne olvasd a `.env` fájlt” szabály?
 4. Miben egészíti ki egymást a sandbox és a fejlesztői konténer?
 5. A felület betölt a böngészőben, de minden kérésre hibát ad. Melyik részeket és milyen sorrendben ellenőriznéd?
+6. A csapat CLAUDE.md-jében ez áll: „a migrációs mappát soha ne módosítsd”, az ágens mégis egyszer belenyúlt. Melyik építőelem való erre a szabályra, és miért? És melyik arra, hogy ugyanazt a háromlépéses kiadási eljárást ne kelljen minden alkalommal begépelni?
 
 ::: {.megoldas}
 1. A bővítmény saját, beépített példányt használ, és nem teszi elérhetővé a `claude` parancsot; ahhoz külön telepítés kell [@anthropic2026vscode].
@@ -415,13 +487,14 @@ Készíttess fejlesztői konténert a kiinduló projekthez plan módban, vesd ö
 3. A nem determinisztikus utasítást (prompt, CLAUDE.md) a modell értelmezi, és dönt róla; a determinisztikusat (tiltó szabály, hook) a Claude Code mindig végrehajtja [@anthropic2026bestpractices]. A `.env` tiltása tiltó szabály a `.claude/settings.json`-ban.
 4. A sandbox operációsrendszer-szinten korlátozza a parancsok írását és hálózatát, de a beépített eszközökre nem vonatkozik, és olvasni alapértelmezés szerint sokat enged [@anthropic03sandboxing]; a konténer a gazdagépet választja le egészében, de a benne elérhető adatokat nem védi [@anthropic2026devcontainer]. Együtt erősebbek.
 5. A böngésző → felület → API → adatbázis lánc mentén: fut-e az API (`http://localhost:8000/docs`), eléri-e az adatbázist, lefutott-e a migráció; a hibaüzenet az API termináljában látszik.
+6. A kivétel nélküli tiltás hookba (vagy tiltó szabályba) való: a CLAUDE.md kérés, a betartása a modell döntésén múlik, a hookot viszont a Claude Code minden alkalommal lefuttatja [@anthropic16features]. Az ismétlődő eljárás skillbe kerül: csak használatkor töltődik be, és `/név` paranccsal indítható [@anthropic2026skills].
 :::
 :::
 
 ::: {.forras}
-A felületekről és a beállításokról a Claude Code dokumentációja a legfrissebb forrás: a telepítés [@anthropic2026setup], a terminál kezdőknek [@anthropic03terminalguide], a parancsok [@anthropic03commands], a VS Code-bővítmény [@anthropic2026vscode], az asztali alkalmazás [@anthropic03desktopquick; @anthropic2026desktop], az engedélyezési módok [@anthropic2026permissions], a sandbox [@anthropic03sandboxing], a fejlesztői konténerek [@anthropic2026devcontainer] és az adatkezelés [@anthropic2026datausage] oldala. A VS Code felületét és a fejlesztői konténereket a Microsoft dokumentációja írja le [@vscode03ui; @vscode03containers], a fejlesztői konténerek nyílt specifikációja a containers.dev oldalon érhető el [@devcontainers2026spec]. A Claude Code gyorsan változik, ezért a konkrét parancsokat és beállításokat mindig a dokumentáció aktuális változatával vessük össze.
+A felületekről és a beállításokról a Claude Code dokumentációja a legfrissebb forrás: a telepítés [@anthropic2026setup], a terminál kezdőknek [@anthropic03terminalguide], a parancsok [@anthropic03commands], a VS Code-bővítmény [@anthropic2026vscode], az asztali alkalmazás [@anthropic03desktopquick; @anthropic2026desktop], az engedélyezési módok [@anthropic2026permissions], a sandbox [@anthropic03sandboxing], a fejlesztői konténerek [@anthropic2026devcontainer] és az adatkezelés [@anthropic2026datausage] oldala. Az építőelemek áttekintése a bővítésekről szóló oldal [@anthropic16features] szerint készült; a részletek a beépített eszközök [@anthropic06tools], a skillek [@anthropic2026skills], az MCP [@anthropic2026mcp], az alágensek [@anthropic16subagents], az agent team [@anthropic16agentteams], a dynamic workflow [@anthropic16workflows], az advisor [@anthropic16advisor], a hookok [@anthropic2026hooks], az ütemezett feladatok [@anthropic16scheduled; @anthropic16routines; @anthropic03desktopsched] és a pluginok [@anthropic2026plugins] oldalán olvashatók. A VS Code felületét és a fejlesztői konténereket a Microsoft dokumentációja írja le [@vscode03ui; @vscode03containers], a fejlesztői konténerek nyílt specifikációja a containers.dev oldalon érhető el [@devcontainers2026spec]. A Claude Code gyorsan változik, ezért a konkrét parancsokat és beállításokat mindig a dokumentáció aktuális változatával vessük össze.
 :::
 
 ::: {.labor}
-A [0. gyakorlat](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/00-elokeszites.html) lépésenként, Windows-ra és macOS-re külön végigvezet a gép előkészítésén, a mintaprojekt elindításán és az első Claude Code-munkameneten. A [3. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/03-claude-code.html) erre építve összevetjük a felületeket, gyakoroljuk a terminált és a VS Code-ot, elkészítjük a projekt CLAUDE.md-jét és közös szabályait, és magunk is megírjuk a fejlesztői konténert.
+A [0. gyakorlat](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/00-elokeszites.html) lépésenként, Windows-ra és macOS-re külön végigvezet a gép előkészítésén, a mintaprojekt elindításán és az első Claude Code-munkameneten. A [3. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/03-claude-code.html) erre építve összevetjük a felületeket, gyakoroljuk a terminált és a VS Code-ot, elkészítjük a projekt CLAUDE.md-jét és közös szabályait, magunk is megírjuk a fejlesztői konténert, végül felderítjük a mintaprojekt építőelemeit.
 :::

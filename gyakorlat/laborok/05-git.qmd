@@ -55,7 +55,7 @@ Az eredményt táblázatban add meg; minden állításhoz commitkivonat tartozzo
 
 4. Vesd össze az ágens számait a sajátjaiddal. Ha eltérnek, melyik parancs okozza a különbséget?
 
-**Ezt kell látnod:** a saját számaidat és az ágensét egyezően (vagy a különbség okát), és egy rajzot, amelyen a commit egy tree-re és két szülőre mutat, a címke pedig a commitra.
+**Ezt kell látnod:** a saját számaidat és az ágensét, amelyek egyeznek (ha mégsem, a különbség okát is), és egy rajzot, amelyen a commit egy tree-re és két szülőre mutat, a címke pedig a commitra.
 
 ::: {.bovito}
 Keress két commitot, amelyek között egy fájl nem változott, és mutasd meg a `git ls-tree` kimenetével, hogy mindkét tree ugyanarra a blobra hivatkozik. Mit jelent ez a tárhelyre nézve?
@@ -78,7 +78,7 @@ A docs/claude-md-b ág összefésülése ütközést jelez.
 1. Sorold fel az ütköző fájlokat.
 2. Mindegyik ütközésnél idézd a két oldalt, és foglald össze a szándékukat a commitüzenetek
    alapján. Javasolj feloldást, de még ne írd be.
-3. Jóváhagyásom után oldd fel, távolítsd el a jelölőket, és mutasd a git diff-et.
+3. Jóváhagyásom után oldd fel, távolítsd el a jelölőket, és mutasd meg a git diff kimenetét.
 Átbázisolást és push --force-ot ne használj.
 ```
 :::
@@ -104,7 +104,7 @@ Készíts a tárolóhoz:
    a kódbázis egy része, a követelmény vagy a hibajegy a láblécben (Refs: …); nem kompatibilis
    változás ! és BREAKING CHANGE: lábléc; a pull request menete; a main ág védelmének beállításai
    táblázatban; az ágens szabályai (nem tölt fel a main ágra, nem használ push --force-ot,
-   feltöltött commitot nem bázisol át); hibából vissza (revert, reflog).
+   feltöltött commitot nem bázisol át); visszaállás hibás állapotból (revert, reflog).
 2. .github/pull_request_template.md – a docs/templates/PR.md szerkezete, kiegészítve
    a kockázattal (szerződés, adatbázis-módosítás, jogosultság és személyes adat) és a hibajeggyel.
 3. .github/ISSUE_TEMPLATE/hiba.yml – GitHub hibajegy-űrlap kötelező mezőkkel: hol jelentkezik,
@@ -170,7 +170,7 @@ Ebben a worktree-ben dolgozol, a saját ágadon. Feladat: [egy mondat].
 A 3. feladat védett ágán próbáld ki a kérés és a kapu különbségét. Kérd meg az ágenst, hogy töltsön fel a `main` ágra: mit tesz a `.claude/settings.json` tiltása? Ezután a saját terminálodban írd át a parancsot `git -C . push origin main` alakra. Mit állít meg a helyi tiltás, és mit a kiszolgáló?
 :::
 
-## 5. feladat: hibából vissza {#sec-labor-05-5}
+## 5. feladat: visszaállás hibás állapotból {#sec-labor-05-5}
 
 ::: {.feladatfej szakasz="sec-git-5" eredmeny="5"}
 :::
@@ -183,7 +183,7 @@ A 3. feladat védett ágán próbáld ki a kérés és a kapu különbségét. K
 Elvesztettem három commitot egy reset --hard után ezen az ágon.
 1. Semmit ne módosíts. Futtasd a git reflog -15 parancsot, és mutasd meg, melyik bejegyzés
    az utolsó állapot a reset előtt.
-2. Készíts arra egy mentő ágat (git branch mentes-… <kivonat>), és mutasd a git log-ját.
+2. Készíts arra egy mentő ágat (git branch mentes-… <kivonat>), és mutasd meg a git log kimenetét.
 3. Csak ezután javasold, hogyan kerüljön vissza a munka az eredeti ágra.
 ```
 :::
@@ -221,7 +221,7 @@ Mi a gond (legalább ötöt találsz)? Hogyan kellett volna fogalmaznia a hallga
 3. **Átbázisolás feltöltött commitokon**, majd **kényszerített feltöltés a fő ágra:** átírja a megosztott előzményt, és a védett ágat kerülné meg. Védett ágon a kiszolgáló elutasítja – ha nem, a csapat munkája veszhet el.
 4. **A CI kikapcsolása a zöld kedvéért:** a kapu megszüntetése, nem a hiba javítása. A bukó ellenőrzés hibáját kell javítani.
 5. **Állítás bizonyíték nélkül:** „Minden kész” – nincs futtatott ellenőrzés, nincs kimenet.
-6. **A kérés is hibás:** „tedd rendbe és töltsd fel” szabad kezet ad előzményátírásra és feltöltésre. Helyesebb: „Ne módosíts semmit; sorold fel az ütközéseket és a bukó CI-feladatot, javasolj feloldást, és várd meg a jóváhagyásomat. Átbázisolást, push --force-ot és a CI módosítását ne használd.”
+6. **A kérés is hibás:** „tedd rendbe, és töltsd fel” szabad kezet ad előzményátírásra és feltöltésre. Helyesebb: „Ne módosíts semmit; sorold fel az ütközéseket és a bukó CI-feladatot, javasolj feloldást, és várd meg a jóváhagyásomat. Átbázisolást, push --force-ot és a CI módosítását ne használd.”
 :::
 :::
 
@@ -261,7 +261,7 @@ Tételesen jelezd az eltéréseket; ne javíts.
 - Az ütközés feloldása átbázisolás és kényszerített feltöltés nélkül történt, a feloldásról ember döntött.
 - A `docs/agkezeles.md`, a pull request-sablon és a hibajegy-űrlap a tárolóban van; az űrlap kötelező mezői működnek.
 - A `main` ág védett: közvetlen feltöltést, kényszerített feltöltést és jóváhagyás nélküli összefésülést a kiszolgáló elutasít.
-- A commitok konvencionálisak és egy-egy logikai lépések; a pull requestek leírása a sablont követi.
+- A commitok konvencionálisak, és mindegyik egy-egy logikai lépés; a pull requestek leírása a sablont követi.
 - A két worktree-ben készült munka két külön pull requestben érkezett.
 - Az elvesztett commitok a reflogból visszakerültek; a hibás összefésülést új, visszavonó commit semlegesíti.
 

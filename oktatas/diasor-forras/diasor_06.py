@@ -39,7 +39,7 @@ Gyakorlat: {LAB}""")
 
 # 2 Nyitó eset ----------------------------------------------------------------
 s = d.tartalom("Nyitó eset", "Húsz perc alatt kész – és mégsem az", """Mesélj: egy titkárság munkatársa ennyit kér az ágenstől: „Készíts egy rendezvénynaptárt az egyetemnek.” Húsz perc múlva működő, szép alkalmazás fut. Másnap a kommunikációs iroda három kérdést tesz fel (a három kártya).
-Kérdezd meg a teremtől: ki döntött ezekről? A válasz: az ágens – a leggyakoribb minta szerint. Senki nem kérdezte meg.
+Kérdezd meg a teremtől: ki döntött ezekről? A válasz: az ágens – a leggyakoribb minta szerint. Senki nem kérdezett rá.
 Átvezetés: a mai alkalom arról szól, hogyan tesszük láthatóvá ezeket a döntéseket, mielőtt a kódban rejtve rögzülnének.""",
                lead="„Készíts egy rendezvénynaptárt az egyetemnek.” – a kérés egy mondat, a ki nem mondott döntés tucatnyi.")
 d.kartyak(s, [("Ki hagyja jóvá?", ["„Ki hagyja jóvá, mielőtt kikerül a honlapra?”", "", "Az ágens döntése: **bárki közzétehet.**"]),
@@ -66,7 +66,7 @@ d.oldalkartya(s, "A végére képes leszel…", [
 
 # Egység 1 --------------------------------------------------------------------
 d.szakasz("1", "Miért a specifikáció?", "Mi változik a követelmények szerepében, amikor a kódot ágens írja?",
-          ["Megmagyarázza, miért az ágenses fejlesztés elsődleges irányítóeszköze a specifikáció", "Elhelyezi a munkáját a specifikáció-vezérelt fejlesztés szintjei között"],
+          ["Megmagyarázza, miért az ágenses fejlesztés elsődleges irányítóeszköze a specifikáció", "Elhelyezi a munkáját a specifikációvezérelt fejlesztés szintjei között"],
           "Céldia. Kérdés a teremnek: hányan kezdtek már úgy egy feladatot az ágenssel, hogy egyetlen mondatot írtak be? Mi lett az eredmény, és mit kellett utólag kibontani?")
 
 s = d.tartalom("1 · Miért a specifikáció?", "Az ágens kitölti a hézagokat", """A nyelvi modell a kontextusból és a tanult mintákból dolgozik (2. fejezet). Ami nincs a kontextusban, azt a legvalószínűbb folytatással pótolja.
@@ -106,7 +106,7 @@ d.szakasz("2", "A szándéktól a tesztig", "Hogyan lesz az üzleti célból ell
 
 s = d.tartalom("2 · A lánc", "Öt szint, két irány", """Üzleti cél → felhasználói történet → elfogadási kritérium (Given–When–Then) → rendszerkövetelmény azonosítóval → ellenőrzés.
 Nyomon követhetőség: egy tesztről kideríthető, melyik követelményt igazolja; egy követelményről, hogy van-e tesztje. Feltétele az állandó azonosító (REQ-012) a tesztben és a commitüzenetben.
-Mutasd meg a várólista-példát: a boldog út mellett a hibás és a tiltott utat is le kell írni – az ágens ezeket kérés nélkül ritkán fogalmazza meg.""")
+Mutasd meg a várólista-példát: a hibátlan lefutás mellett a hibás és a tiltott utat is le kell írni – az ágens ezeket kérés nélkül ritkán fogalmazza meg.""")
 d.kep(s, str(KEP / "spec-szintek.png"), x=0.95, y=1.5, w=6.4, h=3.7)
 d.kod(s, "Példa · kurzus-várólista", ["Történet: hallgatóként várólistára", "iratkoznék egy megtelt kurzusra.", "",
       "Adott  megtelt kurzus, jogosult hallgató", "amikor feliratkozik", "akkor  a lista végére kerül", "",
@@ -121,7 +121,7 @@ ellenorzo("2 · A lánc", "Mi teszi lehetővé, hogy a követelmények lánca mi
 
 gyakorolj(2, "a céltól az elfogadási kritériumig", "Vezesd le a láncot két történetre, és kerestesd meg a hiányzó utakat.",
           [("Cél", ["egy bekezdés a projektleírásból"]), ("Történetek", ["kettő, „szerepként szeretném …, hogy …”"]),
-           ("Kritériumok", ["boldog út, hibás bemenet, tiltott művelet"]), ("Ágens", ["INVEST-ellenőrzés, hiányzó utak – kérdésként"])],
+           ("Kritériumok", ["hibátlan lefutás, hibás bemenet, tiltott művelet"]), ("Ágens", ["INVEST-ellenőrzés, hiányzó utak – kérdésként"])],
           "Elvárt eredmény: történetenként legalább három kritérium, és az ágens válaszában legalább egy kérdés, amelyre csak a termékgazda felelhet. Figyelmeztesd a hallgatókat: az ágens ne írjon új üzleti szabályt.")
 
 # Egység 3 --------------------------------------------------------------------
@@ -180,7 +180,7 @@ d.tablazat(s, ["Gyenge kérdés", "Erős kérdés"], [
 d.kulcs(s, "Ne találj ki üzleti szabályt: amire nincs válasz, az nyitott kérdés lesz.", y=5.75)
 
 s = d.tartalom("4 · Átnézés", "Friss szem, csak helyesség", """Aki írta, nehezen látja a saját hiányait – az ágens is, mert a kontextusában ott vannak a korábbi feltevései. A független átnéző nem azért jobb, mert okosabb, hanem mert nem látta a gondolatmenetet (Claude Code dokumentáció).
-„Skip style”: a hibakeresésre kért bíráló mindig talál valamit; minden megjegyzés elfogadása fölösleges absztrakciókat szül.
+„A stílust hagyd ki”: a hibakeresésre kért bíráló mindig talál valamit; minden megjegyzés elfogadása fölösleges absztrakciókat szül.
 A legsúlyosabb hiba a kitalált üzleti szabály: „legkésőbb 14 nappal a kezdés előtt”. Ki mondta? Ha senki: nyitott kérdés felelőssel.
 A fejlesztői készletben: /fejlesztoi-keszlet:spec-review – minden jelzésről ember dönt.""")
 d.kod(s, "Mintaprompt · átnézés friss kontextusban", ["Egy alágenssel nézesd át a @specs/[id]/SPEC.md", "fájlt; csak ezt és a sablont lássa. Ellenőrizze:", "",
@@ -204,9 +204,9 @@ d.szakasz("5", "A SPEC.md", "Mit tartalmazzon a specifikáció, mekkora legyen, 
           ["A sablon szerint, önmagában megálló SPEC.md-t készít", "A kockázati osztályhoz illeszti a mélységet", "Jóváhagyatja és élő dokumentumként kezeli"],
           "Céldia. Kérdés: mi a különbség a nem cél és a nyitott kérdés között? A nem cél döntés; a nyitott kérdés még eldöntetlen, ezért felelőse van.")
 
-s = d.tartalom("5 · SPEC.md", "Tíz szakasz, arányos mélység, élő dokumentum", """Tíz szakasz: cél; hatókör és nem cél; szereplők; funkcionális követelmények (REQ, EARS, MoSCoW); elfogadási kritériumok; számszerű minőségi követelmények; érintett komponensek; nyitott kérdések; végponttól végpontig tartó ellenőrzés. Ez utóbbi teszi a „késznek látszik” helyébe a „kész”-t.
+s = d.tartalom("5 · SPEC.md", "Tíz szakasz, arányos mélység, élő dokumentum", """Tíz szakasz: cél; hatókör és nem cél; szereplők; funkcionális követelmények (REQ, EARS, MoSCoW); elfogadási kritériumok; számszerű minőségi követelmények; érintett komponensek; nyitott kérdések; végponttól végpontig tartó ellenőrzés. Ez utóbbi teszi a „késznek látszik” helyébe a „kész” fogalmát.
 A mélység a kockázati osztálytól függ (4. fejezet). A rendezvény-jóváhagyás R2: szerepkör, jogosultság, személyes adat.
-Élő specifikáció: ha valami nem tartható, nem az ágens dönt csendben – a SPEC.md pull requestben módosul, a jóváhagyó újra ránéz. Három szokás: REQ a commitban, REQ a teszt nevében, követelmény–teszt táblázat a PR-ban.""")
+Élő specifikáció: ha valami nem tartható, nem az ágens dönt csendben – a SPEC.md pull requestben módosul, a jóváhagyó újra ránéz. Három szokás: REQ a commitban, REQ a teszt nevében, követelmény–teszt táblázat a pull requestben.""")
 d.tablazat(s, ["Osztály", "Jellemző példa", "A specifikáció mélysége"], [
     ["R0 – felfedező", "prototípus, egyszeri szkript", "rövid célleírás a jegyben; külön ágon"],
     ["R1 – standard", "új szűrő, naptárexport", "rövid SPEC.md: cél, nem-célok, 3–8 REQ, kritériumok"],
@@ -237,7 +237,7 @@ d.kulcs(s, "Előbb a „mit és miért” – írásban, azonosítóval, jóváh
 
 s = d.tartalom("Zárás", "Ismétlés: amire ez a modul épült", """Kérdezd vissza a korábbi fejezetekből (térközös ismétlés):
 1. Miért nem lát az ágens egy döntést, amely nincs a kontextusában? (2. fejezet, kontextus) – Mert csak a kontextusból és a tanult mintákból dolgozik.
-2. Hogyan ágyazódik egymásba a specifikáció-vezérelt, a viselkedésvezérelt és a tesztvezérelt fejlesztés? (4. fejezet) – SDD: mit és miért; BDD: Given–When–Then példák; TDD: lépésenként bukó teszt.
+2. Hogyan ágyazódik egymásba a specifikációvezérelt, a viselkedésvezérelt és a tesztvezérelt fejlesztés? (4. fejezet) – SDD: mit és miért; BDD: Given–When–Then példák; TDD: lépésenként bukó teszt.
 3. Ki adja a J1 jóváhagyást, és mit jelent? (4. fejezet, keretmodell) – A termékgazda; a specifikáció indítható.""")
 d.oldalkartya(s, "Gondold végig", ["Mit tesz a modell azzal, ami nincs a kontextusában?", "Hogyan ágyazódik egymásba az SDD, a BDD és a TDD?", "Ki adja a J1 jóváhagyást, és mit jelent?"],
               x=0.95, y=1.45, w=11.45, h=3.7, meret=16)

@@ -6,14 +6,14 @@ E: Mit jelent a middleware szó tágabb értelemben?
 - csak az adatbázis-kezelő rendszert
 - a felhasználói felület komponenseit
 - a forráskód verziókezelését
-= Szűkebb értelemben a kérés útjába illesztett réteg (például sebességkorlát, CORS); a közös bennük, hogy a rendszer határán vannak.
+= Szűkebb értelemben a kérés útjába illesztett réteg (például sebességkorlát, CORS). Közös bennük, hogy a rendszer határán helyezkednek el.
 
 E: Hogyan kezeljük a specifikációban azt az üzleti részletet, amelyről még nincs döntés (például hány nap után menjen emlékeztető)?
 + beállításként, üzleti alapérték nélkül: amíg nincs döntés, a funkció ki van kapcsolva vagy a legszűkebb, biztonságos módon működik
 - az ágens által javasolt ésszerű értékkel
 - a funkció kihagyásával, amíg valaki nem kéri
 - egy gyakori iparági értékkel, amelyet később módosítunk
-= Így a kérdés helye ki van jelölve, és a döntés később egyetlen, jól körülhatárolt változtatás.
+= Így a kérdésnek kijelölt helye van, és a döntés később egyetlen, jól körülhatárolt változtatás lesz.
 
 E: Milyen sorrendben módosítunk, amikor a termékgazda egy nyitott kérdésben dönt?
 + specifikáció → API-szerződés → kód és tesztek
@@ -54,7 +54,7 @@ E: Mi a kimenő sor (transactional outbox) lényege?
 - az értesítést egy külső üzenetközvetítő tárolja a tranzakción kívül
 = Így az értesítés pontosan akkor létezik, amikor az állapotváltás is; egy visszagörgetés mindkettőt eltünteti.
 
-E: Mit biztosít a FOR UPDATE SKIP LOCKED a munkásban?
+E: Mire való a munkásban a FOR UPDATE SKIP LOCKED?
 + több munkás egyszerre futhat, és nem küldik kétszer ugyanazt a sort
 - gyorsabb lesz a levélküldés
 - a sorok soha nem törlődnek
@@ -70,7 +70,7 @@ T: Mi igaz a kimenő sorral küldött e-mailre?
 
 E: Hogyan tesztelhető várakozás nélkül az újrapróbálkozás és az emlékeztető?
 + a függvények paraméterként kapják a „mostot”, így a teszt bármelyik időpontot beállíthatja
-- sleep hívásokkal
+- sleep hívásokkal a tesztben
 - a rendszeróra átállításával
 - sehogy, ezeket csak kézzel lehet ellenőrizni
 = A várakozó teszt lassú, és véletlenszerűen bukik.
@@ -134,13 +134,13 @@ E: Mi véd egy bejelentkezés nélkül elérhető API-t egy másodpercenként sz
 
 E: Mit ad vissza a nyilvános API, ha egy kliens túllépi a sebességkorlátot?
 + 429-es állapotkódot szabványos hibaleírással és Retry-After fejléccel
-- 403-at
-- 500-at
-- üres választ 200-zal
+- 403-as állapotkódot
+- 500-as állapotkódot
+- 200-as állapotkódot üres válasszal
 = A Retry-After megmondja, hány másodperc múlva érdemes újra próbálkozni.
 
 E: Hogyan működik a tokenvödör?
-+ kliensenként egy vödör tokenekkel; minden kérés elvesz egyet, a tokenek folyamatosan visszatöltődnek; üres vödörnél a kérés elutasítva
++ kliensenként egy vödör tokenekkel; minden kérés elvesz egyet, a tokenek folyamatosan visszatöltődnek; üres vödörnél a kérést elutasítja
 - minden kérést naplóz, és naponta egyszer letiltja a sokat kérdezőket
 - véletlenszerűen utasítja el a kérések egy részét
 - a kéréseket sorba állítja, és egyenként válaszol
@@ -150,7 +150,7 @@ I+: A memóriában tartott tokenvödör egy példánynál működik; több péld
 = Ez tudatos határ, de le kell írni a kódban és a telepítési döntésben.
 
 E: Miért ne érintse a nyilvános API sebességkorlátja a bejelentkezett felhasználók végpontjait?
-+ mert a korlát a névtelen, nyilvános forgalom ellen véd; a bejelentkezett végpontok viselkedését ez a döntés nem érinti, és ezt teszt ellenőrzi
++ mert a korlát a névtelen, nyilvános forgalom ellen véd; a bejelentkezett végpontokra nem tartozik, és ezt teszt ellenőrzi
 - mert a bejelentkezett felhasználók soha nem küldenek sok kérést
 - mert a middleware technikailag nem tud útvonal szerint szűrni
 - mert a 429-es kód csak nyilvános végponton megengedett
@@ -162,7 +162,7 @@ E: Mi a Model Context Protocol (MCP)?
 - a Claude Code belső fájlformátuma
 - egy adatbázis-lekérdező nyelv
 - a React-komponensek közötti üzenetküldés
-= JSON-RPC üzenetekkel; a gazda például a Claude Code vagy a Claude asztali alkalmazás.
+= Az üzenetek JSON-RPC formátumúak; a gazda például a Claude Code vagy a Claude asztali alkalmazás.
 
 E: Mi a szerepe a docstringnek egy @mcp.tool() dekorátorral jelölt függvényben?
 + ebből lesz az eszköz leírása, ez alapján dönti el a modell, mikor és hogyan hívja az eszközt
@@ -185,7 +185,7 @@ E: Miért nem írhat egy stdio-n futó MCP-szerver a szabványos kimenetre (pél
 - írhat, ez nem okoz gondot
 = Naplózni a logging modullal kell, amely a hibakimenetre (stderr) ír.
 
-T: Melyik lépés tartozik egy saját MCP-szerver elkészítéséhez és bekötéséhez?
+T: Mely lépések tartoznak egy saját MCP-szerver elkészítéséhez és bekötéséhez?
 + a hivatalos SDK telepítése (például uv add "mcp[cli]")
 + kipróbálás az MCP Inspectorral (uv run mcp dev szerver.py)
 + bekötés a claude mcp add paranccsal vagy a .mcp.json fájlban
@@ -208,7 +208,7 @@ E: Egy MCP-szerver eszközeinek egységtesztjei zöldek, de a Claude Code-ból i
 = A tesztkörnyezetben minden be van töltve; a valódi indítási mód olyan hibát is felszínre hoz, amely csak ott jelentkezik.
 
 E: Mit kell egy távoli (HTTP-n elérhető) MCP-szervernél a helyihez képest megfontolni?
-+ hogy bárhonnan elérhető: írási eszköz előtt hitelesítés kell, és a sebességkorlát rá is vonatkozzon
++ hogy bárhonnan elérhető: írási eszköz előtt hitelesítés kell, és a sebességkorlátnak is rá kell vonatkoznia
 - semmit, ugyanúgy működik, mint a helyi
 - hogy csak a fejlesztő jogosultságaival futhat
 - hogy nem adhat vissza adatot
@@ -227,7 +227,7 @@ E: Miért kap a változáskérés saját specifikációt, ahelyett hogy a régit
 - mert a régi specifikáció már túl hosszú
 - mert minden új funkcióhoz új specifikáció kell
 - mert a régi specifikációt nem lehet módosítani
-= A történet nem vész el.
+= Így a követelmények története nem vész el.
 
 E: Miért nem elég egy folyamatot átíró döntésnél a sémát átalakítani?
 + mert az éles adatbázisban a régi állapotokban lévő adatok vannak; ezeket adatmigrációval kell az új állapotokba vinni
@@ -255,14 +255,14 @@ E: Miért kell egy feltöltött fájl tartalmának elejét is ellenőrizni, nem 
 - mert a böngésző nem küldi el a kiterjesztést
 - mert az adatbázis csak így tárolja a fájlt
 - mert gyorsabb, mint a kiterjesztést nézni
-= A letöltés ráadásul mellékletként, nosniff fejléccel történjen, hogy a böngésző ne futtassa a tartalmat.
+= Letöltéskor a fájlt ráadásul mellékletként, nosniff fejléccel kell visszaadni, hogy a böngésző ne futtassa a tartalmát.
 
 E: Minden teszt zöld, de a böngészős végigjátszás képernyőképén a napló tíz módosított mezőt mutat, pedig csak egy változott. Mi a helyes sorrend?
 + előbb egy új teszt, amely a teljes űrlapot küldi, és csak a valódi változást várja; aztán a javítás
 - a képernyőképet figyelmen kívül hagyni, mert a tesztek zöldek
 - a naplózást kikapcsolni
 - a javítást megírni, a tesztet később
-= A tesztek egy-egy mezőt küldtek, ezért nem vették észre; a felületet a felület szemével is meg kell nézni.
+= A tesztek egy-egy mezőt küldtek, ezért nem vették észre; a felületet a felhasználó szemével is meg kell nézni.
 
 I-: Ha egy nagy döntés valamely részletet nem mond ki, az ágens a legésszerűbb megoldást választja, és azt nem kell külön jelezni.
 = A ki nem mondott részlet kimondott feltételezés vagy új nyitott kérdés legyen; a termékgazda dönt róla.

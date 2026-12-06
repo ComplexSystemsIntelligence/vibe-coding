@@ -1,6 +1,6 @@
 # Promptkatalógus {#sec-promptkatalogus}
 
-Ez a függelék a kézikönyv [2. fejezetében](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/02-modell-prompt.html) röviden bemutatott tizenkét prompttechnika teljes katalógusa. Mindegyikhez megadjuk, mi a lényege, mikor érdemes használni, és egy rossz meg egy jó mintapromptot. A technikák eszközfüggetlenek: a böngészős Claude-ban, a fejlesztőeszközökben és a saját alkalmazásainkban egyaránt működnek. A szögletes zárójeles részeket (`[...]`) és a kapcsos zárójeles változókat (`{{...}}`) minden használatkor töltsd ki.
+Ez a függelék a kézikönyv [2. fejezetében](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/02-modell-prompt.html) röviden bemutatott tizenkét prompttechnika teljes katalógusa. Mindegyikhez megadjuk, mi a lényege, mikor érdemes használni, és egy rossz meg egy jó mintapromptot. A technikák eszközfüggetlenek: a böngészős Claude-ban, a fejlesztőeszközökben és a saját alkalmazásainkban egyaránt használhatók. A szögletes zárójeles részeket (`[...]`) és a kapcsos zárójeles változókat (`{{...}}`) minden használatkor töltsd ki.
 
 A technikák kombinálhatók: egy jó prompt jellemzően szerepet, címkézett szerkezetet, példákat és kész-kritériumot is tartalmaz. Az alapjukat – a jó prompt hét (+1) elemét és a kész-kritériumot – a kézikönyv 2. fejezetének 3. szakasza írja le. A forrás mindegyiknél az Anthropic promptírási útmutatója és a Claude Code bevált gyakorlatai; a hivatkozások a kézikönyvben találhatók.
 
@@ -23,7 +23,7 @@ A technikák kombinálhatók: egy jó prompt jellemzően szerepet, címkézett s
 
 ## T1 Szerep és célközönség {#t1}
 
-**Lényege.** A szerep szakmai nézőpontot és szókincset ad, a célközönség a részletességet és a hangnemet szabja meg. Már egyetlen mondatnyi szerep is fókuszálja a viselkedést.
+**Lényege.** A szerep szakmai nézőpontot és szókincset ad, a célközönség a részletességet és a hangnemet szabja meg. Már egyetlen mondatban megadott szerep is irányt szab a válasznak.
 
 **Mikor használd.** Ha a válasznak egy szakma szemszögéből kell szólnia, vagy egy adott olvasónak kell érthetőnek lennie. A tartós szerep a projektutasításba vagy a mesterpromptba való, az eseti a feladatpromptba. Önmagában kevés: a feladat, a formátum és a kész-kritérium ugyanúgy kell.
 
@@ -210,7 +210,7 @@ Kérdés: Milyen feltételekkel mondhatja fel a szerződést a megrendelő 30 na
 
 ## T9 Láncolás {#t9}
 
-**Lényege.** A feladatot egymást követő kérésekre bontjuk; minden lépés kimenete a következő bemenete, és a köztes eredmény ellenőrizhető. A legegyszerűbb munkafolyamat-minta (a kézikönyv 2. fejezetének 4. szakasza).
+**Lényege.** A feladatot egymást követő kérésekre bontjuk; minden lépés kimenete a következő bemenete, és a köztes eredmény ellenőrizhető. Ez a legegyszerűbb munkafolyamat-minta (a kézikönyv 2. fejezetének 4. szakasza).
 
 **Mikor használd.** Ha a köztes eredményt látni vagy ellenőrizni akarod, ha kötött lépéssort akarsz betartatni, vagy ha a lépésekhez más-más modell illik (például kinyerés gyors, olcsó modellel, szöveg erősebbel). A hibás lépés külön javítható.
 
@@ -231,9 +231,9 @@ Jó – három lépés, köztes ellenőrzéssel:
 
 ## T10 Értékelő–javító kör {#t10}
 
-**Lényege.** Egy lépés készít, egy másik – vagy ugyanaz kritikusként – bírál a kritériumok szerint, majd javít. A független bírálat jobb, ha friss kontextusban (új beszélgetésben) történik, mert a bíráló így nem elfogult a saját munkájával.
+**Lényege.** Egy lépés készít, egy másik – vagy ugyanaz kritikusként – bírál a kritériumok szerint, majd javít. A bírálat akkor igazán független, ha friss kontextusban, új beszélgetésben készül: így a bíráló nem a saját munkáját védi.
 
-**Mikor használd.** Ha a minőség számít, és vannak világos értékelési szempontok. Kérd ki, hogy csak a valódi, követelményt érintő hiányokat jelezze: a hiányt kereső bíráló általában talál is, és a stílusbeli apróságok túlbonyolításhoz vezetnek.
+**Mikor használd.** Ha a minőség számít, és vannak világos értékelési szempontok. Kérd, hogy csak a valódi, követelményt érintő hiányokat jelezze: a hiányt kereső bíráló általában talál is, és a stílusbeli apróságok túlbonyolításhoz vezetnek.
 
 ::: {.prompt title="Rossz és jó: értékelő–javító kör"}
 Rossz – szempontok nélküli „javítsd jobbra”:
@@ -277,7 +277,7 @@ a nyilvánvalót ne kérdezd. Határidőt, számot, jogosultságot ne találj ki
 
 **Lényege.** A modell írja meg vagy javítja a promptot: feladatleírásból strukturált promptvázlatot készít, a hibás kimenetek alapján javítja a meglévőt, és teszteseteket is ad hozzá. A sikerkritériumot nem pótolja: azt nekünk kell megadni.
 
-**Mikor használd.** Ha újrahasznosítható promptot vagy sablont építesz, vagy egy bevált prompt hibázik, és nem látod, miért. A kész prompt a promptkönyvtárba kerül, és ha ismétlődik és stabil, később skill lehet belőle (16. fejezet).
+**Mikor használd.** Ha újrahasznosítható promptot vagy sablont építesz, vagy egy bevált prompt hibázik, és nem látod, miért. A kész prompt a promptkönyvtárba kerül, és ha a feladat ismétlődik, a prompt pedig bevált, később skill lehet belőle (röviden a 3., részletesen a 16. fejezet).
 
 ::: {.prompt title="Rossz és jó: metaprompt"}
 Rossz – mérce és tesztesetek nélkül:

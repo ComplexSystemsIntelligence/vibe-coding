@@ -2,10 +2,10 @@
 
 @ sec-git-1
 E: Mire való elsősorban a verziókezelés egy közösen fejlesztett projektben?
-+ minden változás visszakereshető, megindokolt és visszavonható lépésként rögzül, és látszik, ki mit változtatott
-- a program gyorsabban fut tőle
-- kiváltja az automatikus teszteket
-- megakadályozza, hogy hibás kód készüljön
++ a változások visszakereshető, visszavonható rögzítésére, a szerző megjelölésével
+- a program futásának gyorsítására, tömörített tárolással
+- az automatikus tesztek kiváltására kézi ellenőrzéssel
+- annak megakadályozására, hogy hibás kód készüljön
 = A verziókezelés nem előzi meg a hibát, de megmutatja, mi változott, és lehetővé teszi a visszalépést.
 
 E: Mit tárol a git egy commitban?
@@ -32,17 +32,17 @@ E: Mi a HEAD?
 - az index másik neve
 = Új commitnál az az ág lép tovább, amelyre a HEAD mutat.
 
-T: Melyik állítás igaz a git három munkaterületére?
+T: Mely állítások igazak a git három munkaterületére?
 + az index a következő commit javasolt pillanatképe
 + a git add a munkakönyvtárból az indexbe visz
 + a git commit az index tartalmából készít új commitot
 - a git commit a munkakönyvtár minden változását automatikusan felveszi
 - a HEAD a munkakönyvtár szerkeszthető példánya
-= Munkakönyvtár, index, HEAD: a reset is ebben a sorrendben írja felül őket, visszafelé.
+= A reset fordított sorrendben írja felül a három területet: előbb az ágat (HEAD), aztán az indexet, végül a munkakönyvtárat.
 
 @ sec-git-2
 E: Mire jó egy külön ág?
-+ arra, hogy egy változtatás a közös változat zavarása nélkül készüljön el, és csak átnézés után kerüljön vissza
++ arra, hogy egy változtatás a közös változat zavarása nélkül készülhessen el
 - arra, hogy a projekt egy régi változatát véglegesen elmentsük kiadásként
 - arra, hogy a fájlokat tömörítve tároljuk
 - arra, hogy a távoli tárolóhoz ne kelljen hozzáférés
@@ -63,14 +63,14 @@ E: Mi a Pro Git aranyszabálya az átbázisolásról?
 = Az átbázisolás új commitokat hoz létre; ami már megosztott, azt nem írjuk át.
 
 I-: Ha a git ütközés nélkül fésül össze két ágat, az eredmény biztosan helyes.
-= A git sorokat fésül, nem jelentést: például két azonos sorszámú adatbázis-módosító lépés (migráció) ütközés nélkül összefésülhető, mégis hibás. Ezt a teszt és a CI fogja meg.
+= A git sorokat fésül össze, nem jelentést: például két azonos sorszámú adatbázis-módosító lépés (migráció) ütközés nélkül összefésülhető, mégis hibás. Ezt a teszt és a CI fogja meg.
 
 E: Mit kell tenni egy ütközés feloldása után a fájllal, hogy a git feloldottnak tekintse?
 + eltávolítani a jelölőket, és git add-dal az indexbe venni
 - törölni és újra létrehozni a fájlt
 - git reset --hard parancsot futtatni
 - git push --force-szal feltölteni
-= A jelölők a <<<<<<<, ======= és >>>>>>> sorok.
+= Az ütközésjelölők a <<<<<<<, ======= és >>>>>>> kezdetű sorok; a git add jelzi, hogy a feloldás kész.
 
 T: Melyek a trunk-alapú fejlesztés DORA által leírt gyakorlatai?
 + legfeljebb három aktív ág
@@ -110,7 +110,7 @@ E: Miben különbözik a szabálykészlet (ruleset) az ágvédelmi szabálytól?
 = A szabálykészlet törlés nélkül kikapcsolható, és bárki láthatja, akinek olvasási joga van.
 
 E: Mi történik squash összefésüléskor?
-+ az ág összes commitja egyetlen commitba sűrűsödik, az egyes lépések szerzője és ideje elvész
++ az ág összes commitja egyetlen commitba sűrűsödik, és az egyes lépések szerzője és ideje elvész
 - az ág commitjai változatlanul megmaradnak, és egy összefésülő commit köti őket a fő ághoz
 - a commitok egyenként újrajátszódnak összefésülő commit nélkül
 - az ág törlődik, a változások nem kerülnek át
@@ -120,11 +120,11 @@ I+: A CODEOWNERS fájlban megnevezett felelősöket a GitHub automatikusan felk�
 = A védett ág ezen felül meg is követelheti a jóváhagyásukat.
 
 @ sec-git-4
-E: Miért különösen fontos ágenssel a kis, atomikus commit?
-+ mert az ágens egyetlen kérésre is nagy, sok témát érintő változást készít, a kis commit pedig átnézhető és egyenként visszavonható
-- mert a git nem tud nagy commitot tárolni
-- mert a kis commit gyorsabban fut
-- mert az ágens csak kis commitot tud készíteni
+E: Miért különösen fontos ágenssel a kis, atomi commit?
++ mert az ágens egy kérésre is nagy változást készít, a kis commit pedig átnézhető és visszavonható
+- mert a git nem tud több száz fájlt érintő commitot tárolni
+- mert a kis commit gyorsabban lefut a CI-ban, így olcsóbb
+- mert az ágens technikai okból csak kis commitot tud készíteni
 = A commit szerzője (J3) a változást érti és meg tudja indokolni; ez kis lépésekben lehetséges.
 
 E: Melyik commitfejléc jelöl a Conventional Commits 1.0.0 szerint nem visszafelé kompatibilis változást?
@@ -157,7 +157,7 @@ T: Mit kell tudni egy Claude Code által létrehozott worktree-ről?
 = A worktree saját HEAD-del és indexszel rendelkezik; a tárolót közösen használja.
 
 I+: A Claude Code GitHub Action @claude említésre egy pull requestben vagy hibajegyben is elindítható, de alapból csak írási joggal rendelkező felhasználó indíthatja.
-= Robotot csak külön engedéllyel enged, hogy ne alakuljon ki önmagát indító kör.
+= Robot csak külön engedéllyel indíthatja, hogy ne alakuljon ki önmagát indító kör.
 
 @ sec-git-5
 E: Mi az első kérdés, mielőtt egy hibás állapotot visszacsinálnánk?

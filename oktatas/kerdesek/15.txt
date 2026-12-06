@@ -1,73 +1,73 @@
 # 15. Felhőbe telepítés és üzemeltetés
 
 @ sec-felho-1
-E: Egy kis csapat, külön üzemeltető nélkül, egy négy összetevős webes alkalmazást akar élesíteni. Melyik felhőmodell veszi át tőlük a legtöbb üzemeltetési feladatot úgy, hogy a folyamatosan futó háttérfolyamat is elférjen?
+E: Egy kis csapat külön üzemeltető nélkül szeretne élesíteni egy négy összetevőből álló webes alkalmazást. Melyik felhőmodell veszi át tőlük a legtöbb üzemeltetési feladatot úgy, hogy a folyamatosan futó háttérfolyamat is elférjen benne?
 + platformszolgáltatás (PaaS)
 - infrastruktúra-szolgáltatás (IaaS)
 - szerver nélküli futtatás
 - saját Kubernetes-fürt
-= A PaaS építi, futtatja, újraindítja a szolgáltatásokat, és tanúsítványt, gyakran felügyelt adatbázist is ad.
+= A PaaS építi, futtatja és újraindítja a szolgáltatásokat, tanúsítványt és gyakran felügyelt adatbázist is ad.
 
 E: Melyik felhőmodellnél a csapat dolga az operációs rendszer, a frissítések, a TLS-tanúsítvány és a mentés?
 + infrastruktúra-szolgáltatás (IaaS)
 - platformszolgáltatás (PaaS)
 - szerver nélküli futtatás
 - felügyelt adatbázis-szolgáltatás
-= Az IaaS virtuális gépet ad; minden, ami rajta fut, a csapaté.
+= Az IaaS virtuális gépet ad; minden, ami rajta fut, a csapat felelőssége.
 
 E: Kinek a döntése, milyen platformon és hol fusson élesben a rendszer?
 + a termékgazdáé; a fejlesztő javasol, megmutatja a következményeket, és a kérdést nyitott kérdésként, felelőssel továbbítja
-- a fejlesztőé, egy ADR elfogadásával
-- az ágensé, a költségek összevetése alapján
-- a platformszolgáltatóé
+- a fejlesztőé, aki a döntést egy elfogadott ADR-ben rögzíti
+- az ágensé, amely a szolgáltatók költségeit összeveti
+- a platformszolgáltatóé, amely ismeri a saját lehetőségeit
 = A platform költséget, adatkezelést és szolgáltatási szintet is eldönt; a mintaprojektben a fejlesztő PaaS-t javasolt, a termékgazda virtuális gépet választott.
 
 E: Miért nem illik a szerver nélküli futtatás egy olyan rendszerhez, amelynek háttérfolyamata folyamatosan figyel egy kimenő sort?
 + mert a szerver nélküli modell rövid, kérésenkénti futásra való
-- mert a szerver nélküli futtatás nem támogat adatbázist
-- mert a szerver nélküli futtatás mindig drágább
-- mert konténerben nem futtatható
+- mert a szerver nélküli futtatáshoz nem kapcsolható adatbázis
+- mert a szerver nélküli futtatás minden esetben drágább
+- mert a szerver nélküli kód konténerben nem futtatható
 = A választást a rendszer felépítése dönti el, nem a divat.
 
 I+: A kötöttség mérsékelhető, ha az alkalmazás szabványos elemekre épül, és csak a telepítés leírása függ a platformtól.
-= Konténerkép, környezeti változók, szabványos adatbázis, a szabványos kimenetre írt napló; a mintaprojektben a platformváltáskor csak a telepítés leírása cserélődött.
+= Szabványos elem a konténerkép, a környezeti változó, a szabványos adatbázis és a szabványos kimenetre írt napló; a mintaprojektben a platformváltáskor csak a telepítés leírása cserélődött.
 
 @ sec-felho-2
-E: Mit jelent a 12 faktoros alkalmazás elve szerint a beállítások kezelése?
+E: Mit mond a 12 faktoros alkalmazás elve a beállítások kezeléséről?
 + a beállítások a környezetben élnek, nem a kódban, és ugyanaz a kép fut minden környezetben
 - minden környezetnek saját, külön épített képe van
 - a beállítások a konténerképbe kerülnek, hogy ne vesszenek el
 - a titkokat a telepítés leírásába írjuk, hogy verziózva legyenek
-= A környezetek csak a beállításokban különböznek.
+= A környezetek csak a beállításokban különböznek egymástól.
 
 E: Mi a különbség az élő és a készenléti ellenőrzés között?
 + az élő azt mutatja, hogy a folyamat fut; a készenléti azt, hogy kiszolgálhat: elérhető az adatbázis, és a séma a kód migrációs fején áll
-- az élő a felületé, a készenléti az API-é
-- a készenléti csak fejlesztői környezetben létezik
-- nincs különbség, két név ugyanarra
-= Az élő ellenőrzés adatbázis nélküli, hogy egy adatbázis-hiba ne indítsa újra fölöslegesen a példányt.
+- az élő ellenőrzés a felületre, a készenléti az API-ra vonatkozik
+- a készenléti ellenőrzés csak a fejlesztői környezetben létezik
+- nincs különbség, a két név ugyanazt az ellenőrzést jelöli
+= Az élő ellenőrzés nem nyúl az adatbázishoz, hogy egy adatbázis-hiba ne indítsa újra fölöslegesen a példányt.
 
 E: Mi történik, ha a telepítés előtti lépésben futó migráció elbukik?
 + a telepítés leáll, és a régi változat fut tovább
-- az új példány migráció nélkül elindul
+- az új példány a migráció nélkül is elindul
 - a platform automatikusan visszaállítja az adatbázist
-- a háttérfolyamat újrapróbálja a migrációt
+- a háttérfolyamat később újrapróbálja a migrációt
 = Ezért fut a migráció a telepítés előtti lépésben.
 
 T: Hogyan kaphat értéket egy titok, ha a telepítés leírásában csak a neve szerepel?
-+ a platform képzi
++ a platform állítja elő
 + a platform adja, például az adatbázis kapcsolati címét
 + ember viszi fel a platform felületén vagy a gépen, a tárolón kívül
 - a leírásban, a változó értékeként
 - a konténerképben, környezeti változóként
-= Egy titok, amely egyszer a tárolóba került, a verziótörténetben is ott marad: le kell cserélni.
+= Egy titok, amely egyszer a tárolóba került, a verziótörténetben is ott marad, ezért le kell cserélni.
 
 E: Miért nem jó, ha az előnézeti környezet a CI által épített, kiadott képet telepíti?
 + mert akkor nem a pull request kódját futtatja, hanem a legutóbbi kiadásét
 - mert a kiadott kép nem tartalmaz egészség-ellenőrzést
-- mert a platform nem tud képet letölteni
-- mert a CI nem épít konténerképet
-= A mintaprojekt ezért a Dockerfile-okból építtet; ez a kérdés a platform dokumentációjában nem szerepelt.
+- mert a platform nem tud külső regiszterből képet letölteni
+- mert a CI a pull requestekhez nem épít konténerképet
+= A mintaprojekt ezért a Dockerfile-okból építtet; a platform dokumentációja erre a kérdésre nem tért ki.
 
 I-: Egy virtuális gépen is automatikusan van pull requestenkénti előnézeti környezet, ugyanúgy, mint egy platformszolgáltatáson.
 = A mintaprojektben az előnézet elmaradása a virtuális gép választásának ára volt.
@@ -75,10 +75,10 @@ I-: Egy virtuális gépen is automatikusan van pull requestenkénti előnézeti 
 @ sec-felho-3
 E: Egy felhasználó hibát jelent be. Mi teszi lehetővé, hogy a naplóból egyetlen kereséssel előkerüljön a kérés teljes története?
 + a kérésazonosító, amely a kérés közben írt minden naplósorba bekerül, és a válaszban is visszamegy
-- a napló időrendi sorrendje
+- a naplósorok szigorú időrendi sorrendje
 - a webszerver alapértelmezett hozzáférési naplója
-- a metrikák hisztogramja
-= Élesben JSON soronként, minden sorban a kérésazonosító.
+- a latenciametrika hisztogramja
+= Élesben minden naplósor egy JSON-objektum, és mindegyikben ott a kérésazonosító.
 
 E: Mi a négy „aranyjel” a Google SRE-könyve szerint?
 + latencia, forgalom, hibák, telítettség
@@ -95,12 +95,12 @@ T: Mitől jó egy riasztás?
 - a küszöbét a fejlesztő a saját tapasztalata alapján véglegesíti
 = A küszöb szolgáltatási döntés; a szabályokat és a kézikönyv teendőit teszt kötheti össze.
 
-E: Miért az útvonal mintája kerül a metrika címkéjébe és a naplóba, nem a konkrét cím?
+E: Miért az útvonal mintája kerül a metrika címkéjébe és a naplóba, és miért nem a konkrét cím?
 + mert a konkrét címekkel minden elem új idősort nyitna, és a címben azonosító vagy személyes adat lehet
-- mert a Prometheus nem fogad el számot a címkében
+- mert a Prometheus a címkében nem fogad el számot
 - mert a minta rövidebb, így gyorsabb a lekérdezés
-- mert a konkrét címet a böngésző nem küldi el
-= Az állapotkód is osztályként (2xx, 4xx, 5xx) kerül a címkébe.
+- mert a konkrét címet a böngésző nem küldi el a szervernek
+= Az állapotkód is csak osztályként (2xx, 4xx, 5xx) kerül a címkébe.
 
 E: Egy értesítéseket küldő rendszerben a processzor szinte tétlen, a felhasználók mégis késve kapják az e-maileket. Mi mutatja itt a telítettséget?
 + a kimenő sor hossza és a legrégebbi várakozó elem kora
@@ -113,63 +113,63 @@ I+: Személyes adat úgy is kerülhet a naplóba, hogy a saját kódunk egyetlen
 = A tesztnek ezért a teljes naplót kell vizsgálnia; a mintaprojektben egy idegen könyvtár sorában volt az e-mail-cím.
 
 E: Miért nem használható a latencia átlaga egy „95%-ban fél másodperc alatt” követelmény ellenőrzésére?
-+ mert néhány nagyon lassú kérés eltűnik az átlagban; percentilis kell, és a küszöbön vödörhatár a hisztogramban
-- mert az átlagot a Prometheus nem tudja számolni
-- mert az átlag mindig nagyobb a percentilisnél
-- mert a latenciát nem lehet mérni
++ mert néhány nagyon lassú kérés eltűnik az átlagban; percentilis kell, a hisztogramban pedig vödörhatár a küszöbön
+- mert az átlagot a Prometheus nem tudja kiszámítani
+- mert az átlag minden esetben nagyobb a percentilisnél
+- mert a latenciát élesben nem lehet megbízhatóan mérni
 = A vödrök határa dönti el, hol pontos a percentilis becslése.
 
 @ sec-felho-4
 E: Miben segíthet egy ágens leginkább az üzemeltetésben?
-+ átnézett naplórészletek elemzésében, idővonal és hipotézisek összeállításában, incidensjelentés vázlatában
-- éles migráció futtatásában, mert gyorsabb
-- a titkok rendszeres cseréjében az éles rendszeren
-- a visszaállításról szóló döntésben
++ átnézett naplórészletek elemzésében, idővonal és hipotézisek összeállításában, az incidensjelentés vázlatának megírásában
+- az éles migrációk futtatásában, mert gyorsabban dolgozik, mint az ember
+- a titkok rendszeres cseréjében, közvetlenül az éles rendszeren
+- a visszaállításról szóló döntésben, a riasztások alapján
 = Az üzemeltetés munkájának nagy része olvasás és összefoglalás.
 
 E: Miért nem kap az ágens éles hozzáférést, ha a naplóelemzésben jól segít?
 + mert a telepítés és a visszaállítás emberi döntés, és mert a napló tartalmát részben kívülről érkező adat alakítja, így egy éles joggal felruházott ágens támadási felület volna
-- mert az ágens nem tud JSON-t olvasni
-- mert a naplók túl nagyok a kontextusablakhoz
-- mert az éles rendszer nem támogat ágenst
+- mert az ágens a JSON formátumú naplót nem tudja értelmezni
+- mert az éles naplók túl nagyok a modell kontextusablakához
+- mert az éles rendszerek nem engednek ágenst csatlakozni
 = A naplórészletet ember exportálja és nézi át, mielőtt az ágens megkapja.
 
 E: Mi a helyes sorrend egy incidensben?
 + egy ember átveszi az irányítást, előbb csökkenti a hatást, utána keresi az okot, végül hibáztatás nélküli elemzés készül
-- előbb az okot kell megtalálni, csak utána szabad visszaállítani
-- az ágens dönt a visszaállításról, ember utólag jóváhagyja
-- a hibát okozó fejlesztő megnevezésével kezdődik az elemzés
-= Az elemzés arra keres választ, mi tette lehetővé a hibát és mi késleltette a felismerését.
+- előbb meg kell találni az okot, és csak utána szabad visszaállítani
+- az ágens dönt a visszaállításról, az ember utólag jóváhagyja
+- az elemzés a hibát okozó fejlesztő megnevezésével kezdődik
+= Az elemzés arra keres választ, mi tette lehetővé a hibát, és mi késleltette a felismerését.
 
 E: Mit tesz az incidensfelelős, ha személyes adat sérülhetett?
 + azonnal értesíti az adatvédelmi tisztviselőt; a hatósági bejelentés a GDPR 33. cikke szerint lehetőleg 72 órán belül esedékes
-- megvárja az utólagos elemzést, és csak utána dönt
+- megvárja az utólagos elemzést, és csak utána dönt a teendőkről
 - maga jelenti be az incidenst az érintetteknek e-mailben
-- semmit, ha a hiba már elhárult
+- semmit, ha a hibát addigra már elhárították
 = A bejelentésről az adatvédelmi tisztviselő dönt.
 
 I+: Egy ütemezett, csak olvasó éles ellenőrzés titok és jogosultság nélkül is futhat, ha csak nyilvános végpontokat kérdez le.
-= Ha valami nem válaszol, a futás bukik, és a CI-rendszer értesít.
+= Ha valami nem válaszol, a futás bukik, és a CI-rendszer értesítést küld.
 
 @ sec-felho-5
 E: Mit mér a helyreállítási idő (RTO), és mit a helyreállítási pont (RPO)?
 + az RTO azt, mennyi ideig lehet a rendszer elérhetetlen; az RPO azt, mennyi adat veszhet el legfeljebb
-- az RTO a mentés idejét, az RPO a visszaállításét
-- az RTO a megőrzési időt, az RPO a mentések számát
-- mindkettő ugyanazt: a kiesés hosszát
+- az RTO a mentés elkészítésének idejét, az RPO a visszaállításét
+- az RTO a megőrzési időt, az RPO a megőrzött mentések számát
+- mindkettő ugyanazt méri: a kiesés teljes hosszát
 = A visszaállítási próba által mért idő az RTO becslése.
 
 I-: Ha a felügyelt adatbázis folyamatos mentést ad, a visszaállítást nem kell kipróbálni.
-= A mentés értékét a visszaállítás bizonyítja; a GDPR 32. cikke a rendszeres tesztelést is kéri.
+= A mentés értékét a visszaállítás bizonyítja; a GDPR 32. cikke a rendszeres tesztelést is előírja.
 
 I+: Az örökre megőrzött mentés adatvédelmi kérdést vet fel, mert az adatbázisból már törölt személyes adat is megmarad benne.
 = A GDPR 5. cikke a korlátozott tárolhatóság elvét mondja ki; a döntés a termékgazdáé és az adatvédelmi tisztviselőé.
 
 E: Mi az egyik legfontosabb teendő, ha a mentések egy virtuális gépen készülnek?
-+ a mentési mappát a gépen kívülre is másolni, különben a gép elvesztésével a mentések is elvesznek
-- a mentéseket a konténerképbe építeni
-- a mentéseket a tárolóba commitolni
-- a mentést kikapcsolni, ha a gép nem üzemkritikus
++ a mentési mappát a gépen kívülre is át kell másolni, különben a gép elvesztésével a mentések is elvesznek
+- a mentéseket a konténerképbe kell építeni, hogy minden példány megkapja
+- a mentéseket a tárolóba kell commitolni, hogy verziózva legyenek
+- a mentést ki lehet kapcsolni, ha a rendszer nem üzemkritikus
 = Egy virtuális gépen a felügyelt mentés kényelme elmarad.
 
 T: Mely szokások tartják kordában a felhőköltséget?
@@ -177,5 +177,5 @@ T: Mely szokások tartják kordában a felhőköltséget?
 + az ideiglenes környezetek (például az előnézetek) lejárnak
 + havonta összevetjük a számlát a forgalommal
 - minden szolgáltatást a legnagyobb példányon futtatunk a biztonság kedvéért
-- a költséget csak évente nézzük meg
+- a költséget csak évente egyszer nézzük meg
 = Egy hirtelen ugrás a számlán ugyanúgy jel, mint egy riasztás.

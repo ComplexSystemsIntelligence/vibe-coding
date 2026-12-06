@@ -1,10 +1,10 @@
 # Parancs- és fájlpuska {#sec-parancspuska}
 
-Ez a függelék gyors referencia: a Claude Code / parancsai témakörönként, a Claude Code fájljainak helye („mi hol él”), a mintaprojekt `make` parancsai és a leggyakoribb git-parancsok. A fogalmakat a kézikönyv 3. fejezete (Claude Code, beállítások, fejlesztői konténer) és 5. fejezete (git) vezeti be.
+Ez a függelék gyors referencia: a Claude Code / parancsai témakörönként, a Claude Code fájljainak helye („mi hol él”), a mintaprojekt `make` parancsai és a leggyakoribb git-parancsok. A fogalmakat a kézikönyv 3. fejezete (Claude Code, beállítások, fejlesztői konténer, az ágens építőelemei) és 5. fejezete (git) vezeti be.
 
 ## A / parancsok {#sec-parancspuska-perjel}
 
-**Hogyan működnek?** A parancsot csak az üzenet **elején** ismeri fel a Claude Code; az utána írt szöveg az argumentuma (például `/plan javítsd a bejelentkezési hibát`). A `/` beírása után a lista betűnként szűrhető. Ha válasz közben küldesz parancsot, a kör végén fut le; néhány – például a `/status`, a `/tasks` és a `/usage` – azonnal. Egy üzenet elején legfeljebb hat skill láncolható [@anthropic03commands]. A parancsok többsége a programba épített parancs; a táblázatokban *skill* jelöli a csomagolt skilleket (a modellnek átadott, kész utasításokat), *munkafolyamat* a sok alágenst indító csomagolt munkafolyamatot [@anthropic03commands]. A saját és a pluginokból érkező skillek ugyanígy, `/név` alakban jelennek meg. A jelölés: `<arg>` kötelező, `[arg]` elhagyható argumentum.
+**Hogyan működnek?** A parancsot csak az üzenet **elején** ismeri fel a Claude Code; az utána írt szöveg az argumentuma (például `/plan javítsd a bejelentkezési hibát`). A `/` beírása után a lista betűnként szűrhető. Ha válasz közben küldesz parancsot, a kör végén fut le; néhány – például a `/status`, a `/tasks` és a `/usage` – azonnal lefut. Egy üzenet elején legfeljebb hat skill láncolható [@anthropic03commands]. A parancsok többsége a programba épített parancs; a táblázatokban *skill* jelöli a csomagolt skilleket (a modellnek átadott, kész utasításokat), *munkafolyamat* a sok alágenst indító csomagolt munkafolyamatot [@anthropic03commands]. A saját és a pluginokból érkező skillek ugyanígy, `/név` alakban jelennek meg. A jelölés: `<arg>` kötelező, `[arg]` elhagyható argumentum.
 
 Nem minden parancs látszik mindenkinek: az elérhetőség a platformtól, a csomagtól és a környezettől függ [@anthropic03commands]. A lista változatról változatra bővül; a telepített változat parancsait mindig a `/help` mutatja. [Állapot: 2026. december]{.allapot}
 
@@ -70,7 +70,7 @@ A leggyakrabban használtak: `/clear`, `/compact`, `/context`, `/model`, `/plan`
 | `/skills` | a skillek listája, szűrés, tokenköltség, láthatóság |
 | `/reload-skills` | a skillek újraolvasása újraindítás nélkül |
 | `/skill-doctor` | mennyi kontextust visz és milyen gyakran fut egy-egy skill |
-| `/mcp` | az MCP-kiszolgálók kapcsolatai és hitelesítése |
+| `/mcp` | az MCP-szerverek kapcsolatai és hitelesítése |
 | `/hooks` | a beállított hookok megtekintése |
 | `/plugin [alparancs]` | pluginok: listázás, telepítés, be- és kikapcsolás |
 | `/reload-plugins` | a pluginok újratöltése újraindítás nélkül |
@@ -185,12 +185,13 @@ A leggyakrabban használtak: `/clear`, `/compact`, `/context`, `/model`, `/plan`
 | `.claude/settings.json` | a projekt közös beállításai: engedély- és tiltólista, hookok, pluginok [@anthropic2026settingsref] | igen |
 | `.claude/settings.local.json` | saját beállítások ebben a projektben [@anthropic2026settingsref] | nem |
 | `~/.claude/settings.json` | felhasználói beállítások minden projekthez; a terminál és a VS Code közös fájlja [@anthropic2026vscode] | – |
-| `~/.claude.json` | fiókadatok, saját MCP-kiszolgálók, projektenkénti megbízhatóság [@anthropic2026devcontainer] | – |
+| `~/.claude.json` | fiókadatok, saját MCP-szerverek, projektenkénti megbízhatóság [@anthropic2026devcontainer] | – |
 | `~/.claude/projects/` | a munkamenetek átirata, alapértelmezés szerint 30 napig [@anthropic2026datausage] | – |
 | `.claude/skills/<név>/SKILL.md` | a projekt skilljei; a saját skillek helye: `~/.claude/skills/` [@anthropic2026skills] | igen |
 | `.claude/agents/<név>.md` | a projekt alágensei; a saját alágensek helye: `~/.claude/agents/` [@anthropic16subagents] | igen |
 | `.claude/hooks/` | a hookok szkriptjei (a mintaprojekt szokása); a hookokat a `settings.json` `hooks` kulcsa köti eseményekhez [@anthropic2026hooks] | igen |
-| `.mcp.json` | a projekt közös MCP-kiszolgálói [@anthropic2026devcontainer] | igen |
+| `.mcp.json` | a projekt közös MCP-szerverei; első használatuk előtt a Claude Code jóváhagyást kér [@anthropic2026mcp] | igen |
+| `.claude/workflows/` | a projekt elmentett dynamic workflow-i; a saját munkafolyamatok helye: `~/.claude/workflows/` [@anthropic16workflows] | igen |
 | `.devcontainer/devcontainer.json` | a fejlesztői konténer leírása [@devcontainers2026spec] | igen |
 | `.gitattributes` | a sorvégek és a bináris fájlok kezelése [@vscode03tips] | igen |
 | `.env` | helyi titkok és beállítások; a `.env.example` a mintája | **soha** |
@@ -221,7 +222,7 @@ A parancsokat a tároló gyökerében futtasd; a fejlesztői konténerben mindeg
 | `make lint-web` | a felület típusellenőrzése és lint |
 | `make e2e` | végponttól végpontig tartó tesztek (Playwright) |
 | `make mobil-telepites`, `make mobil`, `make test-mobil` | a mobilalkalmazás függőségei, fejlesztői kiszolgálója (Expo) és tesztjei |
-| `make mcp` | a csak olvasó MCP-kiszolgáló kézi indítása |
+| `make mcp` | a csak olvasó MCP-szerver kézi indítása |
 | `make megfigyeles` | a teljes rendszer konténerben, Prometheusszal: <http://localhost:9090> |
 | `make visszaallitas-proba` | mentés, visszaállítás ideiglenes adatbázisba, összevetés |
 | `make ellenorzes` | a pull request előtti teljes ellenőrzés (lint, lefedettség, felületi tesztek) |

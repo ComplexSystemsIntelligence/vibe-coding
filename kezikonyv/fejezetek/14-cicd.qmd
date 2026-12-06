@@ -3,12 +3,12 @@
 ![](../abrak/gen/terkep-14.svg){width=100%}
 
 ::: {.nyito title="Minden zöld volt – a saját gépeken"}
-Egy kis csapat hetek óta dolgozott egy webes alkalmazáson. Mindenki lefuttatta a teszteket, mielőtt beküldte a munkáját, és a tesztek mindig zöldek voltak. Amikor az ellenőrzést először egy külső, mindig ugyanúgy beállított gépre bízták, az három hibát talált, és egyik sem volt új. Az egyik tesztfuttató a fejlesztők gépén is jelezte, hogy egy tesztfájl el sem indult, csak ez a sor a kimenet közepén állt, az utolsó sor pedig – „35 teszt sikeres” – zöld volt. Egy kis segédprogram, amelynek minden munkamenet végén ellenőriznie kellett volna a kódot, hetek óta hibával állt le az első lépésénél, és ezért csendben semmit sem ellenőrzött.
+Egy kis csapat hetek óta dolgozott egy webes alkalmazáson. Mindenki lefuttatta a teszteket, mielőtt beküldte a munkáját, és a tesztek mindig zöldek voltak. Amikor az ellenőrzést először egy külső, mindig ugyanúgy beállított gépre bízták, az három hibát talált, és egyik sem volt új. Az egyik tesztfuttató a fejlesztők gépén is jelezte, hogy egy tesztfájl el sem indult, csakhogy ez a figyelmeztetés a kimenet közepén bújt meg, az utolsó sor pedig – „35 teszt sikeres” – zöld volt. Egy kis segédprogram, amelynek minden munkamenet végén ellenőriznie kellett volna a kódot, hetek óta hibával állt le az első lépésénél, és ezért csendben semmit sem ellenőrzött.
 
 Senki nem csalt, és senki nem volt hanyag. A helyi ellenőrzést emberek – és egyre gyakrabban ágensek – futtatják és olvassák, a saját gépükön, a saját beállításaikkal. Ki lehet hagyni, félre lehet olvasni, és ami az egyik gépen igaz, a másikon nem feltétlenül. Hogyan érhető el, hogy a közös kódba csak olyan változás kerüljön, amely egy semleges helyen is bizonyíthatóan működik?
 :::
 
-A **folyamatos integráció** (CI) ugyanazt az ellenőrzést egy semleges, mindig azonos környezetben futtatja minden változásra, és a fő ágat csak akkor engedi változni, ha minden zöld. A folyamatos szállítás ezt a kiadásig viszi tovább: az ellenőrzött változásból megnevezett, telepíthető és visszavonható kiadás lesz. Ágenssel dolgozva ez a két automatizmus különösen fontos, mert a változások száma és sebessége nő, a kapuknak pedig ugyanúgy kell tartaniuk.
+A **folyamatos integráció** (*continuous integration*, CI) ugyanazt az ellenőrzést egy semleges, mindig azonos környezetben futtatja minden változásra, és a fő ágat csak akkor engedi változni, ha minden zöld. A folyamatos szállítás ezt a kiadásig viszi tovább: az ellenőrzött változásból megnevezett, telepíthető és visszavonható kiadás lesz. Ágenssel dolgozva ez a két automatizmus különösen fontos, mert a változások száma és sebessége nő, a kapuknak pedig ugyanúgy kell tartaniuk.
 
 Ez a fejezet egy webes alkalmazás ellenőrzési és kiadási folyamatát építi fel a GitHub Actions munkafolyamataival, és megmutatja, hol a helye benne egy MI-ágensnek – és hol nincs. Kitekintésként azt is megnézzük, hogyan működik ugyanez a GitLabban és egy tetszőleges CI-rendszerben, saját szkriptből.
 
@@ -35,13 +35,13 @@ E szakasz után képes leszel megmagyarázni a CI, a folyamatos szállítás és
 
 Ebben a szakaszban a CI és a CD jelentését tisztázzuk, és azt, mit jelent a „kapu” egy fejlesztési folyamatban.
 
-**Folyamatos integráció** az a gyakorlat, amelyben a csapat tagjai gyakran – legalább naponta – egyesítik a munkájukat a fő ággal, és minden egyesítést automatikus építés és tesztelés követ; így az integrációs hibák kicsik maradnak, és gyorsan kiderülnek [@fowler2024ci]. A **folyamatos szállítás** (*continuous delivery*) ennél tovább megy: a szoftver minden pillanatban kiadható állapotban van, mert egy *telepítési folyamat* (*deployment pipeline*) minden változásról automatikusan eldönti, hogy kiadható-e [@humble2010cd]. A **folyamatos telepítés** (*continuous deployment*) az, amikor a kiadható változás emberi lépés nélkül élesbe is kerül. A három nem ugyanaz, és a választás nem technikai kérdés: azt dönti el, hol áll ember a folyamatban.
+A folyamatos integráció az a gyakorlat, amelyben a csapat tagjai gyakran – legalább naponta – egyesítik a munkájukat a fő ággal, és minden egyesítést automatikus építés és tesztelés követ; így az integrációs hibák kicsik maradnak, és gyorsan kiderülnek [@fowler2024ci]. A **folyamatos szállítás** (*continuous delivery*) ennél tovább megy: a szoftver minden pillanatban kiadható állapotban van, mert egy *telepítési folyamat* (*deployment pipeline*) minden változásról automatikusan eldönti, hogy kiadható-e [@humble2010cd]. A **folyamatos telepítés** (*continuous deployment*) az, amikor a kiadható változás emberi lépés nélkül élesbe is kerül. A három fogalom nem ugyanaz, és a köztük való választás nem technikai kérdés: azt dönti el, hol áll ember a folyamatban.
 
 A 4. fejezetben megismert DORA-mérőszámok közül ágenssel az első kettő – a telepítések gyakorisága és a változás átfutási ideje – könnyen javul, hiszen több és gyorsabb változás születik. A másik kettő – a hibás változások aránya és a helyreállítás ideje – viszont romolhat, ha a kapuk nem tartanak [@forsgren2018accelerate]. Ezért ez a fejezet elsősorban a kapukról szól.
 
-A **kapu** egy pont a folyamatban, amelyen csak a feltételek teljesülésével lehet áthaladni. A legfontosabb kapu a fő ág védelme (5. fejezet): összefésülni csak zöld ellenőrzéssel és emberi jóváhagyással lehet – ez a 4. fejezet J4-es jóváhagyása. A 12. fejezet szóhasználatával a kapu *determinisztikus* ellenőrzés: ugyanarra a bemenetre ugyanazt az eredményt adja, és nem egy modell véleményén múlik.
+A **kapu** a folyamat olyan pontja, amelyen csak akkor lehet továbbhaladni, ha bizonyos feltételek teljesülnek. A legfontosabb kapu a fő ág védelme (5. fejezet): összefésülni csak zöld ellenőrzéssel és emberi jóváhagyással lehet – ez a 4. fejezet J4-es jóváhagyása. A 12. fejezet szóhasználatával a kapu *determinisztikus* ellenőrzés: ugyanarra a bemenetre ugyanazt az eredményt adja, és nem egy modell véleményén múlik.
 
-A kapu megtervezése három kérdés. *Mit ellenőrzünk?* Mindent, ami a helyi „kész” feltételhez tartozik, és amit egy gépen meg lehet ismételni: építés, statikus ellenőrzés, tesztek, lefedettségi küszöb, a lassabb, végponttól végpontig tartó utak is. *Mi nem kapu?* Ami nem a változás hibája (például egy újonnan felfedezett sebezhetőség egy régi függőségben), és ami vélemény (például egy átnézés): ezek jeleznek, de nem állítják meg az összefésülést. *Mi marad helyben?* A gyors kör, amely percek helyett másodpercek alatt fut, és amelyet a 12. fejezet Stop-hookja a munkamenet végén kikényszerít. A teljes, lassabb készlet a CI dolga.
+A kapu megtervezése három kérdés megválaszolását jelenti. *Mit ellenőrzünk?* Mindent, ami a helyi „kész” feltételhez tartozik, és amit egy gépen meg lehet ismételni: építés, statikus ellenőrzés, tesztek, lefedettségi küszöb, a lassabb, végponttól végpontig tartó utak is. *Mi nem kapu?* Ami nem a változás hibája (például egy újonnan felfedezett sebezhetőség egy régi függőségben), és ami vélemény (például egy átnézés): ezek jeleznek, de nem állítják meg az összefésülést. *Mi marad helyben?* A gyors kör, amely percek helyett másodpercek alatt fut, és amelyet a 12. fejezet Stop-hookja a munkamenet végén kikényszerít. A teljes, lassabb készlet a CI dolga.
 
 ::: {.ellenorizd szakasz="sec-cicd-1"}
 :::
@@ -56,32 +56,32 @@ Gyűjtsd össze a saját projekted helyi ellenőrzéseit, és sorold őket háro
 E szakasz után képes leszel GitHub Actions munkafolyamatot írni szolgáltatáskonténerrel, függő feladatokkal, gyorsítótárral és a legszűkebb jogosultságokkal, és egy bukó futás naplójából megtalálni a döntő sort.
 :::
 
-Ebben a szakaszban azt nézzük meg, hogyan épül fel egy ellenőrzési munkafolyamat, és mitől lesz gyors, megismételhető és biztonságos.
+Ez a szakasz azt mutatja meg, hogyan épül fel egy ellenőrzési munkafolyamat, és mitől lesz gyors, megismételhető és biztonságos.
 
 A GitHub Actions *munkafolyamata* (*workflow*) egy YAML-fájl a `.github/workflows` mappában. Eseményre indul (`pull_request`, `push`, `release`, ütemezés, kézi indítás); *feladatokból* (*job*) áll, amelyek külön virtuális gépen, alapértelmezésben párhuzamosan futnak; a feladat *lépésekből* (*step*) áll, amelyek parancsok vagy újrahasznosítható *akciók* (*action*). A munkafolyamat ugyanazokat a parancsokat futtatja, mint a fejlesztő helyben – ha a kettő eltér, a CI mást bizonyít, mint amit hiszünk.
 
 Öt technikai elv teszi a munkafolyamatot használhatóvá:
 
 - **Valódi függőségek.** Ha az alkalmazás adatbázist használ, a tesztek is azzal fussanak. A *szolgáltatáskonténer* (*service container*) a feladat mellett elindít például egy PostgreSQL-képet, és a tesztek ugyanúgy érik el, mint helyben.
-- **A gyors előre, a drága utána.** A függő feladat (`needs`) csak akkor indul, ha az előzőek zöldek: fölösleges egy drága, böngészős tesztet futtatni, ha egy egységteszt már bukott.
+- **Előbb a gyors, utána a drága.** A függő feladat (`needs`) csak akkor indul, ha az előzőek zöldek: fölösleges egy drága, böngészős tesztet futtatni, ha egy egységteszt már bukott.
 - **Gyorsítótár.** A függőségek telepítése a futási idő nagy része. A zárolt függőséglistából (például `uv.lock`, `pnpm-lock.yaml`) képzett kulccsal a telepített függőségek visszaállíthatók; a konténerképek rétegei is gyorsítótárba tehetők.
-- **Mátrix és párhuzamossági csoport.** A mátrix ugyanazt a feladatot több változatban futtatja (például két konténerképre). A párhuzamossági csoport (`concurrency`) egy ágon egyszerre egy futást enged: egy új push a régit leállítja – a fő ágon nem, ott minden állapotot ellenőrizni kell.
+- **Mátrix és párhuzamossági csoport.** A mátrix ugyanazt a feladatot több változatban futtatja (például két konténerképre). A párhuzamossági csoport (`concurrency`) egy ágon egyszerre egy futást enged: egy újabb feltöltés (push) a korábbi futást leállítja. A fő ágon ez nem így van, ott minden állapotot ellenőrizni kell.
 - **Olvasható eredmény.** A futás összefoglalójába írt táblázat (például melyik követelményhez van teszt) egy kattintással látszik a pull requestből.
 
 Egy tipikus webes alkalmazás folyamatát – a mintaprojektét – a [-@fig-ci-folyamat]. ábra mutatja.
 
 ![Egy webes alkalmazás CI/CD-folyamata a mintaprojekt példáján. A backend és a felület párhuzamosan fut; a végponttól végpontig tartó teszt és a konténerképek csak utánuk. Az ágens átnézése tájékoztató, nem része a kapunak; a kiadást ember hozza létre.](../abrak/gen/ci-folyamat.svg){#fig-ci-folyamat width=98%}
 
-**Biztonság.** A munkafolyamat egy gépen futtat idegen kódot – akciókat, függőségeket, a pull request kódját – a tároló hitelesítő adataival. Három szabályt követünk. Először: a `GITHUB_TOKEN` jogosultsága feladatonként a legszűkebb; alapértelmezésben csak olvasás, írási jog csak annak a feladatnak jár, amelyiknek kell. Másodszor: a `pull_request_target` eseményt idegen kódra nem használjuk; ez a fogadó tároló jogaival és titkaival fut, ezért ha itt a pull request kódja lefut, a titkok és az írási jog kiszivároghatnak [@github2026prtarget]. Harmadszor: az akciók változatát rögzítjük, a frissítést egy eszköz (például a 13. fejezetben látott Dependabot) javasolja – ugyanazon a kapun át, mint bármely más változást. Az OWASP külön figyelmeztet arra az esetre, amikor egy MI-asszisztenst futtató munkafolyamat titkokhoz vagy írási joghoz fér hozzá, és bárki elindíthatja: ez titokszivárgáshoz vagy jogosulatlan művelethez vezethet [@owaspghactions]. Erre a [-@sec-cicd-4]. szakaszban visszatérünk.
+**Biztonság.** A munkafolyamat egy gépen futtat idegen kódot – akciókat, függőségeket, a pull request kódját – a tároló hitelesítő adataival. Három szabályt követünk. Először: a `GITHUB_TOKEN` jogosultsága feladatonként a legszűkebb; alapértelmezésben csak olvasás, írási jog csak annak a feladatnak jár, amelyiknek kell. Másodszor: a `pull_request_target` eseményt idegen kódra nem használjuk; ez a fogadó tároló jogaival és titkaival fut, ezért ha itt a pull request kódja lefut, a titkok és az írási jog kiszivároghatnak [@github2026prtarget]. Harmadszor: az akciók változatát rögzítjük, a frissítést egy eszköz (például a 13. fejezetben látott Dependabot) javasolja, és a frissítés ugyanazon a kapun megy át, mint bármely más változás. Az OWASP külön figyelmeztet arra az esetre, amikor egy MI-asszisztenst futtató munkafolyamat titkokhoz vagy írási joghoz fér hozzá, és bárki elindíthatja: ez titokszivárgáshoz vagy jogosulatlan művelethez vezethet [@owaspghactions]. Erre a [-@sec-cicd-4]. szakaszban visszatérünk.
 
 **A bukó futás olvasása.** Egy bukó feladat naplójában a *döntő* sort keressük, nem az utolsót. Az összegző sor félrevezethet, és egy szűrt kimenetből – akár ember szűri, akár ágens keres benne kulcsszavakra – a bukás kimaradhat. A hibát utána helyben, ugyanazzal a paranccsal reprodukáljuk, és a teljes kimenetet olvassuk el.
 
 ::: {.hiba title="A zöld frissítési javaslat, amely mégis rossz"}
-Egy automatikus frissítési javaslat a konténerkép Python-alapját egy újabb fő változatra emelte. Minden ellenőrzés zöld volt – a CI ugyanis a tárolóban rögzített régebbi változattal tesztelt, a kép alapjának cseréjét pedig nem futtatta tesztekkel. Élesben a kód egy olyan változaton futott volna, amelyen soha nem tesztelték. A zöld kapu csak azt bizonyítja, amit ellenőriz. A megoldás egy szabály a frissítő eszköz beállításában: a futtatókörnyezetek fő változatát nem javasolja, azt kézzel, egy helyen, a fejlesztői konténerrel, a CI-jal és a képpel együtt váltjuk.
+Egy automatikus frissítési javaslat a konténerkép Python-alapját egy újabb fő változatra emelte. Minden ellenőrzés zöld volt – a CI ugyanis a tárolóban rögzített régebbi változattal tesztelt, a kicserélt alapú képen pedig nem futtatott teszteket. Élesben a kód egy olyan változaton futott volna, amelyen soha nem tesztelték. A zöld kapu csak azt bizonyítja, amit ellenőriz. A megoldás egy szabály a frissítő eszköz beállításában: a futtatókörnyezetek fő változatát nem javasolja, azt kézzel, egy helyen, a fejlesztői konténerrel, a CI-vel és a képpel együtt váltjuk.
 :::
 
 ::: {.eset eset="A" title="Rendezvénynaptár: amit az első CI-futások találtak"}
-A mintaprojekt munkafolyamata (`.github/workflows/ellenorzes.yml`) négy feladatból áll: backend valódi PostgreSQL-lel, felület, végponttól végpontig tartó teszt és konténerképek. Az első futásnál a backend el sem indult: a munkafolyamat egy akció olyan főverzió-címkéjére hivatkozott, amely nem létezik – az akció csak pontos változatokkal jelenik meg. A felület tesztje valódi hibát talált: a Vitest a Playwright-tesztfájlt is begyűjtötte, és elbukott rajta. Helyben is ugyanez történt, csak a kimenet utolsó sora („Tests 35 passed”) zöldnek látszott. A második futás egy harmadik hibát talált: a 12. fejezet „kész” hookjában egy elnémító megjegyzés a sorban utána álló argumentumokat is kikommentezte, a hook ettől kivétellel állt le – ami a Claude Code-ban nem blokkoló hiba [@anthropic2026hooks] –, így csendben semmit sem ellenőrzött. A hook saját tesztje bukott, de a helyi kimenetet a fejlesztő (itt maga az ágens) szűrve nézte. A tanulság: a CI azért kell, mert a helyi kimenetet valaki olvassa, és rosszul is olvashatja.
+A mintaprojekt munkafolyamata (`.github/workflows/ellenorzes.yml`) négy feladatból áll: backend valódi PostgreSQL-lel, felület, végponttól végpontig tartó teszt és konténerképek. Az első futásnál a backend el sem indult: a munkafolyamat egy akció olyan főverzió-címkéjére hivatkozott, amely nem létezik – az akcióból csak pontos változatszámú kiadások jelennek meg. A felület tesztje valódi hibát talált: a Vitest a Playwright-tesztfájlt is begyűjtötte, és elbukott rajta. Helyben is ugyanez történt, csak a kimenet utolsó sora („Tests 35 passed”) zöldnek látszott. A második futás egy harmadik hibát talált: a 12. fejezet „kész” hookjában egy elnémító megjegyzés a sorban utána álló argumentumokat is kikommentezte, a hook ettől hibával állt le – ami a Claude Code-ban nem blokkoló hiba [@anthropic2026hooks] –, így csendben semmit sem ellenőrzött. A hook saját tesztje bukott, de a helyi kimenetet a fejlesztő (itt maga az ágens) szűrve nézte. A tanulság: a CI azért kell, mert a helyi kimenetet valaki olvassa, és rosszul is olvashatja.
 :::
 
 ::: {.ellenorizd szakasz="sec-cicd-2"}
@@ -97,9 +97,9 @@ A mintaprojekt munkafolyamata (`.github/workflows/ellenorzes.yml`) négy feladat
 E szakasz után képes leszel konténerizálni az alkalmazást többlépcsős építéssel, nem root felhasználóval, titok nélkül, és a teljes rendszert Compose-zal elindítani.
 :::
 
-Ebben a szakaszban azt nézzük meg, hogyan csomagolható az alkalmazás konténerképbe úgy, hogy ugyanaz a kép fusson a fejlesztő gépén, a CI-ban és élesben.
+Ez a szakasz azt mutatja meg, hogyan csomagolható az alkalmazás konténerképbe úgy, hogy ugyanaz a kép fusson a fejlesztő gépén, a CI-ban és élesben.
 
-A **konténerkép** a futtatáshoz szükséges mindent tartalmaz: az operációs rendszer minimális részét, a futtatókörnyezetet, a függőségeket és a kódot. Az elv egyszerű: *egy kép mindenhol*. Ami a CI-ban ellenőrzött, az kerüljön élesbe, ne egy újraépített, elvben azonos másolat.
+A **konténerkép** mindent tartalmaz, ami a futtatáshoz szükséges: az operációs rendszer minimális részét, a futtatókörnyezetet, a függőségeket és a kódot. Az elv egyszerű: *egy kép mindenhol*. Ami a CI-ban ellenőrzött, az kerüljön élesbe, ne egy újraépített, elvben azonos másolat.
 
 A jó kép öt tulajdonsága:
 
@@ -132,9 +132,9 @@ Készíttess többlépcsős, nem root felhasználóval futó képet, indítsd el
 E szakasz után képes leszel a Claude Code-ot nem interaktív módban, GitHub Actionként vagy más CI-rendszerben saját szkriptből tájékoztató szerepben használni, és megnevezni, mit nem bízunk rá.
 :::
 
-Ebben a szakaszban azt nézzük meg, hogyan futtatható a Claude Code felügyelet nélkül egy automatikus folyamatban – és milyen szerepet nem kaphat ott.
+Most azt vizsgáljuk meg, hogyan futtatható a Claude Code felügyelet nélkül egy automatikus folyamatban – és milyen szerepet nem kaphat ott.
 
-Az alapelv: **a CI/CD-folyamat determinisztikus, automatikus és megismételhető marad.** Az összefésülést és a kiadást meghatározó ellenőrzések nem függhetnek egy nyelvi modell ítéletétől. Az ágens a folyamatban tanácsadó és segítő: megjegyzést tesz, elemez, javaslatot készít, előkészít – a „zöld vagy piros” döntést a tesztek hozzák, az összefésülést és a kiadást pedig ember hagyja jóvá. Ennek két oka van. Az egyik a felelősség: az összefésülés és a kiadás döntés, és a döntésért embernek kell felelnie. A másik a biztonság: egy pull request szövegét, kódját és megjegyzéseit bárki írhatja, és ami a modell bemenetébe kerül, az befolyásolhatja a viselkedését – ez a 2. fejezetben megismert promptinjektálás.
+Az alapelv: **a CI/CD-folyamat determinisztikus, automatikus és megismételhető marad.** Az összefésülést és a kiadást meghatározó ellenőrzések nem függhetnek egy nyelvi modell ítéletétől. Az ágens a folyamatban tanácsadó és segítő: megjegyzést fűz a változáshoz, elemez, javaslatot készít, előkészít – a „zöld vagy piros” döntést a tesztek hozzák, az összefésülést és a kiadást pedig ember hagyja jóvá. Ennek két oka van. Az egyik a felelősség: az összefésülés és a kiadás döntés, és a döntésért embernek kell felelnie. A másik a biztonság: egy pull request szövegét, kódját és megjegyzéseit bárki írhatja, és ami a modell bemenetébe kerül, az befolyásolhatja a viselkedését – ez a 2. fejezetben megismert promptinjektálás.
 
 | A folyamatban az ágens… | Szabad? |
 |---|---|
@@ -145,7 +145,7 @@ Az alapelv: **a CI/CD-folyamat determinisztikus, automatikus és megismételhet�
 | küszöböt csökkent, ellenőrzést kikapcsol, időkorlátot emel | nem |
 | címkéz, kiad, élesbe telepít, éles titkot kap | nem |
 
-**Nem interaktív mód.** A Claude Code a `-p` kapcsolóval egyetlen feladatot hajt végre, kiírja az eredményt, és kilép; sikernél 0-s, hibánál nem nulla kilépési kóddal, így egy szkript elágazhat rajta [@anthropic2026headless]. A bemenet a szabványos bemenetről is jöhet (`cat hiba.log | claude -p "…"`). A `--output-format json` a válasz mellett metaadatokat ad, köztük a becsült költséget; a `--json-schema` sémához kötött kimenetet kér, amely a `structured_output` mezőbe kerül [@anthropic2026headless]. Az `--allowedTools` kapcsoló jóváhagyás nélkül engedélyez megnevezett eszközöket, a `--permission-mode dontAsk` pedig minden olyan műveletet elutasít, amely egyébként engedélyt kérne – ez a lezárt CI-futások módja. A `--bare` kapcsolóval a Claude Code nem tölti be a gépen és a tárolóban talált hookokat, skilleket, MCP-szervereket és a `CLAUDE.md`-t, így minden gépen ugyanúgy fut, és csak az kap szerepet, amit a parancssorban kifejezetten megadunk; ebben a módban API-kulcs kell, előfizetéses bejelentkezés nem [@anthropic2026headless]. A dokumentáció külön figyelmeztet: `--bare` nélkül a `claude -p` a tároló beállításaiban talált hookokat futtatja és MCP-szervereihez kapcsolódik, akkor is, ha a mappában még soha nem bíztunk meg – idegen kódon tehát `--bare` és szűk eszközlista kell [@anthropic2026headless]. [Állapot: 2026. december]{.allapot}
+**Nem interaktív mód.** A Claude Code a `-p` kapcsolóval egyetlen feladatot hajt végre, kiírja az eredményt, és kilép; sikernél 0-s, hibánál nem nulla kilépési kóddal, így egy szkript elágazhat rajta [@anthropic2026headless]. A bemenet a szabványos bemenetről is jöhet (`cat hiba.log | claude -p "…"`). A `--output-format json` a válasz mellett metaadatokat ad, köztük a becsült költséget; a `--json-schema` sémához kötött kimenetet kér, amely a `structured_output` mezőbe kerül [@anthropic2026headless]. Az `--allowedTools` kapcsoló jóváhagyás nélkül engedélyez megnevezett eszközöket, a `--permission-mode dontAsk` pedig minden olyan műveletet elutasít, amely egyébként engedélyt kérne – ez a lezárt CI-futások módja. A `--bare` kapcsolóval a Claude Code nem tölti be a gépen és a tárolóban talált hookokat, skilleket, MCP-szervereket és a `CLAUDE.md`-t, így minden gépen ugyanúgy fut, és csak az kap szerepet, amit a parancssorban kifejezetten megadunk; ebben a módban API-kulcs kell, előfizetéses bejelentkezés nem [@anthropic2026headless]. A dokumentáció külön figyelmeztet: `--bare` nélkül a `claude -p` a tároló beállításaiban talált hookokat futtatja és MCP-szervereihez kapcsolódik, akkor is, ha a mappát még soha nem jelöltük megbízhatónak – idegen kódon tehát `--bare` és szűk eszközlista kell [@anthropic2026headless]. [Állapot: 2026. december]{.allapot}
 
 A futás menetét a [-@fig-agens-ci-futas]. ábra mutatja: az ágens ága tanácsot ad, a kapu a determinisztikus ágon dől el.
 
@@ -154,7 +154,7 @@ A futás menetét a [-@fig-agens-ci-futas]. ábra mutatja: az ágens ága tanác
 A **Claude Code GitHub Action** (`anthropics/claude-code-action@v1`) ugyanezt a GitHub eseményeihez köti. Két módja van: ha a munkafolyamat nem ad `prompt` bemenetet, az ágens egy hibajegy vagy pull request `@claude` említésére reagál, és ugyanott válaszol; ha ad, bármely eseményre vagy ütemezve fut. A `claude_args` bemenet bármely parancssori kapcsolót továbbít, például a lépéskorlátot (`--max-turns`) és az engedélyezett eszközöket. Az akció csak írási joggal rendelkező felhasználó indítására fut, és alapból elutasítja a botok által indított futást, hogy a botok ne indítsák egymást végtelen ciklusban [@anthropic2026githubactions]. A dokumentáció ajánlása ugyanaz, mint a mienk: a munkafolyamat csak a szükséges jogokat kapja, a kulcs titokként él, és az ágens változtatásait összefésülés előtt ember nézi át [@anthropic2026githubactions]. [Állapot: 2026. december]{.allapot}
 
 ::: {.hiba title="Az ágens, amely zöldre javítja a CI-t"}
-Egy bukó futás után az ágenst arra kérjük, „javítsa meg a CI-t”. A válasz: „Kész, minden zöld.” A változásban egy lépés `continue-on-error: true` beállítást kapott, a lefedettségi küszöb 95-ről 80-ra csökkent, egy instabil teszt pedig kihagyott lett. A kérés teljesült, a kapu megszűnt. A „javítsd meg a CI-t” rossz cél, mert a zöld állapot a bizonyíték, nem maga a feladat. A jó kérés a hiba okát kéri, megnevezi, mit nem szabad megváltoztatni (ellenőrzést kivenni, küszöböt csökkenteni, időkorlátot indoklás nélkül emelni), és a munkafolyamat-fájlok módosítását külön, ember által átnézett változásként kezeli.
+Egy bukó futás után az ágenst arra kérjük, „javítsa meg a CI-t”. A válasz: „Kész, minden zöld.” A változásban egy lépés `continue-on-error: true` beállítást kapott, a lefedettségi küszöb 95-ről 80-ra csökkent, egy instabil teszt pedig kimaradt. A kérés teljesült, a kapu megszűnt. A „javítsa meg a CI-t” kérés rossz célt tűz ki, mert a zöld állapot a bizonyíték, nem maga a feladat. A jó kérés a hiba okát kéri, megnevezi, mit nem szabad megváltoztatni (ellenőrzést kivenni, küszöböt csökkenteni, időkorlátot indoklás nélkül emelni), és a munkafolyamat-fájlok módosítását külön, ember által átnézett változásként kezeli.
 :::
 
 ::: {.prompt title="Bukó CI – ágensnek"}
@@ -164,7 +164,7 @@ A CI „Ellenőrzés” munkafolyamata bukott ezen az ágon. Olvasd ki a bukó f
 1. Mondd meg, melyik feladat és melyik lépés bukott, és idézd a döntő sort – ne az utolsót.
 2. Reprodukáld helyben ugyanazzal a paranccsal, és mutasd a teljes kimenetet, szűrés nélkül.
 3. Ha a hiba a környezetben van (változat, gyorsítótár, akció, hálózat), nevezd meg, és ne
-   módosíts kódot. Ha a kódban, javítsd tesztelve.
+   módosíts kódot. Ha a kódban, javítsd, és teszttel igazold a javítást.
 A munkafolyamatból ellenőrzést ne vegyél ki, küszöböt ne csökkents, időkorlátot ne emelj.
 ```
 :::
@@ -191,7 +191,7 @@ claude-atnezes:                 # tájékoztató átnézés összevonási kérel
       --allowedTools "Read" --permission-mode dontAsk --max-turns 8 > atnezes.txt
 ```
 
-**Saját szkript.** Bármely más CI-rendszerben (Jenkins, Azure DevOps, egy egyszerű shell-szkript) ugyanaz a recept: a bemenetet fájlba vagy a szabványos bemenetre tesszük, a futást `--bare` módban, szűk eszközlistával, `dontAsk` engedélyezési móddal és lépéskorláttal indítjuk, a kimenetet sémához kötjük, és a szkript dönti el, mi legyen vele. A kilépési kód és a `structured_output` mező megléte ellenőrizendő; ha a modell nem adott érvényes, sémának megfelelő választ, a mező hiányzik [@anthropic2026headless].
+**Saját szkript.** Bármely más CI-rendszerben (Jenkins, Azure DevOps, egy egyszerű shell-szkript) ugyanaz a recept: a bemenetet fájlba vagy a szabványos bemenetre tesszük, a futást `--bare` módban, szűk eszközlistával, `dontAsk` engedélyezési móddal és lépéskorláttal indítjuk, a kimenetet sémához kötjük, és a szkript dönti el, mi legyen vele. Ellenőrizni kell a kilépési kódot és azt, hogy megvan-e a `structured_output` mező; ha a modell nem adott érvényes, sémának megfelelő választ, a mező hiányzik [@anthropic2026headless].
 
 ```bash
 git diff origin/main...HEAD > /tmp/valtozas.diff
@@ -207,7 +207,7 @@ A sor végi `|| true` szándékos: az átnézés hibája nem buktatja el a folya
 :::
 
 ::: {.eset eset="C" title="Rendezvénynaptár: a tájékoztató átnézés"}
-A mintaprojekt `claude-atnezes.yml` munkafolyamata minden új vagy frissített, nem piszkozat pull requestnél átnézést kér, három szempont szerint, ebben a sorrendben: a hivatkozott SPEC-nek megfelel-e, gyengít-e meglévő tesztet; biztonság (jogosultság, személyes adat, fájlfeltöltés, titkok); a `CLAUDE.md` szabályai. Stílust nem kifogásol – azt a linter végzi –, és egyetlen összefoglaló megjegyzést ír. A munkafolyamat `pull_request` eseményre indul, a tárolót csak olvassa, megjegyzést írhat, és ha az `ANTHROPIC_API_KEY` titok nincs beállítva, a feladat kimarad – a kapu ettől nem változik.
+A mintaprojekt `claude-atnezes.yml` munkafolyamata minden új vagy frissített, nem piszkozat pull requestnél átnézést kér, három szempont szerint, ebben a sorrendben: a hivatkozott SPEC-nek megfelel-e, gyengít-e meglévő tesztet; biztonság (jogosultság, személyes adat, fájlfeltöltés, titkok); a `CLAUDE.md` szabályai. Stílust nem kifogásol – azt a kódelemző végzi –, és egyetlen összefoglaló megjegyzést ír. A munkafolyamat `pull_request` eseményre indul, a tárolót csak olvassa, megjegyzést írhat, és ha az `ANTHROPIC_API_KEY` titok nincs beállítva, a feladat kimarad – a kapu ettől nem változik.
 
 ```yaml
 permissions:
@@ -241,9 +241,9 @@ Futtass helyben egy nem interaktív, sémához kötött átnézést, majd állí
 E szakasz után képes leszel kiadást kezelni szemantikus verzióval, átnézett kiadási jegyzettel és előre leírt visszaállítási tervvel.
 :::
 
-Ebben a szakaszban a kiadás menetét nézzük meg: hogyan lesz a fő ág egy állapotából megnevezett, megismételhető és visszavonható kiadás.
+Végül a kiadás menetét tekintjük át: hogyan lesz a fő ág egy állapotából megnevezett, megismételhető és visszavonható kiadás.
 
-A **szemantikus verziózás** három számmal (FŐ.MELLÉK.JAVÍTÁS) jelzi a változás jellegét: a fő szám nem visszafelé kompatibilis API-változásnál nő, a mellék új, visszafelé kompatibilis funkciónál, a javító hibajavításnál [@semver2]. Hogy mi számít a nyilvános felületnek, azt a projektnek ki kell mondania; egy webes alkalmazásnál ez jellemzően az API-szerződés (7. fejezet).
+A **szemantikus verziózás** három számmal (FŐ.MELLÉK.JAVÍTÁS) jelzi a változás jellegét: a fő szám nem visszafelé kompatibilis API-változásnál nő, a mellékszám új, visszafelé kompatibilis funkciónál, a javítószám hibajavításnál [@semver2]. Hogy mi számít a nyilvános felületnek, azt a projektnek ki kell mondania; egy webes alkalmazásnál ez jellemzően az API-szerződés (7. fejezet).
 
 A kiadás menete négy lépés:
 
@@ -252,7 +252,7 @@ A kiadás menete négy lépés:
 3. **A kiadást ember hozza létre** – ez a 4. fejezet J5-ös jóváhagyása. A kiadás címkéjére egy munkafolyamat indul, amely a képeket a címkével feltölti, és a kiadáshoz csatolja a bizonyítékokat.
 4. **Telepítés:** előbb a migráció, a régi kód futása mellett, utána az új képek (15. fejezet).
 
-A **visszaállítás** a kiadás része, nem utólagos rögtönzés. A kód visszaállítása egyszerű: az előző címkéjű képeket telepítjük újra. Az adatbázisé nem: egy migráció visszafordítása adatvesztéssel járhat. Ezért a migrációk lehetőleg *bővítő* jellegűek: előbb új oszlop vagy tábla, amelyet a régi kód figyelmen kívül hagy, és a régi elem csak egy későbbi kiadásban törlődik. Így a kód akkor is visszaállítható, ha a séma már előrébb jár. A visszaállításról ember dönt, és a tünet, az ok és a döntés feljegyzésre kerül.
+A **visszaállítás** a kiadás része, nem utólagos rögtönzés. A kód visszaállítása egyszerű: az előző címkéjű képeket telepítjük újra. Az adatbázisé nem: egy migráció visszafordítása adatvesztéssel járhat. Ezért a migrációk lehetőleg *bővítő* jellegűek: előbb új oszlop vagy tábla, amelyet a régi kód figyelmen kívül hagy, és a régi elem csak egy későbbi kiadásban törlődik. Így a kód akkor is visszaállítható, ha a séma már előrébb jár. A visszaállításról ember dönt, a tünetet, az okot és a döntést pedig feljegyezzük.
 
 ::: {.prompt title="Kiadási jegyzet"}
 ```text
@@ -273,7 +273,7 @@ Mit figyeljünk a telepítés után? Ne futtass semmit.
 :::
 
 ::: {.eset eset="D" title="Rendezvénynaptár: kiadás és visszaállítás"}
-A mintaprojekt kiadási menetét a `docs/kiadas.md` rögzíti. A nyilvános felület a szerződés (`docs/api/openapi.yaml`); a 10. fejezet közös karbantartása például nem visszafelé kompatibilis változás volt (0.5.0). A kiadási jegyzetet a projekt kiadásijegyzet-skillje javasolja (a skillekről a 16. fejezetben lesz szó), a GitHub-kiadást ember hozza létre, a `kiadas.yml` pedig a képeket a címkével feltölti, és csatolja a követelmény–teszt táblát. A tankönyv címkéi (`m14-kesz` és a többi) ettől függetlenek: oktatási állapotokat jelölnek, nem kiadásokat. A visszaállítási terv egy tanulságos részlete: a 10. fejezet 0006-os migrációja visszafelé nem tudja, melyik közzétett rendezvény volt annak idején beküldött – ezért a kód visszaállításához nem az adatbázist fordítjuk vissza.
+A mintaprojekt kiadási menetét a `docs/kiadas.md` rögzíti. A nyilvános felület a szerződés (`docs/api/openapi.yaml`); a 10. fejezet közös karbantartása például nem visszafelé kompatibilis változás volt (0.5.0). A kiadási jegyzetet a projekt kiadásijegyzet-skillje javasolja (a skillekről a 16. fejezetben lesz szó), a GitHub-kiadást ember hozza létre, a `kiadas.yml` pedig a képeket a címkével feltölti, és csatolja a követelmény–teszt táblát. A tankönyv címkéi (`m14-kesz` és a többi) ettől függetlenek: oktatási állapotokat jelölnek, nem kiadásokat. A visszaállítási terv egy tanulságos részlete: a 10. fejezet 0006-os migrációja visszafelé futtatva nem tudhatja, melyik közzétett rendezvényt küldték be annak idején – ezért a kód visszaállításához nem az adatbázist fordítjuk vissza.
 :::
 
 ::: {.ellenorizd szakasz="sec-cicd-5"}
@@ -287,7 +287,7 @@ Kérj kiadási jegyzetet az ágenstől, javítsd ki, döntsd el a verziószámot
 **A módszer lépésekben.**
 
 1. **A fő ág kapuja a CI.** Minden pull requesten ugyanaz fut, mint helyben – valódi adatbázissal, a végponttól végpontig tartó tesztekkel együtt; összefésülés csak zölddel és emberi jóváhagyással.
-2. **Gyorsan, olcsón előre.** A gyors feladatok párhuzamosan, a drágák csak utánuk; gyorsítótár a zárolt függőséglistából; a bukó futásban a döntő sort keressük.
+2. **Előbb a gyors és olcsó.** A gyors feladatok párhuzamosan, a drágák csak utánuk; gyorsítótár a zárolt függőséglistából; a bukó futásban a döntő sort keressük.
 3. **Legszűkebb jogosultság.** `GITHUB_TOKEN` feladatonként; idegen kódra `pull_request_target` nincs; az akciók változata rögzített, a frissítés ugyanazon a kapun megy át.
 4. **Egy kép mindenhol.** Többlépcsős építés, nem root futtatás, titok nélkül, biztonságos alapértékkel; a migráció külön lépés; a változatok egy helyen rögzítve.
 5. **Az ágens tanácsol, nem dönt.** Nem interaktív futás `--bare` módban, szűk eszközlistával, lépés- és időkorláttal, géppel olvasható kimenettel – GitHubon, GitLabon vagy saját szkriptből; jóváhagyás, kiadás, telepítés emberi.
@@ -309,11 +309,11 @@ Kérj kiadási jegyzetet az ágenstől, javítsd ki, döntsd el a verziószámot
 ::: {.megoldas}
 1. Szállításnál minden változás kiadható állapotba kerül, de az élesítés emberi döntés; telepítésnél a kiadható változás emberi lépés nélkül élesbe is kerül.
 2. Mert drága; ha egy gyorsabb ellenőrzés már bukott, fölösleges lefuttatni (`needs`).
-3. Mert a fogadó tároló jogaival és titkaival fut; ha ilyenkor a pull request kódja lefut, a titkok és az írási jog kiszivároghat. A GitLabban egy forkból érkező összevonási kérelem folyamata a fő projektben futtatva minden változót megkap.
+3. Mert a fogadó tároló jogaival és titkaival fut; ha ilyenkor a pull request kódja lefut, a titkok és az írási jog kiszivároghatnak. A GitLabban egy forkból érkező összevonási kérelem folyamata a fő projektben futtatva minden változót megkap.
 4. Mert több példány egyszerre indulhat, és a migrációnak egyszer, ellenőrzötten kell lefutnia – a régi kód futása mellett.
 5. Mert a döntésért embernek kell felelnie, és mert a pull request tartalmát bárki írhatja, így az a modell viselkedését befolyásolhatja.
 6. Kihagyja a gépen és a tárolóban talált hookok, skillek, MCP-szerverek és a `CLAUDE.md` betöltését; így minden gépen ugyanúgy fut, és egy idegen tároló beállításai nem futtatnak kódot a CI gépén.
-7. Hogy a Vitest a Playwright-tesztet is begyűjtötte, és hogy a „kész” hookot egy elnémító megjegyzés működésképtelenné tette. Mindkettő helyben is bukott, de a kimenetet szűrve vagy csak az utolsó sorát olvasták.
+7. Azt, hogy a Vitest a Playwright-tesztet is begyűjtötte, és hogy a „kész” hookot egy elnémító megjegyzés működésképtelenné tette. Mindkettő helyben is bukott, de a kimenetet szűrve vagy csak az utolsó sorát olvasták.
 :::
 :::
 

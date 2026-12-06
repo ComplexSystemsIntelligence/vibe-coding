@@ -1,108 +1,108 @@
 # 14. CI/CD és automatizálás
 
 @ sec-cicd-1
-E: Egy csapat minden tagja lefuttatja a teszteket a saját gépén, mielőtt beküldi a munkáját. Mi az, amit ez a gyakorlat önmagában nem garantál?
+E: Egy csapat minden tagja lefuttatja a teszteket a saját gépén, mielőtt beküldi a munkáját. Mit nem garantál önmagában ez a gyakorlat?
 + hogy a közös kódba csak olyan változás kerüljön, amely egy semleges, mindig azonos környezetben is bizonyíthatóan működik
-- hogy a tesztek egyáltalán lefussanak valakinél
-- hogy a fejlesztők tudják, mit csinálnak a tesztek
-- hogy a kód lefordítható legyen
-= A helyi ellenőrzés kihagyható, félreolvasható, és egy gépen, egy beállítással fut; a CI ugyanazt semleges helyen, minden változásra futtatja.
+- hogy a tesztek egyáltalán lefussanak legalább egy fejlesztő gépén
+- hogy a fejlesztők értsék, mit ellenőriznek a tesztek
+- hogy a kód hibátlanul lefordítható legyen
+= A helyi ellenőrzés kihagyható, félreolvasható, és egyetlen gépen, egyetlen beállítással fut; a CI ugyanezt semleges helyen, minden változásra lefuttatja.
 
 E: Mi a különbség a folyamatos szállítás és a folyamatos telepítés között?
-+ szállításnál minden változás kiadható állapotba kerül, de az élesítés emberi döntés; telepítésnél emberi lépés nélkül élesbe is kerül
-- nincs különbség, két név ugyanarra
-- a szállítás csak tesztel, a telepítés csak épít
-- a telepítés kézi, a szállítás automatikus
++ szállításnál minden változás kiadható állapotba kerül, de az élesítés emberi döntés; telepítésnél a változás emberi lépés nélkül élesbe is kerül
+- nincs különbség, a két kifejezés ugyanazt a gyakorlatot nevezi meg
+- a szállítás csak teszteli a változást, a telepítés csak felépíti
+- a telepítés kézi folyamat, a szállítás pedig automatikus
 = A választás azt dönti el, hol áll ember a folyamatban.
 
-E: Mi tesz egy ellenőrzést alkalmassá arra, hogy kapu legyen a fő ág előtt?
+E: Mitől alkalmas egy ellenőrzés arra, hogy kapu legyen a fő ág előtt?
 + determinisztikus és megismételhető: ugyanarra a bemenetre ugyanazt az eredményt adja, és a változás hibáját méri
-- egy nyelvi modell magabiztosan jóváhagyja
-- gyorsabb egy másodpercnél
-- a fejlesztő gépén is lefutott
-= A vélemény (például egy átnézés) és a változástól független figyelmeztetés jelzés, nem kapu.
+- attól, hogy egy nyelvi modell magabiztosan jóváhagyja az eredményét
+- attól, hogy egy másodpercnél rövidebb idő alatt lefut
+- attól, hogy a fejlesztő gépén már egyszer hiba nélkül lefutott
+= A vélemény (például egy átnézés) és a változástól független figyelmeztetés csak jelzés, nem kapu.
 
-T: Melyik két DORA-mérőszámot javíthatja könnyen az ágens, és melyik kettőt ronthatja, ha a kapuk nem tartanak?
+T: Melyik két DORA-mérőszám javulhat könnyen ágenssel, és melyik kettő romolhat, ha a kapuk nem tartanak?
 + könnyen javul: a telepítések gyakorisága és a változás átfutási ideje
 + romolhat: a hibás változások aránya és a helyreállítás ideje
 - könnyen javul: a hibás változások aránya
 - romolhat: a telepítések gyakorisága
-= A négy mutató Forsgren, Humble és Kim kutatásából; a több és gyorsabb változás önmagában nem minőség.
+= A négy mutató Forsgren, Humble és Kim kutatásából származik; a több és gyorsabb változás önmagában még nem minőség.
 
 E: Melyik ellenőrzés NEM való a fő ág kapujába?
 + egy heti függőségvizsgálat, amely egy régi könyvtárban újonnan felfedezett sebezhetőséget jelez
-- a lefedettségi küszöb
-- a végponttól végpontig tartó tesztek
-- a statikus típusellenőrzés
+- a lefedettségi küszöb, amelyet a projekt konfigurációja rögzít
+- a végponttól végpontig tartó tesztek, valódi böngészővel
+- a statikus típusellenőrzés a teljes kódbázison
 = Ami nem a pull request hibája, az jelez (hibajegy, frissítés), de nem állítja meg az összefésülést.
 
 @ sec-cicd-2
 E: Egy munkafolyamatban a böngészős, végponttól végpontig tartó teszt ugyanakkor indul, mint az egységtesztek. Mi ezzel a gond?
-+ drága lépés fut akkor is, ha egy gyors ellenőrzés már bukott; a függő feladat (needs) ezt elkerüli
-- a böngészős teszt nem futhat a CI-ban
-- az egységtesztek így lassabbak lesznek
-- a GitHub Actions nem enged párhuzamos feladatot
-= A gyorsat előre, a drágát utána.
++ a drága lépés akkor is lefut, ha egy gyors ellenőrzés már bukott; a függő feladat (needs) ezt elkerüli
+- a böngészős tesztek a CI-ban egyáltalán nem futtathatók
+- az egységtesztek a párhuzamos futás miatt lelassulnak
+- a GitHub Actions nem engedi a feladatok párhuzamos futását
+= Előbb a gyors ellenőrzés fut, a drága csak utána.
 
 E: Miért kerüljük a pull_request_target eseményt idegen pull requestek kódjánál?
 + mert a fogadó tároló jogaival és titkaival fut; ha a pull request kódja lefut, a titkok és az írási jog kiszivároghatnak
-- mert lassabb, mint a pull_request
-- mert nem fut le forkokból
-- mert nem tud megjegyzést írni
-= Idegen kódra a pull_request esemény való, korlátozott jogokkal, titkok nélkül.
+- mert érezhetően lassabban indul, mint a pull_request esemény
+- mert forkból érkező pull requestnél egyáltalán nem fut le
+- mert ebben az eseményben a munkafolyamat nem tud megjegyzést írni
+= Idegen kódhoz a pull_request esemény való, amely korlátozott jogokkal és titkok nélkül fut.
 
 E: Egy bukó futás naplójának utolsó sora: „Tests 35 passed”. Mit teszel?
 + a döntő sort keresem a teljes naplóban, és helyben ugyanazzal a paranccsal reprodukálom a hibát
 - elfogadom, hogy a hiba a CI-ban van, és újraindítom a futást
-- az utolsó sor alapján zöldnek tekintem
+- az utolsó sor alapján a futást sikeresnek tekintem
 - megkérem az ágenst, hogy kapcsolja ki a bukó lépést
 = Az összegző sor félrevezethet; a mintaprojektben előtte „Test Files 1 failed” állt.
 
-E: Hogyan kapja a GITHUB_TOKEN a jogosultságait egy jól megírt munkafolyamatban?
-+ alapból csak olvasás, és írási jogot csak az a feladat kap, amelyiknek kell (például a képeket feltöltő)
-- minden feladat írhat a tárolóba, hogy gyorsabb legyen
-- a tokent titokként adják át minden lépésnek
-- a jogosultságot a frissítő eszköz állítja be
-= A legszűkebb jogosultság elve, feladatonként.
+E: Hogyan kapja meg a jogosultságait a GITHUB_TOKEN egy jól megírt munkafolyamatban?
++ alapból csak olvashat, és írási jogot csak az a feladat kap, amelyiknek szüksége van rá (például a képeket feltöltő)
+- minden feladat írhat a tárolóba, hogy a futás gyorsabb legyen
+- a tokent titokként, teljes jogkörrel adjuk át minden lépésnek
+- a jogosultságokat a frissítő eszköz állítja be automatikusan
+= A legszűkebb jogosultság elvét feladatonként alkalmazzuk.
 
 I+: A frissítő eszköz egy zöld javaslata is lehet hibás, ha a CI nem azt a változatot teszteli, amelyet a változás érint.
 = A zöld kapu csak azt bizonyítja, amit ellenőriz; a futtatókörnyezet fő változatát egy helyen, kézzel váltjuk.
 
 E: Mit ad a szolgáltatáskonténer egy CI-feladatban?
-+ a feladat mellett elindít például egy valódi PostgreSQL-t, így a tesztek ugyanazzal az adatbázissal futnak, mint helyben
-- gyorsítótárat a függőségeknek
-- külön virtuális gépet minden lépésnek
-- titkos változókat a feladatnak
++ a feladat mellett elindít például egy valódi PostgreSQL-t, így a tesztek ugyanolyan adatbázissal futnak, mint helyben
+- gyorsítótárat, amelyben a függőségek két futás között megmaradnak
+- külön virtuális gépet, amelyen minden lépés elszigetelten fut
+- titkos változókat, amelyeket csak az adott feladat lát
 = Valódi függőségekkel tesztelünk, nem utánzattal.
 
 @ sec-cicd-3
 E: Mit jelent az „egy kép mindenhol” elv?
 + ugyanaz a CI-ban ellenőrzött konténerkép fut a fejlesztőnél, a CI-ban és élesben; a környezetek csak a beállításokban különböznek
-- minden szolgáltatás egyetlen konténerben fut
+- minden szolgáltatás egyetlen közös konténerben fut
 - a képet minden környezetben újraépítjük ugyanabból a forrásból
-- csak egy konténerképet szabad építeni
+- egy projektben csak egyetlen konténerképet szabad építeni
 = Ami ellenőrzött, az kerüljön élesbe, ne egy elvben azonos másolat.
 
 E: Mit ad a többlépcsős konténerépítés?
-+ az építéshez szükséges eszközök az első lépcsőben maradnak; a futtató kép csak az eredményt tartalmazza
-- két különböző alkalmazást egy képben
-- gyorsabb hálózatot a konténernek
-- automatikus migrációt indításkor
-= Kisebb kép, kevesebb támadható elem.
++ az építéshez szükséges eszközök az első lépcsőben maradnak, a futtató kép csak az eredményt tartalmazza
+- két különböző alkalmazás fér el egyetlen képben
+- a konténer gyorsabb hálózati kapcsolatot kap
+- a migráció indításkor automatikusan lefut
+= A kép kisebb lesz, és kevesebb benne a támadható elem.
 
 E: Miért nem része az adatbázis-migráció a konténer indításának?
-+ mert több példány indulhat egyszerre, és a migrációnak egyszer, ellenőrzötten kell lefutnia
-- mert a konténerben nincs migrációs eszköz
-- mert a migráció titkot igényel
-- mert a PostgreSQL nem engedi
-= Külön, egyszeri parancs, a régi kód futása mellett.
++ mert több példány indulhat egyszerre, a migrációnak pedig egyszer, ellenőrzötten kell lefutnia
+- mert a futtató konténerben nincs migrációs eszköz
+- mert a migrációhoz olyan titok kell, amely a konténerben nem érhető el
+- mert a PostgreSQL nem engedi, hogy induló konténer migrációt futtasson
+= A migráció külön, egyszeri parancs, amely a régi kód futása mellett fut le.
 
 E: Miért érdemes a Dockerfile-ban előbb a függőséglistát bemásolni és telepíteni, és csak utána a kódot?
 + mert így egy kódváltozásnál a függőségek rétege a gyorsítótárból jön
-- mert a kód csak függőségek után fordítható
-- mert a függőségek titkot tartalmaznak
-- mert így kisebb lesz a kép
-= A rétegek sorrendje dönti el, mit lehet újrahasznosítani.
+- mert a kód csak a függőségek telepítése után fordítható le
+- mert a függőséglista titkokat tartalmaz, amelyeket külön kell kezelni
+- mert ettől a sorrendtől lesz kisebb a kész kép
+= A rétegek sorrendje dönti el, mit lehet a gyorsítótárból újrahasznosítani.
 
 T: Melyek egy jól épített futtató kép tulajdonságai?
 + nem root felhasználóval fut
@@ -110,75 +110,75 @@ T: Melyek egy jól épített futtató kép tulajdonságai?
 + beállítás nélkül a legszigorúbb, éles viselkedést veszi fel
 - a titkos kulcsot környezeti változóként a képbe építi
 - indításkor lefuttatja a migrációt
-= A titkok és a környezetfüggő beállítások futáskor érkeznek, nem a képben.
+= A titkok és a környezetfüggő beállítások futáskor érkeznek, nem a képpel.
 
 @ sec-cicd-4
 E: Mi az ágens helye egy CI/CD-folyamatban?
-+ tanácsadó és segítő: átnéz, elemez, javasol; a zöld vagy piros döntést a tesztek hozzák, az összefésülést és a kiadást ember hagyja jóvá
-- a kapu része: ha az ágens nem hagyja jóvá, nem lehet összefésülni
-- a kiadás felelőse, mert gyorsabb, mint az ember
-- semmilyen, a CI-ban nem futhat ágens
-= A folyamat determinisztikus, megismételhető marad.
++ tanácsadó és segítő: átnéz, elemez, javasol; a zöld vagy piros eredményt a tesztek adják, az összefésülést és a kiadást ember hagyja jóvá
+- a kapu része: ha az ágens nem hagyja jóvá a változást, nem lehet összefésülni
+- a kiadás felelőse, mert gyorsabban és következetesebben dönt, mint az ember
+- semmilyen, mert a CI-ban nem futhat ágens
+= A folyamat determinisztikus és megismételhető marad.
 
-T: Miért tájékoztató az ágens átnézése, és nem kapu?
+T: Miért tájékoztató az ágens átnézése, és miért nem kapu?
 + mert az összefésülés és a kiadás döntés, amelyért embernek kell felelnie
 + mert a pull request tartalmát bárki írhatja, és ez a modell bemenetén át befolyásolhatja a viselkedését
 - mert a modell nem tud kódot olvasni
 - mert a GitHub nem engedi
-= A kapu a determinisztikus ellenőrzés: tesztek, küszöb, jóváhagyás.
+= A kapu determinisztikus ellenőrzésekből áll: tesztekből, küszöbökből és emberi jóváhagyásból.
 
 E: Mit tesz a --bare kapcsoló egy nem interaktív (claude -p) futásban?
 + nem tölti be a gépen és a tárolóban talált hookokat, skilleket, MCP-szervereket és a CLAUDE.md-t; csak az fut, amit a parancssorban megadunk
-- kikapcsolja a modell gondolkodását
-- a futást előfizetéses bejelentkezéssel indítja
-- csak olvasási jogot ad a fájlrendszerhez
-= Nélküle a -p futás a tároló hookjait is futtatja, akkor is, ha a mappában még nem bíztunk meg – idegen kódon ezért --bare kell.
+- kikapcsolja a modell gondolkodását, így a válasz gyorsabban elkészül
+- a futást API-kulcs helyett előfizetéses bejelentkezéssel indítja
+- a fájlrendszerhez csak olvasási jogot ad, írásit nem
+= Nélküle a -p futás a tároló hookjait is lefuttatja, akkor is, ha a mappát még soha nem jelöltük megbízhatónak; idegen kódon ezért --bare kell.
 
 E: Egy bukó futás után ezt kéred: „Javítsd meg a CI-t.” Az ágens a lefedettségi küszöböt 95-ről 80-ra csökkenti, és jelenti, hogy minden zöld. Mi a hiba?
 + a kérés a zöld állapotot tűzte ki célul, nem a hiba okát; az ágens a kaput gyengítette, így a futás már nem bizonyít semmit
-- az ágens túl lassan dolgozott
-- a küszöböt 85-re kellett volna csökkenteni
-- a CI-t újra kellett volna indítani a javítás előtt
-= A jó kérés az okot kéri, és kimondja, mit nem szabad megváltoztatni.
+- az ágens túl lassan dolgozott, ezért a futás időkorlátba ütközött
+- a küszöböt csak 85-re kellett volna csökkenteni
+- a CI-t a javítás előtt újra kellett volna indítani
+= A jó kérés az okot kérdezi, és kimondja, mit nem szabad megváltoztatni.
 
 E: Mit ad a --output-format json és a --json-schema egy szkriptből indított futásnál?
 + géppel feldolgozható választ metaadatokkal (például becsült költséggel), illetve a sémának megfelelő mezőket a structured_output részben
-- interaktív felületet a böngészőben
-- automatikus összefésülést, ha a séma teljesül
-- a tároló teljes tartalmát JSON-ban
-= Ha a modell nem ad érvényes, sémának megfelelő választ, a structured_output mező hiányzik – a szkriptnek ezt ellenőriznie kell.
+- interaktív felületet, amelyen a válasz a böngészőben követhető
+- automatikus összefésülést, ha a válasz megfelel a sémának
+- a tároló teljes tartalmát egyetlen JSON-fájlban
+= Ha a modell nem ad érvényes, sémának megfelelő választ, a structured_output mező hiányzik, és ezt a szkriptnek ellenőriznie kell.
 
 I+: GitLabban a maszkolt CI/CD-változó értéke nem jelenik meg a naplóban, a védett változót pedig csak védett ágon vagy címkén futó folyamat kapja meg.
-= A titok a CI titoktárában él, soha a tárolóban.
+= A titok a CI titoktárában él, soha nem a tárolóban.
 
 I-: A Claude Code GitLab-integrációját az Anthropic tartja karban, és általánosan elérhető, végleges állapotú.
-= A dokumentáció szerint béta, és a GitLab tartja karban (2026. december).
+= A dokumentáció szerint az integráció béta állapotú, és a GitLab tartja karban (2026. december).
 
 @ sec-cicd-5
 E: Mikor nő a fő verziószám a szemantikus verziózásban?
-+ nem visszafelé kompatibilis változásnál a nyilvános felületen (például az API-szerződésben)
-- minden új funkciónál
-- minden hibajavításnál
-- évente
-= A projektnek ki kell mondania, mi a nyilvános felülete.
++ ha a nyilvános felület (például az API-szerződés) nem visszafelé kompatibilis módon változik
+- minden új, visszafelé kompatibilis funkciónál
+- minden hibajavításnál, a változás méretétől függetlenül
+- évente egyszer, a naptári év fordulóján
+= A projektnek ki kell mondania, mi számít a nyilvános felületének.
 
 E: Miért legyenek a migrációk bővítő jellegűek?
-+ mert akkor a kód visszaállítható akkor is, ha a séma már előrébb jár; a régi elem csak egy későbbi kiadásban törlődik
-- mert gyorsabbak
-- mert a migrációs eszközök csak ilyet ismernek
-- mert a CI így gyorsabb
-= A visszafelé migráció adatvesztéssel járhat.
++ mert így a kód akkor is visszaállítható, ha a séma már előrébb jár; a régi elem csak egy későbbi kiadásban törlődik
+- mert a bővítő migrációk gyorsabban futnak le
+- mert a migrációs eszközök csak bővítő migrációt ismernek
+- mert a CI a bővítő migrációkat gyorsabban ellenőrzi
+= A visszafelé futtatott migráció adatvesztéssel járhat.
 
 E: Ki hozza létre a kiadást egy ágenssel támogatott folyamatban?
-+ ember; az ágens kiadási jegyzetet javasolhat, a munkafolyamat a kiadás címkéjére feltölti a képeket
-- az átnéző ágens, ha minden zöld
-- a frissítő eszköz
-- a CI minden zöld futás után automatikusan
-= Ez a J5 jóváhagyás: kiadási jegyzet, visszaállítási terv, a telepítés időpontja.
++ ember; az ágens kiadási jegyzetet javasolhat, a munkafolyamat pedig a kiadás címkéjére feltölti a képeket
+- az átnéző ágens, ha minden ellenőrzés zöld
+- a frissítő eszköz, a legutóbbi frissítés után
+- a CI, minden zöld futás után automatikusan
+= Ez a J5-ös jóváhagyás: kiadási jegyzet, visszaállítási terv és a telepítés időpontja.
 
-E: Miért része a visszaállítási terv a kiadásnak, és nem utólagos feladat?
-+ mert a kód visszaállítása egyszerű, az adatbázisé nem; ezt előre kell végiggondolni, amíg van idő
-- mert a GitHub nem enged kiadást visszaállítási terv nélkül
-- mert a visszaállítást az ágens végzi
-- mert a visszaállítás mindig adatvesztéssel jár
-= A visszaállításról ember dönt, és a tünet, az ok és a döntés feljegyzésre kerül.
+E: Miért része a visszaállítási terv a kiadásnak, és miért nem utólagos feladat?
++ mert a kód visszaállítása egyszerű, az adatbázisé nem; ezt előre, nyugodt körülmények között kell végiggondolni
+- mert a GitHub visszaállítási terv nélkül nem enged kiadást létrehozni
+- mert a visszaállítást az ágens végzi, és ehhez előre kell a terv
+- mert a visszaállítás minden esetben adatvesztéssel jár
+= A visszaállításról ember dönt, a tünetet, az okot és a döntést pedig feljegyezzük.

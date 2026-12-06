@@ -44,7 +44,7 @@ d.nagyszamok(s, [("20", "fájl egyetlen javításban", "átnézés nélkül"), (
 d.kulcs(s, "A git biztonsági háló – ha a lépések kicsik, és a közös változatot a kiszolgáló védi.", y=5.3)
 
 s = d.tartalom("Napirend", "Öt egység: cél, tartalom, ellenőrzés, gyakorlás", "Mutasd meg az utat: minden egység egy tanulási eredményhez tartozik, a végén ellenőrző kérdés, majd a gyakorlati útmutató azonos sorszámú feladata. Kösd a 4. modulhoz: itt kap technikai alapot a J3 (commit) és a J4 (átnézés és beolvasztás).")
-for i, (a, b) in enumerate([("01", "A git adatmodellje"), ("02", "Ágak, összefésülés, ütközések"), ("03", "Együttműködés GitHubon"), ("04", "Git ágenssel"), ("05", "Hibából vissza")]):
+for i, (a, b) in enumerate([("01", "A git adatmodellje"), ("02", "Ágak, összefésülés, ütközések"), ("03", "Együttműködés GitHubon"), ("04", "Git ágenssel"), ("05", "Visszaállás hibás állapotból")]):
     y = 1.5 + i * 0.78
     d.doboz(s, 0.87, y, 7.2, 0.6, SZURKE)
     t = d.tb(s, 1.02, y, 1.2, 0.6, a, anchor=MSO_ANCHOR.MIDDLE, meret=13, szin=KEK, betu=RALEWAY); t.text_frame.paragraphs[0].runs[0].font.bold = True
@@ -71,14 +71,14 @@ celdia("02", "Ágak, összefésülés, ütközések", "Hogyan kerül vissza egy 
        "Ágakkal dolgozik, összefésül, ütközést old fel, és egyszerű ágkezelési stratégiát választ.",
        "Kérdezd meg: ki oldott már fel ütközést? Mi alapján döntött?")
 
-s = d.tartalom("02 · Összefésülés és stratégia", "Előretolás, háromutas összefésülés, átbázisolás", """Ha a fő ág nem mozdult: gyors előretolás. Ha mindkét oldalon van munka: háromutas összefésülés, kétszülős commit. Átbázisolás: egyenes előzmény, új kivonatok – megosztott commitot soha. Ütközés: jelölők, feloldás, git add; az ágens összefoglalja a két oldal szándékát, a döntés a miénk. A git sorokat fésül, nem jelentést: két azonos sorszámú adatbázis-módosító lépés ütközés nélkül összeférhet, mégis hibás – ezt a teszt fogja meg. GitHub flow és trunk-alapú fejlesztés: rövid ágak; a DORA szerint legfeljebb három aktív ág, napi visszafésülés.""")
+s = d.tartalom("02 · Összefésülés és stratégia", "Előretolás, háromutas összefésülés, átbázisolás", """Ha a fő ág nem mozdult: gyors előretolás. Ha mindkét oldalon van munka: háromutas összefésülés, kétszülős commit. Átbázisolás: egyenes előzmény, új kivonatok – megosztott commitot soha. Ütközés: jelölők, feloldás, git add; az ágens összefoglalja a két oldal szándékát, a döntés a miénk. A git sorokat fésül össze, nem jelentést: két azonos sorszámú adatbázis-módosító lépés ütközés nélkül összeférhet, mégis hibás – ezt a teszt fogja meg. GitHub flow és trunk-alapú fejlesztés: rövid ágak; a DORA szerint legfeljebb három aktív ág, napi visszafésülés.""")
 d.kartyak(s, [("Gyors előretolás", ["a fő ág nem mozdult", "csak a mutató lép előre", "nincs új commit"]),
               ("Háromutas", ["mindkét oldalon van munka", "közös ős + két csúcs", "kétszülős összefésülő commit"]),
               ("Átbázisolás", ["az ág commitjai újrajátszva", "egyenes előzmény, új kivonatok", "**megosztottat soha**"])], y=1.55, h=2.75, szin=[ZOLD, KEK, NARANCS], meret=13)
 d.kulcs(s, "Rövid ág, gyakori visszafésülés: ugyanazt szolgálja, mint a kis commit – az átnézhetőséget.", y=4.6)
 
 ellenorzo("02 · Ellenőrzés", "Két ág más-más sorokat módosított, a git ütközés nélkül összefésülte őket. Mi igaz?",
-          ["az eredmény biztosan helyes", "az eredmény lehet hibás: a git sorokat fésül, nem jelentést; a teszt és a CI fogja meg", "ilyen nem fordulhat elő", "a git ilyenkor automatikusan teszteket futtat"], 1,
+          ["az eredmény biztosan helyes", "az eredmény lehet hibás: a git sorokat fésül össze, nem jelentést; a teszt és a CI fogja meg", "ilyen nem fordulhat elő", "a git ilyenkor automatikusan teszteket futtat"], 1,
           "Szemantikus ütközés: például két azonos sorszámú adatbázis-módosító lépés.", "ütközés nélkül = helyes.")
 gyakorolj(2, "Ág, összefésülés, ütközés", ["Két ág, ugyanaz a sor eltérően módosítva", "Első összefésülés: gyors előretolás – miért?", "Második: ütközés feloldása ágenssel, a döntés a tiéd"],
           "Helyben, GitHub nélkül. Kérdezz rá: hány szülője van az utolsó commitnak, és miért nem lett gyors előretolás?")
@@ -88,7 +88,7 @@ celdia("03", "Együttműködés GitHubon", "Hogyan lesz egy ágból átnézett, 
        "Pull requestet nyit, átnéz és összefésül, és a fő ágat a kiszolgálón védi.",
        "Kérdezd meg: ha a projektszabály kimondja, hogy a fő ágra közvetlenül soha, mi akadályozza meg, hogy valaki mégis megtegye?")
 
-s = d.tartalom("03 · Folyamat", "A GitHub flow a jóváhagyási pontokkal", """Ág, kis commitok (J3), pull request a sablon szerint, CI, emberi jóváhagyás és összefésülés (J4), címke és kiadás (J5). Piros CI vagy átnézői kérés: új commit ugyanarra az ágra, a pull request frissül. A CI minden feltöltött változáson ugyanazt az ellenőrzést futtatja. A Claude-átnézés tájékoztató. Három összefésülési mód: összefésülő commit, összevonás, átbázisolva összefésülés.""")
+s = d.tartalom("03 · Folyamat", "A GitHub flow a jóváhagyási pontokkal", """Ág, kis commitok (J3), pull request a sablon szerint, CI, emberi jóváhagyás és összefésülés (J4), címke és kiadás (J5). Piros CI vagy átnézői kérés: új commit ugyanarra az ágra, a pull request frissül. A CI minden feltöltött változáson ugyanazt az ellenőrzést futtatja. A Claude-átnézés tájékoztató. Három összefésülési mód: összefésülő commit, összevonás, átbázisoló összefésülés.""")
 d.kep(s, str(KEP / "github-flow.png"), y=1.5, h=3.9)
 d.kulcs(s, "A kapu a 4. és az 5. lépés: zöld ellenőrzés és emberi jóváhagyás nélkül nincs összefésülés.", y=5.6)
 
@@ -108,7 +108,7 @@ celdia("04", "Git ágenssel", "Hogyan marad átnézhető és visszavonható az �
        "Ágenssel biztonságosan dolgozik gitben: kis konvencionális commitok, worktree a párhuzamos munkához, kiszolgálóoldali kapu.",
        "Kérdezd meg: mekkora volt a legnagyobb commit, amit valaha átnéztél? Mennyit értettél belőle?")
 
-s = d.tartalom("04 · Commitok", "Egy commit, egy logikai lépés – három szint a védelemben", """Kis atomikus commit: átnézhető, egyenként visszavonható, a git bisect pontos okot talál; ez a J3 tárgya. Conventional Commits 1.0.0: típus, hatókör, leírás; ! és BREAKING CHANGE: a törésre; hibajegy vagy követelmény a láblécben. Co-authored-by: az előzmény mutatja, hol dolgozott ágens; a Claude Code alapból írja. Futó eset: egy 80 fájlos, típus nélküli commit, amely jelöletlenül törte a nyilvános API-t – hat commit lett volna jó. Három szint: projektszabály (kérés), helyi tiltás és hook (a parancs szövegére illeszkedik – git -C . push megkerüli), kiszolgálóoldali kapu (minden feltöltésre).""")
+s = d.tartalom("04 · Commitok", "Egy commit, egy logikai lépés – három szint a védelemben", """Kis, atomi commit: átnézhető, egyenként visszavonható, a git bisect pontos okot talál; ez a J3 tárgya. Conventional Commits 1.0.0: típus, hatókör, leírás; ! és BREAKING CHANGE: a törésre; hibajegy vagy követelmény a láblécben. Co-authored-by: az előzmény mutatja, hol dolgozott ágens; a Claude Code alapból írja. Futó eset: egy 80 fájlos, típus nélküli commit, amely jelöletlenül törte a nyilvános API-t – hat commit lett volna jó. Három szint: projektszabály (kérés), helyi tiltás és hook (a parancs szövegére illeszkedik – git -C . push megkerüli), kiszolgálóoldali kapu (minden feltöltésre).""")
 d.kod(s, "Egy jó commitüzenet", ["feat(export)!: az iCal-export időpontjai", "             mindig budapesti időzónában", "", "BREAKING CHANGE: TZID=Europe/Budapest", "Refs: #57", "Co-authored-by: Claude <…>"], y=1.55, w=6.4, h=3.0, meret=12)
 d.oldalkartya(s, "Erősség szerint", ["1 kérés: CLAUDE.md", "2 helyi tiltás, hook: csak a parancs szövegére", "3 kapu: a védett ág – minden feltöltésre"], x=7.6, y=1.55, w=4.8, h=3.0, meret=13)
 d.kulcs(s, "Az ágens nem tölt fel a fő ágra, nem használ push --force-ot, nem írja át az előzményt.", y=4.85)
@@ -124,24 +124,24 @@ gyakorolj(4, "Konvencionális commitok és két worktree", ["Nem konvencionális
           "A worktree-próbánál kérd, hogy a git elutasítását (ugyanaz az ág két helyen) mindenki maga is lássa.")
 
 # --- 5. egység ---------------------------------------------------------------
-celdia("05", "Hibából vissza", "Melyik paranccsal lehet egy rossz lépést visszacsinálni – és melyikkel lehet kárt okozni?",
+celdia("05", "Visszaállás hibás állapotból", "Melyik paranccsal lehet egy rossz lépést visszacsinálni – és melyikkel lehet kárt okozni?",
        "Hibás állapotból adatvesztés nélkül visszaáll (revert, reset, reflog).",
        "Kérdezd meg: veszett már el munkátok gitben? Mi történt pontosan? Sokszor kiderül, hogy a reflog megmentette volna.")
 
-s = d.tartalom("05 · Visszaállítás", "Előbb nézz, aztán nyúlj", """Az első kérdés: fel van-e töltve? Ha igen, revert (új commit, az előzmény marad; összefésülésnél -m 1). Ha nem, reset a legkíméletesebb alakban: --soft, --mixed; a --hard az egyetlen veszélyes alak. A reflog a mentőöv: helyi, 90 és 30 napig. Ágenssel a sorrend: csak olvasó parancsok, mentő ág, majd jóváhagyással módosítás. Titoknál előbb a csere, az előzmény átírása nem pótolja.""")
+s = d.tartalom("05 · Visszaállítás", "Előbb nézz, aztán nyúlj", """Az első kérdés: feltöltöttük-e már? Ha igen, revert (új commit, az előzmény marad; összefésülésnél -m 1). Ha nem, reset a legkíméletesebb alakban: --soft, --mixed; a --hard az egyetlen veszélyes alak. A reflog a mentőöv: helyi, 90 és 30 napig. Ágenssel a sorrend: csak olvasó parancsok, mentő ág, majd jóváhagyással módosítás. Titoknál előbb a csere, az előzmény átírása nem pótolja.""")
 d.tablazat(s, ["Helyzet", "Megoldás", "Kockázat"], [["fel nem töltött commitot bontanék", "git reset --soft / --mixed", "alacsony"], ["a munkakönyvtárat is eldobnám", "git reset --hard", "a nem commitolt munka elvész"], ["feltöltött commitot vonnék vissza", "git revert <commit>", "alacsony, új commit"], ["melyik commit rontotta el?", "git bisect", "nincs"], ["elveszett egy commit", "git reflog + git branch mentes", "a reflog csak helyi"]], y=1.6, oszlop=[4.0, 4.0, 3.45], meret=12.5, sormag=0.5)
 d.kulcs(s, "reset --hard, push --force és előzményátírás csak kifejezett emberi kérésre.", y=4.9)
 
-ellenorzo("05 · Ellenőrzés", "Feltöltött, hibás commitot hogyan vonjunk vissza?",
+ellenorzo("05 · Ellenőrzés", "Hogyan vonjunk vissza egy már feltöltött, hibás commitot?",
           ["git reset --hard, majd git push --force", "git revert, mert új commitot ír, és nem írja át a megosztott előzményt", "git commit --amend", "git stash"], 1,
           "A megosztott előzményt nem írjuk át.", "a reset tisztább, mert eltünteti a hibát.")
-gyakorolj(5, "Hibából vissza", ["Három commit elvesztése reset --hard-dal", "Visszahozás a reflogból mentő ággal, ágenssel", "Hibás összefésülés visszavonása git revert -m 1-gyel"],
-          "Figyelj, hogy az ágens előbb csak olvasson; ha azonnal reset-et javasol, ez jó vitaindító.")
+gyakorolj(5, "Visszaállás hibás állapotból", ["Három commit elvesztése reset --hard-dal", "Visszahozás a reflogból mentő ággal, ágenssel", "Hibás összefésülés visszavonása git revert -m 1-gyel"],
+          "Figyelj, hogy az ágens előbb csak olvasson; ha azonnal resetet javasol, ez jó vitaindító.")
 
 # --- zárás ---------------------------------------------------------------------
 s = d.tartalom("Zárás", "A módszer hat lépésben", "A kézikönyv összefoglaló dobozából. Kérdezd meg: melyik lépést kényszeríti ki a kiszolgáló, és melyiket csak a jó szándék?")
 lep = [("1 Egy változás, egy ág", "rövid életű"), ("2 Egy commit, egy lépés", "J3, konvencionális"), ("3 Pull request", "sablon szerint"),
-       ("4 Kapu a kiszolgálón", "J4: jóváhagyás + zöld CI"), ("5 Külön worktree", "annyi, amennyit átnézünk"), ("6 Visszaállás", "előbb nézés, mentő ág")]
+       ("4 Kapu a kiszolgálón", "J4: jóváhagyás + zöld CI"), ("5 Külön worktree", "annyi, amennyit átnézünk"), ("6 Visszaállás", "előbb nézz, mentő ág")]
 d.folyam(s, lep[:3], y=1.45, h_fej=0.62, h_test=1.1, meret=12.5)
 d.folyam(s, lep[3:], y=3.4, h_fej=0.62, h_test=1.1, meret=12.5, szinek=[TURKIZ, ZOLD, NARANCS])
 d.kulcs(s, "A git biztonsági háló – ha a lépések kicsik, és a fő ágat a kiszolgáló védi.", y=5.5)

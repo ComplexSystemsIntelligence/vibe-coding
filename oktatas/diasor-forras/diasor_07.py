@@ -38,7 +38,7 @@ Gyakorlat: {LAB}""")
 # Nyitó eset ------------------------------------------------------------------
 s = d.tartalom("Nyitó eset", "Hét szolgáltatás három embernek", """Mesélj: egy háromfős csapat jóváhagyta egy egyetemi alkalmazás követelményeit, és ennyit kér: „Tervezd meg az architektúrát.” A válasz: hét szolgáltatás, üzenetközvetítő, eseményalapú tárolás, konténerfürt – mind meggyőzően indokolva. Védhető, és mégis rossz: ezt a csapat nem tudná üzemeltetni.
 A második kérdés a korlátokkal már más választ ad. Kérdezd meg: mi változott? Nem a modell tudása, hanem az, hogy kimondtuk a korlátokat.
-Átvezetés: az első egység arról szól, mely döntések architekturálisak, és miért nem delegálhatók.""",
+Átvezetés: az első egység arról szól, mely döntések architekturálisak, és miért maradnak az ember kezében.""",
                lead="„Mi a legegyszerűbb felépítés, amely minden követelményt teljesít, és amelyet három ember fenn tud tartani?”")
 d.kartyak(s, [("Korlátok nélkül", ["7 szolgáltatás, üzenetsor, eseményalapú tárolás, konténerfürt", "", "**Meggyőző, de üzemeltethetetlen.**"]),
               ("Korlátokkal", ["1 API, 1 adatbázis, háttérfeladatok ugyanabból a kódból", "", "**Egyszerű, tesztelhető, fenntartható.**"])], y=1.95, h=3.2, szin=[PIROS, ZOLD], meret=15)
@@ -55,13 +55,13 @@ d.oldalkartya(s, "A végére képes leszel…", ["korlátokból vezetni le az ar
 
 # Egység 1 --------------------------------------------------------------------
 d.szakasz("1", "Mi az architektúra?", "Mely döntések architekturálisak, és miért maradnak emberi döntések?",
-          ["Felismeri az architekturális döntést", "A korlátok kimondásával indokolja, miért nem delegálható"],
+          ["Felismeri az architekturális döntést", "A korlátok kimondásával indokolja, miért emberi döntés"],
           """Céldia. ISO/IEC/IEEE 42010 szerint az architektúra a rendszer alapvető fogalmai és tulajdonságai; gyakorlati mérce: amit később drága megváltoztatni (felbontás, adatbázis, hitelesítés, kliensszerződés, telepítési modell).
-Az ágens jó segítő (felderítés, alternatívák, indoklástervezet), de nem ismeri a korlátokat és nem viseli a következményeket. A terv jóváhagyója a vezető fejlesztő (J2, 4. fejezet).
+Az ágens jó segítő (felderítés, alternatívák, indoklástervezet), de nem ismeri a korlátokat, és nem viseli a következményeket. A terv jóváhagyója a vezető fejlesztő (J2, 4. fejezet).
 Kérdezd: melyik döntés lenne a legdrágább később megváltoztatni egy egyetemi alkalmazásban?""")
 
 ellenorzo("1 · Architektúra", "Miért nem jele a jó döntésnek, hogy az ágens meggyőzően indokolja?",
-          [("A", "bármely lehetőség mellett meggyőzően érvel, a korlátokat nem ismeri"), ("B", "az ágens soha nem indokol"), ("C", "az indoklás mindig hibás"), ("D", "az architektúra nem fontos")],
+          [("A", "bármely lehetőség mellett meggyőzően érvel, a korlátokat nem ismeri"), ("B", "csak a hibás megoldásokat indokolja meggyőzően"), ("C", "a meggyőző indoklás túltervezést jelez"), ("D", "az indoklást a specifikáció már tartalmazza")],
           "A", "A döntés az emberé; a korlátokat nekünk kell kimondanunk.",
           "sokan a meggyőző, részletes indoklást minőségi jelnek veszik – ez a nyitó eset csapdája.")
 
@@ -85,9 +85,9 @@ d.tablazat(s, ["Stílus", "Lényege", "Előnye", "Ára"], [
     y=1.5, oszlop=[2.3, 3.0, 3.1, 3.05], meret=12.5, sormag=0.78)
 d.kulcs(s, "Kis csapat, új terület: moduláris monolit – a szétbontás akkor jöhet, amikor a probléma jelentkezik.", y=5.6)
 
-ellenorzo("2 · Stílusok", "Hol a helye az üzleti szabálynak a rétegzett webes alkalmazásban?",
-          [("A", "a szolgáltatásrétegben"), ("B", "az útvonalkezelőben"), ("C", "a böngészőben"), ("D", "az adatbázis-lekérdezés szövegében")],
-          "A", "Így tesztelhető, és az ágens nem kettőzi meg a következő módosításnál.",
+ellenorzo("2 · Stílusok", "Hol a helye az üzleti szabálynak egy rétegzett webes alkalmazásban?",
+          [("A", "a szolgáltatásrétegben"), ("B", "az útvonalkezelőben"), ("C", "a böngészőben futó kliensben"), ("D", "az adatbázis-lekérdezés szövegében")],
+          "A", "Így a szabály egy helyen tesztelhető, és az ágens a következő módosításnál sem kettőzi meg.",
           "a C: a felületen elrejtett gomb nem jogosultság – a háttérrendszernek mindig ellenőriznie kell.")
 
 gyakorolj(2, "rétegek, modulok, stílus", "Dönts a stílusról három mondatban, és rendeltesd a követelményeket modulokhoz.",
@@ -101,7 +101,7 @@ d.szakasz("3", "Szerződés és állapotgép", "Hogyan képezzük le a követelm
           "Céldia. REST (Fielding, 2000), HTTP szemantika (RFC 9110), hibák RFC 9457 szerint. Állapotkódok: 201, 401, 403, 404, 409, 422. Kérdezd: mi a különbség a 401 és a 403 között?")
 
 s = d.tartalom("3 · Szerződés", "Szerződés előbb, állapotgép a munkafolyamathoz", """Az API-szerződés a kliensek és a szerver megállapodása; szabványos formája az OpenAPI (3.2: 2025. szept.; legfrissebb javító kiadás 3.2.1, 2026. szept.; a mintaprojekt 3.1.0-t követ).
-Szerződés előbb: a kliensek hamis szerverrel is fejleszthetők, és az ágens nem alakíthatja át csendben a végpontokat – az eltérés bukó szerződésteszt.
+Szerződés előbb: a kliensek hamis szerverrel is fejleszthetők, és az ágens nem alakíthatja át észrevétlenül a végpontokat – az eltérés bukó szerződésteszt.
 A követelmény–végpont táblázat a terv átnézésének eszköze: minden REQ-hez végpont vagy indok (például az emlékeztető háttérfeladat).
 Az állapotgép: átmenetek egy táblázatban, a tiltott átmenet 409 Conflict; teszt minden állapot × művelet kombinációra.""", lead="Minden átmenet: tranzakció + naplóbejegyzés; a tiltott átmenet: 409.")
 d.kep(s, str(KEP / "allapotgep.png"), y=1.9, h=3.5)
@@ -127,9 +127,9 @@ timestamptz (REQ-004): az időszámítás-váltás napján is helyes. A felelős
 d.kep(s, str(KEP / "er-modell.png"), y=1.45, h=3.95)
 d.kulcs(s, "Amit a nyilvános végpont nem olvas, azt egy későbbi módosítás sem adhatja ki véletlenül.", y=5.6)
 
-ellenorzo("4 · Adatmodell", "Hogyan érdemes biztosítani, hogy a személyes adat ne jelenjen meg a nyilvános API-ban?",
-          [("A", "külön táblában, amelyet a nyilvános végpont nem olvas"), ("B", "titkosított e-mail-címekkel"), ("C", "a böngésző elrejti"), ("D", "megkérjük a felhasználókat")],
-          "A", "A szerkezeti megoldás erősebb, mint a megjelenítésnél végzett szűrés.",
+ellenorzo("4 · Adatmodell", "Hogyan akadályozzuk meg, hogy a személyes adat megjelenjen a nyilvános API-ban?",
+          [("A", "külön táblában, amelyet a nyilvános végpont nem olvas"), ("B", "az API titkosítva adja ki az e-mail-címeket"), ("C", "a böngésző megjelenítéskor elrejti"), ("D", "a felhasználási feltételekben tiltjuk")],
+          "A", "A szerkezeti megoldás többet ér a megjelenítéskor végzett szűrésnél.",
           "a C: ami a válaszban benne van, azt bárki kiolvashatja, akkor is, ha a felület nem mutatja.")
 
 gyakorolj(4, "adatmodell", "Vezettesd le az adatmodellt úgy, hogy minden kapcsolat mellett ott legyen a követelmény.",
@@ -150,7 +150,7 @@ d.kod(s, "ADR-0003 (részlet)", ["## Döntés", "- azonosítás: OIDC (egyetemi 
 d.kulcs(s, "Diagram és döntés szövegként, a kód mellett – különben elavul, és az ágens sem látja.", y=5.5)
 
 ellenorzo("5 · Döntések", "Mi történik egy ADR-rel, ha a feltételek megváltoznak?",
-          [("A", "új ADR készül, a régi „felváltva” állapotba kerül"), ("B", "a régit töröljük"), ("C", "a régi szövegét átírjuk"), ("D", "semmi")],
+          [("A", "új ADR készül, a régi „felváltva” állapotba kerül"), ("B", "a régit töröljük, újat írunk helyette"), ("C", "a régit az új döntéshez igazítjuk"), ("D", "semmi: az elfogadott ADR nem változik")],
           "A", "Így a döntések története megmarad, és később is kiderül, miért volt olyan a rendszer.",
           "a C: az átírt ADR elveszíti a történetet – pedig éppen az a lényeg.")
 
@@ -166,12 +166,12 @@ d.szakasz("6", "Terv ágenssel", "Hogyan készíttessünk tervet és feladatlist
 
 s = d.tartalom("6 · Terv", "Felderítés, alternatívák, terv, átnézés, J2", """Plan mód (Shift+Tab vagy --permission-mode plan): az ágens olvas, feltár, tervet ír, de a terv jóváhagyásáig nem módosít; a tervet Ctrl+G-vel a saját szerkesztőnkben is átírhatjuk.
 Lépésméret: legfeljebb kb. egyórás, önállóan tesztelhető és commitolható lépések. Átnézési szempontok: lefedettség, lépésméret, kockázat, visszaállítás, hatókör (nem-cél, új függőség).
-Buktató: üzleti szabály technikai alapérték álruhájában („92 nap”) – jelölni kell.
+Buktató: technikai alapértéknek látszó üzleti szabály („92 nap”) – jelölni kell.
 Eset: a mintaprojekt TASKS.md-je 18 lépés, mindegyik REQ-gel és tesztfájllal; a REQ-028 a K-05-ig kimarad.""", lead="A terv a jóváhagyott specifikációból, új munkamenetben, plan módban indul.")
 d.kep(s, str(KEP / "terv-folyamat.png"), y=1.9, h=3.5)
 d.kulcs(s, "Lefedettség · lépésméret · kockázat · visszaállítás · hatókör – és csak utána J2.", y=5.6)
 
-ellenorzo("6 · Terv", "Melyik dokumentum felel a „hogyan” kérdésére, és ki hagyja jóvá?",
+ellenorzo("6 · Terv", "Melyik dokumentum válaszol a „hogyan?” kérdésre, és ki hagyja jóvá?",
           [("A", "PLAN.md, a vezető fejlesztő (J2)"), ("B", "SPEC.md, a termékgazda (J1)"), ("C", "TASKS.md, az ágens"), ("D", "CLAUDE.md, a csapat")],
           "A", "A SPEC.md a mit és miért, a PLAN.md a hogyan, a TASKS.md a kis lépések.",
           "a C: a feladatlista a terv része, és nem az ágens hagyja jóvá.")

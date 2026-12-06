@@ -5,7 +5,7 @@
 ::: {.nyito title="Az ötéves útikönyv"}
 Egy baráti társaság a polcról levett, öt évvel korábban kiadott útikönyvvel indul városnézésre. A könyv magabiztos és részletes: megmondja, melyik busz visz a kilátóhoz, hol a legjobb kávézó, mennyibe kerül a múzeumi belépő. A busz azóta más számmal jár, a kávézó bezárt, a múzeum hétfőn zárva tart. A könyv semmit sem hazudott – csak egy olyan világot írt le, amely közben megváltozott.
 
-Aki ilyenkor jár jól, az nem dobja el a könyvet, hanem a fontos dolgokat a helyszínen ellenőrzi: megnézi a megálló tábláját, a múzeum ajtaján a nyitvatartást. A szoftverfejlesztés gyorsan változó területein az MI-ágens tudása pontosan ilyen útikönyv: széles, magabiztos, és helyenként elavult.
+Ilyenkor az jár jól, aki nem dobja el a könyvet, hanem a fontos dolgokat a helyszínen ellenőrzi: megnézi a megálló tábláját, a múzeum ajtaján a nyitvatartást. A szoftverfejlesztés gyorsan változó területein az MI-ágens tudása pontosan ilyen útikönyv: széles, magabiztos, és helyenként elavult.
 :::
 
 A mobilfejlesztés ilyen terület: a keretrendszerek évente többször adnak ki új változatot, a platformok és az alkalmazásboltok szabályai módosulnak, és ami egy éve igaz volt, ma már nem az. Ez a fejezet azt mutatja meg, milyen utakon juthat el egy webes szolgáltatás a telefonokra – telepíthető webalkalmazásként, natív alkalmazásként, értesítéssel –, hogyan teszteljük a telefonon, és hogyan dolgozzunk ágenssel úgy, hogy az elavult tudása ne kerüljön a kódba.
@@ -25,7 +25,7 @@ A fejezet végére képes leszel
 
 A fejezet öt lépésben halad. Előbb a három mobilút közül választunk ([-@sec-mobil-1]. szakasz), majd a webes felületből telepíthető webalkalmazást készítünk ([-@sec-mobil-2]. szakasz). A harmadik szakasz a natív alkalmazást építi fel, és megmutatja, hogyan jut el a fejlesztő gépéről a telefonra ([-@sec-mobil-3]. szakasz). A negyedik a push-értesítésről és a közzétételről szól ([-@sec-mobil-4]. szakasz), az ötödik a mobil tesztelésről és az ágens korlátairól ([-@sec-mobil-5]. szakasz).
 
-## Döntés: web, PWA vagy app? {#sec-mobil-1}
+## Választás: web, PWA vagy natív alkalmazás {#sec-mobil-1}
 
 ::: {.egysegcel}
 E szakasz után képes leszel összevetni a reszponzív web, a progresszív webalkalmazás és a natív alkalmazás előnyeit és korlátait, és egy adott igényhez választani.
@@ -34,10 +34,10 @@ E szakasz után képes leszel összevetni a reszponzív web, a progresszív weba
 Egy szolgáltatás háromféleképpen juthat el a telefonra.
 
 - A **reszponzív webes felület** minden eszközön ugyanaz a webhely, a képernyőhöz igazodva. Nincs telepítés, nincs áruház, és minden kiadás azonnal mindenkihez eljut; cserébe a felület a böngészőben fut, hálózat nélkül üres, és a telefon kezdőképernyőjén sincs helye.
-- A **progresszív webalkalmazás** (PWA) ugyanez a webhely két kiegészítéssel: egy **manifesttel**, amely leírja, hogyan jelenjen meg telepítve (név, ikon, önálló ablak), és egy **service workerrel**, egy a háttérben futó szkripttel, amely a hálózati kéréseket elfogja, és hálózat nélkül is válaszolhat.
+- A **progresszív webalkalmazás** (PWA) ugyanez a webhely két kiegészítéssel: egy **manifesttel**, amely leírja, hogyan jelenjen meg telepítve (név, ikon, önálló ablak), és egy **service workerrel**, vagyis a háttérben futó szkripttel, amely a hálózati kéréseket elfogja, és hálózat nélkül is válaszolhat.
 - A **natív alkalmazás** az áruházból telepíthető, a telefon minden képességéhez hozzáfér, és megbízhatóan fogad push-értesítést; cserébe külön építési, aláírási és áruházi folyamata van.
 
-A választás kérdésekből áll össze ([-@fig-mobil-valasztas]. ábra): kell-e telepíteni, kell-e hálózat nélkül működnie, kell-e megbízható értesítés, és van-e erőforrás az áruházi jelenlétre. Egy-egy pillantásnyi használatra a reszponzív web elég. Rendszeres olvasáshoz, hálózat nélkül is, a PWA kényelmes, és a meglévő kódból kevés munkával elkészül. Az értesítésnél a platformok különböznek: a webes push az iOS-en is létezik, de csak a kezdőképernyőre tett webalkalmazásnak, és csak a felhasználó kifejezett műveletére kérhet engedélyt [@webkit2023webpush]. Ha ez a felhasználók többségének túl sok lépés, az értesítéshez natív alkalmazás kell. A három út nem zárja ki egymást: egy szolgáltatás többet is bejárhat egyszerre.
+A választás néhány kérdésen múlik ([-@fig-mobil-valasztas]. ábra): kell-e telepíteni, kell-e hálózat nélkül működnie, kell-e megbízható értesítés, és van-e erőforrás az áruházi jelenlétre. Egy-egy pillantásnyi használatra a reszponzív web elég. Rendszeres olvasáshoz, hálózat nélkül is, a PWA kényelmes, és a meglévő kódból kevés munkával elkészül. Az értesítésnél a platformok különböznek: a webes push az iOS-en is létezik, de csak a kezdőképernyőre tett webalkalmazásnak, és csak a felhasználó kifejezett műveletére kérhet engedélyt [@webkit2023webpush]. Ha ez a felhasználók többségének túl sok lépés, az értesítéshez natív alkalmazás kell. A három út nem zárja ki egymást: egy szolgáltatás többet is bejárhat egyszerre.
 
 ![Mobilút választása a rendezvénynaptárban. A kérdések sorrendje: kell-e telepíteni, kell-e hálózat nélkül működnie, kell-e megbízható értesítés, és van-e erőforrás az áruházi jelenlétre.](../abrak/gen/mobil-valasztas.svg){#fig-mobil-valasztas width=95%}
 
@@ -66,7 +66,7 @@ E szakasz után képes leszel a webes felületből telepíthető, hálózat nél
 
 **Service worker és gyorsítótár-stratégia.** A service worker minden kérést elfoghat, ezért a legfontosabb kérdés az, hogy *mit nem* kezel. Egy tipikus webalkalmazásban négy esetet érdemes megkülönböztetni:
 
-| Kérés | Stratégia | Miért |
+| Kérés | Stratégia | Indoklás |
 |---|---|---|
 | az alkalmazás oldalai | hálózat előbb, tartalékként a mentett kezdőoldal | a friss változat a fontos; hálózat nélkül is induljon |
 | az építés tartalomból képzett nevű (hashelt) fájljai | gyorsítótár előbb | a fájlnév a tartalomból képzett, egy adott nevű fájl soha nem változik |
@@ -111,7 +111,7 @@ E szakasz után képes leszel Expo- és React Native-alapú alkalmazást építe
 
 **Szűk hatókör.** Egy első mobilalkalmazás legyen kicsi: néhány nézet, navigációs könyvtár nélkül, és ha lehet, csak a nyilvános API-val. Ha nincs bejelentkezés, nem kell a webes munkamenetet és az azonosítást mobilra átültetni – ez sokszor a munka nagyobbik része. Ez szűkítés, de tudatos; a specifikáció hatókörének ki kell mondania.
 
-**Mi kerül át a webből?** A *gondolkodás*, nem a kód. Az időpont ugyanabban a rögzített időzónában jelenjen meg, az eszköz zónájától függetlenül; a hibát szöveg jelezze; az állapotot a felirat is mondja („Veszprém (kiválasztva)”), ne csak a szín. A felületi elemek viszont mások: `View`, `Text`, `Pressable` és `FlatList` a HTML elemei helyett, `accessibilityRole` és `accessibilityState` az ARIA-attribútumok helyett, legalább 44 pontos érintési felülettel. Az eszközön tárolt adat (például a követett elemek listája) ne tartalmazzon személyes adatot.
+**A webből a gondolkodás kerül át, nem a kód.** Az időpont ugyanabban a rögzített időzónában jelenjen meg, az eszköz zónájától függetlenül; a hibát szöveg jelezze; az állapotot a felirat is mondja („Veszprém (kiválasztva)”), ne csak a szín. A felületi elemek viszont mások: `View`, `Text`, `Pressable` és `FlatList` a HTML elemei helyett, `accessibilityRole` és `accessibilityState` az ARIA-attribútumok helyett, legalább 44 pontos érintési felülettel. Az eszközön tárolt adat (például a követett elemek listája) ne tartalmazzon személyes adatot.
 
 **Függőségek.** Egy Expo-projektben a natív modulok változatának illeszkednie kell az SDK-hoz; erre való az `npx expo install`, amely a megfelelő változatot választja. A „legfrissebb változat” – egy ágens gyakori első ötlete – itt hibás válasz. Ha a parancs valamiért nem éri el a szolgáltató szerverét, az SDK saját listája (`node_modules/expo/bundledNativeModules.json`) ugyanazt az adatot tartalmazza.
 
@@ -140,19 +140,19 @@ A 3. feladatban Expo-alkalmazást építtetsz a nyilvános API-ra, és a saját 
 E szakasz után képes leszel push-értesítést megtervezni a szerver és az eszköz oldalán, és ismerni az áruházi közzététel lépéseit.
 :::
 
-**A push útja.** A **push-értesítést** nem a szerver juttatja el közvetlenül a telefonra, hanem a platform szolgáltatása: Androidon a Firebase Cloud Messaging (FCM), iOS-en az Apple Push Notification service (APNs). Az Expo push szolgáltatása e kettő előtt áll, egyetlen tokennel és egyetlen API-val [@expo2026push]. Az alkalmazás engedélyt kér, lekéri az eszköz push tokenjét, és elküldi a szervernek. A token a kérés törzsébe kerüljön, ne az URL-be, mert az URL naplókba és proxykba is eljut. Az értesítést kiváltó változás és az üzenet sorba állítása egy tranzakció – ugyanaz a kimenő sor, mint a 10. fejezet e-mailjeinél ([-@sec-middleware-hatter]. szakasz) –, a küldés pedig a munkás dolga ([-@fig-push-folyamat]. ábra).
+**A push útja.** A **push-értesítést** nem a szerver juttatja el közvetlenül a telefonra, hanem a platform szolgáltatása: Androidon a Firebase Cloud Messaging (FCM), iOS-en az Apple Push Notification service (APNs). Az Expo push szolgáltatása e kettő előtt áll, egyetlen tokennel és egyetlen API-val [@expo2026push]. Az alkalmazás engedélyt kér, lekéri az eszköz push tokenjét, és elküldi a szervernek. A token a kérés törzsébe kerüljön, ne az URL-be, mert az URL naplókba és proxykba is eljut. Az értesítést kiváltó változás és az üzenet sorba állítása ugyanabba a tranzakcióba tartozik – ugyanaz a kimenő sor, mint a 10. fejezet e-mailjeinél ([-@sec-middleware-hatter]. szakasz) –, a küldés pedig a munkás dolga ([-@fig-push-folyamat]. ábra).
 
 ![Egy push-értesítés útja a rendezvénynaptárban. A változás és az üzenet sorba állítása egy tranzakció; a küldés a munkásé. Az Expo jegyet ad, a kézbesítés eredményét a nyugta mutatja 15 perc után. Az érvénytelen tokenek feliratkozásai törlődnek.](../abrak/gen/push-folyamat.svg){#fig-push-folyamat width=98%}
 
 **Jegy és nyugta.** A munkás egy kérésben legfeljebb 100 üzenetet küldhet, és mindegyikre azonnal **jegyet** (*ticket*) kap. Az „ok” jegy csak annyit jelent, hogy az Expo átvette az üzenetet; hogy a platform kézbesítette-e, azt a **nyugta** (*receipt*) mutatja, amelyet az Expo dokumentációja 15 perc múlva javasol lekérdezni, és amelyet 24 óra után töröl [@expo2026push]. A „DeviceNotRegistered” hiba azt jelenti, hogy az eszköz többé nem fogad üzenetet: ilyenkor a küldést abba kell hagyni [@expo2026push], és a token feliratkozásait törölni.
 
-**A token személyes adat közelében van.** A token nem név és nem e-mail-cím, de egy eszközt azonosít. Ezért csak addig tároljuk, amíg a célja megköveteli: a rendezvénynaptár a véget ért rendezvények feliratkozásait egy nappal a befejezés után törli, az érvénytelen tokenekét azonnal.
+**A token közel áll a személyes adathoz.** A token nem név és nem e-mail-cím, de egy eszközt azonosít. Ezért csak addig tároljuk, amíg a célja megköveteli: a rendezvénynaptár a véget ért rendezvények feliratkozásait egy nappal a befejezés után törli, az érvénytelen tokenekét azonnal.
 
 ::: {.hiba title="Expo Go és push"}
 Az **Expo Go** a fejlesztés gyors eszköze: a telefonon futó alkalmazás, amely a fejlesztő gépéről tölti be a kódot. Az SDK 53 óta azonban nem támogatja a push-értesítést; a kipróbálásához **fejlesztői build** kell [@expo2026push]. A token lekérését ezért hibatűrően kell megírni, és ha nincs token, szövegesen jelezni, hogy értesítés nem jön. Egy ágens, amelynek a tudása régebbi, magabiztosan javasolhatja az Expo Go-t a push teszteléséhez; a hibaüzenetet és a dokumentációt kell elé tenni.
 :::
 
-**Közzététel.** Az alkalmazásboltba az alkalmazás aláírt csomagként kerül. Az Expo felhőbeli építési szolgáltatása (**EAS Build**) a tanúsítványokat és a kulcsokat is kezeli; a feltöltést az EAS Submit végzi. Mindkét áruház fejlesztői fiókot kér: az Apple-nél ez éves díjas, a Google Playnél egyszeri regisztrációs díj. A Google Play az új, *magánszemélyként* regisztrált fejlesztőktől azt is megköveteli, hogy a 2023. november 13. után létrehozott fiókkal az éles közzététel előtt zárt tesztet futtassanak, legalább 12 tesztelővel, akik 14 napig folyamatosan benne vannak [@googleplay2026testing]. [Állapot: 2026. december]{.allapot} Egy intézményi alkalmazásnál ezért érdemes intézményi fiókot használni, és a közzétételt nem a fejlesztőre bízni. Az áruházi adatlapon adatkezelési nyilatkozat is kell – egy jól szűkített alkalmazásnál ez rövid: a rendezvénynaptárnál a push-token és a követett rendezvények azonosítói, más adat nincs.
+**Közzététel.** Az alkalmazásboltba az alkalmazás aláírt csomagként kerül. Az Expo felhőbeli építési szolgáltatása (**EAS Build**) a tanúsítványokat és a kulcsokat is kezeli; a feltöltést az EAS Submit végzi. Mindkét áruház fejlesztői fiókot kér: az Apple éves díjért, a Google Play egyszeri regisztrációs díjért. A Google Play az új, *magánszemélyként* regisztrált fejlesztőktől azt is megköveteli, hogy a 2023. november 13. után létrehozott fiókkal az éles közzététel előtt zárt tesztet futtassanak, legalább 12 tesztelővel, akik 14 napon át folyamatosan részt vesznek benne [@googleplay2026testing]. [Állapot: 2026. december]{.allapot} Egy intézményi alkalmazásnál ezért érdemes intézményi fiókot használni, és a közzétételt nem a fejlesztőre bízni. Az áruházi adatlapon adatkezelési nyilatkozat is kell – egy jól szűkített alkalmazásnál ez rövid: a rendezvénynaptárnál a push-token és a követett rendezvények azonosítói, más adat nincs.
 
 ::: {.ellenorizd szakasz="sec-mobil-4"}
 :::
@@ -174,7 +174,7 @@ A tesztek szintekre bontása – a 12. fejezetben részletesen tárgyalt tesztpi
 - **Végponttól végpontig.** A PWA-t a valódi böngésző teszteli (Playwright), a hálózat ki- és bekapcsolásával. A natív alkalmazásnál erre emulátoron vagy valódi eszközön futó eszközök valók; egy kis projektben ezt a szintet kézi ellenőrzés is pótolhatja.
 - **Valódi eszköz.** A push, az engedélykérés, az érintési felületek mérete és a felolvasóprogram (VoiceOver, TalkBack) csak valódi eszközön ellenőrizhető hitelesen. Ezt ember végzi, ellenőrzőlistával.
 
-Az ágens a mobilfejlesztésben ugyanúgy segít, mint máshol, két megszorítással. Az egyik a fejezet elején említett útikönyv: a mobil eszközei gyorsan változnak, így az ágens tudása könnyen elavult. Ilyenkor nem a magabiztosabb válasz a jó, hanem az, amelyik a telepített változat dokumentációjára, típusaira, változásnaplójára vagy a hibaüzenetre épül. A másik, hogy a képernyőt az ágens nem látja úgy, mint a felhasználó. Egy kilógó szöveg, egy túl kicsi érintési felület vagy egy rossz kontraszt a tesztekből nem derül ki; képernyőképet kell kérni, és embernek kell megnéznie.
+Az ágens a mobilfejlesztésben ugyanúgy segít, mint máshol, két megszorítással. Az egyik a fejezet elején említett útikönyv: a mobil eszközei gyorsan változnak, így az ágens tudása könnyen elavult. Ilyenkor nem a magabiztosabb válasz a jó, hanem az, amelyik a telepített változat dokumentációjára, típusaira, változásnaplójára vagy a hibaüzenetre épül. A másik, hogy a képernyőt az ágens nem látja úgy, mint a felhasználó. Egy kilógó szöveg, egy túl kicsi érintési felület vagy a gyenge kontraszt a tesztekből nem derül ki; képernyőképet kell kérni, és embernek kell megnéznie.
 
 ::: {.prompt title="Elavult API gyanújánál – ágensnek"}
 ```text
@@ -233,7 +233,7 @@ Az 5. feladatban lefuttatod a mobil teszteket, a bukásoknál a telepített kön
 6. Mert az URL naplókba és proxykba is eljut; a kérés törzse nem.
 7. A jegy azt jelenti, hogy az Expo átvette az üzenetet; a nyugta azt, hogy mi lett vele a platformnál. „DeviceNotRegistered” esetén a tokenre többé nem szabad küldeni, a feliratkozásait törölni kell.
 8. Mert az Expo Go az SDK 53 óta nem támogatja; fejlesztői build kell.
-9. A képernyő tényleges megjelenését (kilógó szöveg, érintési felület, kontraszt) és a valódi eszközön futó szolgáltatásokat (push, felolvasó). Képernyőkép és ember, valódi eszközön.
+9. A képernyő tényleges megjelenését (kilógó szöveg, érintési felület, kontraszt) és a valódi eszközön futó szolgáltatásokat (push, felolvasó). Ezt ember pótolja: képernyőképet néz, és valódi eszközön próbál.
 :::
 :::
 

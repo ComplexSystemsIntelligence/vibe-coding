@@ -9,7 +9,7 @@ KEP = Path(__file__).parent / "kepek"
 KI = Path(__file__).parents[1] / "diasorok"; KI.mkdir(exist_ok=True)
 WEB = "https://complexsystemsintelligence.github.io/vibe-coding"
 LAB = f"{WEB}/gyakorlat/laborok/14-cicd.html"
-d = Diasor(Path(__file__).parent / "sablon.pptx", "A vibe codingtól az ágensalapú fejlesztésig · 14. modul")
+d = Diasor(Path(__file__).parent / "sablon.pptx", "A vibe codingtól az ágensalapú szoftverfejlesztésig · 14. modul")
 
 
 def celdia(szam, cim, kerdes, eredmeny, jegyzet):
@@ -74,16 +74,16 @@ celdia("02", "GitHub Actions", "Hogyan lesz a munkafolyamat gyors, megismételhe
        "GitHub Actions munkafolyamatot ír szolgáltatáskonténerrel, függő feladatokkal, gyorsítótárral, legszűkebb joggal, és megtalálja a döntő sort.",
        "Kezdd azzal, hogy a munkafolyamat ugyanazt futtatja, mint a fejlesztő helyben – ha eltér, a CI mást bizonyít.")
 
-s = d.tartalom("02 · Munkafolyamat", "Öt elv és egy példa", """Munkafolyamat → feladat → lépés. Valódi függőségek (szolgáltatáskonténer), a gyors előre és a drága utána (needs), gyorsítótár a zárolt függőséglistából, mátrix és párhuzamossági csoport, olvasható összefoglaló. Az ábra a mintaprojekt folyamata: mutasd meg, hol a kapu, és hogy a Claude-átnézés szaggatott, tájékoztató ág.""")
+s = d.tartalom("02 · Munkafolyamat", "Öt elv és egy példa", """Munkafolyamat → feladat → lépés. Valódi függőségek (szolgáltatáskonténer), előbb a gyors, utána a drága (needs), gyorsítótár a zárolt függőséglistából, mátrix és párhuzamossági csoport, olvasható összefoglaló. Az ábra a mintaprojekt folyamata: mutasd meg, hol a kapu, és hogy a Claude-átnézés szaggatott, tájékoztató ág.""")
 d.kep(s, str(KEP / "ci-folyamat.png"), y=1.5, h=3.9)
-d.kulcs(s, "A gyors előre, a drága utána: a végponttól végpontig tartó teszt csak a zöld backend és felület után.", y=5.6)
+d.kulcs(s, "Előbb a gyors, utána a drága: a végponttól végpontig tartó teszt csak a zöld backend és felület után.", y=5.6)
 
 s = d.tartalom("02 · Biztonság", "Idegen kód a tároló hitelesítő adataival", """A munkafolyamat akciókat, függőségeket és a pull request kódját futtatja – a tároló tokenjével. Három szabály: legszűkebb GITHUB_TOKEN feladatonként; idegen kódra nincs pull_request_target (a fogadó tároló jogaival és titkaival fut); rögzített akcióváltozat, frissítés a kapun át. Bukó futásnál a döntő sort keressük, nem az utolsót.""")
 d.kod(s, "ellenorzes.yml (részlet)", ["permissions:", "  contents: read          # alapból csak olvasás", "jobs:", "  kepek:", "    permissions:", "      contents: read", "      packages: write     # csak itt", "    needs: [backend, frontend]"], h=3.4, meret=13)
 d.oldalkartya(s, "Futó eset: az első futás", ["nem létező akcióváltozat", "a Vitest a Playwright-fájlt is begyűjtötte", "„Tests 35 passed” – előtte „1 failed”", "a „kész” hook csendben leállt"], h=3.4)
 
 ellenorzo("02 · Ellenőrzés", "Egy bukó futás naplójának utolsó sora: „Tests 35 passed”. Mit teszel?",
-          ["elfogadom, és újraindítom a futást", "a döntő sort keresem a teljes naplóban, és helyben ugyanazzal a paranccsal reprodukálom", "az utolsó sor alapján zöldnek tekintem", "megkérem az ágenst, hogy kapcsolja ki a bukó lépést"], 1,
+          ["elfogadom, hogy a CI hibázott, és újraindítom a futást", "a döntő sort keresem a teljes naplóban, és helyben ugyanazzal a paranccsal reprodukálom", "az utolsó sor alapján zöldnek tekintem", "megkérem az ágenst, hogy kapcsolja ki a bukó lépést"], 1,
           "Az összegző sor félrevezethet; a mintaprojektben előtte „Test Files 1 failed” állt.", "a CI hibázik, ha helyben zöld.")
 gyakorolj(2, "A munkafolyamat és az első futás", ["Munkafolyamat a meglévő parancsokból (mintaprompt)", "Pull request, futási idők", "A döntő sor megkeresése és helyi reprodukció"],
           "Ha valakinél minden zöld, nézzék meg a mintaprojekt 1. pull requestjének futásait. Tartalék: git diff m14-start m14-kesz -- .github/workflows")
@@ -93,7 +93,7 @@ celdia("03", "Konténerek", "Hogyan fut ugyanaz a kép fejlesztőnél, CI-ban é
        "Konténerizálja az alkalmazást többlépcsős építéssel, nem root felhasználóval, titok nélkül, és Compose-zal elindítja a teljes rendszert.",
        "Az elv: egy kép mindenhol. Kérdezd meg: mi a különbség aközött, hogy ugyanazt a képet futtatjuk, és aközött, hogy ugyanabból a forrásból újraépítjük?")
 
-s = d.tartalom("03 · Képek", "A jó kép öt tulajdonsága", """Többlépcsős építés; rétegsorrend a gyorsítótárhoz (előbb a függőségek, aztán a kód); nem root felhasználó és HEALTHCHECK; titok nincs a képben; biztonságos alapérték (beállítás nélkül éles viselkedés). Két üzemeltetési döntés: a migráció külön parancs, a változatok egy helyen rögzítettek. Futó eset: két kép (API, felület nginx-szel), Compose „teljes” profil.""")
+s = d.tartalom("03 · Képek", "A jó kép öt tulajdonsága", """Többlépcsős építés; rétegsorrend a gyorsítótárhoz (előbb a függőségek, aztán a kód); nem root felhasználó és HEALTHCHECK; titok nincs a képben; biztonságos alapérték (beállítás nélkül éles viselkedés). Két üzemeltetési döntés: a migráció külön parancs, a változatokat pedig egy helyen rögzítjük. Futó eset: két kép (API, felület nginx-szel), Compose „teljes” profil.""")
 d.kartyak(s, [("Migráció külön", ["több példány indulhat egyszerre", "egyszer, ellenőrzötten fusson", "", "**docker compose run --rm api alembic upgrade head**"]),
               ("Változatok egy helyen", [".python-version", "package.json packageManager", "", "**fejlesztői konténer, CI, kép ugyanazt olvassa**"]),
               ("Egy kép mindenhol", ["a CI-ban ellenőrzött kép", "kerül élesbe", "", "**beállítás a környezetből**"])], y=1.5, h=3.7, szin=[KEK, NARANCS, ZOLD], meret=13)
@@ -103,14 +103,14 @@ ellenorzo("03 · Ellenőrzés", "Miért nem része az adatbázis-migráció a ko
           ["mert a konténerben nincs migrációs eszköz", "mert a migráció titkot igényel", "mert több példány indulhat egyszerre, és a migrációnak egyszer, ellenőrzötten kell lefutnia", "mert a PostgreSQL nem engedi"], 2,
           "Külön, egyszeri parancs, a régi kód futása mellett.", "a migráció az alkalmazás indításának természetes része.")
 gyakorolj(3, "Konténerképek", ["Többlépcsős Dockerfile-ok (mintaprompt)", "A teljes rendszer Compose-zal, http://localhost:8080", "Kipróbálni: mi történik beállítás nélkül?"],
-          "Windows-on a Docker Desktopnak futnia kell; a fejlesztői konténerben bash fut. Ha az építés lassú, mutasd meg a rétegek gyorsítótárát a második építésnél.")
+          "Windowson a Docker Desktopnak futnia kell; a fejlesztői konténerben bash fut. Ha az építés lassú, mutasd meg a rétegek gyorsítótárát a második építésnél.")
 
 # --- 4. egység ---------------------------------------------------------------
 celdia("04", "Az ágens a folyamatban", "Mit tehet egy MI-ágens a CI-ban – és mit nem?",
        "Nem interaktív módban, GitHub Actionként vagy saját szkriptből tájékoztató szerepben használja a Claude Code-ot, és megnevezi, mit nem bíz rá.",
        "Az alapelv: a folyamat determinisztikus marad. Az ágens tanácsol, a tesztek döntenek, az ember jóváhagy.")
 
-s = d.tartalom("04 · Szerep", "Az ágens tanácsol, nem dönt", """Két ok: a felelősség (az összefésülés és a kiadás döntés) és a biztonság (a pull request tartalmát bárki írhatja – promptinjektálás). Kérdezd meg: ki írhatja egy nyilvános tároló pull requestjének szövegét? Tipikus tévképzet: ha az ágens okos, lehet kapu.""")
+s = d.tartalom("04 · Szerep", "Az ágens tanácsol, nem dönt", """Két ok: a felelősség (az összefésülés és a kiadás döntés) és a biztonság (a pull request tartalmát bárki írhatja – promptinjektálás). Kérdezd meg: ki írhatja egy nyilvános tároló pull requestjének szövegét? Tipikus tévképzet: ha az ágens elég okos, kapu is lehet.""")
 d.tablazat(s, ["Az ágens a folyamatban…", "Szabad?"], [["átnéz és megjegyzést ír", "igen, tájékoztatóként"], ["bukó futás naplóját elemzi", "igen"], ["kiadási jegyzetet javasol", "igen, ember nézi át"],
     ["jóváhagy, összefésül védett ágba", "nem"], ["küszöböt csökkent, ellenőrzést kikapcsol", "nem"], ["címkéz, kiad, telepít, éles titkot kap", "nem"]], y=1.5, oszlop=[7.0, 4.45], meret=13, sormag=0.5)
 d.kulcs(s, "„Javítsd meg a CI-t” rossz cél: a zöld a bizonyíték, nem a feladat.", y=5.3)
@@ -119,12 +119,12 @@ s = d.tartalom("04 · Nem interaktív futás", "claude -p egy automatikus folyam
 d.kep(s, str(KEP / "agens-ci-futas.png"), y=1.5, h=3.9)
 d.kulcs(s, "A lila ág tanácsot ad: ha elbukik vagy kimarad, a kapu ugyanúgy dönt.", y=5.6)
 
-s = d.tartalom("04 · Kitekintés", "GitLab CI/CD és saját szkript", """GitLab: .gitlab-ci.yml, szakaszok és feladatok, futtatók; maszkolt és védett CI/CD-változók; egy forkból érkező kérelem a fő projektben futtatva minden változót megkap – a pull_request_target párja. A Claude Code GitLab-integrációja béta, a GitLab tartja karban (2026. december). Saját szkript: ugyanaz a recept bármely CI-ben; a szkript ellenőrzi a kilépési kódot és a structured_output meglétét; || true – az átnézés hibája nem buktat.""")
+s = d.tartalom("04 · Kitekintés", "GitLab CI/CD és saját szkript", """GitLab: .gitlab-ci.yml, szakaszok és feladatok, futtatók; maszkolt és védett CI/CD-változók; egy forkból érkező kérelem a fő projektben futtatva minden változót megkap – a pull_request_target párja. A Claude Code GitLab-integrációja béta, a GitLab tartja karban (2026. december). Saját szkript: ugyanaz a recept bármely CI-rendszerben; a szkript ellenőrzi a kilépési kódot és a structured_output meglétét; || true – az átnézés hibája nem buktat.""")
 d.kod(s, "Saját szkript (részlet)", ["git diff origin/main...HEAD > /tmp/valtozas.diff", 'claude --bare -p "Nézd át a /tmp/valtozas.diff …" \\', '  --allowedTools "Read" --permission-mode dontAsk \\', "  --max-turns 8 --output-format json \\", "  --json-schema '{…\"eszrevetelek\"…}' \\", "  | jq -r '.structured_output.eszrevetelek[]?' \\", "  > atnezes.txt || true"], h=3.5, meret=12)
 d.oldalkartya(s, "GitLab-feladat", ["rules: merge_request_event", "timeout: 15m", "allow_failure: true", "ANTHROPIC_API_KEY maszkolt", "vagy OIDC kulcs nélkül"], h=3.5)
 
 ellenorzo("04 · Ellenőrzés", "Mit tesz a --bare kapcsoló egy claude -p futásban?",
-          ["kikapcsolja a modell gondolkodását", "nem tölti be a tároló hookjait, skilljeit, MCP-szervereit és CLAUDE.md-jét; csak a parancssorban megadott fut", "előfizetéses bejelentkezéssel indít", "csak olvasási jogot ad"], 1,
+          ["kikapcsolja a modell gondolkodását", "nem tölti be a tároló hookjait, skilljeit, MCP-szervereit és CLAUDE.md-jét; csak a parancssorban megadott fut", "előfizetéses bejelentkezéssel indít", "csak olvasási jogot ad a fájlrendszerhez"], 1,
           "Idegen kódon ezért --bare és szűk eszközlista kell; bare módban API-kulcs szükséges.", "a -p futás biztonságos, mert nem interaktív.")
 gyakorolj(4, "Az ágens a folyamatban", ["claude -p helyben, JSON-kimenettel (bash és PowerShell)", "Sémához kötött átnézés --bare módban", "Tájékoztató Claude-átnézés olvasási joggal", "Bővítő: GitLab-feladat vagy saját szkript"],
           "API-kulcs nélkül a --bare lépés kimarad; előfizetéssel a sima -p futás kipróbálható. Figyeld, hogy a szándékosan gyengített tesztet észreveszi-e az átnézés, és mit tesz közben a kapu.")
@@ -146,7 +146,7 @@ gyakorolj(5, "Kiadás", ["Kiadási jegyzet ágenssel, javítva", "Verziószám �
 
 # --- zárás ---------------------------------------------------------------------
 s = d.tartalom("Zárás", "A módszer hat lépésben", "A kézikönyv összefoglaló dobozából. Kérdezd meg: melyik lépés hiányzott eddig a saját projektjükből?")
-lep = [("1 Kapu a CI", "zöld + emberi jóváhagyás"), ("2 Gyorsan előre", "needs, gyorsítótár, döntő sor"), ("3 Legszűkebb jog", "token, akcióváltozat"),
+lep = [("1 Kapu a CI", "zöld + emberi jóváhagyás"), ("2 Előbb a gyors", "needs, gyorsítótár, döntő sor"), ("3 Legszűkebb jog", "token, akcióváltozat"),
        ("4 Egy kép mindenhol", "többlépcsős, nem root"), ("5 Ágens: tanács", "--bare, szűk eszközlista"), ("6 Kiadás tervvel", "semver, jegyzet, visszaállítás")]
 d.folyam(s, lep[:3], y=1.45, h_fej=0.62, h_test=1.2, meret=12.5)
 d.folyam(s, lep[3:], y=3.5, h_fej=0.62, h_test=1.2, meret=12.5, szinek=[TURKIZ, ZOLD, KEK])

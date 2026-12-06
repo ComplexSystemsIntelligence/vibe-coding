@@ -38,7 +38,7 @@ d.cimdia("Mobil: a progresszív webalkalmazástól a natív appig", "A vibe codi
          f"Kézikönyv: {WEB}/kezikonyv/fejezetek/11-mobil.html\nGyakorlat: {LAB}\nKiindulás: m11-start; mintamegoldás: m11-kesz és a mintaprojekt 8. pull requestje; SPEC 005, ADR-0009.")
 
 s = d.tartalom("Nyitó eset", "Az ötéves útikönyv",
-               """Indítsd a kérdéssel: járt-e már valaki úgy, hogy egy régi útikönyv vagy térkép alapján indult el, és a busz már másképp járt? Az útikönyv nem hazudott – csak elavult. Aki jól jár, a fontos dolgokat a helyszínen ellenőrzi. Vezesd át: a mobilfejlesztésben az ágens tudása ilyen útikönyv – széles, magabiztos, helyenként elavult. A modul végére tudni fogják, mikor és miből ellenőrizzék.""",
+               """Indítsd a kérdéssel: járt-e már valaki úgy, hogy egy régi útikönyv vagy térkép alapján indult el, és a busz már másképp járt? Az útikönyv nem hazudott – csak elavult. Az jár jól, aki a fontos dolgokat a helyszínen ellenőrzi. Vezesd át: a mobilfejlesztésben az ágens tudása ilyen útikönyv – széles, magabiztos, helyenként elavult. A modul végére tudni fogják, mikor és miből ellenőrizzék.""",
                lead="A mobil eszközei gyorsabban változnak, mint a róluk szóló tudás.")
 d.kartyak(s, [("Az útikönyv", ["magabiztos és részletes", "öt éve igaz volt", "", "**A helyszínen ellenőrizzük.**"]),
               ("Az ágens", ["magabiztos és széles tudású", "a tanításakor volt igaz", "", "**A telepített változat dokumentációja dönt.**"])],
@@ -46,7 +46,7 @@ d.kartyak(s, [("Az útikönyv", ["magabiztos és részletes", "öt éve igaz vol
 d.kulcs(s, "A kérdés: hogyan jut el a szolgáltatás a telefonra – és hogyan nem kerül elavult tudás a kódba?", y=5.25)
 
 s = d.tartalom("Napirend", "Öt egység", "Mutasd meg a napirendet: minden egység egy tanulási eredmény, ellenőrző kérdéssel és gyakorlati feladattal. A 3. egységben mindenki a saját telefonján próbálja ki az alkalmazást – kérd, hogy legyen náluk telefon az Expo Go alkalmazással.")
-for i, (a, b) in enumerate([("1", "Web, PWA vagy app?"), ("2", "PWA a webes felületből"), ("3", "Natív alkalmazás a telefonon"), ("4", "Értesítés és közzététel"), ("5", "Tesztelés mobilon")]):
+for i, (a, b) in enumerate([("1", "Web, PWA vagy natív alkalmazás"), ("2", "PWA a webes felületből"), ("3", "Natív alkalmazás a telefonon"), ("4", "Értesítés és közzététel"), ("5", "Tesztelés mobilon")]):
     y = 1.5 + i * 0.78
     d.doboz(s, 0.87, y, 6.37, 0.6, SZURKE)
     t = d.tb(s, 1.02, y, 1.2, 0.6, a, anchor=MSO_ANCHOR.MIDDLE, meret=13, szin=KEK, betu=RALEWAY); t.text_frame.paragraphs[0].runs[0].font.bold = True
@@ -54,7 +54,7 @@ for i, (a, b) in enumerate([("1", "Web, PWA vagy app?"), ("2", "PWA a webes fel�
 d.oldalkartya(s, "Egységenként", ["cél", "rövid magyarázat", "ellenőrző kérdés", "gyakorlati feladat"], x=7.8, y=1.5, w=4.6, h=4.0, meret=15)
 
 # --- 1. egység --------------------------------------------------------------
-d.szakasz("1", "Web, PWA vagy app?", "Melyik mobilút illik az igényhez?",
+d.szakasz("1", "Web, PWA vagy natív alkalmazás", "Melyik mobilút illik az igényhez?",
           ["Összeveti a reszponzív web, a PWA és a natív alkalmazás előnyeit és korlátait, és egy adott igényhez választ"],
           "Kérdezd meg: hány alkalmazást telepítettek az elmúlt hónapban, és hány weboldalt nyitottak meg telefonon? A válasz mutatja, miért nem mindig kell natív alkalmazás.")
 
@@ -77,12 +77,12 @@ d.szakasz("2", "PWA a webes felületből", "Hogyan lesz a webhely telepíthető 
           "Kérdezd meg: mit kezeljen a service worker? A tipikus válasz: mindent, ami GET. Ez a 2. egység fő tévképzete.")
 
 s = d.tartalom("2 · Stratégia", "Mit kezel a service worker – és mit nem", """Telepíthetőség (Chromium): HTTPS, manifest névvel, 192 és 512 képpontos ikonnal, kezdőcímmel, megjelenítési móddal; iOS-en a Safari menüjéből. A stratégia tiszta függvényekben, egységtesztekkel. A gyorsítótár neve építésenként változik, a service worker fájlja gyorsítótár nélkül megy. Hálózat nélkül szöveges jelzés, amelyet a felolvasó is bemond.""",
-               lead="A legfontosabb kérdés: mit NEM kezel a service worker?")
+               lead="A legfontosabb kérdés: mit nem kezel a service worker?")
 d.tablazat(s, ["Kérés", "Stratégia"], [["az alkalmazás oldalai", "hálózat előbb, tartalék: a mentett kezdőoldal"], ["hashelt fájlok", "gyorsítótár előbb"],
            ["nyilvános, bejelentkezés nélküli adat", "hálózat előbb, tartalék: utolsó válasz"], ["bejelentkezett és módosító kérés", "érintetlen"]], y=2.1, oszlop=[5.6, 5.85], meret=13, sormag=0.52)
 d.kulcs(s, "Engedélylista, nem tiltólista: ami nincs megnevezve, az érintetlen marad.", y=5.0)
 
-ellenorzo("2 · Ellenőrizd magad", "Melyik kérést NE kezelje gyorsítótárral a service worker?",
+ellenorzo("2 · Ellenőrizd magad", "Melyik kérést ne kezelje gyorsítótárral a service worker?",
           ["a nyilvános, bejelentkezés nélküli lista lekérését", "a hashelt JavaScript-fájl letöltését",
            "az alkalmazás egy oldalára navigálást", "a bejelentkezett felhasználó adatait lekérő kérést"], 3,
           "Bejelentkezett és személyes adat nem kerülhet a böngésző gyorsítótárába.",
@@ -115,7 +115,7 @@ d.szakasz("4", "Értesítés és közzététel", "Hogyan jut el az értesítés 
           ["Push-értesítést tervez a szerver és az eszköz oldalán, és ismeri az áruházi közzététel lépéseit"],
           "Kérdezd meg: ki juttatja el a push-értesítést a telefonra? Tipikus válasz: a mi szerverünk. Valójában a platform szolgáltatása.")
 
-s = d.tartalom("4 · Push", "Egy értesítés útja", """FCM és APNs, előttük az Expo push szolgáltatása. Token a kérés törzsében, nem az URL-ben. A változás és az üzenet sorba állítása egy tranzakció – ugyanaz a kimenő sor, mint a 10. modulban; a küldés a munkásé, legfeljebb 100 üzenet kérésenként. Jegy: az Expo átvette; nyugta 15 perc után: mi lett vele. DeviceNotRegistered: a token feliratkozásai törlődnek. Expo Go az SDK 53 óta nem tud pusht: fejlesztői build kell. Közzététel: EAS Build és Submit; a Google Play új magánfióknál zárt tesztet kér (12 tesztelő, 14 nap) – ezért intézményi fiók.""")
+s = d.tartalom("4 · Push", "Egy értesítés útja", """FCM és APNs, előttük az Expo push szolgáltatása. Token a kérés törzsében, nem az URL-ben. A változás és az üzenet sorba állítása ugyanabba a tranzakcióba tartozik – ugyanaz a kimenő sor, mint a 10. modulban; a küldés a munkásé, legfeljebb 100 üzenet kérésenként. Jegy: az Expo átvette; nyugta 15 perc után: mi lett vele. DeviceNotRegistered: a token feliratkozásai törlődnek. Expo Go az SDK 53 óta nem tud pusht: fejlesztői build kell. Közzététel: EAS Build és Submit; a Google Play új magánfióknál zárt tesztet kér (12 tesztelő, 14 nap) – ezért intézményi fiók.""")
 d.kep(s, str(KEP / "push-folyamat.png"), y=1.45, h=3.5)
 d.kartyak(s, [("Jegy és nyugta", ["átvette ≠ kézbesítette"]), ("Expo Go", ["nincs push: fejlesztői build"]), ("Közzététel", ["intézményi fiók, adatkezelési nyilatkozat"])], y=5.05, h=0.9, szin=[KEK, PIROS, ZOLD], meret=11.5, cimmeret=12.5)
 
@@ -139,12 +139,12 @@ d.tablazat(s, ["Szint", "Eszköz", "Mit ellenőriz"], [["egység", "Jest, Vitest
 d.kulcs(s, "Az ágens nem látja a képernyőt: képernyőkép és ember kell.", y=4.75)
 
 ellenorzo("5 · Ellenőrizd magad", "A mobil tesztek egy könyvtárfrissítés után bukni kezdtek, a kód nem változott. Mi az első lépés?",
-          ["a bukó tesztek törlése", "megnézni a telepített könyvtár változásnaplóját vagy típusait",
+          ["a bukó tesztek törlése", "a telepített könyvtár változásnaplójának vagy típusainak átnézése",
            "a könyvtár visszaállítása a legrégebbi változatra", "az ágens első javaslatának elfogadása"], 1,
           "Elavult API gyanújánál a telepített változat dokumentációja dönt.",
           "„ha az ágens magabiztos, akkor igaza van” – a magabiztosság nem bizonyíték.")
 gyakorolj(5, "tesztek, elavult API és valódi eszköz", "make test-mobil; a változásnapló idézése; nincs gyengített teszt; felolvasó és képernyőkép a telefonon.",
-          "Kérd, hogy a git diff-ben keressék meg, eltűnt-e expect vagy került-e be skip – ez a tesztgyengítés jele.")
+          "Kérd, hogy a git diff kimenetében keressék meg, eltűnt-e expect vagy került-e be skip – ez a tesztgyengítés jele.")
 
 # --- Zárás ------------------------------------------------------------------
 s = d.tartalom("Zárás", "A módszer hét lépésben", "Foglald össze a hét lépést; kérdezd meg, melyik lépésnél adott az ágens elavult választ a gyakorlatban.")

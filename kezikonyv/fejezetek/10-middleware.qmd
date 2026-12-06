@@ -26,17 +26,17 @@ A fejezet végére képes leszel
 
 A fejezet hat lépésben halad. Először tisztázzuk, mit értünk middleware-en, és hogyan lesz az integrációból specifikáció ([-@sec-middleware-mi]. szakasz). Ezután a háttérfolyamatot és a kimenő sort ([-@sec-middleware-hatter]. szakasz), majd három külső kapcsolatot – bejelentkezés, naptár-előfizetés, beágyazott naptár – tárgyalunk ([-@sec-middleware-kulvilag]. szakasz). A negyedik szakasz a nyilvános felület védelméről szól ([-@sec-middleware-vedelem]. szakasz), az ötödik arról, hogyan adhat a saját rendszerünk eszközt egy MI-ágensnek az MCP-n keresztül, és hogyan írunk ehhez néhány sorban saját szervert ([-@sec-middleware-mcp]. szakasz). A hatodik szakasz egy nagyobb változáskérést vezet végig a specifikációtól a képernyőképig ([-@sec-middleware-valtozas]. szakasz).
 
-## Mi a middleware, és hogyan lesz belőle specifikáció? {#sec-middleware-mi}
+## A middleware fogalma és az integráció specifikációja {#sec-middleware-mi}
 
 ::: {.egysegcel}
 E szakasz után képes leszel megkülönböztetni a middleware két jelentését, és a külső kapcsolatokra önálló specifikációt írni, a nyitott kérdéseket beállításként kezelve.
 :::
 
-A **middleware** szó két dolgot is jelent. Szűkebb értelemben a kérés útjába illesztett réteg: a webes keretrendszerben minden kérésen átfutó kód, például a sebességkorlát vagy a más eredetű oldalak kéréseit kezelő CORS-réteg. Tágabb értelemben mindaz, ami az alkalmazást a környezetével összeköti: üzenetsor, háttérfolyamat, azonosítási szolgáltató, levelezés, más rendszerek API-jai. Ebben a fejezetben mindkettővel foglalkozunk. A közös bennük, hogy a rendszer határán vannak, ahol a hibák nem a mi kódunkból, hanem a környezetből érkeznek.
+A **middleware** szó két dolgot is jelent. Szűkebb értelemben a kérés útjába illesztett réteg: a webes keretrendszerben minden kérésen átfutó kód, például a sebességkorlát vagy a más eredetű oldalak kéréseit kezelő CORS-réteg. Tágabb értelemben mindaz, ami az alkalmazást a környezetével összeköti: üzenetsor, háttérfolyamat, azonosítási szolgáltató, levelezés, más rendszerek API-jai. Ebben a fejezetben mindkettővel foglalkozunk. Közös bennük, hogy a rendszer határán helyezkednek el, ahol a hibák nem a saját kódunkból, hanem a környezetből érkeznek.
 
-**Miért kell külön specifikáció?** Az első specifikáció többnyire csak jelzi a külső kapcsolatokat („értesítést kap”, „egyetemi azonosítóval lép be”), de nem mondja meg, mi történjen, ha a levelezőszerver nem válaszol, milyen adat mehet ki a rendszerből, és ki dönt a nyitott részletekről. Az ágens ezeket a réseket magabiztosan kitölti – ésszerűnek látszó határidővel, engedékeny beállítással. Az integrációk ezért a [-@sec-specifikacio]. fejezet módszerével önálló specifikációt kapnak, saját követelményekkel és elfogadási kritériumokkal: megbízhatóság (mi történik kiesésnél), adatvédelem (mi látszik kifelé), és a nyitott kérdések listája.
+**Külön specifikáció az integrációknak.** Az első specifikáció többnyire csak jelzi a külső kapcsolatokat („értesítést kap”, „egyetemi azonosítóval lép be”), de nem mondja meg, mi történjen, ha a levelezőszerver nem válaszol, milyen adat mehet ki a rendszerből, és ki dönt a nyitott részletekről. Az ágens ezeket a réseket magabiztosan kitölti – ésszerűnek látszó határidővel, engedékeny beállítással. Az integrációk ezért a [-@sec-specifikacio]. fejezet módszerével önálló specifikációt kapnak, saját követelményekkel és elfogadási kritériumokkal: megbízhatóság (mi történik kiesésnél), adatvédelem (mi látszik kifelé) és a nyitott kérdések listája.
 
-**Nyitott kérdés beállításként.** Ha egy üzleti részlet még nincs eldöntve – hány nap után menjen emlékeztető, mely honlapok ágyazhatják be a tartalmat –, a kód ne találjon ki rá értéket. A jó megoldás az, hogy a részlet *beállítás* lesz, üzleti alapérték nélkül: amíg nincs döntés, a funkció ki van kapcsolva, vagy a legszűkebb, biztonságos módon működik. Így a kérdés helye ki van jelölve, és a döntés később egyetlen, jól körülhatárolt változtatás. A módosítás sorrendje ilyenkor is ugyanaz, mint egy új funkciónál: előbb a specifikáció (a kérdés lezárása dátummal és döntéshozóval, az érintett követelmények új szövege, új elfogadási kritériumok), aztán az API-szerződés, végül a kód és a tesztek.
+**Nyitott kérdés beállításként.** Ha egy üzleti részlet még nincs eldöntve – hány nap után menjen emlékeztető, mely honlapok ágyazhatják be a tartalmat –, a kód ne találjon ki rá értéket. Ilyenkor a részletből *beállítás* lesz, üzleti alapérték nélkül: amíg nincs döntés, a funkció ki van kapcsolva, vagy a legszűkebb, biztonságos módon működik. Így a kérdésnek kijelölt helye van, és a döntés később egyetlen, jól körülhatárolt változtatás lesz. A módosítás sorrendje ilyenkor is ugyanaz, mint egy új funkciónál: előbb a specifikáció (a kérdés lezárása dátummal és döntéshozóval, az érintett követelmények új szövege, új elfogadási kritériumok), aztán az API-szerződés, végül a kód és a tesztek.
 
 ![A rendezvénynaptár kapcsolatai a külvilággal. Az azonosítás kétirányú; minden kifelé mutató csatorna – iCal, beágyazott naptár, MCP – csak a nyilvános adatot éri el.](../abrak/gen/integraciok.svg){#fig-integraciok width=88%}
 
@@ -71,7 +71,7 @@ A munkás három részlete teszi a mintát megbízhatóvá ([-@fig-kimeno-sor]. 
 - **Újrapróbálkozás növekvő várakozással.** Hibánál egyre hosszabb szünet után próbál újra (például 1, 2, 4, 8, 16 perc), legfeljebb néhányszor. A hiba oka a sorban marad, de címzett és tartalom nélkül, és a naplóba sem kerül személyes adat.
 - **Legalább egyszeri kézbesítés.** Ha a munkás a küldés után, de a véglegesítés előtt áll le, a levél másodszor is elmehet. E-mailnél ez elfogadható; a döntést rögzítő feljegyzésnek (ADR) ezt ki kell mondania.
 
-**Időzített feladatok.** Ugyanebben a folyamatban készülhetnek a határidőhöz kötött értesítések is („ha három munkanapja nincs döntés, emlékeztess”). Hogy egy eseményhez csak egy emlékeztető menjen, azt egy egyedi kulcsú tábla biztosítsa, ne a kód emlékezete: ha a munkás újraindul, a tábla akkor is tudja, mi ment már ki.
+**Időzített feladatok.** Ugyanebben a folyamatban készülhetnek a határidőhöz kötött értesítések is („ha három munkanapja nincs döntés, emlékeztess”). Arról, hogy egy eseményhez csak egy emlékeztető menjen, egy egyedi kulcsú tábla gondoskodjon, ne a kód emlékezete: ha a munkás újraindul, a tábla akkor is tudja, mi ment már ki.
 
 ::: {.hiba title="Időzítés tesztekben"}
 Az ágens a háttérfolyamat tesztjébe szívesen ír várakozást (`sleep`), vagy a valódi órára bízza, mikor „telik le” a határidő. Az ilyen teszt lassú és véletlenszerűen bukik. A jó megoldás: minden időfüggő függvény paraméterként kapja a „mostot”, így a teszt bármelyik pillanatot beállíthatja – a hétfői beküldést, a pénteki futást, a két perccel későbbi újrapróbálkozást.
@@ -92,13 +92,13 @@ A 2. feladatban kimenő sort és munkást építtetsz, leállítod a levélfogó
 E szakasz után képes leszel külső szolgáltatásokhoz szabvánnyal kapcsolódni: OpenID Connect-bejelentkezés, iCalendar-közzététel, beágyazható webes elem CORS-szabályokkal.
 :::
 
-A külső kapcsolatokban két szabály vezet. Az első: *szabvánnyal kapcsolódj*, mert a másik oldal is azt ismeri. A második: *a biztonsági protokollt bevált könyvtár kezelje*, ne kézzel írt kód – ez az a terület, ahol az ágens magabiztos, de hibás kódot írhat. Három gyakori kapcsolatot nézünk meg.
+A külső kapcsolatokban két szabály vezet. Az első: *szabvánnyal kapcsolódjunk*, mert a másik oldal is azt ismeri. A második: *a biztonsági protokollt bevált könyvtár kezelje*, ne kézzel írt kód – ezen a területen az ágens könnyen ír magabiztos, de hibás kódot. Három gyakori kapcsolatot nézünk meg.
 
 ### Bejelentkezés külső azonosítási szolgáltatóval: OpenID Connect
 
 Az **OpenID Connect** (OIDC) szabványos módja annak, hogy egy alkalmazás a felhasználót egy külső szolgáltatónál – egyetemen a központi bejelentkezésnél – azonosíttassa [@oidc2014core]. A böngészőt a rendszer a szolgáltatóhoz irányítja, egy egyszer használatos `state`, `nonce` és PKCE-kódkihívás kíséretében [@rfc7636]; a visszahívásnál a backend a kapott kódot tokenre cseréli, az azonosító tokent ellenőrzi, és a felhasználót a saját adatbázisához köti. Ezután saját, rövid élettartamú munkamenetet ad ki, a szolgáltató tokenjét pedig nem tárolja. A protokoll részleteit bevált könyvtár (Pythonban például az Authlib) intézze [@rfc9700].
 
-A saját kódunkra így is marad néhány szabály, amelyet tesztelni kell: ha a szolgáltató nem ad *ellenőrzött* e-mail-címet, nincs bejelentkezés; a bejelentkezés utáni visszatérési cím csak helyi útvonal lehet, különben a rendszer *nyitott átirányítóvá* válik, amellyel a támadó a saját oldalára terelheti a felhasználót (`?vissza=//tamado.pelda`). A szolgáltatót a tesztekben helyettesítjük; a valódi szolgáltatóval végzett próba kézi ellenőrzés a telepítéskor.
+A saját kódunkra így is marad néhány szabály, amelyet tesztelni kell: ha a szolgáltató nem ad *ellenőrzött* e-mail-címet, nincs bejelentkezés; a bejelentkezés utáni visszatérési cím csak helyi útvonal lehet, különben a rendszer *nyitott átirányítóvá* válik, amellyel a támadó a saját oldalára terelheti a felhasználót (`?vissza=//tamado.pelda`). A szolgáltatót a tesztekben helyettesítjük; a valódi szolgáltatóval a telepítéskor, kézzel próbáljuk ki a bejelentkezést.
 
 ### Naptár-előfizetés: iCalendar
 
@@ -127,14 +127,14 @@ A 3. feladatban iCal-végpontot és beágyazható naptárelemet készíttetsz, e
 E szakasz után képes leszel a nyilvános felületet sebességkorláttal és szabványos hibaválasszal védeni.
 :::
 
-A bejelentkezés nélkül elérhető API-t bárki hívhatja: a honlapok beágyazott elemei, a naptárprogramok, egy mobilalkalmazás – és egy hibásan megírt szkript is, amely másodpercenként százszor kérdez. Ellene **sebességkorlát** véd. Az egyik legegyszerűbb algoritmus a **tokenvödör**: kliensenként egy vödör, benne adott számú token; minden kérés elvesz egyet, a tokenek folyamatosan visszatöltődnek. Ha a vödör üres, a válasz `429 Too Many Requests` [@rfc6585], a szokásos, szabványos hibaleírással és egy `Retry-After` fejléccel, amely megmondja, hány másodperc múlva érdemes újra próbálkozni.
+A bejelentkezés nélkül elérhető API-t bárki hívhatja: a honlapok beágyazott elemei, a naptárprogramok, egy mobilalkalmazás – és egy hibásan megírt szkript is, amely másodpercenként százszor kérdez. Az ilyen túlterhelés ellen a **sebességkorlát** véd. Az egyik legegyszerűbb algoritmus a **tokenvödör**: kliensenként egy vödör, benne adott számú token; minden kérés elvesz egyet, a tokenek folyamatosan visszatöltődnek. Ha a vödör üres, a válasz `429 Too Many Requests` [@rfc6585], a szokásos, szabványos hibaleírással és egy `Retry-After` fejléccel, amely megmondja, hány másodperc múlva érdemes újra próbálkozni.
 
 A korlát a kérés útjába illesztett middleware – a szó szűkebb értelmében –, és csak a nyilvános útvonalakra vonatkozik; a bejelentkezett felhasználók végpontjait nem érinti, és ezt külön teszt ellenőrzi. Két tervezési döntés teszi kezelhetővé:
 
 - **Tiszta függvény.** Az algoritmus a „mostot” paraméterként kapja, így a tesztje egy másodpercet sem vár – ugyanaz a fogás, mint a háttérfolyamatnál.
 - **Kimondott határ.** A memóriában tartott vödör egyetlen példánynál működik; több párhuzamos példány mögött a korlátot a fordított proxy vagy egy közös tár adja. Ez nem hiba, hanem tudatos határ, de le kell írni – a kód megjegyzésében és a telepítési döntésben ([-@sec-felho]. fejezet).
 
-A rendezvénynaptár nyilvános API-ja kliensenként percenként 120 kérést enged; ez technikai alapérték, nem üzleti szabály, ezért a terv rögzíti, nem a termékgazda.
+A rendezvénynaptár nyilvános API-ja kliensenként percenként 120 kérést enged; ez technikai alapérték, nem üzleti szabály, ezért nem a termékgazda dönt róla, hanem a terv rögzíti.
 
 ::: {.ellenorizd szakasz="sec-middleware-vedelem"}
 :::
@@ -155,18 +155,18 @@ Eddig az ágens segített megírni a rendszert; most megfordítjuk a nézőponto
 A **Model Context Protocol** (MCP) nyílt protokoll, amellyel egy MI-alkalmazás – a *gazda*, például a Claude Code vagy a Claude asztali alkalmazás – külső *szerverekhez* kapcsolódik, JSON-RPC üzenetekkel [@m10mcpspec2026]. A szerver háromféle dolgot kínálhat: **eszközt** (*tool*: függvényt, amelyet a modell hív meg), **erőforrást** (*resource*: olvasható adatot, amelyet a felhasználó vagy a modell a beszélgetéshez csatolhat) és **promptot** (előre megírt kérdéssablont). A 2. fejezetben említett konnektorok is ilyen szerverek.
 :::
 
-**Hol fut a szerver?** A *helyi* szerver a gazda gépén, külön folyamatként indul, és a szabványos bemenetén és kimenetén (*stdio*) beszélget a gazdával – a fejlesztő jogosultságaival. A *távoli* szerver HTTP-n érhető el (Streamable HTTP), bárhonnan, ezért ott a hitelesítés és a sebességkorlát is a mi dolgunk. A Claude Code a szervereket három hatókörben tartja nyilván: *helyi* (alapértelmezés: csak te, csak ebben a projektben), *projekt* (a tároló gyökerében lévő `.mcp.json`, verziókezelve, a csapattal közös; első használat előtt jóváhagyást kér) és *felhasználói* (csak te, minden projektedben) [@anthropic2026mcp].
+**Helyi és távoli szerver.** A *helyi* szerver a gazda gépén, külön folyamatként indul, és a szabványos bemenetén és kimenetén (*stdio*) beszélget a gazdával – a fejlesztő jogosultságaival. A *távoli* szerver HTTP-n érhető el (Streamable HTTP), bárhonnan, ezért ott a hitelesítés és a sebességkorlát is a mi dolgunk. A Claude Code a szervereket három hatókörben tartja nyilván: *helyi* (alapértelmezés: csak te, csak ebben a projektben), *projekt* (a tároló gyökerében lévő `.mcp.json`, verziókezelve, a csapattal közös; első használat előtt jóváhagyást kér) és *felhasználói* (csak te, minden projektedben) [@anthropic2026mcp].
 
 ### Saját MCP-szerver lépésenként
 
-Egy egyszerű MCP-szerver Pythonban néhány sor. A hivatalos Python SDK-ban a szervert az `MCPServer` osztály adja; az SDK korábbi, 1.x változataiban ugyanez `FastMCP` néven szerepelt, ezért régebbi leírásokban – és egy ágens emlékezetében – azzal is találkozhatunk [@m10mcppythonsdk]. [Állapot: 2026. december]{.allapot}
+Egy egyszerű MCP-szerver Pythonban néhány sorból áll. A hivatalos Python SDK-ban a szervert az `MCPServer` osztály adja; az SDK korábbi, 1.x változataiban ugyanez `FastMCP` néven szerepelt, ezért régebbi leírásokban – és egy ágens emlékezetében – azzal is találkozhatunk [@m10mcppythonsdk]. [Állapot: 2026. december]{.allapot}
 
 A lépéseket a [-@fig-sajat-mcp-szerver]. ábra foglalja össze; a példában egy tanszéki könyvtár kölcsönözhető könyveit kérdezheti le az ágens.
 
 ![Saját MCP-szerver nyolc lépésben. Az első négy lépés a megírás, a második négy a kipróbálás és a bekötés; ha az ágens rossz eszközt választ, a leírást kell pontosítani.](../abrak/gen/sajat-mcp-szerver.svg){#fig-sajat-mcp-szerver width=100%}
 
 1. **Telepítés.** Egy új vagy meglévő Python-projektben: `uv add "mcp[cli]"` (vagy `pip install "mcp[cli]"`). A `cli` kiegészítés adja az `mcp` parancsot a kipróbáláshoz.
-2. **Szerverobjektum.** `mcp = MCPServer("konyvtar")` – a név az, amelyen a gazda a szervert látja.
+2. **Szerverobjektum.** `mcp = MCPServer("konyvtar")` – ezen a néven látja a gazda a szervert.
 3. **Eszközök.** Egy közönséges, típusjelölt függvény a `@mcp.tool()` dekorátorral. A paraméterek típusaiból készül a bemenet leírása, a *docstringből* az eszköz leírása: ebből dönti el a modell, mikor és hogyan hívja, ezért pontos legyen. Erőforrást a `@mcp.resource("konyv://{azonosito}")` dekorátor ad.
 4. **Indítás.** `mcp.run()` – alapértelmezés szerint stdio-n.
 5. **Kipróbálás.** `uv run mcp dev konyvtar.py` elindítja az **MCP Inspectort**, egy böngészős felületet, ahol a gazda nélkül is látszik, milyen eszközöket ad a szerver, és kézzel meghívhatók.
@@ -216,7 +216,7 @@ A stdio-n futó szerver a szabványos kimeneten beszélget a gazdával, ezért o
 ::: {.prompt title="Saját MCP-szerver ágenssel"}
 ```text
 Írj MCP-szervert a hivatalos Python SDK-val (mcp csomag; előbb nézd meg a telepített
-változatot, és annak megfelelő osztályt használd). Eszközök: [név, paraméterek, mit ad vissza].
+változatot, és az annak megfelelő osztályt használd). Eszközök: [név, paraméterek, mit ad vissza].
 - Csak olvasson; az eszközöket jelöld csak olvasónak.
 - A meglévő szolgáltatásfüggvényt hívja, ne írjon saját lekérdezést.
 - A docstring mondja meg pontosan, mit ad vissza az eszköz, és mit nem.
@@ -225,7 +225,7 @@ Utána mutasd meg a bekötés parancsát, és hogy a /mcp mit fog mutatni.
 ```
 :::
 
-**Két kérdés minden szervernél.** Az első: *mit láthat az ágens?* Ha egy szerver mindent elér, amit a fejlesztő, akkor az ágens is mindent elér – a kéréseit pedig olyan szövegek is befolyásolhatják, amelyeket nem mi írtunk (a promptinjektálásról a 2. fejezetben volt szó). Az első változat ezért csak olvasson, és csak azt, amit az ágensnek látnia kell; egy írási eszköznek ugyanazokon a jogosultsági lépéseken és ugyanazon a naplón kellene átmennie, mint az API-nak. A specifikáció maga is figyelmeztet: az eszközök leírását és jelöléseit nem megbízható szervertől származva gyanakvással kell kezelni, és az eszköz hívásához a felhasználó hozzájárulása kell [@m10mcpspec2026]. A második: *hol fut?* A helyi szerver a fejlesztő jogosultságaival fut; a távoli szerver bárhonnan elérhető, ezért írási eszköz előtt hitelesítést kell kapnia, és a sebességkorlát rá is vonatkozzon. Távoli szerver a Claude Code-ban egy paranccsal vehető fel: `claude mcp add --transport http <név> <URL>` [@anthropic2026mcp].
+**Két kérdés minden szervernél.** Az első: *mit láthat az ágens?* Ha egy szerver mindent elér, amit a fejlesztő, akkor az ágens is mindent elér – a kéréseit pedig olyan szövegek is befolyásolhatják, amelyeket nem mi írtunk (a promptinjektálásról a 2. fejezetben volt szó). Az első változat ezért csak olvasson, és csak azt, amit az ágensnek látnia kell; egy írási eszköznek ugyanazokon a jogosultsági lépéseken és ugyanazon a naplón kellene átmennie, mint az API-nak. A specifikáció maga is figyelmeztet: a nem megbízható szervertől származó eszközleírásokat és jelöléseket gyanakvással kell kezelni, és az eszköz hívásához a felhasználó hozzájárulása kell [@m10mcpspec2026]. A második: *hol fut?* A helyi szerver a fejlesztő jogosultságaival fut; a távoli szerver bárhonnan elérhető, ezért mielőtt írási eszközt kapna, hitelesítés kell elé, és a sebességkorlátnak rá is vonatkoznia kell. Távoli szerver a Claude Code-ban egy paranccsal vehető fel: `claude mcp add --transport http <név> <URL>` [@anthropic2026mcp].
 
 ::: {.pelda title="A rendezvénynaptár MCP-szerverének regisztrálása (.mcp.json)"}
 ```json
@@ -251,7 +251,7 @@ ne találj ki helyette semmit.
 :::
 
 ::: {.eset eset="A" title="Rendezvénynaptár: amit csak az integrációs teszt talált meg"}
-Az MCP-szerver eszközeinek egységtesztjei zöldek voltak: a tesztek ugyanabban a folyamatban hívták az eszközöket, ahol a tesztkörnyezet már minden adatbázis-modellt betöltött. Amikor a szervert külön folyamatként, stdio-n indítottuk – ahogy a Claude Code is indítja –, az első kérdésnél elhasalt: önálló indításkor nem töltődött be minden modell, és az adatbázis-réteg nem tudta feloldani két tábla kapcsolatát. A javítás egy import volt; a tanulság egy új teszt, amely a szervert valódi alfolyamatként indítja, és MCP-kliensként kérdez tőle. Ugyanez a hiba a háttérfolyamatot is érintette volna. A távoli végpontnak külön tesztje van: MCP-üzenetekkel kérdez, és ugyanazt az eredményt várja, mint a helyi szervertől.
+Az MCP-szerver eszközeinek egységtesztjei zöldek voltak: a tesztek ugyanabban a folyamatban hívták az eszközöket, ahol a tesztkörnyezet már minden adatbázis-modellt betöltött. Amikor a szervert külön folyamatként, stdio-n indítottuk – ahogy a Claude Code is indítja –, az első kérdésnél hibával leállt: önálló indításkor nem töltődött be minden modell, és az adatbázis-réteg nem tudta feloldani két tábla kapcsolatát. A javítás egyetlen import volt; a tanulságból egy új teszt lett, amely a szervert valódi alfolyamatként indítja, és MCP-kliensként kérdez tőle. Ugyanez a hiba a háttérfolyamatot is érintette volna. A távoli végpontnak külön tesztje van: MCP-üzenetekkel kérdez, és ugyanazt az eredményt várja, mint a helyi szervertől.
 :::
 
 ::: {.ellenorizd szakasz="sec-middleware-mcp"}
@@ -269,7 +269,7 @@ E szakasz után képes leszel egy működő rendszer folyamatát átíró dönt�
 
 Egy nyitott kérdés lezárása többnyire egy beállítás alapértékét változtatja meg. Előfordul azonban, hogy a döntés a rendszer működését írja át: megszűnik egy jóváhagyási lépés, megfordul a jogosultsági modell, új adatfajta kerül a rendszerbe. Ez már nem a meglévő specifikáció kiegészítése, hanem **változáskérés**: korábbi, megvalósított és tesztelt követelményeket vált fel.
 
-**Mit kell másképp csinálni?** A sorrend ugyanaz, mint egy új funkciónál – specifikáció, döntési feljegyzés, szerződés, kód és tesztek ([-@fig-valtozaskeres]. ábra) –, négy dolog viszont új:
+**Ami a változáskérésben új.** A sorrend ugyanaz, mint egy új funkciónál – specifikáció, döntési feljegyzés, szerződés, kód és tesztek ([-@fig-valtozaskeres]. ábra) –, négy dolog viszont új:
 
 - **A felváltott követelmények jelölése.** A változáskérés saját specifikációt kap, amelynek elején tételesen szerepel, mit vált fel. A régi követelmények a régi specifikációban áthúzva, hivatkozással maradnak meg: a történet nem vész el, és a követelmény–teszt lefedettség ellenőrzése sem kér tesztet egy megszűnt követelményhez. Az új követelmények a szokásos EARS-formában, elfogadási kritériumokkal kerülnek be, és a kockázati osztály is újra eldől.
 - **A meglévő adatok sorsa.** Az éles adatbázisban a régi állapotokban lévő adatok vannak. A migrációnak ezért nemcsak a sémát kell átalakítania, hanem az adatokat is át kell vinnie az új állapotokba. Ha visszafelé nem veszteségmentes, ezt a migráció fejlécének ki kell mondania.
@@ -296,7 +296,7 @@ Változáskérést kezelünk: a termékgazda döntése szerint [a döntés szöv
 ::: {.eset eset="A" title="Rendezvénynaptár: közös karbantartás és amit a képernyőkép talált meg"}
 A rendezvénynaptárban a típuslistára vonatkozó kérdésre (K-10) érkezett válasz átírta a működést: a típus helyett a honlap öt *témája* és a campusok szerepelnek, tetszőleges kombinációban, és a naptárat **közösen tartják karban** – bármely munkatárs felvehet, szerkeszthet, közzétehet rendezvényt, jóváhagyás nincs. Ebből külön specifikáció (SPEC 003), döntési feljegyzés (ADR-0006) és R2-es kockázati osztály lett. A 0006-os migráció a jóváhagyott rendezvényeket közzétetté, a beküldötteket és a visszaküldötteket piszkozattá alakította, a naplóban is; visszafelé már nem tudható, melyik volt beküldött. A szerződés 0.5.0-s változata után a fordító kilenc fájlban 45 hibát jelzett – ez lett a munkalista.
 
-A végén minden teszt zöld volt, és az ágens böngészőben végigjátszotta a folyamatot: egy másik egység munkatársa csak a helyszínt módosította, a napló képernyőképén mégis tíz mező szerepelt. Az ok: az űrlap a teljes rendezvényt küldi, a szolgáltatás pedig minden *elküldött* mezőt naplózott, nem csak a *megváltozottat*; a tesztek egy-egy mezőt küldtek, ezért nem vették észre. A javítás előtt új teszt készült, amely a teljes űrlapot küldi ([-@fig-rn-kozos]. ábra). A döntés után nyitva maradt részletekből – az emlékeztető új címzettje, a következő évi munkarend, az egységen belüli láthatóság – új kérdések lettek (K-11…K-14), és a termékgazda válaszolt rájuk; az emlékeztető így a határidős teendők felelőseinek szól, munkanapokkal számolva [@mt2012; @mt2026dec24; @munkarend2026].
+A végén minden teszt zöld volt, és az ágens böngészőben végigjátszotta a folyamatot: egy másik egység munkatársa csak a helyszínt módosította, a napló képernyőképén mégis tíz mező szerepelt. Az ok: az űrlap a teljes rendezvényt küldi, a szolgáltatás pedig minden *elküldött* mezőt naplózott, nem csak a *megváltozottat*; a tesztek egy-egy mezőt küldtek, ezért nem vették észre. A javítás előtt új teszt készült, amely a teljes űrlapot küldi ([-@fig-rn-kozos]. ábra). A döntés után nyitva maradt részletekből – az emlékeztető új címzettje, a következő évi munkarend, az egységen belüli láthatóság – új kérdések lettek (K-11–K-14), és a termékgazda válaszolt rájuk; az emlékeztető így a határidős teendők felelőseinek szól, munkanapokkal számolva [@mt2012; @mt2026dec24; @munkarend2026].
 :::
 
 ::: {#fig-rn-kozos layout-ncol=2}
@@ -332,7 +332,7 @@ A 6. feladatban a közös karbantartást vezeted végig: specifikáció, oda-vis
 
 ::: {.onell}
 1. Milyen két hibát okozhat, ha az értesítést a kérés közben, közvetlenül küldjük?
-2. Mit biztosít a `FOR UPDATE SKIP LOCKED` a háttérfolyamatban?
+2. Mire való a háttérfolyamatban a `FOR UPDATE SKIP LOCKED`?
 3. Miért kell az iCal-esemény `UID`-jának eseményenként állandónak lennie?
 4. Miért biztonságos az `Access-Control-Allow-Origin: *` egy nyilvános, csak olvasható API-n, és mit nem véd ki?
 5. Mi a szerepe az MCP-eszköz docstringjének, és hogyan próbálható ki a szerver a Claude Code nélkül?
@@ -342,18 +342,18 @@ A 6. feladatban a közös karbantartást vezeted végig: specifikáció, oda-vis
 
 ::: {.megoldas}
 1. Lassú levelezőszervernél a felhasználó vár; ha a tranzakció a küldés után visszagörgetődik, a levél egy meg nem történt állapotváltásról szól.
-2. Hogy több munkás egyszerre fusson anélkül, hogy ugyanazt a sort kétszer küldenék: a zárolt sorokat a többiek átugorják.
+2. Lehetővé teszi, hogy több munkás fusson egyszerre anélkül, hogy ugyanazt a sort kétszer küldenék: a zárolt sorokat a többiek átugorják.
 3. Mert a naptárprogram ezzel azonosítja az eseményt; változó azonosítónál a módosításból új, kettőzött esemény lesz.
 4. Mert csak olvasásra (`GET`) és süti nélkül szól, a nyilvános végpontok pedig bejelentkezés nélkül is ugyanezt adják. A terhelést nem védi ki: a CORS szerverről érkező kérést nem korlátoz, ez a sebességkorlát dolga.
 5. A docstringből lesz az eszköz leírása, ebből dönti el a modell, mikor és hogyan hívja. Kipróbálni az MCP Inspectorral lehet (`uv run mcp dev szerver.py`).
 6. Mert az ágens mindent elér, amit a szerver, és a kéréseit külső szöveg is befolyásolhatja; egy írási eszköznek ugyanazokon a jogosultsági lépéseken és naplón kellene átmennie, mint az API-nak.
-7. Hogy önálló indításkor nem töltődött be minden adatbázis-modell; a tesztkörnyezetben ez rejtve maradt, mert ott minden modell be volt töltve.
+7. Azt, hogy önálló indításkor nem töltődött be minden adatbázis-modell; a tesztkörnyezetben ez rejtve maradt, mert ott minden modell be volt töltve.
 8. Mert az éles adatbázisban a régi állapotokban lévő adatok vannak, ezeket adatmigrációval kell az új állapotokba vinni. A felelősséget a mindenki számára látható, pontos napló adja: ki, mikor, mely mezőket módosította.
 :::
 :::
 
 ::: {.forras}
-A kimenő sor mintáját Richardson írja le [@richardson2026outbox], a zárolást a PostgreSQL dokumentációja [@postgres2026locking]. A bejelentkezéshez az OpenID Connect Core [@oidc2014core], a PKCE [@rfc7636] és az OAuth 2.0 biztonsági gyakorlata [@rfc9700]; az iCalendar-formátumhoz az RFC 5545 [@rfc5545]; a beágyazáshoz a HTML egyedi elemei [@whatwghtmlce] és a Fetch szabvány CORS-protokollja [@whatwgfetch]; a `429`-es állapotkódhoz az RFC 6585 [@rfc6585]; a fájlfeltöltéshez az OWASP ajánlása [@owaspfileupload]. Az MCP specifikációja [@m10mcpspec2026], a hivatalos Python SDK leírása [@m10mcppythonsdk] és a szerverírási útmutató [@m10mcpbuildserver] és a Claude Code MCP-dokumentációja [@anthropic2026mcp] a szerver megírásának és bekötésének mérvadó forrása.
+A kimenő sor mintáját Richardson írja le [@richardson2026outbox], a zárolást a PostgreSQL dokumentációja [@postgres2026locking]. A bejelentkezéshez az OpenID Connect Core [@oidc2014core], a PKCE [@rfc7636] és az OAuth 2.0 biztonsági gyakorlata [@rfc9700]; az iCalendar-formátumhoz az RFC 5545 [@rfc5545]; a beágyazáshoz a HTML egyedi elemei [@whatwghtmlce] és a Fetch szabvány CORS-protokollja [@whatwgfetch]; a `429`-es állapotkódhoz az RFC 6585 [@rfc6585]; a fájlfeltöltéshez az OWASP ajánlása [@owaspfileupload]. Az MCP specifikációja [@m10mcpspec2026], a hivatalos Python SDK leírása [@m10mcppythonsdk], a szerverírási útmutató [@m10mcpbuildserver] és a Claude Code MCP-dokumentációja [@anthropic2026mcp] a szerver megírásának és bekötésének mérvadó forrásai.
 :::
 
 ::: {.labor}

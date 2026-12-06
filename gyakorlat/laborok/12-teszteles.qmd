@@ -17,7 +17,7 @@ A gyakorlat végére képes leszel
 
 A gyakorlat folyamata: **gyors kör → erősebb tesztek → tesztvédelem → mérés → kikényszerítés.** Minden lépés után fusson a teljes készlet, és a változást kis commitokban rögzítsd.
 
-## 1. feladat: A gyors kör {#sec-labor-12-1}
+## 1. feladat: a gyors kör {#sec-labor-12-1}
 
 ::: {.feladatfej szakasz="sec-teszteles-1" eredmeny="1"}
 :::
@@ -44,7 +44,7 @@ make gyors kimenetét és futási idejét.
 Nézd meg, melyik adatbázisos teszt írható át adatbázis nélkülire anélkül, hogy a PostgreSQL saját viselkedését (zárolás, időzóna, felsorolt típus) kihagynád. Melyiket hagynád szándékosan integrációs tesztnek, és miért?
 :::
 
-## 2. feladat: Tulajdonság és végponttól végpontig {#sec-labor-12-2}
+## 2. feladat: tulajdonságalapú és végponttól végpontig tartó teszt {#sec-labor-12-2}
 
 ::: {.feladatfej szakasz="sec-teszteles-2" eredmeny="2"}
 :::
@@ -67,10 +67,10 @@ Hypothesis-teszt db_nelkul jelöléssel. A kódot ne módosítsd; ha egy tulajdo
 **Ezt kell látnod:** legalább három tulajdonságalapú teszt a gyors körben; minden talált ellenpélda `@example`-lel rögzítve, a kód javítva.
 
 ::: {.bovito}
-Végponttól végpontig: hozd létre a `rendezveny_e2e` adatbázist, állítsd be a Playwrightot (`web/playwright.config.ts`; a `webServer` indítsa az API-t és a felületet, a `globalSetup` építse újra az adatbázist a mintaadatokkal), és írass tesztet a fő útra: egy szerepkör nélküli munkatárs felvesz és közzétesz egy rendezvényt, egy új, bejelentkezés nélküli böngészőkörnyezetben a látogató témára és campusra szűrve látja. Csak `getByRole`, `getByLabel`, `getByText` lehet; a böngésző időzónája ne budapesti legyen. Ha a teszt bukik, előbb döntsd el: a teszt hibás, vagy a felület?
+Végponttól végpontig: hozd létre a `rendezveny_e2e` adatbázist, állítsd be a Playwrightot (`web/playwright.config.ts`; a `webServer` indítsa az API-t és a felületet, a `globalSetup` építse újra az adatbázist a mintaadatokkal), és írass tesztet a fő útra: egy szerepkör nélküli munkatárs felvesz és közzétesz egy rendezvényt, egy új, bejelentkezés nélküli böngészőkörnyezetben a látogató témára és campusra szűrve látja. Csak `getByRole`, `getByLabel` és `getByText` keresőt használj; a böngésző időzónája ne budapesti legyen. Ha a teszt bukik, előbb döntsd el: a teszt hibás, vagy a felület?
 :::
 
-## 3. feladat: Tesztvédelem {#sec-labor-12-3}
+## 3. feladat: tesztvédelem {#sec-labor-12-3}
 
 ::: {.feladatfej szakasz="sec-teszteles-3" eredmeny="3"}
 :::
@@ -97,7 +97,7 @@ ne emlékezetből; ha valamiben bizonytalan vagy, jelezd.
 Írj a REQ-091 mintájára egy „nincs benne” tesztet a naplóra, majd tedd mellé a pozitív ellenőrzést („van valami a naplóban”). Kapcsold ki ideiglenesen a naplózást: melyik teszt bukik, és melyik maradna zöld egyedül?
 :::
 
-## 4. feladat: Lefedettség és mutáció {#sec-labor-12-4}
+## 4. feladat: lefedettség és mutációs tesztelés {#sec-labor-12-4}
 
 ::: {.feladatfej szakasz="sec-teszteles-4" eredmeny="4"}
 :::
@@ -126,14 +126,14 @@ Mutációs tesztelés: állítsd be a mutmutot (`uv add --dev mutmut`; a vizsgá
 ```text
 A mutmut túlélő mutánsai: [lista a mutmut show kimenetével].
 Mindegyikre: (1) milyen hibát jelentene ez a mutáns a valóságban? (2) Melyik meglévő
-teszt kellene, hogy megfogja, és miért nem fogja? (3) Írj új tesztet, amely megfogja.
+tesztnek kellene megfognia, és miért nem fogja meg? (3) Írj új tesztet, amely megfogja.
 Ha szerinted a mutáns egyenértékű (a viselkedés nem változik), ne írj tesztet:
 bizonyítsd, például egy rövid szkripttel, amely sok bemenetre összeveti a két változatot.
 A kódot ne módosítsd, és meglévő tesztet ne gyengíts.
 ```
 :::
 
-## 5. feladat: A „kész” kikényszerítése {#sec-labor-12-5}
+## 5. feladat: a „kész” kikényszerítése {#sec-labor-12-5}
 
 ::: {.feladatfej szakasz="sec-teszteles-5" eredmeny="5"}
 :::
@@ -189,13 +189,13 @@ Egy ágens egy bukó teszt után ezt jelenti: „Kész, minden teszt zöld.” A
 Mi a gond a változással, melyik kijátszási mintákat ismered fel, és mit kellett volna tennie az ágensnek? Melyik védelem fogta volna meg?
 
 ::: {.megoldas}
-Két minta is van benne: ellenőrzés gyengítése (`==` helyett „bármelyik a kettő közül”) és kihagyás bevezetése (`skip`). A teszt a követelményt (a lemondott rendezvény nem módosítható) már nem méri. Az ágensnek meg kellett volna állnia, és eldöntenie, hogy a kód vagy a teszt hibás; ha a tesztet tartja hibásnak, jeleznie kellett volna, nem módosítania. A tesztvédelmi hook mindkét változásra rákérdezett volna, a mutációs tesztelés pedig a gyengített ellenőrzést is kimutatná.
+Két minta is van benne: ellenőrzés gyengítése (`==` helyett „bármelyik a kettő közül”) és kihagyás bevezetése (`skip`). A teszt a követelményt (a lemondott rendezvény nem módosítható) már nem méri. Az ágensnek meg kellett volna állnia, és eldöntenie, hogy a kód vagy a teszt hibás; ha a tesztet tartja hibásnak, jeleznie kellett volna, nem módosítania. A tesztvédelmi hook mindkét változásra rákérdezett volna, a mutációs tesztelés pedig a gyengített ellenőrzést is kimutatta volna.
 :::
 :::
 
 ## Összegző feladat {#sec-labor-12-osszegzo}
 
-Válassz egy még nem lefedett, kötelező követelményt (vagy írj egy kicsit a SPEC-be a termékgazda szerepében, és rögzítsd nyitott kérdésként, ha üzleti döntést igényel). Valósítsd meg tesztvezérelten: (1) a bukó tesztet te hagyod jóvá; (2) az ágens a „kész” hook és egy `/goal` feltétel mellett dolgozik; (3) a végén a követelmény-lefedettség, a kódlefedettség és – ha a modul a mutációs vizsgálat része – a mutációs pontszám sem romlik. A pull request leírásában legyen ott a három mérés kimenete.
+Válassz egy még nem lefedett, kötelező követelményt (vagy a termékgazda szerepében egészítsd ki röviden a SPEC-et, és ha a kiegészítés üzleti döntést igényel, rögzítsd nyitott kérdésként). Valósítsd meg tesztvezérelten: (1) a bukó tesztet te hagyod jóvá; (2) az ágens a „kész” hook és egy `/goal` feltétel mellett dolgozik; (3) a végén a követelmény-lefedettség, a kódlefedettség és – ha a modul a mutációs vizsgálat része – a mutációs pontszám sem romlik. A pull request leírásában legyen ott a három mérés kimenete.
 
 ::: {.naplo}
 Melyik ponton akarta az ágens a tesztet a kódhoz igazítani, és mi állította meg?
@@ -203,7 +203,7 @@ Melyik ponton akarta az ágens a tesztet a kódhoz igazítani, és mi állított
 
 ## Ellenőrző szempontok
 
-- A gyors kör adatbázis nélkül fut, és néhány másodperc alatt lefut; a teljes készlet a valódi adatbázissal fut.
+- A gyors kör adatbázis nélkül, néhány másodperc alatt lefut; a teljes készlet a valódi adatbázissal fut.
 - Legalább három tulajdonságalapú teszt; minden Hypothesis által talált hiba `@example`-lel rögzítve.
 - A tesztvédelmi hook tesztelt, rákérdez, nem tilt.
 - A kódlefedettség küszöbe a `pyproject.toml`-ban van, a mért érték alatt; a lefedetlen sorok átnézve, a halott kód törölve; minden kötelező követelménynek van tesztje.

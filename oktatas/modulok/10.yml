@@ -11,14 +11,14 @@ elofeltetelek:
 nyito: "Egy jegyrendszer a visszaigazoló levelet a vásárlás közben küldi el: lassú levelezőszervernél a vevő vár, meghiúsult fizetésnél pedig a levél már elment egy meg nem történt vásárlásról."
 egysegek:
   - szakasz: sec-middleware-mi
-    cim: "Mi a middleware, és hogyan lesz belőle specifikáció?"
+    cim: "A middleware fogalma és az integráció specifikációja"
     eredmeny: "megkülönböztetni a middleware két jelentését, és a külső kapcsolatokra önálló specifikációt írni, a nyitott kérdéseket beállításként kezelve"
     feladat: 1
     diak: [4, 5, 6, 7]
     magyarazat: "Tisztázd a két jelentést, majd azt, miért kap az integráció saját specifikációt. A fő gondolat: a nyitott üzleti részlet beállítás, alapérték nélkül; a döntés után a sorrend specifikáció, szerződés, kód."
     bemutato: "Specifikációs interjú az integrációkról; a mintaprompt első sora: „/fejlesztoi-keszlet:spec-interview Integrációk a rendezvénynaptárhoz…”"
     elakadasok:
-      - "Tévképzet: „az ésszerű alapérték jobb, mint a semmi.” Teendő: rámutatni, hogy az ésszerű érték is üzleti döntés, felelőssel kell nyitott kérdésként kezelni."
+      - "Tévképzet: „az ésszerű alapérték jobb, mint a semmi.” Teendő: rámutatni, hogy az ésszerű érték is üzleti döntés, ezért felelőssel, nyitott kérdésként kell kezelni."
       - "Az ágens a tervezetben számot ír a nyitott kérdés helyére. Teendő: a CLAUDE.md szabályára hivatkozva visszakérni nyitott kérdésként."
   - szakasz: sec-middleware-hatter
     cim: "Háttérfolyamat és kimenő sor"
@@ -29,14 +29,14 @@ egysegek:
     bemutato: "A Mailpit leállítása (docker compose stop mail), egy beküldés, majd újraindítás: a levél pontosan egyszer érkezik meg; az emlékeztető mintaprompt első sora: „Írd meg előbb az AC-026a tesztjét, várakozás és valódi óra nélkül…”"
     elakadasok:
       - "Tévképzet: „elég a levelet a válasz után a háttérben küldeni.” Teendő: a visszagörgetett tranzakció esetét végiggondoltatni."
-      - "Az ágens sleep-et ír a tesztbe. Teendő: a „most” paraméterként való átadását kérni."
+      - "Az ágens sleep-et ír a tesztbe. Teendő: kérni, hogy a „most” paraméterként érkezzen."
       - "A munkás nem küld, mert nem fut a levélfogó. Teendő: make db, a Mailpit a http://localhost:8025 címen."
   - szakasz: sec-middleware-kulvilag
     cim: "Kapcsolódás a külvilághoz"
     eredmeny: "külső szolgáltatásokhoz szabvánnyal kapcsolódni: OpenID Connect-bejelentkezés, iCalendar-közzététel, beágyazható webes elem CORS-szabályokkal"
     feladat: 3
     diak: [12, 13, 14, 15]
-    magyarazat: "Két szabály: szabvánnyal kapcsolódj, a biztonsági protokollt bevált könyvtár kezelje. Az OIDC-nél a saját két szabály (ellenőrzött e-mail, csak helyi visszatérési cím), az iCalnál az állandó UID, a beágyazásnál az árnyék-DOM és a szöveges beillesztés. A CORS nem jogosultsági eszköz."
+    magyarazat: "Két szabály: szabvánnyal kapcsolódj, a biztonsági protokollt bevált könyvtár kezelje. Az OIDC-nél a saját kódunkra maradó két szabály (ellenőrzött e-mail, csak helyi visszatérési cím), az iCalnál az állandó UID, a beágyazásnál az árnyék-DOM és a szöveges beillesztés. A CORS nem jogosultsági eszköz."
     bemutato: "Egy egyszerű HTML-oldal egy másik porton (python -m http.server 5500), a beágyazott elem és a böngésző konzolja két CORS-beállítással."
     elakadasok:
       - "Tévképzet: „a CORS megvéd a támadóktól.” Teendő: megmutatni, hogy curl-lel a válasz CORS-tól függetlenül megjön."
@@ -49,7 +49,7 @@ egysegek:
     magyarazat: "A tokenvödör működése, a 429 és a Retry-After, a middleware hatóköre (csak nyilvános útvonalak), a tiszta függvény és a kimondott határ (egy példány)."
     bemutato: "A 130 kéréses ciklus bash-ben, majd ugyanez PowerShellben; a 121. kérésnél jön a 429."
     elakadasok:
-      - "Tévképzet: „a 403 a helyes válasz, hiszen tiltott.” Teendő: a 403 jogosultságot, a 429 a kérések számát jelzi."
+      - "Tévképzet: „a 403 a helyes válasz, hiszen tiltott.” Teendő: tisztázni, hogy a 403 a jogosultság hiányát, a 429 a túl sok kérést jelzi."
       - "A PowerShell-ciklus a 429-nél kivétellel leáll. Teendő: a gyakorlat try/catch változatát használni."
   - szakasz: sec-middleware-mcp
     cim: "Az ágens és a rendszer: MCP"
@@ -62,7 +62,7 @@ egysegek:
       - "Az ágens FastMCP-t importál, és a szerver nem indul. Teendő: a telepített SDK változatát megnézni; a 2.x-ben az osztály MCPServer."
       - "A szerver „nem csatlakozik”. Teendő: print() keresése a kódban, helyette logging; kipróbálás az Inspectorral."
       - "Az MCP Inspector nem indul. Teendő: a Node.js meglétét ellenőrizni (az Inspector npx-szel fut)."
-      - "Tévképzet: „az eszközjelölés (csak olvasó) megvédi a rendszert.” Teendő: a jelölés tájékoztatás; a védelem az, hogy írási eszköz nincs."
+      - "Tévképzet: „az eszközjelölés (csak olvasó) megvédi a rendszert.” Teendő: tisztázni, hogy a jelölés csak tájékoztat; a védelmet az adja, hogy nincs írási eszköz."
   - szakasz: sec-middleware-valtozas
     cim: "Változáskérés: amikor a döntés a folyamatot is átírja"
     eredmeny: "egy működő rendszer folyamatát átíró döntést változáskérésként végigvezetni: felváltott követelmények, nem visszafelé kompatibilis szerződés, adatmigráció"
@@ -79,7 +79,7 @@ hibakereso: "Egy ágens által írt MCP-szerver print()-tel naplóz, ezért a Cl
 tartalek: "Ha az élő bemutató elakad: git diff m10-start m10-kesz -- api/app/munkas.py api/app/mcp_szerver.py; az MCP-részhez a kézikönyv konyvtar.py példája; a változáskéréshez git diff m10-dontesek m10-kozos-karbantartas --stat."
 valtozatok:
   jelenleti: "Párban dolgoznak: az egyik az ágenssel dolgozik, a másik a bizonyítékokat gyűjti a jelentéshez; az 5. feladatnál szerepet cserélnek. Az ellenőrző kérdésekre előbb egyénileg, majd párban válaszolnak."
-  online: "A Mailpit és az MCP Inspector felületét képernyőmegosztással mutatják be; az ellenőrző kérdések szavazással mennek, a változáskérés megbeszélése csoportszobákban."
+  online: "A Mailpit és az MCP Inspector felületét képernyőmegosztással mutatják be; az ellenőrző kérdésekre szavazással válaszolnak, a változáskérést csoportszobákban beszélik meg."
   forditott: "Előre elolvassák a fejezet 1–4. szakaszát, kitöltik a „Mit tudsz már?” kérdéseket, és elvégzik az 1. feladatot; az órán a saját MCP-szerver és a változáskérés marad, közös megbeszéléssel."
 bizonyitekok:
   - "kérdéssor: a fejezetteszt legalább 80%"

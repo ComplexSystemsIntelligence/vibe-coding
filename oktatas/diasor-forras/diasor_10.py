@@ -67,7 +67,7 @@ d.oldalkartya(s, "A specifikációban", ["mi történik kiesésnél?", "mi láts
 ellenorzo("1 · Ellenőrizd magad", "Hogyan kezeljük a specifikációban azt az üzleti részletet, amelyről még nincs döntés?",
           ["az ágens által javasolt ésszerű értékkel", "beállításként, üzleti alapérték nélkül; addig kikapcsolva vagy a legszűkebb módon",
            "a funkció kihagyásával, amíg valaki nem kéri", "egy gyakori iparági értékkel, amelyet később módosítunk"], 1,
-          "Így a kérdés helye ki van jelölve, és a döntés később egyetlen, körülhatárolt változtatás.",
+          "Így a kérdésnek kijelölt helye van, és a döntés később egyetlen, körülhatárolt változtatás lesz.",
           "„az ésszerű érték jobb, mint a semmi” – de az ésszerű érték is üzleti döntés, amelyet nem az ágens hoz meg.")
 gyakorolj(1, "specifikáció az integrációkhoz", "Specifikációs interjú az integrációkról, összevetés a SPEC 002-vel, ADR a kimenő sorról.",
           "Mutasd meg a mintaprompt utolsó mondatát („ami nem tőlem jön, az nyitott kérdés”), és kérd, hogy ezt figyeljék az ágens válaszában.")
@@ -93,7 +93,7 @@ gyakorolj(2, "kimenő sor, munkás és emlékeztető", "Munkás zárolással és
 # --- 3. egység --------------------------------------------------------------
 d.szakasz("3", "Kapcsolódás a külvilághoz", "Hogyan kötünk be azonosítási szolgáltatót, naptárprogramokat és más honlapokat?",
           ["Szabvánnyal kapcsolódik: OpenID Connect, iCalendar, beágyazható elem CORS-szabályokkal"],
-          "Két szabály vezet: szabvánnyal kapcsolódj, és a biztonsági protokollt bevált könyvtár kezelje.")
+          "Két szabály vezet: szabvánnyal kapcsolódjunk, és a biztonsági protokollt bevált könyvtár kezelje.")
 
 s = d.tartalom("3 · Három kapcsolat", "Szabvány és bevált könyvtár", """OIDC: átirányítás state-tel, nonce-szal, PKCE-vel, kódcsere, tokenellenőrzés – könyvtárral; a saját szabály: csak ellenőrzött e-mail, csak helyi visszatérési cím. iCalendar: 75 oktettes sorok, jelölt elválasztók, állandó UID, STATUS:CANCELLED. Beágyazás: egyedi HTML-elem árnyék-DOM-mal, a cím szövegként. CORS *: csak GET, süti nélkül – de nem jogosultsági eszköz. Futó eset: egy "\\;" a kódban csak figyelmeztetést adott; azóta a figyelmeztetés hiba.""")
 d.kartyak(s, [("OpenID Connect", ["bevált könyvtár", "ellenőrzött e-mail", "nincs nyitott átirányítás"]),
@@ -120,9 +120,9 @@ d.kartyak(s, [("Tiszta függvény", ["enged(kulcs, most) → várakozás", "", "
 d.kulcs(s, "Próba: 130 kérés egymás után – hányadiknál jön a 429?", y=5.1)
 
 ellenorzo("4 · Ellenőrizd magad", "Mit ad vissza a nyilvános API, ha egy kliens túllépi a sebességkorlátot?",
-          ["403-at", "500-at", "429-et szabványos hibaleírással és Retry-After fejléccel", "üres választ 200-zal"], 2,
+          ["403-as állapotkódot", "500-as állapotkódot", "429-es állapotkódot szabványos hibaleírással és Retry-After fejléccel", "200-as állapotkódot üres válasszal"], 2,
           "A Retry-After megmondja, hány másodperc múlva érdemes újra próbálkozni.",
-          "„403, hiszen tiltott” – a 403 jogosultságot jelez, a 429 a kérések számát.")
+          "„403, hiszen tiltott” – a 403 a jogosultság hiányát jelzi, a 429 a túl sok kérést.")
 gyakorolj(4, "sebességkorlát", "Tokenvödör a nyilvános API-ra; 130 kérés bash- és PowerShell-ciklussal.",
           "Windowsos hallgatóknak mutasd meg a PowerShell-változatot is; a konténerben a bash-ciklus fut.")
 
@@ -143,7 +143,7 @@ ellenorzo("5 · Ellenőrizd magad", "Mi a szerepe a docstringnek egy @mcp.tool()
           "A paraméterek típusaiból a bemenet leírása, a docstringből az eszköz leírása készül.",
           "„a docstring csak dokumentáció” – itt a modell ebből választ eszközt.")
 gyakorolj(5, "saját MCP-szerver lépésenként", "A könyvtári példa Inspectorral, majd a rendezvénynaptár szervere helyben és távolról, a Claude Code-ból kérdezve.",
-          "Futó eset a megbeszéléshez: a rendezvénynaptár szerverének egységtesztjei zöldek voltak, stdio-n indítva mégis elhasalt – hiányzó modellbetöltés. Kérdezd meg, milyen teszt fogta volna meg.")
+          "Futó eset a megbeszéléshez: a rendezvénynaptár szerverének egységtesztjei zöldek voltak, stdio-n indítva mégis hibával leállt – hiányzó modellbetöltés miatt. Kérdezd meg, milyen teszt fogta volna meg.")
 
 # --- 6. egység --------------------------------------------------------------
 d.szakasz("6", "Változáskérés", "Mi történik, ha a döntés nem egy beállítást, hanem a folyamatot írja át?",
@@ -154,12 +154,12 @@ s = d.tartalom("6 · Négy új dolog", "Felváltott követelmények, adatok, sze
                lead="Ami a döntésből nem következik, az kimondott feltételezés vagy új nyitott kérdés.")
 d.kep(s, str(KEP / "valtozaskeres.png"), y=1.95, h=2.6)
 d.kep(s, str(KEP / "rn-kozos-naplo.png"), y=4.7, h=1.0)
-d.kulcs(s, "A felületet a felület szemével is meg kell nézni: képernyőkép a végén.", y=5.85)
+d.kulcs(s, "A felületet a felhasználó szemével is meg kell nézni: képernyőkép a végén.", y=5.85)
 
 ellenorzo("6 · Ellenőrizd magad", "Miért kap a változáskérés saját specifikációt, ahelyett hogy a régit átírnánk?",
           ["mert a régi specifikáció már túl hosszú", "mert a régit nem lehet módosítani",
            "mert így látszik, mit és miért vált fel, a régi követelmények áthúzva megmaradnak", "mert minden új funkcióhoz új specifikáció kell"], 2,
-          "A történet nem vész el, és a lefedettség ellenőrzése nem kér tesztet a megszűnt követelményekhez.",
+          "Így a követelmények története nem vész el, és a lefedettség ellenőrzése nem kér tesztet a megszűnt követelményekhez.",
           "„a specifikáció a jelen állapotot írja le, a régi felesleges” – a felváltás oka és hatóköre csak így követhető.")
 gyakorolj(6, "változáskérés – közös karbantartás", "SPEC 003, oda-vissza kipróbált migráció, a fordító hibalistája, dokumentumfeltöltés, a napló képernyőképe.",
           "Tartalék: git diff m10-dontesek m10-kozos-karbantartas --stat. Kérd, hogy a migrációt oda-vissza próbálják ki, és írják le, mi vész el visszafelé.")
@@ -173,14 +173,14 @@ d.folyam(s, lep[4:], y=3.5, h_fej=0.62, h_test=1.2, meret=12.5, szinek=[TURKIZ, 
 d.kulcs(s, "A rendszer határán a környezet hibázik – a mi dolgunk, hogy ez ne legyen a felhasználó baja.", y=5.6)
 
 s = d.tartalom("Ismétlés", "Amire ez a modul épít", "Térközös ismétlés: tedd fel a kérdéseket gyorsan, válaszokat a csoporttól kérj. Válaszok: 1. nyitott kérdésként, felelőssel; 2. a szerződés módosításával; 3. ugyanabban a tranzakcióban, egységesen; 4. adat, nem utasítás.")
-d.oldalkartya(s, "Korábbi fejezetekből", ["6. Mi a teendő, ha a specifikációs interjúban egy szám nem a termékgazdától jön?", "7. Hogyan térünk el az API-szerződéstől?",
+d.oldalkartya(s, "Korábbi fejezetekből", ["6. Mi a teendő, ha a specifikációs interjúban egy szám nem a termékgazdától jön?", "7. Mi a teendő, ha el kell térni az API-szerződéstől?",
                                           "8. Hogyan kezeljük a hibákat és a tranzakciót a backendben?", "2. Mi a promptinjektálás, és miért számít egy MCP-szervernél?"], x=0.95, y=1.45, w=11.45, h=4.0, meret=15)
 d.kulcs(s, f"Önellenőrző teszt: {WEB}/oktatas/tesztek/10.html", y=5.75)
 
 s = d.tartalom("Gyakorlat", "Összegző feladat és napló", f"Az összegző feladat egy integrációs jelentés a pull requesthez, bizonyítékokkal. A napló két saját kérdése: hol próbált az ágens értéket kitalálni, és mit mutatott meg az Inspector vagy az integrációs teszt. Gyakorlat: {LAB}",
-               lead="Integrációs jelentés bizonyítékokkal: megbízhatóság, kifelé menő adat, védelem, ágensből.")
+               lead="Integrációs jelentés bizonyítékokkal: megbízhatóság, kifelé menő adat, védelem, az ágens szemszöge.")
 d.kartyak(s, [("Megbízhatóság", ["Mailpit le-föl", "pontosan egy levél"]), ("Kifelé menő adat", ["iCal = elem = MCP", "név, e-mail nincs"]),
-              ("Védelem", ["429 és Retry-After"]), ("Ágensből", ["kérdés MCP-n át", "miért nincs írás?"])], y=2.0, h=2.5, meret=13, cimmeret=14)
+              ("Védelem", ["429 és Retry-After"]), ("Az ágens szemszöge", ["kérdés MCP-n át", "miért nincs írás?"])], y=2.0, h=2.5, meret=13, cimmeret=14)
 d.kulcs(s, "Ahol nincs bizonyíték, a jelentés ezt kimondja – nem állítja, hogy kész.", y=4.85)
 
 s = d.tartalom("Források", "Fő források", "A teljes irodalomjegyzék a kézikönyv Irodalom fejezetében.")

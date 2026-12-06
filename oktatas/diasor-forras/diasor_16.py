@@ -11,7 +11,7 @@ KEP = Path(__file__).parent / "kepek"
 KI = Path(__file__).parents[1] / "diasorok"; KI.mkdir(exist_ok=True)
 WEB = "https://complexsystemsintelligence.github.io/vibe-coding"
 LABOR = f"{WEB}/gyakorlat/laborok/16-halado.html"
-d = Diasor(Path(__file__).parent / "sablon.pptx", "A vibe codingtól az ágensalapú fejlesztésig · 16")
+d = Diasor(Path(__file__).parent / "sablon.pptx", "A vibe codingtól az ágensalapú szoftverfejlesztésig · 16")
 
 
 def napirend(egysegek, eredmenyek):
@@ -58,7 +58,7 @@ d.nagyszamok(s, [("81", "sor az utasításfájlban, tizenkét témában", "minde
 d.kulcs(s, "Az utasításfájlban leírt tiltás kérés, nem garancia.", y=5.3)
 
 # 3 – napirend
-napirend([("01", "Az építőelemek térképe"), ("02", "Skillek"), ("03", "Alágensek és orchestrálás"), ("04", "Hookok és ütemezés"), ("05", "Pluginok és marketplace")],
+napirend([("01", "Az építőelemek térképe"), ("02", "Skillek"), ("03", "Alágensek és a munka összehangolása"), ("04", "Hookok és ütemezés"), ("05", "Pluginok és marketplace")],
          ["a jel alapján építőelemet választ", "skillt ír és tesztel", "alágenst definiál, munkát szervez", "hookkal kikényszerít, ütemez", "plugint és marketplace-t készít"])
 
 # ---- 1. egység
@@ -66,12 +66,12 @@ d.szakasz("01", "Az építőelemek térképe", "Mikor melyik építőelem?",
           ["Megkülönbözteti a kérést és a kikényszerítést", "Ismeri az építőelemek kontextusköltségét", "A jel alapján választ"],
           "Célmondat: e szakasz után a résztvevő megkülönbözteti a Claude Code építőelemeit, és a jelek alapján dönt. Kérdezd meg előbb: mi a különbség aközött, amit a modell olvas, és amit a Claude Code hajt végre?")
 
-s = d.tartalom("01 · Térkép", "Mindig jelen, igény szerint, eseményre", """Magyarázd el a két tengelyt: (1) kérés vagy kikényszerítés – a CLAUDE.md, a szabály és a skill kérés, a hook és a tiltó szabály kikényszerítés; (2) mikor kerül a modell elé: mindig (CLAUDE.md, paths nélküli szabály), igény szerint (skill, alágens, MCP), soha (hook, ütemezett feladat – ezeket a Claude Code futtatja). A kontextusköltség: a CLAUDE.md minden kérésben ott van, a skillből csak a leírás, a hook semmit sem foglal. Tipikus tévképzet: „ha elég nagy betűvel írom, betartja” – nem, ami kivétel nélküli, az hook.""")
+s = d.tartalom("01 · Térkép", "Mindig jelen, igény szerint, eseményre", """Idézd fel a 3. fejezet áttekintését (az ágens építőelemei), majd magyarázd el a két tengelyt: (1) kérés vagy kikényszerítés – a CLAUDE.md, a szabály és a skill kérés, a hook és a tiltó szabály kikényszerítés; (2) mikor kerül a modell elé: mindig (CLAUDE.md, paths nélküli szabály), igény szerint (skill, alágens, MCP), soha (hook, ütemezett feladat – ezeket a Claude Code futtatja). A kontextusköltség: a CLAUDE.md minden kérésben ott van, a skillből csak a leírás, a hook semmit sem foglal. Tipikus tévképzet: „ha elég nagy betűvel írom, betartja” – nem, ami kivétel nélküli, az hook.""")
 d.kep(s, str(KEP / "epitoelemek.png"), y=1.45, h=4.2)
 d.kulcs(s, "Ami alól nincs kivétel, az hookba vagy tiltó szabályba kerül.", y=5.8)
 
 s = d.tartalom("01 · Jelek", "Jel alapján bővíts", """A táblázat a dokumentáció jeleit foglalja össze. Kérdezd meg a csoporttól, melyik jelet tapasztalták már. Mutasd meg a futó esetet: a rendezvénynaptár Mobil szakasza csak három mappában számít, ezért útvonalhoz kötött szabályba költözik (.claude/rules/mobil.md); az ára, hogy máshol nem töltődik be. Az utasításfájl soraira a próba: ha törölném, hibázna-e az ágens?""")
-d.tablazat(s, ["Ha ezt tapasztalod…", "Ezt vezesd be", "Példa"], [["kétszer ugyanaz a konvenció-hiba", "sor a CLAUDE.md-ben", "helyi időzóna"], ["szabály csak bizonyos fájloknál kell", "szabály paths mezővel", "mobilszabályok"], ["ugyanazt a promptot gépeled", "skill", "commitüzenet, interjú"], ["a mellékfeladat elárasztaná a beszélgetést", "alágens", "kódbejárás, átnézés"], ["mindig meg kell történnie", "hook", "tesztek a „kész” előtt"], ["egy második tárolónak is kell", "plugin", "a csapat készlete"]], y=1.6, oszlop=[4.4, 3.05, 4.0], meret=12.5, sormag=0.5)
+d.tablazat(s, ["Ha ezt tapasztalod…", "Ezt vezesd be", "Példa"], [["ugyanaz a konvenciós hiba kétszer", "sor a CLAUDE.md-ben", "helyi időzóna"], ["szabály csak bizonyos fájloknál kell", "szabály paths mezővel", "mobilszabályok"], ["ugyanazt a promptot gépeled", "skill", "commitüzenet, interjú"], ["a mellékfeladat elárasztaná a beszélgetést", "alágens", "kódbejárás, átnézés"], ["mindig meg kell történnie", "hook", "tesztek a „kész” előtt"], ["egy második tárolónak is kell", "plugin", "a csapat készlete"]], y=1.6, oszlop=[4.4, 3.05, 4.0], meret=12.5, sormag=0.5)
 d.kulcs(s, "Futó eset: a Mobil szakasz a három érintett mappához kötött szabályba költözik.", y=5.5)
 
 ellenorzo("01 · Ellenőrzés", "Egy szabálynak kivétel nélkül teljesülnie kell, akármit dönt a modell. Melyik építőelem való rá?",
@@ -86,7 +86,7 @@ gyakorolj(1, "Az utasításfájl átvilágítása és egy útvonalhoz kötött s
 # ---- 2. egység
 d.szakasz("02", "Skillek", "Hogyan lesz az ismétlődő promptból parancs?",
           ["Megírja a SKILL.md fejlécét és törzsét", "Argumentumot és dinamikus tartalmat használ", "Friss munkamenetben, a skillel és nélküle tesztel"],
-          "Célmondat: e szakasz után a résztvevő skillt ír és tesztel. Ökölszabály, amellyel nyithatsz: ha ugyanazt a promptot harmadszor gépeled be, abból skill legyen.")
+          "Célmondat: e szakasz után a résztvevő skillt ír és tesztel; a skillt a 3. fejezet áttekintéséből már ismeri. Ökölszabály, amellyel nyithatsz: ha ugyanazt a promptot harmadszor gépeled be, abból skill legyen.")
 
 s = d.tartalom("02 · Szerkezet", "SKILL.md: fejléc és utasítás", """A skill egy mappa SKILL.md fájllal; a helye dönti el, kinek érhető el (személyes, projekt, plugin névtérrel). A leírás alapján tölti be a modell, ezért az első mondat mondja meg, mit csinál, a második, mikor kell. A !`parancs` a betöltés előtt fut, a kimenete a szövegbe kerül – a modell a valódi adatot kapja. Az allowed-tools jogot ad: kérdés nélkül futó eszközök. Mellékhatásnál (kiadás, üzenetküldés) disable-model-invocation: true. Tipikus hiba: túl tág allowed-tools, például Bash.""")
 d.kod(s, ".claude/skills/commit-uzenet/SKILL.md", ["---", "name: commit-uzenet", "description: Commitüzenetet ír az előkészített", "  változásokból a csapat formátumában.", "  Használd, ha commitüzenet kell.", "allowed-tools: Bash(git diff *)", "---", "## A változások", "!`git diff --staged`", "## Szabályok", "- típus(modul): leírás, max. 60 karakter"], h=3.9, meret=11.5)
@@ -100,14 +100,14 @@ d.kulcs(s, "Idegen tároló skilljeinek allowed-tools mezőit futtatás előtt n
 ellenorzo("02 · Ellenőrzés", "Miért kell egy skillt friss munkamenetben tesztelni?",
           ["mert a skill írása közben felgyűlt kontextus elfedi az utasítások hiányait", "mert a skill csak új munkamenetben töltődik be", "mert a régi munkamenetben a skill mindig hibát ad", "mert a skill-creator csak friss munkamenetben fut"], 0,
           "A betöltődést és az eredményt külön, a skillel és nélküle összevetve kell mérni.",
-          "Kérdezd meg, ki tesztelte már a promptját úgy, hogy egy idegen próbálja ki. Ugyanaz az elv: a szerző fejében lévő tudás nincs a szövegben.")
+          "Kérdezd meg, ki tesztelte már a promptját úgy, hogy egy kívülálló próbálta ki. Ugyanaz az elv: a szerző fejében lévő tudás nincs a szövegben.")
 
 gyakorolj(2, "A spec-ellenorzes skill megírása és mérése",
           [("Megírás", "fejléc a dokumentációból, szűk allowed-tools"), ("Kérések", "öt betöltendő, három nem"), ("Mérés", "friss munkamenetek, táblázat"), ("Összevetés", "skillel és skillOverrides off mellett")],
           "Mire figyelj: sokan egy munkamenetben próbálják ki az összes kérést – szólj, hogy mindegyikhez friss munkamenet kell. A mintamegoldás: git show m16-kesz:.claude/skills/spec-ellenorzes/SKILL.md. Bővítő: skill-creator plugin.")
 
 # ---- 3. egység
-d.szakasz("03", "Alágensek és orchestrálás", "Mikor dolgozzon külön ágens?",
+d.szakasz("03", "Alágensek és a munka összehangolása", "Mikor dolgozzon külön ágens?",
           ["Alágenst definiál szűk eszközkörrel", "Független átnézésre használja", "Tudja, ki tartja a tervet az összehangolásnál"],
           "Célmondat: e szakasz után a résztvevő alágenst definiál, független átnézésre használja, és a munkát több ágens között összehangolja.")
 
@@ -137,7 +137,7 @@ s = d.tartalom("04 · Példa", "Védett fájlok hookja", """Vezesd végig a szkr
 d.kod(s, ".claude/hooks/vedelem.sh", ["bemenet=$(cat)", "fajl=$(echo \"$bemenet\" | jq -r \\", "  '.tool_input.file_path // \"\"')", "case \"$fajl\" in", "  *.env|*/migrations/*)", "    echo \"Védett fájl: $fajl\" >&2", "    exit 2 ;;   # blokkol", "esac", "exit 0        # nincs kifogás"], h=3.9, meret=12)
 d.oldalkartya(s, "Döntések", ["exit 2: blokkol", "exit 1: NEM blokkol", "deny: titok, tiltott fájl", "ask: emberi döntés kell", "Stop + exit 2: folytatja a munkát"], h=3.9, meret=13)
 
-ellenorzo("04 · Ellenőrzés", "Egy hook szabályt akar kikényszeríteni. Mi kell ehhez a kimenetében?",
+ellenorzo("04 · Ellenőrzés", "Egy hooknak szabályt kell kikényszerítenie. Mi kell ehhez a kimenetében?",
           ["a 2-es kilépési kód vagy a JSON-kimenet tiltó döntése", "az 1-es kilépési kód", "egy figyelmeztetés a szabványos kimeneten", "semmi, a hook puszta lefutása elég"], 0,
           "Az 1-es kód nem blokkoló hiba: a művelet folytatódik, csak egy hibajelzés marad utána.",
           "Akik shell-szkriptből jönnek, szinte mind a B-t választják. Ez az óra egyik legfontosabb pillanata: mutasd meg élőben, hogy az exit 1-es hook mellett a szerkesztés lefut.")

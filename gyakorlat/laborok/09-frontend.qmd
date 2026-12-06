@@ -6,7 +6,7 @@
 ::: {.cel}
 A gyakorlat végére képes leszel
 
-- Vite + React + TypeScript projektet indítani, és a komponenseket és az állapotot kód előtt megtervezni;
+- Vite + React + TypeScript projektet indítani, és kód előtt megtervezni a komponenseket és az állapotot;
 - a szerződésből típusos API-klienst generálni, és a nézetekben a betöltési, az üres és a hibaállapotot, valamint a kötött időzónát kezelni;
 - nézeteket kérni az ágenstől követelményekkel, a meglévő komponensek korlátaival és képernyőképes visszajelzéssel;
 - akadálymentes űrlapot építeni, billentyűzettel ellenőrizni, és axe-alapú ellenőrzést futtatni;
@@ -15,7 +15,7 @@ A gyakorlat végére képes leszel
 
 **Háttér:** [a kézikönyv 9. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/09-frontend.html). **Kiindulás:** `git switch -c sajat-09 m09-start` (a 8. modul kész backendje). **Mintamegoldás:** `m09-kesz`.
 
-A gyakorlat menete: projektváz és állapotterv → típusos kliens és nem boldog állapotok → űrlap és adatlap ágenssel → akadálymentesség → felhasználói szemmel írt tesztek → összegzésként végigjátszás a valódi backenddel és pull request. A feladatok a fejezet szakaszait követik.
+A gyakorlat menete: projektváz és állapotterv → típusos kliens és kivételes állapotok → űrlap és adatlap ágenssel → akadálymentesség → felhasználói szemmel írt tesztek → összegzésként végigjátszás a valódi backenddel és pull request. A feladatok a fejezet szakaszait követik.
 
 Az ajánlott környezet a fejlesztői konténer; abban bash fut. Kezdés előtt indítsd el a backendet a mintaadatokkal egy külön terminálban:
 
@@ -39,15 +39,15 @@ Ha a `make` nem érhető el (Windows PowerShell, konténer nélkül), a lépése
 Olvasd el a \@specs/001-rendezvenyek/SPEC.md REQ-040…043 követelményeit. Tervezd meg a nyilvános naptár oldalát, de még ne írj kódot. Sorold fel a komponenseket (melyik mit jelenít meg, milyen bemenetet kap), és minden állapotnál mondd meg, melyik fajta: szerveroldali adat, felületi állapot vagy az URL része. A nézet (lista vagy havi) és az egységszűrő legyen megosztható hivatkozással. Jelöld, mi számítható ki a meglévő állapotból, és ezt ne tárold külön.
 :::
 
-5. A jóváhagyott terv alapján készíttesd el a naptár **statikus változatát** néhány beégetett mintarendezvénnyel; az adatkérés a következő feladatban jön.
+5. A jóváhagyott terv alapján készíttesd el a naptár **statikus változatát** néhány beégetett mintarendezvénnyel; az adatok lekérése a következő feladat.
 
-**Ezt kell látnod:** a `make web` után a `http://localhost:5173` címen a naptár a mintarendezvényekkel; a nézetváltó és a szűrő az URL-t módosítja (`?nezet=havi&egyseg=2`), és a hivatkozást új lapon megnyitva ugyanaz a nézet jelenik meg.
+**Ezt kell látnod:** a `make web` után a `http://localhost:5173` címen megjelenik a naptár a mintarendezvényekkel; a nézetváltó és a szűrő az URL-t módosítja (`?nezet=havi&egyseg=2`), és a hivatkozást új lapon megnyitva ugyanaz a nézet jelenik meg.
 
 ::: {.bovito}
 Keresd meg a kódban azokat a helyeket, ahol egy `useEffect` csak egy másik állapotból számol ki értéket. Kérd meg az ágenst, hogy indokolja meg mindegyiket a React „You Might Not Need an Effect” oldala alapján, és ahol nem indokolt, alakítsa át rajzoláskori számítássá.
 :::
 
-## 2. feladat: típusos kliens, nem boldog állapotok, időzóna {#sec-labor-09-2}
+## 2. feladat: típusos kliens, kivételes állapotok, időzóna {#sec-labor-09-2}
 
 ::: {.feladatfej szakasz="sec-frontend-adat" eredmeny="2"}
 :::
@@ -61,7 +61,7 @@ Készítsd el a src/api/kliens.ts-t az openapi-fetch-csel a src/api/schema.d.ts 
 
 3. Kösd be a naptárat a nyilvános API-ba (REQ-040…043), a betöltési, az üres és a hibaállapottal együtt. Próbáld ki mindhármat: állítsd le a backendet (hiba), szűrj egy rendezvény nélküli egységre (üres), és lassítsd a hálózatot a böngésző fejlesztői eszközeiben (betöltés).
 
-**Ezt kell látnod:** a `src/api/schema.d.ts` generált fájl, kézzel írt API-típus nincs; az időmodul tesztje zöld; a három nem boldog állapot mindegyike szöveges üzenetet mutat, nem üres képernyőt.
+**Ezt kell látnod:** a `src/api/schema.d.ts` generált fájl, kézzel írt API-típus nincs; az időmodul tesztje zöld; a három kivételes állapot mindegyike szöveges üzenetet mutat, nem üres képernyőt.
 
 ::: {.bovito}
 Módosíts egy mezőnevet ideiglenesen a `docs/api/openapi.yaml`-ben, és generáld újra a típusokat. Hol jelez a fordító (`pnpm tipusok`)? Utána állítsd vissza a szerződést.
@@ -74,15 +74,15 @@ Módosíts egy mezőnevet ideiglenesen a `docs/api/openapi.yaml`-ben, és gener�
 
 1. Készíttesd el a közös komponenseket: `Mezo` (címke, súgó, hiba, `aria-invalid`, `aria-describedby`), `HibaOsszegzo` (mentéskor fókuszt kap) és `AllapotCimke` (szöveges állapot). Írd be a `CLAUDE.md` felületi szabályai közé, hogy új nézet ezekből épüljön, ikon és új szín nélkül.
 2. Készíttesd el a rendezvény-űrlapot a közös komponensekből. Próbáld ki üresen, majd egy hibás e-mail-címmel: a kliens vagy a szerver jelzi a hibát? Hogyan jut el a szerver `422`-es válaszának mezőhibája a mező mellé?
-3. Hozz létre egy rendezvényt 2027. március 28-án 10:00-ra, és nézd meg a böngésző hálózati fülén, milyen eltolással ment el a kezdés.
-4. Kérd az adatlapot a kézikönyv mintapromptjával („Nézet kérése a nem boldog utakkal együtt”). Jelentkezz be szervezőként, küldd be a rendezvényt; jóváhagyóként küldd vissza indoklással; szervezőként javítsd és küldd be újra.
+3. Hozz létre egy rendezvényt 2027. március 28-án 10:00-ra, és nézd meg a böngésző hálózati fülén, milyen eltolással küldte el a felület a kezdés időpontját.
+4. Kérd az adatlapot a kézikönyv mintapromptjával („Nézet kérése a betöltési, üres és hibaállapottal együtt”). Jelentkezz be szervezőként, küldd be a rendezvényt; jóváhagyóként küldd vissza indoklással; szervezőként javítsd és küldd be újra.
 5. Készíts képernyőképet az adatlapról, és add vissza az ágensnek azzal, ami eltér a kért viselkedéstől.
 
 ::: {.prompt title="Visszajelzés képernyőképpel"}
 A csatolt képernyőkép az adatlapot mutatja jóváhagyóként, visszaküldés után. Vesd össze a kért viselkedéssel (REQ-024, REQ-027 és a fenti mintaprompt): mi hiányzik vagy tér el? Sorold fel az eltéréseket, és csak utána javíts. A javítás után készíts új képernyőképet ugyanarról az állapotról.
 :::
 
-**Ezt kell látnod:** az űrlap üres beküldés után a hibaösszegzésre ugrik, és minden hibás mező mellett szöveges üzenet áll; a `2027-03-28T10:00:00+02:00` eltolással megy el a kezdés; az adatlap gombjai a szerepkör és az állapot szerint változnak.
+**Ezt kell látnod:** az űrlap üres beküldés után a hibaösszegzésre ugrik, és minden hibás mező mellett szöveges üzenet áll; a kezdés `2027-03-28T10:00:00+02:00` alakban, eltolással együtt megy el; az adatlap gombjai a szerepkör és az állapot szerint változnak.
 
 ::: {.bovito}
 Jelentkezz be a másik egység jóváhagyójaként (`gtk@pelda.hu`): látja-e a jóváhagyó gombot? Ha nem látja, véd-e ez a jogosulatlan jóváhagyás ellen? Próbáld ki a böngésző konzoljából egy közvetlen `fetch` hívással, és nézd meg, mit válaszol a backend.
@@ -148,7 +148,7 @@ function Szuro({ rendezvenyek }: { rendezvenyek: Rendezveny[] }) {
 Keress legalább négy hibát az állapotkezelés, az akadálymentesség és a fejezet szabályai szempontjából. Hogyan kérnéd a javítást az ágenstől?
 
 ::: {.megoldas}
-(1) A szűrt lista a meglévő állapotból kiszámítható, mégis külön állapot és `useEffect` szinkronizálja – rajzoláskor kell kiszámolni (`const szurt = rendezvenyek.filter(…)`). (2) A szűrő nem az URL-ben él, így a nézet nem osztható meg és nem könyvjelzőzhető. (3) A „címke” egy `div`, nincs a `select`-hez kötve (`<label htmlFor>`), így a képernyőolvasó nem olvassa fel, és a Testing Library sem találja felirat szerint. (4) A törlés „gombja” egy kattintható `div`: billentyűzettel nem érhető el, nincs szerepe, a felirata egy jel, és a jelentését csak a szín és az ábra hordozza (WCAG 1.4.1, 2.1.1). Javítási kérés: „Alakítsd át a Szuro komponenst: a kiválasztott egység az URL `egyseg` paramétere legyen; a szűrt listát rajzoláskor számold; a select kapjon a Mezo komponenssel címkét; a törlés legyen szöveges feliratú `<button>`. Írj tesztet, amely a szűrőt felirat szerint keresi, és ellenőrzi az URL-t.”
+(1) A szűrt lista a meglévő állapotból kiszámítható, mégis külön állapot és `useEffect` szinkronizálja – rajzoláskor kell kiszámolni (`const szurt = rendezvenyek.filter(…)`). (2) A szűrő nem az URL-ben él, így a nézet nem osztható meg, és könyvjelzővel sem menthető el. (3) A „címke” egy `div`, nincs a `select`-hez kötve (`<label htmlFor>`), így a képernyőolvasó nem olvassa fel, és a Testing Library sem találja felirat szerint. (4) A törlés „gombja” egy kattintható `div`: billentyűzettel nem érhető el, nincs szerepe, a felirata egy jel, és a jelentését csak a szín és az ábra hordozza (WCAG 1.4.1, 2.1.1). Javítási kérés: „Alakítsd át a Szuro komponenst: a kiválasztott egység az URL `egyseg` paramétere legyen; a szűrt listát rajzoláskor számold; a select kapjon a Mezo komponenssel címkét; a törlés legyen szöveges feliratú `<button>`. Írj tesztet, amely a szűrőt felirat szerint keresi, és ellenőrzi az URL-t.”
 :::
 :::
 
@@ -166,7 +166,7 @@ Keress legalább négy hibát az állapotkezelés, az akadálymentesség és a f
 **Ezt kell látnod:** a szkript hibátlanul lefut; a képernyőképeken 10:00 szerepel a lisszaboni időzóna ellenére; a `make ellenorzes` hibátlan.
 
 ::: {.naplo}
-- Melyik nem boldog állapotot vagy akadálymentességi szabályt hagyta ki az ágens, amíg külön nem kérted?
+- Melyik kivételes állapotot vagy akadálymentességi szabályt hagyta ki az ágens, amíg külön nem kérted?
 - Mit talált meg a képernyőkép, amit a tesztek nem?
 :::
 
@@ -174,11 +174,11 @@ Keress legalább négy hibát az állapotkezelés, az akadálymentesség és a f
 
 - `make ellenorzes` hibátlan (backend és felület: típusellenőrzés, oxlint, minden teszt zöld).
 - Az API-típusok a szerződésből generáltak; kézzel írt API-típus nincs.
-- A megosztható nézet és szűrő az URL-ben él; származtatott érték nincs külön állapotban.
+- A megosztható nézet és szűrő az URL része; származtatott érték nincs külön állapotban.
 - Minden adatot kérő nézetnek van betöltési, üres és hibaállapota.
-- Az időpontok a böngésző időzónájától függetlenül budapesti idő szerint jelennek meg és mennek el.
+- Az időpontok a böngésző időzónájától függetlenül budapesti idő szerint jelennek meg, és így is kerülnek a szerverre.
 - Minden mezőnek címkéje van; a hibák szövegesek és a mezőhöz kötöttek; mentéskor a hibaösszegzés kap fókuszt.
-- Az axe-teszt a fő nézeteken nem jelez súlyos vagy kritikus hibát; a kézi ellenőrzés eredménye a pull requestben.
+- Az axe-teszt a fő nézeteken nem jelez súlyos vagy kritikus hibát; a kézi ellenőrzés eredménye szerepel a pull requestben.
 
 ::: {.onell}
 1. Miért nem elég a jogosultsághoz, hogy a felület elrejti a jóváhagyó gombot?
@@ -188,8 +188,8 @@ Keress legalább négy hibát az állapotkezelés, az akadálymentesség és a f
 
 ::: {.megoldas}
 1. Mert az API közvetlenül is hívható; a jogosultságot a backend ellenőrzi (REQ-025, NFR-04), a felület csak kényelmi okból igazodik a szerepkörhöz.
-2. A kliensoldali ellenőrzés kényelmi funkció, amely a felesleges kérést spórolja meg; a szerver a mérvadó, és olyat is ellenőriz, amit a kliens nem tud, ezért a felületnek a szerver hibáit is meg kell jelenítenie.
-3. Mert különben a teszt csendben valódi (vagy nem létező) szervert hívhat, és a hiba félrevezető tünetként vagy egyáltalán nem jelenik meg.
+2. A kliensoldali ellenőrzés kényelmi funkció, amely a fölösleges kéréseket takarítja meg; a szerver a mérvadó, és olyat is ellenőriz, amit a kliens nem tud, ezért a felületnek a szerver hibáit is meg kell jelenítenie.
+3. Mert különben a teszt észrevétlenül valódi (vagy nem létező) szervert hívhat, és a hiba félrevezető tünetként vagy egyáltalán nem jelenik meg.
 4. Mert az állapot helye a felületi hibák gyakori oka, és tervben olcsóbb javítani, mint kódban; a terv átnézésekor dönthetsz arról is, mi kerüljön az URL-be, és mi számítható ki.
 :::
 :::

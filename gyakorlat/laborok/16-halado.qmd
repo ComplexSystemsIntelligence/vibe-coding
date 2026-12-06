@@ -13,7 +13,7 @@ A gyakorlat végére képes leszel
 - egy plugint telepítés után megvizsgálni, és a csapat saját pluginjából marketplace-t készíteni.
 :::
 
-**Háttér:** [a kézikönyv 16. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/16-halado.html). **Kiindulás:** `git switch -c sajat-16 m16-start`. **Mintamegoldás:** `m16-kesz` (`.claude/rules/mobil.md`, `.claude/skills/spec-ellenorzes/SKILL.md`, `.claude/agents/biztonsagi-atnezo.md`, `.claude/hooks/jovahagyas.py`, `api/tests/test_jovahagyas_hook.py`). A Claude Code-funkciók gyorsan változnak: a fejlécmezők és a parancsok nevét mindig a hivatalos dokumentációból vedd (https://code.claude.com/docs/en/…), ne emlékezetből. Az ajánlott környezet a fejlesztői konténer; abban bash fut, a parancsok ott így működnek.
+**Háttér:** [a kézikönyv 16. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/16-halado.html). **Kiindulás:** `git switch -c sajat-16 m16-start`. **Mintamegoldás:** `m16-kesz` (`.claude/rules/mobil.md`, `.claude/skills/spec-ellenorzes/SKILL.md`, `.claude/agents/biztonsagi-atnezo.md`, `.claude/hooks/jovahagyas.py`, `api/tests/test_jovahagyas_hook.py`). A Claude Code-funkciók gyorsan változnak: a fejlécmezők és a parancsok nevét mindig a hivatalos dokumentációból vedd (https://code.claude.com/docs/en/…), ne emlékezetből. Az ajánlott környezet a fejlesztői konténer; abban bash fut, így az alábbi parancsok ott változtatás nélkül működnek.
 
 A gyakorlat folyamata: **utasításfájl és szabály → skill → alágens → hook → plugin és marketplace**, a végén hibakeresés és egy összegző feladat.
 
@@ -22,7 +22,7 @@ A gyakorlat folyamata: **utasításfájl és szabály → skill → alágens →
 ::: {.feladatfej szakasz="sec-halado-1" eredmeny="1"}
 :::
 
-A rendezvénynaptár `CLAUDE.md`-je az `m16-start` állapotban 81 sor. Előbb felmérjük, melyik sora hová való, aztán a Mobil szakaszt kiszervezzük.
+A rendezvénynaptár `CLAUDE.md`-je az `m16-start` állapotban 81 sor. Előbb felméred, melyik sora hová való, aztán a Mobil szakaszt kiszervezed.
 
 ::: {.prompt title="Az utasításfájl átvilágítása"}
 ```text
@@ -68,10 +68,10 @@ Mellékhatása nincs: a modell is elindíthatja. A leírás első mondata mondja
 2. Írj öt kérést, amelyre a skillnek be kell töltődnie, és hármat, amelyre nem. Mindegyiket **friss munkamenetben** próbáld ki, és jegyezd fel, betöltődött-e.
 3. Ismételd meg a betöltődő kérések közül kettőt úgy, hogy a skillt kikapcsolod a helyi beállításokban: `"skillOverrides": {"spec-ellenorzes": "off"}` a `.claude/settings.local.json`-ban. Miben jobb a skilles eredmény?
 
-**Ezt kell látnod:** egy táblázat a nyolc kéréssel (vártuk / betöltődött), ahol legalább négy betöltendő kérésre valóban betöltődött, és a nem odaillő kérések közül legfeljebb egyre; a skilles eredményben ott a lefedettségi tábla és a szempontok szerinti értékelés, a skill nélküliben jellemzően hiányos.
+**Ezt kell látnod:** egy táblázat a nyolc kéréssel (vártuk / betöltődött), ahol legalább négy betöltendő kérésre valóban betöltődött, és a nem odaillő kérések közül legfeljebb egyre; a skilles eredményben ott a lefedettségi tábla és a szempontok szerinti értékelés, a skill nélküli eredményben ezek jellemzően hiányosak.
 
 ::: {.bovito}
-Ha a skill rossz kérésekre töltődik be, vagy a jókra nem, javítsd a leírást, és ismételd meg a mérést. Ha a plugin elérhető, végezd el a kört a `skill-creator` pluginnal is (`/plugin install skill-creator@claude-plugins-official`), és nézd meg a skillel és nélküle mért eredmények összevetését.
+Ha a skill rossz kérésekre töltődik be, vagy a jókra nem, javítsd a leírást, és ismételd meg a mérést. Ha a plugin elérhető, végezd el a mérést a `skill-creator` pluginnal is (`/plugin install skill-creator@claude-plugins-official`), és nézd meg a skillel és nélküle mért eredmények összevetését.
 :::
 
 ## 3. feladat: a biztonsagi-atnezo alágens {#sec-labor-16-3}
@@ -98,7 +98,7 @@ Eszközköre: Read, Grep, Glob, Bash – írás nélkül. Kimenete fájl:sor hiv
 **Ezt kell látnod:** a saját alágens fájl:sor hivatkozással jelzi a szándékos hibát, és megnevezi, melyik projektszabályt sérti; fájlt nem módosít (a `git status` tiszta marad).
 
 ::: {.bovito}
-Szervezd a munkát: kérd meg a fő munkamenetet, hogy szervezőként párhuzamosan indítson két Explore alágenst (hol írunk naplót; mely tesztek ellenőrzik a naplót), majd a `biztonsagi-atnezo` nézze át az eredményből készült tervet. Hasonlítsd össze a fő beszélgetés kontextusát (`/context`) azzal, mintha mindezt egyetlen munkamenetben kérted volna. A végén töröld a próbaágat.
+Szervezd meg a munkát: kérd meg a fő munkamenetet, hogy szervezőként párhuzamosan indítson két Explore alágenst (hol írunk naplót; mely tesztek ellenőrzik a naplót), majd a `biztonsagi-atnezo` nézze át az eredményből készült tervet. Hasonlítsd össze a fő beszélgetés kontextusát (`/context`) azzal az esettel, amikor mindezt egyetlen munkamenetben kéred. A végén töröld a próbaágat.
 :::
 
 ## 4. feladat: hook a specifikáció jóváhagyására {#sec-labor-16-4}
@@ -145,7 +145,7 @@ szabványos bemeneten. Futtasd a teszteket, és mutasd a kimenetet.
 **Ezt kell látnod:** a tesztek zöldek; a kézi próba nem ír ki semmit, és 0-s kóddal lép ki; a `/hooks` listájában a hook a projektbeállításokból származik; a munkamenetben a Claude Code a hook magyar indoklásával kérdez rá, elutasítás után a `git diff` üres.
 
 ::: {.bovito}
-Mi történik, ha az ágens nem az Edit eszközzel, hanem egy Bash-paranccsal (például `sed -i`) írná át a fájlt? Mit jelent ez a hook hatókörére nézve, és mi védi még a fő ágat (ágvédelem, átnézés)? Utána indíts egy `/loop`-ot, amely tíz percenként megnézi a nyitott pull requested CI-futását, és csak összefoglal – javítani, commitolni ne commitoljon.
+Mi történik, ha az ágens nem az Edit eszközzel, hanem egy Bash-paranccsal (például `sed -i`) írná át a fájlt? Mit jelent ez a hook hatókörére nézve, és mi védi még a fő ágat (ágvédelem, átnézés)? Utána indíts egy `/loop`-ot, amely tíz percenként megnézi a nyitott pull requested CI-futását, és csak összefoglal: nem javít, és nem commitol.
 :::
 
 ## 5. feladat: a könyv pluginja közelről és a csapat marketplace-e {#sec-labor-16-5}
@@ -186,7 +186,7 @@ Telepíteni ne telepíts.
 ```
 :::
 
-A marketplace fájl lényege ennyi:
+A marketplace-fájl lényege ennyi:
 
 ```json
 {
@@ -270,7 +270,7 @@ hogyan teszteljem friss munkamenetben. Ne módosíts más fájlt, mint amit a me
 - A skill fejléce a dokumentáció mezőit használja; a leírás első mondata megmondja, mikor kell; az `allowed-tools` nem ad többet a projekt engedélylistájánál; a skill fájlt nem módosít.
 - A skillt friss munkamenetben, betöltődésre és eredményre is tesztelted, a skillel és nélküle; a mérés eredménye táblázatban rögzített.
 - Az alágensnek nincs írási eszköze; a kimenete fájl:sor hivatkozásos; a próbaág szándékos hibáját megtalálta.
-- A jóváhagyás hookja `ask` döntést ad a jóváhagyott állapot beállításakor, minden más esetben csendben enged; a tesztjei zöldek, és a „kész” hook is zöldet mutat.
+- A jóváhagyás hookja `ask` döntést ad a jóváhagyott állapot beállításakor, minden más esetben csendben, kifogás nélkül lép ki; a tesztjei zöldek, és a „kész” hook is zöldet mutat.
 - A marketplace és a plugin átmegy a `claude plugin validate` ellenőrzésén; a bejegyzés neve egyezik a jegyzék nevével.
 - Az összegző feladatban a választott építőelem a jelből következik, tesztelt, és az ára le van írva.
 

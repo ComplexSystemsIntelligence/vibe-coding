@@ -62,7 +62,7 @@ d.tablazat(s, ["Helyzet", "Illő modell", "Miért"], [["tanúsítandó, szabály
 d.kulcs(s, "A modellt nem a név választja ki, hanem a cél bizonytalansága és a hiba ára.", y=5.25)
 
 ellenorzo("01 · Ellenőrzés", "Mit javasolt Winston Royce 1970-es, a vízesésmodell forrásaként idézett cikke?",
-          ["a lépések szigorú, visszalépés nélküli egymásutániságát", "visszacsatolást, kétszeri (előbb kísérleti) megvalósítást és a megrendelő bevonását", "kéthetes iterációkat és napi egyeztetést", "a tesztelés elhagyását a dokumentáció javára"], 1,
+          ["a lépések szigorú, visszalépés nélküli egymásutániságát, előzetes teljes tervezéssel", "visszacsatolást, kétszeri (előbb kísérleti) megvalósítást és a megrendelő bevonását", "kéthetes iterációkat, napi egyeztetést és rendszeres visszatekintést", "a tesztelés elhagyását a részletes dokumentáció javára"], 1,
           "A lineáris olvasat a cikk első ábrájának későbbi leegyszerűsítése.", "a vízesés Royce javaslata volt.")
 gyakorolj(1, "Életciklusmodell választása", ["Három helyzet: kutatási kísérlet, gyógyszeradagoló, rendezvénynaptár", "Saját választás a két döntő kérdéssel", "Az ágens ördögügyvédként érvel az ellenkezője mellett"],
           "Figyelj arra, hogy a hallgató előbb maga döntsön, és csak utána kérdezze az ágenst; a cél a saját érvelés, nem az ágens válaszának átvétele.")
@@ -77,7 +77,7 @@ d.kep(s, str(KEP / "kanban-tabla.png"), x=0.95, y=1.5, w=7.4, h=3.9)
 d.oldalkartya(s, "Az ágens a ritmusban", ["történetet bont, kritériumot javasol: igen", "párhuzamos munkamenet: az átnézéshez igazítva", "sorrend, prioritás: nem – a termékgazdáé", "visszatekintés: szabály- és hookjavaslat"], x=8.6, y=1.5, w=3.8, h=3.9, meret=12.5)
 d.kulcs(s, "Ágenssel a korlát az átnézési kapacitáshoz igazodik, nem a gépekhez.", y=5.6)
 
-ellenorzo("02 · Ellenőrzés", "Little törvénye szerint mi történik, ha az átnézés átbocsátása változatlan, de a csapat kétszer annyi munkát indít párhuzamosan?",
+ellenorzo("02 · Ellenőrzés", "Mi történik Little törvénye szerint, ha az átnézés átbocsátása változatlan, de a csapat kétszer annyi munkát indít párhuzamosan?",
           ["az átfutási idő a felére csökken", "az átbocsátás megduplázódik", "az átlagos átfutási idő nagyjából megduplázódik", "semmi nem változik, mert az ágens dolgozik"], 2,
           "Átfutási idő = folyamatban lévő munka / átbocsátás.", "több ágens több kész funkciót jelent.")
 gyakorolj(2, "Történettérkép, backlog és tábla", ["Térkép a projektleírásból, az első szelet végigfut", "Backlog MoSCoW-prioritással, független átnézés új munkamenetben", "GitHub-projekt: oszlopok, korlátok, automatizmusok"],
@@ -85,10 +85,10 @@ gyakorolj(2, "Történettérkép, backlog és tábla", ["Térkép a projektleír
 
 # --- 3. egység ---------------------------------------------------------------
 celdia("03", "TDD, BDD, SDD", "Hogyan rögzítjük előre, mit várunk – lépésre, történetre, funkcióra?",
-       "Elhelyezi a tesztvezérelt, a viselkedésvezérelt és a specifikáció-vezérelt fejlesztést egy változtatás életében.",
+       "Elhelyezi a tesztvezérelt, a viselkedésvezérelt és a specifikációvezérelt fejlesztést egy változtatás életében.",
        "Kérdezd meg: írt-e már valaki tesztet a kód előtt? Mi volt nehéz benne?")
 
-s = d.tartalom("03 · Egymásba ágyazva", "Funkció – történet – lépés", """SDD: egy funkció elsődleges terméke a specifikáció (Spec Kit: alapelvek, specifikáció, tisztázás, terv, feladatok, megvalósítás); a könyv a spec-anchored szintet követi. BDD (North, 2006): a viselkedés Given–When–Then példákban. TDD (Beck): piros, zöld, átszervezés. Ágenssel a bukó tesztet ember nézi át, és a jóváhagyott tesztet a zöldért tilos átírni; ha hibás, az ágens megáll és jelez. Futó eset: a rendezvénynaptár első specifikációja követelményenként Given–When–Then kritériummal, a tesztek nevében a követelmény azonosítója.""")
+s = d.tartalom("03 · Egymásba ágyazva", "Funkció – történet – lépés", """SDD: egy funkció elsődleges terméke a specifikáció (Spec Kit: alapelvek, specifikáció, tisztázás, terv, feladatok, megvalósítás); a könyv a spec-anchored szintet követi. BDD (North, 2006): a viselkedés Given–When–Then példákban. TDD (Beck): piros, zöld, átszervezés. Ágenssel a bukó tesztet ember nézi át, és a jóváhagyott tesztet a zöld eredmény kedvéért tilos átírni; ha hibás, az ágens megáll és jelez. Futó eset: a rendezvénynaptár első specifikációja követelményenként Given–When–Then kritériummal, a tesztek nevében a követelmény azonosítója.""")
 d.tablazat(s, ["Módszer", "Mit rögzít előre?", "Elsődleges termék", "Lépték"], [["SDD", "mit és miért, nem-célok", "specifikáció, terv, feladatlista", "funkció"], ["BDD", "viselkedés példákon", "Given–When–Then", "történet"], ["TDD", "a következő kis lépést", "bukó teszt", "lépés"]], y=1.6, oszlop=[1.6, 3.6, 4.0, 2.25], meret=13, sormag=0.55)
 d.kod(s, "Elfogadási kritérium", ["Adott  egy beküldött rendezvény,", "amikor a jóváhagyó indoklással visszaküldi,", "akkor  nem jelenik meg a nyilvános naptárban,", "és     a szervező látja az indoklást."], y=4.0, w=7.4, h=1.6, meret=12)
 d.oldalkartya(s, "Buktató", ["a specifikáció nem új vízesés:", "egy funkcióról szól,", "mélysége a kockázattal arányos"], x=8.6, y=4.0, w=3.8, h=1.6, meret=12.5)
@@ -104,12 +104,12 @@ celdia("04", "DevOps és DORA-mérőszámok", "Hogyan jut el a változtatás él
        "Megmagyarázza a DevOps és a folyamatos szállítás elveit, és a szállítást DORA-mérőszámokkal értékeli.",
        "Kérdezd meg: hogyan mérnéd, hogy az ágens tényleg gyorsít-e? A kódsorok száma a tipikus első ötlet – ezt fogjuk szétszedni.")
 
-s = d.tartalom("04 · DORA", "Öt mérőszám – és amit nem érdemes mérni", """CI: minden változtatáson ugyanaz az automatikus ellenőrzés; folyamatos szállítás: a közös változat mindig kiadható. A DORA-készlet 2024 óta öt mutató két csoportban. DORA 2024: az MI-használat növekedése −1,5% átbocsátással és −7,2% stabilitással járt együtt. DORA 2025 (közel 5000 válaszadó): 90% használ MI-t; az átbocsátással pozitív, a stabilitással negatív a kapcsolat – az MI felerősítő. Thoughtworks Radar 2026: kódsor, PR-szám, MI-kódarány, tokenszám mint termelékenységi mutató – Hold.""")
+s = d.tartalom("04 · DORA", "Öt mérőszám – és amit nem érdemes mérni", """CI: minden változtatáson ugyanaz az automatikus ellenőrzés; folyamatos szállítás: a közös változat mindig kiadható. A DORA-készlet 2024 óta öt mutató két csoportban. DORA 2024: az MI-használat növekedése az átbocsátás 1,5%-os és a stabilitás 7,2%-os becsült csökkenésével járt együtt. DORA 2025 (közel 5000 válaszadó): 90% használ MI-t; az átbocsátással pozitív, a stabilitással negatív a kapcsolat – az MI felerősítő. Thoughtworks Radar 2026: a kódsorok és a pull requestek száma, az MI által írt kód aránya és a tokenszám mint termelékenységi mutató – „tartózkodj tőle” (Hold).""")
 d.tablazat(s, ["Csoport", "Mutató", "Mit mér?"], [["Átbocsátás", "változás átfutási ideje", "commit → éles telepítés"], ["", "telepítési gyakoriság", "telepítések egy időszakban"], ["", "helyreállítás hibás telepítés után", "mennyi idő alatt áll helyre"], ["Instabilitás", "változtatási hibaarány", "azonnali beavatkozást igénylő telepítések"], ["", "újramunka aránya (2024)", "nem tervezett, éles hiba miatti telepítések"]], y=1.55, oszlop=[2.2, 3.9, 5.35], meret=13, sormag=0.5)
 d.kulcs(s, "Ha egy mutató cél lesz, megszűnik jó mutató lenni (Goodhart).", y=4.85)
 
 ellenorzo("04 · Ellenőrzés", "Mi a DORA 2025-ös jelentésének fő megállapítása az MI-ről?",
-          ["az MI minden szervezetben javítja a stabilitást", "az MI-használat nincs kapcsolatban a szállítással", "az MI kiváltja a verziókezelést", "az MI felerősítő: a jó erősségeit és a küszködő gyengeségeit is felnagyítja"], 3,
+          ["az MI minden szervezetben javítja a stabilitást", "az MI-használat nincs kapcsolatban a szállítással", "az MI kiváltja a verziókezelést", "az MI felerősítő: a jól működő szervezet erősségeit és a küszködő gyengeségeit is felnagyítja"], 3,
           "Az átbocsátással pozitív, a stabilitással negatív a kapcsolat.", "az MI önmagában javítja a szállítást.")
 gyakorolj(4, "Szállítási mutatók egy valódi tárolóból", ["A mintaprojekt címkéi mint kiadások", "Commitszám, átfutási idő, javítások kiadásonként – csak olvasva", "Egy szám kézi ellenőrzése; a hiányzó adatok listája"],
           "Figyelj arra, hogy az ágens ne becsüljön hiányzó adatot (például éles telepítési időt); a mintaprompt ezt tiltja.")
@@ -119,13 +119,13 @@ celdia("05", "Keretmodell: fázisok és jóváhagyások", "Hogyan áll össze a 
        "A háromrétegű keretmodellt, a fázisokat (F0–F7) és a jóváhagyási pontokat (J1–J5) egy projektre alkalmazza.",
        "Ez a modul legfontosabb egysége: a jelöléseket a könyv végéig használjuk. Kérdezd meg: ki dönt arról nálatok, hogy egy változtatás bekerülhet-e a közös változatba?")
 
-s = d.tartalom("05 · Keretmodell", "Három réteg, nyolc fázis", """Agilis ritmus (hét): mit építünk, milyen sorrendben. Specifikáció-vezérelt mag (óra, nap): hogyan készül el ellenőrizhetően – F1–F4. DevOps-szállítás (perc): hogyan jut élesbe, mit tanulunk – F5–F7. Az F0 az alapozás, ide tér vissza a tanulság. Az F3 ismétlődő kör: piros teszt, kód, zöld teszt, commit. Vezesd végig az ábrán egy történet útját balról jobbra, majd a visszacsatolást.""")
+s = d.tartalom("05 · Keretmodell", "Három réteg, nyolc fázis", """Agilis ritmus (hét): mit építünk, milyen sorrendben. Specifikációvezérelt mag (óra, nap): hogyan készül el ellenőrizhetően – F1–F4. DevOps-szállítás (perc): hogyan jut élesbe, mit tanulunk – F5–F7. Az F0 az alapozás, ide tér vissza a tanulság. Az F3 ismétlődő kör: piros teszt, kód, zöld teszt, commit. Vezesd végig az ábrán egy történet útját balról jobbra, majd a visszacsatolást.""")
 d.kep(s, str(KEP / "keretmodell.png"), y=1.45, h=4.0)
 d.kulcs(s, "F0 alapozás · F1 specifikáció · F2 terv · F3 megvalósítás · F4 átnézés · F5 CI és beolvasztás · F6 kiadás · F7 üzemeltetés", y=5.6)
 
 s = d.tartalom("05 · Jóváhagyások", "Öt emberi döntés – és ami kikényszeríti őket", """Minden pontnál pontosan egy ember felel. A J4 kettős: az átnézés a mag része (ember dönt a helyességről), a beolvasztás a szállítás kapuja (csak zöld CI-vel); egyik sem pótolja a másikat. Tipikus tévképzet: a zöld CI jóváhagyás. Buktató: a jóváhagyás mint pecsét – átolvasatlan szövegre adott igen. Futó eset: a beküldés és jóváhagyás története J1-től J4-ig, majd a közös karbantartásról szóló döntés mindhárom rétegen átfutott.""")
 d.tablazat(s, ["Pont", "Lezárja", "Ki dönt", "Mi kényszeríti ki"], [["J1 specifikáció", "F1", "termékgazda", "jóváhagyó és dátum a fejlécben"], ["J2 terv", "F2", "vezető fejlesztő", "megvalósítás csak jóváhagyott tervből"], ["J3 commit", "F3, lépésenként", "a commit szerzője", "hook: piros teszttel nincs „kész”"], ["J4 átnézés és beolvasztás", "F4–F5", "átnéző", "védett fő ág: jóváhagyás + zöld CI"], ["J5 kiadás", "F6", "kiadásért felelős", "kiadást csak ember hoz létre"]], y=1.6, oszlop=[3.0, 1.9, 2.5, 4.05], meret=12.5, sormag=0.52)
-d.kulcs(s, "Ami csak kérés, az nyomás alatt elmarad: minden jóváhagyáshoz kikényszerítő eszköz tartozik.", y=4.95)
+d.kulcs(s, "Ami csak kérés, az a határidő szorításában elmarad: minden jóváhagyáshoz kikényszerítő eszköz tartozik.", y=4.95)
 
 ellenorzo("05 · Ellenőrzés", "Miért áll a J4 két fázis (F4 és F5) határán?",
           ["mert két ágens adja egymás után", "mert az átnézés a mag része, a beolvasztás a szállítás kapuja – a kettő együtt adja", "mert a J4 csak felfedező munkánál kötelező", "mert a zöld CI kiváltja az emberi átnézést"], 1,
@@ -151,7 +151,7 @@ gyakorolj(6, "Kockázati osztály, indíthatóság, készültség", ["Három té
 # --- zárás ---------------------------------------------------------------------
 s = d.tartalom("Zárás", "A módszer nyolc lépésben", "A kézikönyv összefoglaló dobozából. Kérdezd meg: melyik lépés emberi döntés, és kié?")
 lep = [("1 Életciklus", "a helyzethez"), ("2 Láthatóvá tenni", "térkép, backlog, tábla"), ("3 WIP-korlát", "az átnézéshez"), ("4 Előbb a szándék", "SDD, BDD, TDD"),
-       ("5 Fázisok, jóváhagyások", "F0–F7, J1–J5"), ("6 Arányosítás", "R0–R2"), ("7 Közös feltételek", "DoR, DoD"), ("8 Mérés, tanulság", "DORA, visszaépítés")]
+       ("5 Fázisok, jóváhagyások", "F0–F7, J1–J5"), ("6 Arányosítás", "R0–R2"), ("7 Közös feltételek", "DoR, DoD"), ("8 Mérés, tanulság", "DORA, a tanulság beépítése")]
 d.folyam(s, lep[:4], y=1.45, h_fej=0.62, h_test=1.1, meret=12)
 d.folyam(s, lep[4:], y=3.4, h_fej=0.62, h_test=1.1, meret=12, szinek=[TURKIZ, ZOLD, KEK, NARANCS])
 d.kulcs(s, "A kód olcsó lett; a szándék, az ellenőrzés és a tanulás nem.", y=5.5)

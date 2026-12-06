@@ -28,14 +28,14 @@ def gyakorolj(n, cim, mit, jegyzet):
     d.oldalkartya(s, "A feladat", mit, x=0.95, y=1.6, w=7.2, h=3.6, meret=15)
     d.oldalkartya(s, "Hol találod?", [f"Gyakorlati útmutató, 3. gyakorlat, {n}. feladat", "", LABOR + f"#sec-labor-03-{n}"],
                   x=8.5, y=1.6, w=3.9, h=3.6, meret=12)
-    d.kulcs(s, "Ezt kell látnod: a feladat „Ezt kell látnod” pontja szerint.", y=5.5)
+    d.kulcs(s, "Az eredményt a feladat „Ezt kell látnod” pontja alapján ellenőrizd.", y=5.5)
 
 
 # 1 ---------------------------------------------------------------- cím
 d.cimdia("A Claude Code felületei\nés a fejlesztői környezet",
          "A vibe codingtól az ágensalapú szoftverfejlesztésig – 3. modul\nifj. Abonyi János · dr. Abonyi János · Pannon Egyetem",
-         f"""A modul a gyakorlati munka alapja: a Claude Code és felületei, a terminál és a VS Code kezdőknek, az asztali alkalmazás, az engedélyek és a projekt szabályai, végül a reprodukálható, elszigetelt fejlesztői környezet és a futó alkalmazás felépítése.
-Előfeltétel: a hallgatók elvégezték a 0. gyakorlatot (a gép előkészítése), vagy az óra elején, párban végzik el.
+         f"""A modul a gyakorlati munka alapja: a Claude Code és felületei, a terminál és a VS Code kezdőknek, az asztali alkalmazás, az engedélyek és a projekt szabályai, a reprodukálható, elszigetelt fejlesztői környezet és a futó alkalmazás felépítése, végül az ágens építőelemeinek térképe (skill, MCP, alágens, hook, ütemezett feladat, plugin és a többi).
+Előfeltétel: a hallgatók elvégezték a 0. gyakorlatot (a gép előkészítése), vagy az óra elején, párban elvégzik.
 Kézikönyv: {WEB}/kezikonyv/fejezetek/03-claude-code.html
 Gyakorlat: {LABOR}""")
 
@@ -50,13 +50,14 @@ d.kartyak(s, [("„Nem találja”", ["A parancs telepítve van,", "a terminál 
 d.kulcs(s, "Nem a tehetség: a rendezett környezet és a világos szabályok hozzák a különbséget.", y=5.5)
 
 # 3 ---------------------------------------------------------------- napirend
-s = d.tartalom("Napirend", "Öt egység: olvasd → ellenőrizd → gyakorold", """Az óra öt egységből áll, mindegyik egy tanulási eredményhez tartozik: rövid magyarázat a diákkal, egy ellenőrző kérdés, majd a gyakorlati útmutató azonos sorszámú feladata. A végén összegzés, ismétlés és az összegző feladat.""")
+s = d.tartalom("Napirend", "Hat egység: olvasd → ellenőrizd → gyakorold", """Az óra hat egységből áll, mindegyik egy tanulási eredményhez tartozik: rövid magyarázat a diákkal, egy ellenőrző kérdés, majd a gyakorlati útmutató azonos sorszámú feladata. A végén összegzés, ismétlés és az összegző feladat.""")
 for i, (a, b) in enumerate([("1", "Egy ágens, több felület"), ("2", "A terminál és a telepítés"), ("3", "A VS Code és az asztali alkalmazás"),
-                            ("4", "Engedélyek, szabályok, beállítások"), ("5", "Reprodukálható és elszigetelt környezet")]):
-    y = 1.55 + i * 0.75
-    d.doboz(s, 0.95, y, 6.6, 0.6, SZURKE)
-    t = d.tb(s, 1.1, y, 0.8, 0.6, a, anchor=MSO_ANCHOR.MIDDLE, meret=16, szin=KEK, betu=RALEWAY); t.text_frame.paragraphs[0].runs[0].font.bold = True
-    d.tb(s, 1.9, y, 5.6, 0.6, b, anchor=MSO_ANCHOR.MIDDLE, meret=15)
+                            ("4", "Engedélyek, szabályok, beállítások"), ("5", "Reprodukálható és elszigetelt környezet"),
+                            ("6", "Az ágens építőelemei")]):
+    y = 1.55 + i * 0.64
+    d.doboz(s, 0.95, y, 6.6, 0.54, SZURKE)
+    t = d.tb(s, 1.1, y, 0.8, 0.54, a, anchor=MSO_ANCHOR.MIDDLE, meret=16, szin=KEK, betu=RALEWAY); t.text_frame.paragraphs[0].runs[0].font.bold = True
+    d.tb(s, 1.9, y, 5.6, 0.54, b, anchor=MSO_ANCHOR.MIDDLE, meret=15)
 d.oldalkartya(s, "Minden egységben", ["egy cél", "rövid magyarázat", "egy ellenőrző kérdés", "egy gyakorlati feladat", "", "A végén: összegző feladat, napló, fejezetteszt"], x=8.1, y=1.55, w=4.3, h=3.7)
 
 # ================================================================= 1. egység
@@ -101,7 +102,7 @@ s = d.tartalom("2 · Telepítés", "Telepítés, ellenőrzés, első indítás",
 A fejlesztői konténerben nem kell telepíteni: a konténer tartalmazza a Claude Code-ot és a VS Code-bővítményt.
 A / parancs az üzenet elején áll; a teljes lista a gyakorlati útmutató Parancs- és fájlpuska függelékében.""")
 d.kod(s, "Terminál", ["# macOS, Linux, WSL", "curl -fsSL https://claude.ai/install.sh | bash", "", "# Windows PowerShell", "irm https://claude.ai/install.ps1 | iex", "",
-                       "# ellenőrzés ÚJ ablakban", "claude --version", "claude doctor", "", "# első indítás: bejelentkezés a böngészőben", "claude", "/status   /help   /exit"],
+                       "# ellenőrzés új terminálablakban", "claude --version", "claude doctor", "", "# első indítás: bejelentkezés a böngészőben", "claude", "/status   /help   /exit"],
       h=3.9, meret=12)
 d.oldalkartya(s, "A siker jelei", ["verziószám", "a doctor nem jelez hibát", "a /status a jó fiókot mutatja", "", "Konténerben: már telepítve"], h=3.9)
 
@@ -159,7 +160,7 @@ d.kulcs(s, "Ismeretlen projekt: plan módban kezdj, és olvasd, amit az ágens c
 
 s = d.tartalom("4 · Szabályok", "CLAUDE.md, beállítások, tiltó szabály, hook", """A CLAUDE.md minden munkamenet elején betöltődik: csak azt írjuk bele, amit az ágens a kódból nem tud kiolvasni. A /init javaslatát mindig vágjuk rövidre; próba minden sorra: hibázna-e nélküle?
 Nem determinisztikus utasítás (prompt, CLAUDE.md): a modell dönt róla. Determinisztikus (tiltó szabály, hook, központi beállítás): a Claude Code mindig végrehajtja. Ami nem lehet kivétel, az tiltó szabály vagy hook.
-Mi hagyja el a gépet? A promptok és a válaszok – benne minden, amit az ágens beolvas. Egyéni csomagnál a tanítás beállítás kérdése, üzleti feltételek mellett nincs tanítás a Claude Code-ba küldött kódon (2026. decemberi állapot). Titok soha nem kerül a munkamenetbe.""")
+Mi hagyja el a gépet? A promptok és a válaszok – benne minden, amit az ágens beolvas. Egyéni csomagnál a felhasználó beállításán múlik, felhasználhatók-e a beszélgetések modelltanításra; üzleti feltételek mellett a Claude Code-ba küldött kódot erre nem használják fel (2026. decemberi állapot). Titok soha nem kerül a munkamenetbe.""")
 d.kod(s, ".claude/settings.json", ['{', '  "permissions": {', '    "allow": ["Bash(uv run pytest *)",', '              "Bash(make *)"],',
                                    '    "deny":  ["Read(./.env)",', '              "Read(./.env.*)",', '              "Bash(git push --force *)"]', '  }', '}'], h=3.6, meret=13)
 d.oldalkartya(s, "Hol él?", ["~/.claude/settings.json – te, mindenhol", ".claude/settings.json – a csapat", ".claude/settings.local.json – te, itt", "központi – a szervezet"], h=3.6, meret=13)
@@ -201,12 +202,49 @@ ellenorzo("5 · Környezet", "A fejlesztői konténerből a localhost:5432 nem �
 gyakorolj(5, "saját fejlesztői konténer és a program térképe", ["Fejlesztői konténer a kiinduló állapothoz, plan módban.", "Összevetés a mintamegoldással: miben más a hálózati megoldás?", "A program térképe: részek, portok, sorrend."],
           "A konténer első építése több percig tart: indítsák el korán, és közben rajzolják a program térképét. Tartalék, ha az élő bemutató elakad: git diff m03-start m03-kesz -- .devcontainer compose.yaml, illetve git show main:.devcontainer/devcontainer.json.")
 
+# ================================================================= 6. egység
+d.szakasz("6", "Az ágens építőelemei", "Melyik építőelem milyen gondot old meg, és hol él?",
+          ["Megnevezi az építőelemeket és a helyüket", "Helyzethez illő építőelemet választ"],
+          "Az egység célja: a hallgató megnevezze a Claude Code építőelemeit, megmondja, melyik milyen gondot old meg és hol él a projektben, és egy helyzethez kiválassza a megfelelőt. Ez áttekintés: a részletes kidolgozás és a gyakorlás a 16. modulban következik. Kérdezd meg: ki írt már valaha ugyanazt a promptot harmadszor?")
+
+s = d.tartalom("6 · Térkép", "Ki dönt, és hol dolgozik az elem?", """A térkép két kérdésre épül. Ki dönt? A felső sávban a modell (kérés: CLAUDE.md, skill, eszközök, alágens, agent team, advisor, MCP-szerver), az alsóban egy szabály, szkript vagy az időzítés (kikényszerítés: tiltó szabály, hook, /loop, dynamic workflow, ütemezett feladat). Hol dolgozik? A fő beszélgetés kontextusában, külön kontextusban (másik ágens vagy modell), vagy a munkameneten kívül (külső rendszer, időzítés). A plugin mindezt egy telepíthető csomagba fogja, a marketplace pedig a pluginok katalógusa.
+Kösd vissza a 4. egységhez: a nem determinisztikus és a determinisztikus utasítás különbsége itt is az első szempont. A dokumentáció szerint a CLAUDE.md-be vagy skillbe írt „soha ne szerkeszd a .env-et” kérés, nem garancia; ami alól nincs kivétel, az hookba való.
+Az eszközök (Read, Edit, Bash, WebFetch, Agent, Skill…) a többi elem alapja: a modell kéri őket, a Claude Code az engedélyek ellenőrzése után hajtja végre (2026. decemberi állapot).""",
+               lead="Felülről lefelé nő a garancia, balról jobbra a távolság a fő beszélgetéstől.")
+d.kep(s, str(KEP / "cc-epitoelemek.png"), y=1.75, h=3.8)
+d.kulcs(s, "A CLAUDE.md és a skill kérés; a hook és a tiltó szabály kikényszerítés.", y=5.6)
+
+s = d.tartalom("6 · Melyiket mikor?", "A jel dönt, nem a lista", """Az építőelemeket a jelük alapján vezetjük be, nem egyszerre: a dokumentáció azt javasolja, hogy a CLAUDE.md-vel kezdjünk, és a többit csak akkor vegyük fel, amikor a jele megjelenik. A sok építőelem nem ingyenes: mindegyik foglal valamennyit a kontextusból, és egy elmosódott leírású skill rossz helyen is betöltődhet.
+Kérdezd meg a táblázat előtt: ha valamit harmadszor másolsz be, mi legyen belőle? Ha valaminek minden alkalommal meg kell történnie? Csak utána mutasd a táblázatot.
+Szervezés: a 2. modul szervező–végrehajtó mintája háromféle formában jelenik meg – alágensek (a fő munkamenet dönt lépésenként), agent team (vezető és önálló társak közös feladatlistával; kísérleti, lényegesen több tokent használ), dynamic workflow (a Claude által írt szkript vezényel akár több száz alágenst). Az advisor egy erősebb modell tanácsa a döntési pontokon (kísérleti). Ütemezés: /loop a nyitott munkamenetben; ütemezett feladat a felhőben vagy az asztali alkalmazásban (2026. decemberi állapot).
+Tipikus tévképzet: „minél több építőelem, annál jobb ágens”.""",
+               lead="Minden építőelemnek van egy jele, amely mutatja, hogy szükség van rá.")
+d.tablazat(s, ["Építőelem", "A jel: mikor válaszd?", "Hol él?"], [
+    ["skill", "harmadszor gépeled be ugyanazt az eljárást", ".claude/skills/<név>/SKILL.md"],
+    ["MCP-szerver", "adatot másolsz egy rendszerből, amelyet az ágens nem lát", ".mcp.json"],
+    ["alágens", "egy mellékfeladat elárasztaná a beszélgetést", ".claude/agents/<név>.md"],
+    ["dynamic workflow", "a munka kinő néhány alágensből", ".claude/workflows/"],
+    ["hook", "valaminek minden alkalommal meg kell történnie", "hooks a .claude/settings.json-ban"],
+    ["ütemezett feladat", "a munkának nélküled, időre kell lefutnia", "felhő vagy asztali alkalmazás"],
+    ["plugin", "egy második tárolónak is ugyanez kell", ".claude-plugin/plugin.json"]],
+    y=1.95, oszlop=[2.6, 5.0, 3.85], meret=12, sormag=0.44)
+d.kulcs(s, "Kezdd a CLAUDE.md-vel; a többit akkor vedd fel, amikor a jele megjelenik.", y=5.6)
+
+ellenorzo("6 · Építőelemek", "Hetente többször ugyanazt a négylépéses ellenőrzési eljárást gépeled be az ágensnek. Melyik építőelem való erre?",
+          ["Hook, amely minden fájlírás előtt lefut.", "Skill, amelyet a modell betölt, vagy te indítasz.", "MCP-szerver egy külső rendszerhez.", "Plugin, egyetlen skillhez is."],
+          1, "Az ismétlődő eljárás skillbe való: csak a neve és a leírása foglal helyet a kontextusban, a teljes szöveg használatkor töltődik be. Pluginra csak akkor van szükség, ha több tárolónak kell ugyanaz.",
+          "minden ismétlődő dolog hook – pedig a hook eseményre fut, nem kérésre, és nem gondolkodik.")
+
+gyakorolj(6, "a projekt építőelemeinek felderítése", ["A .claude/ mappa és a .mcp.json átnézése.", "/memory, /skills, /hooks, /mcp a munkamenetben.", "Besorolás: ki dönt, hol dolgozik? Négy helyzet, négy építőelem."],
+          "A feladat a fő ágon fut. Figyelj: a /agents a mai változatokban csak emlékeztetőt ír ki, az alágenseket a .claude/agents/ mappában kell megnézni. Ha a Claude Code jóváhagyást kér a projekt MCP-szerveréhez, beszéljétek meg, mit indítana, mielőtt engedélyezitek.")
+
 # ---------------------------------------------------------------- módszer
-s = d.tartalom("Összegzés", "A módszer lépésekben", """Foglald össze a hét lépést, és kérdezd meg, melyik volt új, melyik meglepő. A hatodik és a hetedik lépés köti össze a fejezetet a későbbi modulokkal: minden további gyakorlat ebben a környezetben fut.
-Ismétlés a 2. fejezetből (térközös ismétlés), röviden kérdezz rá: mi a kontextusablak, és miért kell kezelni (/context, /compact, /clear)? Miért kell ellenőrizhető kimenetet kérni? Miért adat és nem utasítás egy beolvasott fájl vagy weboldal tartalma (promptinjektálás)?""")
+s = d.tartalom("Összegzés", "A módszer lépésekben", """Foglald össze a nyolc lépést, és kérdezd meg, melyik volt új, melyik meglepő. A hatodik és a hetedik lépés köti össze a fejezetet a későbbi modulokkal: minden további gyakorlat ebben a környezetben fut; a nyolcadik előre mutat a 16. modulra, ahol az építőelemeket magunk készítjük el.
+Ismétlés a 2. modulból (térközös ismétlés), röviden kérdezz rá: mi a kontextusablak, és miért kell kezelni (/context, /compact, /clear)? Miért kell ellenőrizhető kimenetet kérni? Miért adat és nem utasítás egy beolvasott fájl vagy weboldal tartalma (promptinjektálás)?""")
 d.folyam(s, [("1 Felület", "a feladathoz"), ("2 Terminál", "mappa, Ctrl+C, PATH"), ("3 Ellenőrzés", "doctor, /status"), ("4 Plan mód", "előbb olvasni"),
-             ("5 Szabályok", "tiltó szabály, hook"), ("6 Konténer", "reprodukálható, elszigetelt"), ("7 Program", "részek, portok, sorrend")],
-         y=1.8, h_fej=0.7, h_test=2.4, meret=12)
+             ("5 Szabályok", "tiltó szabály, hook"), ("6 Konténer", "azonos, elszigetelt"), ("7 Program", "részek, portok, sorrend"),
+             ("8 Bővítés", "jel alapján")],
+         y=1.8, h_fej=0.7, h_test=2.4, meret=11)
 d.kulcs(s, "A felület ízlés kérdése; a reprodukálható környezet és a szabályok nem.", y=5.4)
 
 # ---------------------------------------------------------------- gyakorlat
@@ -221,7 +259,8 @@ d.oldalkartya(s, "Ha elakadsz", ["Gyakorlati útmutató:", "Ha elakadsz függel�
 # ---------------------------------------------------------------- források
 s = d.tartalom("Források", "Források és további olvasnivaló", """A tényeket a 2026. decemberi hivatalos dokumentációkból ellenőriztük. A Claude Code gyorsan változik: a parancsokat és beállításokat mindig az aktuális dokumentációval vesd össze; a telepített változat parancsait a /help mutatja.""")
 d.tb(s, 0.95, 1.6, 11.45, 3.8, ["Claude Code dokumentáció (code.claude.com/docs): setup, terminal-guide, commands, vs-code, desktop, desktop-quickstart,",
-                               "    permission-modes, sandboxing, devcontainer, data-usage",
+                               "    permission-modes, sandboxing, devcontainer, data-usage; features-overview, tools-reference, skills, mcp,",
+                               "    sub-agents, agent-teams, workflows, advisor, hooks, scheduled-tasks, routines, desktop-scheduled-tasks, plugins",
                                "Claude súgó: Get started with Claude Cowork (support.claude.com)",
                                "Visual Studio Code: User Interface; Developing inside a Container; Dev Containers Tips and Tricks; Developing in WSL",
                                "Docker: Install Docker Desktop on Windows / on Mac; WSL 2 backend",

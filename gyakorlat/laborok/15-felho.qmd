@@ -69,7 +69,7 @@ A specs/004-uzemeltetes/SPEC.md REQ-301 követelményét valósítsd meg, teszte
 API (web), munkás (worker, ugyanabból a Dockerfile-ból, python -m app.munkas), felület (web),
 PostgreSQL 17; mindegyik a frankfurti régióban; az adatbázis csak belső hálózatról érhető el.
 Az API egészség-ellenőrzése a /api/ready; a migráció a telepítés előtti lépés.
-Titok ne legyen a fájlban: a SECRET_KEY és a METRIKA_TOKEN képzett, az OIDC adatai kézzel felvitt.
+Titok ne legyen a fájlban: a SECRET_KEY és a METRIKA_TOKEN értékét a platform állítsa elő, az OIDC adatait ember vigye fel kézzel.
 Előnézeti környezet pull requestenként, 7 nap után lejár; élesbe csak kézi telepítés.
 Végül adj a CI-hoz egy lépést, amely a fájlt a platform JSON-sémájával ellenőrzi.
 ```
@@ -93,7 +93,7 @@ következik (például adatvédelmi), ne döntsd el: vedd fel nyitott kérdésk�
 ```
 :::
 
-5. Ellenőrizd a leírást előbb a kitöltetlen mintafájllal, aztán próbaértékekkel – ugyanígy teszi a mintaprojekt CI-ja is (fejlesztői konténerben, bash):
+5. Ellenőrizd a leírást előbb a kitöltetlen mintafájllal, aztán próbaértékekkel – ugyanígy jár el a mintaprojekt CI-ja is (fejlesztői konténerben, bash):
 
 ```bash
 docker compose -f compose.eles.yaml --env-file .env.eles.example config --quiet
@@ -101,7 +101,7 @@ sed -E 's/^([A-Z_]+)=[[:space:]]*(#.*)?$/\1=proba/' .env.eles.example > /tmp/pro
 docker compose -f compose.eles.yaml --env-file /tmp/proba.env config --quiet
 ```
 
-   Az első parancs miért bukik, és miért jó ez? Mit veszítünk a virtuális géppel a PaaS-hoz képest (előnézet, felügyelt mentés), és mi marad változatlan?
+   Miért bukik az első parancs, és miért jó ez? Mit veszítünk a virtuális géppel a PaaS-hoz képest (előnézet, felügyelt mentés), és mi marad változatlan?
 
 **Ezt kell látnod:** a `/api/ready` lemaradt sémánál 503-at ad, a válaszban a várt és a tényleges séma szerepel, jelszó és gépnév nem; a kitöltetlen mintafájllal a `config` a hiányzó kötelező változókat sorolja fel, próbaértékekkel hiba nélkül lefut; a `render.yaml`-ban és a `compose.eles.yaml`-ban egyetlen titokérték sincs.
 
@@ -259,7 +259,7 @@ A saját naplósor rendben van (útvonalminta, paraméter nélkül), de a teszt 
 
 ## Összegző feladat {#sec-labor-15-osszegzo}
 
-Írj üzemeltetési kézikönyv-részletet egy új funkcióhoz, amely a fejezet minden elemét érinti. Válassz egy kis, kitalált bővítést (például egy új, nyilvános végpontot vagy egy új értesítéstípust), és írd le hozzá egy oldalon: hogyan kerül élesbe (migráció, készenlét, sorrend), mit naplóz és mit nem, melyik aranyjel változhat, kell-e új riasztás (tünet, időtartam, teendő), mit kaphat belőle az ágens egy incidensben, és érinti-e a mentést vagy a megőrzést. Ahol döntés kell, ne döntsd el: írd fel nyitott kérdésként, felelőssel.
+Írj részletet az üzemeltetési kézikönyvbe egy olyan új funkcióhoz, amely a fejezet minden elemét érinti. Válassz egy kis, kitalált bővítést (például egy új, nyilvános végpontot vagy egy új értesítéstípust), és írd le hozzá egy oldalon: hogyan kerül élesbe (migráció, készenlét, sorrend), mit naplóz és mit nem, melyik aranyjel változhat, kell-e új riasztás (tünet, időtartam, teendő), mit kaphat belőle az ágens egy incidensben, és érinti-e a mentést vagy a megőrzést. Ahol döntés kell, ne döntsd el: írd fel nyitott kérdésként, felelőssel.
 
 ::: {.naplo}
 - Melyik ponton akart az ágens a te döntésed helyett dönteni (platform, küszöb, megőrzés)? Hogyan vetted vissza?
@@ -286,6 +286,6 @@ A saját naplósor rendben van (útvonalminta, paraméter nélkül), de a teszt 
 1. Mert a kód olyan sémára épül, amely még nincs az adatbázisban; a környezet az ilyen példányra nem irányít forgalmat, így egy elbukott vagy el nem indított migráció nem okoz hibás kéréseket.
 2. Mert minden használt könyvtár is naplóz, a saját alapbeállításai szerint – a mintaprojektben a webszerver hozzáférési naplója a teljes címet, a lekérdezési paraméterekkel együtt rögzítette volna.
 3. Hogy egy pillanatnyi kiugrás ne riasszon; a riasztásnak tartós tünetre kell szólnia, különben zajos lesz, és figyelmen kívül hagyják.
-4. Hogy a mentésből a teljes adat ugyanazzal a sémával visszaállítható, és mennyi ideig tart. Nem bizonyítja, hogy az éles mentés és az éles visszaállítás is működik – azt élesben, ember futtatja és dokumentálja.
+4. Azt, hogy a mentésből a teljes adat ugyanazzal a sémával visszaállítható, és mennyi ideig tart. Nem bizonyítja, hogy az éles mentés és az éles visszaállítás is működik – azt élesben, ember futtatja és dokumentálja.
 :::
 :::

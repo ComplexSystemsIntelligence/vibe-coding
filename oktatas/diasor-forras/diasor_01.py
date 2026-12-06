@@ -55,7 +55,7 @@ d.oldalkartya(s, "A fejezet végére képes leszel…", ["elhatárolni a három 
 
 # --- 1. egység ---
 d.szakasz("01", "A vibe coding és rokonai", "Mitől vibe coding a vibe coding?",
-          ["Meghatározza a vibe coding, az ágenssel támogatott és a specifikáció-vezérelt fejlesztés fogalmát"],
+          ["Meghatározza a vibe coding, az ágenssel támogatott és a specifikációvezérelt fejlesztés fogalmát"],
           "Egységcél. Kérdezd meg előre: ki használt már MI-t kódíráshoz, és elolvasta-e a kódot? A válaszok jó kiindulópontot adnak.")
 
 s = d.tartalom("01 · Fogalmak", "Egy kifejezés útja, három munkamód", """Karpathy 2025. február 2-án írta le a vibe codingot: minden javaslatot elfogad, a változtatásokat nem olvassa, a hibaüzenetet visszamásolja – eldobható hétvégi projektekhez nem is rossz. Willison márciusban figyelmeztetett: ha átnézted, tesztelted és érted, az nem vibe coding, hanem szoftverfejlesztés. 2026 februárjában Karpathy az ágensmérnökség kifejezést javasolta a felügyelt, professzionális változatra.
@@ -63,7 +63,7 @@ Tipikus tévképzet: „ha MI írta, akkor vibe coding”. Hangsúlyozd: a dönt
                lead="A döntő kérdés nem az, ki írta a kódot, hanem az, hogy átnézi-e valaki.")
 d.kartyak(s, [("Vibe coding", ["a kódot senki nem nézi át", "az eredményt csak a viselkedése alapján ítéljük meg", "", "**Felfedezésre, eldobható kódra.**"]),
               ("Ágenssel támogatott", ["az ágens tervez, ír, ellenőriz", "az ember irányít, átnéz, jóváhagy", "", "**A kódért az ember felel.**"]),
-              ("Specifikáció-vezérelt", ["a jóváhagyott írásos leírás az elsődleges termék", "kód, teszt és átnézés ehhez igazodik", "", "**A könyv fő munkamódja.**"])], y=2.0, h=3.3, szin=[ZOLD, KEK, NARANCS], meret=13.5)
+              ("Specifikációvezérelt", ["a jóváhagyott írásos leírás az elsődleges termék", "kód, teszt és átnézés ehhez igazodik", "", "**A könyv fő munkamódja.**"])], y=2.0, h=3.3, szin=[ZOLD, KEK, NARANCS], meret=13.5)
 
 ellenorzo("01", "Mi különbözteti meg a vibe codingot az ágenssel támogatott fejlesztéstől, ha mindkettőben a modell írja a kódot?",
           ["az, hogy a kódot átnézi, teszteli és érti-e valaki, aki felel érte", "az, hogy melyik MI-eszközzel készült", "az, hogy hány sorból áll a kód", "az, hogy természetes nyelvű utasítás alapján készült-e"],
@@ -77,13 +77,14 @@ d.szakasz("02", "Mit mutatnak a vizsgálatok?", "Gyorsabbak vagyunk-e MI-vel –
           ["Értelmezi a független vizsgálatok eredményeit, és felismeri az egyenetlen képességhatárt"],
           "Egységcél. Kérdezd meg: hány százalékkal gyorsít szerintetek az MI? Írd fel a becsléseket, a végén visszatérünk rájuk.")
 
-s = d.tartalom("02 · Kísérletek", "Két kísérlet, két ellentétes eredmény – és egy tanulság", """Peng és munkatársai (2023): 95 fejlesztő, egy önálló, jól körülhatárolt feladat, a Copilottal 55,8%-kal gyorsabban. METR (2025): 16 tapasztalt nyílt forrású fejlesztő, saját, átlagosan egymillió soros kódbázisuk, 246 valódi feladat, véletlen besorolás: MI-vel 19%-kal lassabban – miközben 24%-os gyorsulást vártak, és utólag 20%-osat véltek. A 2026-os folytatás már gyorsulást becsült, de a szerzők szerint a szelekció miatt ez nagyon gyenge bizonyíték.
-Vesd össze az elején felírt becslésekkel. Tanulság: a benyomás nem mérés; a szállítás mutatói a kiadások gyakorisága, az átfutási idő, a hibás változtatások aránya és a helyreállítás ideje (14. fejezet).""")
+s = d.tartalom("02 · Kísérletek", "Két kísérlet, két ellentétes eredmény – és egy tanulság", """Peng és munkatársai (2023): 95 fejlesztő, egy önálló, jól körülhatárolt feladat, a Copilottal 55,8%-kal gyorsabban. METR (2025): 16 tapasztalt nyílt forrású fejlesztő, saját, átlagosan több mint egymillió soros kódbázisuk, 246 valódi feladat, véletlen besorolás: MI-vel 19%-kal lassabban – miközben 24%-os gyorsulást vártak, és utólag 20%-osat véltek. A 2026-os folytatás már gyorsulást becsült, de a szerzők szerint a szelekció miatt ez nagyon gyenge bizonyíték.
+Vesd össze az elején felírt becslésekkel. Tanulság: a benyomás nem mérés; a szállítás mutatói a kiadások gyakorisága, az átfutási idő, a hibás változtatások aránya és a helyreállítás ideje (14. fejezet).
+Zárásként mutasd meg, mire figyeljünk, ha termelékenységi vizsgálatról olvasunk – a kézikönyv öt kérdése: kik dolgoztak, milyen feladaton, mit mértek, volt-e kontrollcsoport, és mi maradt ki a mérésből.""")
 d.nagyszamok(s, [("+55,8%", "önálló, ismerős feladat (Peng et al. 2023)", "Peng et al. 2023"), ("+20%", "vélt gyorsulás a kísérlet után", "Becker et al. 2025 (METR)"), ("−19%", "mért eredmény: lassulás saját nagy kódbázison", "Becker et al. 2025 (METR)")], y=1.6, h=2.9)
 d.kulcs(s, "A hatás a feladattól, a kódbázistól és a fejlesztő tapasztalatától függ – mérj, ne higgy a benyomásnak.", y=4.85)
 
 s = d.tartalom("02 · Képességhatár", "Az MI erősítő, és a képességhatára egyenetlen", """DORA 2025: közel ötezer válaszadó, 90% használ MI-t, 30% alig bízik a generált kódban; az áteresztőképességgel már pozitív, a stabilitással továbbra is negatív a kapcsolat. A fő tétel: az MI a szervezet erősségeit és gyengeségeit is felnagyítja.
-Dell'Acqua és munkatársai (2023): 758 tanácsadó; a modell képességhatárán belül 12,2%-kal több feladat, 25,1%-kal gyorsabban, 40%-nál jobb minőségben; a határon kívül 19 százalékponttal kisebb eséllyel helyes megoldás.
+Dell'Acqua és munkatársai (2023): 758 tanácsadó; a modell képességhatárán belül 12,2%-kal több feladat, 25,1%-kal gyorsabban, több mint 40%-kal jobb minőségben; a határon kívül 19 százalékponttal kisebb eséllyel helyes megoldás.
 Kérdezd meg: honnan tudhatjuk előre, hogy egy feladat a határon belül van-e? Várható válasz: sehonnan biztosan – ezért kell ellenőrzés.""")
 d.kartyak(s, [("Az MI erősítő (DORA)", ["felnagyítja a meglévő erősségeket és gyengeségeket", "a haszon a mögöttes szervezeti rendszerből jön", "", "**Előbb a folyamatot tedd rendbe.**"]),
               ("Egyenetlen képességhatár", ["hasonló feladatok: az egyik kiváló, a másik rossz", "a határon kívül is magabiztos válasz", "", "**A helyességet teszt és átnézés igazolja.**"])], y=1.95, h=3.4, szin=[KEK, NARANCS], meret=14)
@@ -157,7 +158,7 @@ gyakorolj(5, "Összevetés a valódi naptárral és a könyv útjával", ["Össz
           "A mintaprojekt fájljait a böngészőben, a GitHubon nézik meg (m09-kesz címke); git nem kell hozzá. A várt válasz: az első körből hiányzott a leírás, a jóváhagyás, a teszt és az átnézés.")
 
 # Módszer
-s = d.tartalom("Zárás", "A módszer hét lépésben", "A kézikönyv összefoglaló dobozából. Kérd meg a résztvevőket, hogy válasszanak ki egyet, amelyet a saját munkájukban holnaptól másképp csinálnak.")
+s = d.tartalom("Zárás", "A módszer hét lépésben", "A lépések a kézikönyv összefoglaló dobozából valók. Kérd meg a résztvevőket, hogy válasszanak ki egyet, amelyet a saját munkájukban holnaptól másképp csinálnak.")
 lep = [("1 Munkamód", "nevezd meg"), ("2 Lehetséges kár", "felfedező, standard vagy kritikus"), ("3 Kötelező lépések", "írás, ellenőrzés, jóváhagyás"), ("4 Mérés", "ne a benyomás"),
        ("5 Képességhatár", "leírás, szabály, teszt"), ("6 Jogosultság", "titok és éles adat elérhetetlen"), ("7 Átlépés", "prototípusból jóváhagyott leírással")]
 d.folyam(s, lep[:4], y=1.45, h_fej=0.62, h_test=1.15, meret=12)

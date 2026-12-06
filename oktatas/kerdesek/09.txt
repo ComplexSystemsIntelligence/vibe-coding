@@ -3,10 +3,10 @@
 @ sec-frontend-komponens
 E: Mi egy React-komponens?
 + egy függvény, amely a bemenetéből (props) és a saját állapotából leírja, mi jelenjen meg
-- egy CSS-fájl, amely a felület stílusát adja
-- egy adatbázistábla a felület adataival
-- a böngésző beépített eleme, amelyet nem lehet módosítani
-= Az adat felülről lefelé áramlik, az események alulról felfelé jeleznek.
+- egy stíluslap, amely a felület egy részének megjelenését határozza meg
+- egy adatbázistábla, amely a felületen megjelenő adatokat tárolja
+- a böngésző beépített eleme, amelyet a fejlesztő nem módosíthat
+= Az adat felülről lefelé áramlik, az események pedig alulról felfelé jutnak el.
 
 P: Párosítsd az állapotot a helyével!
 ~ a szerverről lekért bejegyzések listája :: szerveroldali adat (a backend a gazdája)
@@ -17,55 +17,55 @@ P: Párosítsd az állapotot a helyével!
 
 E: Mit javasol a React dokumentációja a meglévő állapotból kiszámítható értékekre (például egy szűrt listára)?
 + rajzoláskor kell kiszámítani, nem külön állapotban tárolni és effekttel szinkronizálni
-- mindig külön useEffect szinkronizálja
-- a szerveren kell kiszámítani
-- localStorage-ban kell tárolni
-= A fölösleges effekt újrarajzolást és nehezen követhető hibát okoz.
+- külön állapotban kell tárolni, és egy useEffect hívással szinkronizálni
+- a szerveren kell kiszámítani, és kész listaként lekérni
+- a böngésző helyi tárában (localStorage) kell megőrizni
+= A fölösleges effekt újrarajzolást és nehezen követhető hibákat okoz.
 
 E: Miért érdemes a komponensfát és az állapottervet kód előtt kérni az ágenstől?
 + mert az állapot helye a felületi hibák gyakori oka, és tervben olcsóbb javítani, mint kódban
-- mert az ágens terv nélkül nem tud React-kódot írni
-- mert a terv helyettesíti a teszteket
-- mert a React megköveteli a tervfájlt
+- mert az ágens terv nélkül nem képes működő React-kódot írni
+- mert a jóváhagyott terv kiváltja a felületi teszteket
+- mert a React fordítója tervfájl nélkül nem indul el
 = A React dokumentációja is ezt a sorrendet írja le: komponensek, statikus változat, a legkisebb szükséges állapot és a helye.
 
-I+: Egy szerveroldali állapotkezelő könyvtár (például TanStack Query) bevezetése architektúradöntés: kis alkalmazásnál a függőség ára nagyobb lehet a hasznánál.
+I+: Egy szerveroldali állapotkezelő könyvtár (például TanStack Query) bevezetése architekturális döntés: kis alkalmazásnál a függőség ára nagyobb lehet a hasznánál.
 = Ha nő a nézetek száma, a gyorsítótár és az érvénytelenítés indokolhatja a váltást.
 
 @ sec-frontend-adat
 E: Mi a fő előnye annak, ha a felület API-típusai a jóváhagyott szerződésből generálódnak?
-+ a szerződés változását a fordító jelzi a felületen, és a felület nem térhet el csendben a backendtől
-- gyorsabb lesz a felület
-- nem kell többé tesztelni
-- a backend kódja is generálódik
++ a szerződés változását a fordító jelzi a felületen, és a felület nem térhet el észrevétlenül a backendtől
+- a generált típusoktól a felület érezhetően gyorsabban töltődik be
+- a generált típusok miatt a felületet többé nem kell tesztelni
+- a szerződésből ugyanígy a backend teljes kódja is elkészül
 = A backendet a szerződésteszt, a felületet a fordító köti ugyanahhoz a dokumentumhoz.
 
-T: Melyik három nem boldog állapota van minden adatot kérő nézetnek?
+T: A sikeres megjelenítésen kívül melyik három állapotot kell kezelnie minden adatot kérő nézetnek?
 + betöltés
 + üres eredmény
 + hiba
-- sikeres mentés animációja
+- sikeres mentés
 = Ezeket a promptban kifejezetten kérni kell, mert különben jellemzően kimaradnak.
 
 E: Miért kell a felületnek a szerver 422-es válaszát is megjelenítenie, ha kliensoldalon már ellenőriz?
 + mert a kliensoldali ellenőrzés csak kényelmi funkció; a szerver a mérvadó, és olyat is ellenőriz, amit a kliens nem
-- mert a kliens soha nem ellenőriz
-- mert a 422 a hálózati hibát jelenti
-- nem kell megjelenítenie
-= A mezőhibák a szerver egységes hibaválaszából a mezők mellé kerülnek.
+- mert a kliensoldali ellenőrzés a böngészők többségében nem fut le
+- mert a 422-es állapotkód hálózati hibát jelez, nem érvénytelen adatot
+- mert a szerver a kliens ellenőrzését is megismétli, és felülírja az üzeneteit
+= A mezőhibák a szerver egységes hibaválaszából kerülnek a mezők mellé.
 
-E: A követelmény szerint minden időpont budapesti idő szerint jelenjen meg. Hogyan biztosítható ez egy külföldről megnyitott böngészőben is?
-+ minden időpont egy modulon megy át, amely kötött zónával formáz, és a bevitt faliidőt eltolással együtt küldi
-- a böngésző időzónáját használjuk
-- a szerver szövegként küldi az időpontot
-- a felhasználónak kell beállítania az időzónát
+E: A követelmény szerint minden időpont budapesti idő szerint jelenjen meg. Hogyan érhető el ez egy külföldről megnyitott böngészőben is?
++ minden időpont egy modulon megy át, amely rögzített zónában formáz, és a bevitt helyi időt eltolással együtt küldi
+- a felület a böngésző időzónáját használja, és a különbséget a felhasználó kiszámolja
+- a szerver az időpontot kész szövegként küldi, a felület csak megjeleníti
+- a felhasználó a beállításai között maga választja ki a budapesti időzónát
 = A modul tesztje az időszámítás-váltás napját is ellenőrzi.
 
 E: Miért továbbítsa a fejlesztői szerver az /api kéréseket a helyi backendhez?
 + hogy a felület és az API ugyanarról a címről látsszon, és a munkamenet-süti további beállítás nélkül működjön
-- hogy gyorsítótárazza a válaszokat
-- hogy a backendet titkosítsa
-- hogy a teszteket futtassa
+- hogy a fejlesztői szerver gyorsítótárazza a backend válaszait
+- hogy a felület és a backend közötti forgalom titkosított legyen
+- hogy a backend tesztjei minden kérésnél automatikusan lefussanak
 = Élesben ugyanezt a fordított proxy vagy a közös domain adja.
 
 I-: Ha a felület elrejti a jóváhagyó gombot a jogosulatlan felhasználó elől, az már elegendő jogosultsági védelem.
@@ -73,60 +73,60 @@ I-: Ha a felület elrejti a jóváhagyó gombot a jogosulatlan felhasználó el�
 
 E: Egy friss projektsablon és egy ágens által javasolt eszköz nem működik együtt. Mi a jó első lépés?
 + megkérdezni a lehetséges megoldásokat, és a legkisebb beavatkozást választani, a döntést dokumentálva
-- az egész projektet visszaléptetni régebbi változatokra
-- az eszközt elhagyni, és a típusokat kézzel megírni
-- a hibát figyelmen kívül hagyni
-= A mintaprojektben a típusgenerátor saját környezetben fut, a projekt fordítója maradt az újabb.
+- az egész projektet visszaléptetni az eszközök régebbi változataira
+- az eszközt elhagyni, és a típusokat ezentúl kézzel megírni
+- a hibát figyelmen kívül hagyni, amíg a fordítás le nem áll
+= A mintaprojektben a típusgenerátor saját környezetben fut, a projekt fordítója pedig maradt az újabb.
 
 @ sec-frontend-design
 E: Mi a design system?
 + a felület közös szókincse: színek, betűk, térközök és újrahasznosítható komponensek a használatuk szabályaival
-- egy grafikai tervezőprogram
-- a felület képernyőképeinek gyűjteménye
-- a backend API-jának leírása
+- egy grafikai tervezőprogram, amelyben a képernyők készülnek
+- a felületről készült képernyőképek rendezett gyűjteménye
+- a backend API-jának géppel olvasható leírása
 = Kis alkalmazásnál néhány CSS-változó és néhány közös komponens is elég.
 
-T: Mit tartalmaz egy jó felületkérés, amit a „Készíts egy szép felületet” nem?
+T: Mit tartalmaz egy jó felületkérés, ami a „Készíts egy szép felületet” kérésből hiányzik?
 + a követelmények megnevezését
-+ a nem boldog állapotok felsorolását
++ a kivételes állapotok (betöltés, üres eredmény, hiba) felsorolását
 + az eszköztár korlátozását (meglévő komponensek, nincs új szín és ikon)
-- a kért animációk listáját
+- a kívánt animációk és átmenetek listáját
 = Az akadálymentességi szintet és a teszteket is ugyanebben a kérésben érdemes megadni.
 
-E: Mi a leghasznosabb visszajelzés az ágensnek felületi munkánál a Claude Code legjobb gyakorlatai szerint?
-+ vizuális cél (vázlat vagy képernyőkép), és az ágens a saját eredményéről készült képpel veti össze
-- a felület forráskódjának sorszáma
-- a CSS-fájl mérete
-- egy hosszú szöveges leírás a színekről
+E: A Claude Code ajánlott gyakorlata szerint mi a leghasznosabb visszajelzés az ágensnek felületi munkánál?
++ vizuális cél (vázlat vagy képernyőkép), amellyel az ágens a saját eredményéről készült képet veti össze
+- a hibás felületi elem forráskódjának pontos sorszáma
+- a lefordított CSS-fájlok mérete és a betöltési idő
+- a kívánt színek és betűk részletes szöveges leírása
 = Ehhez az ágensnek böngészőt kell vezérelnie, és a felületet a valódi backenddel kell látnia.
 
 E: Miért érdemes minden nézetet ugyanabból a mezőkomponensből építeni?
 + mert így a címkézést, a hibaüzenetet és az akadálymentességi jelöléseket egyszer kell jól megoldani
-- mert a React csak egy mezőkomponenst enged
-- mert így gyorsabb a fordítás
+- mert a React egy alkalmazásban csak egyféle mezőkomponenst enged
+- mert egyetlen mezőkomponenssel gyorsabb a fordítás
 - mert a böngésző így kevesebb memóriát használ
 = Az ágensnek a CLAUDE.md-ben is megadjuk, hogy új nézet a közös komponensekből épüljön.
 
 @ sec-frontend-a11y
 E: Mire szolgál a WCAG 2.2?
 + a webes tartalmak akadálymentességének mércéje: észlelhető, kezelhető, érthető és robusztus tartalom
-- a weboldalak sebességét méri
-- a JavaScript-kód stílusát szabályozza
-- a böngészők közötti kompatibilitást írja elő
-= A teljesítési feltételek három szintre tagolódnak (A, AA, AAA); a szokásos cél az AA.
+- a weboldalak betöltési sebességének mérésére és értékelésére
+- a JavaScript-kód stílusának és szerkezetének szabályozására
+- a böngészők közötti kompatibilitás követelményeinek rögzítésére
+= A teljesítési feltételek három szintre tagolódnak (A, AA, AAA); a szokásos cél az AA szint.
 
 E: Mi a helyes sorrend a natív HTML és az ARIA között?
 + először szemantikus HTML (button, nav, table), ARIA csak a hiányok pótlására
-- először ARIA, a HTML-elem mindegy
-- csak div elemek ARIA-szerepkörökkel
-- az ARIA tiltott
+- először ARIA-attribútumok, mert mellettük a HTML-elem megválasztása mindegy
+- csak div elemek, mindegyik a megfelelő ARIA-szerepkörrel ellátva
+- ARIA egyáltalán ne legyen, mert a képernyőolvasók összezavarodnak tőle
 = Az ARIA a natív elemek hiányait pótolja, nem helyettesíti őket.
 
 E: Mit nem tud megítélni az automatikus akadálymentességi ellenőrzés (axe-core)?
 + hogy a hibaüzenet érthető-e, és a fókusz sorrendje logikus-e
-- a hiányzó címkét
-- a hibás ARIA-használatot
-- a hiányzó alternatív szöveget
+- hogy minden mezőnek van-e címkéje
+- hogy az ARIA-attribútumok használata helyes-e
+- hogy a képeknek van-e alternatív szövege
 = Ezért kézi ellenőrzés is kell billentyűzettel és képernyőolvasóval.
 
 P: Párosítsd a WCAG 2.2 feltételt a megoldással!
@@ -134,13 +134,13 @@ P: Párosítsd a WCAG 2.2 feltételt a megoldással!
 ~ 3.3.1 Hiba azonosítása :: szöveges, a mezőhöz kötött hibaüzenet
 ~ 1.4.1 Szín használata :: az állapot szövegesen is megjelenik, nem csak színnel
 ~ 2.4.7 Látható fókusz :: a billentyűzetfókusz mindig látszik
-= A szabályok egyszer, közös komponensekben oldhatók meg.
+= Ezek a szabályok egyszer, közös komponensekben oldhatók meg.
 
 E: Miért kapjon fókuszt a hibaösszegzés sikertelen mentés után?
 + hogy a képernyőolvasó azonnal felolvassa, és a billentyűzetes felhasználó a hibáknál folytassa
-- hogy a felhasználó ne tudja elhagyni az oldalt
-- mert a React így működik alapértelmezetten
-- hogy a mentés gomb elérhetetlen legyen
+- hogy a felhasználó addig ne hagyhassa el az oldalt, amíg nem javít
+- mert a React minden mentés után alapértelmezésben oda helyezi a fókuszt
+- hogy a mentés gomb a javításig elérhetetlen legyen
 = A fókusz kövesse a figyelmet.
 
 I+: A böngésző nélküli, jsdom-alapú tesztkörnyezetben a színkontrasztot nem lehet mérni, mert nem számol elrendezést.
@@ -149,35 +149,35 @@ I+: A böngésző nélküli, jsdom-alapú tesztkörnyezetben a színkontrasztot 
 @ sec-frontend-ellenorzes
 E: Mit ellenőrizzen elsősorban egy felületi teszt?
 + amit a felhasználó tapasztal: mi jelenik meg, mit tud megnyomni, mi történik utána
-- a komponensek belső állapotváltozóit
-- a CSS-osztályok nevét
-- a forrásfájlok sorainak számát
+- a komponensek belső állapotváltozóinak értékét
+- az elemekhez rendelt CSS-osztályok nevét
+- a komponensek forrásfájljainak szerkezetét
 = A belső részletekre épülő teszt minden átszervezéskor eltörik, és a használhatóságról nem árul el semmit.
 
 E: Miért keresnek a Testing Library tesztjei szerepkör és felirat szerint, nem CSS-osztály szerint?
 + mert így a teszt úgy használja a felületet, mint a felhasználó: nem törik el átszervezéskor, és a hiányzó címkét is jelzi
-- mert a CSS-osztályok lassúak
-- mert a React nem ismeri a CSS-osztályokat
-- mert így kevesebb tesztet kell írni
+- mert a CSS-osztály szerinti keresés túl lassú a tesztkörnyezetben
+- mert a React a futás közben eltávolítja a CSS-osztályokat
+- mert így kevesebb tesztet kell írni ugyanahhoz a lefedettséghez
 = Ha a teszt nem találja a mezőt a címkéje alapján, a képernyőolvasó sem fogja.
 
 E: Mire való a Mock Service Worker (MSW) a felületi tesztekben?
 + a hálózati kéréseket a tesztkörnyezetben fogja el, és a forgatókönyvnek megfelelő, a szerződés típusait követő válaszokat ad
-- a valódi backendet indítja el
-- a böngészőt automatizálja
-- a CSS-t ellenőrzi
+- a tesztek előtt elindítja a valódi backendet és az adatbázist
+- egy valódi böngészőt vezérel, és képernyőképeket készít
+- a stíluslapokat ellenőrzi, és jelzi a hiányzó szabályokat
 = Így egy 422-es vagy 409-es válasz is könnyen kipróbálható.
 
 E: Miért legyen hiba a tesztkörnyezetben a kezeletlen hálózati kérés?
-+ mert különben a teszt csendben valódi vagy nem létező szervert hívhat, és a hiba félrevezető tünetként jelenik meg
-- mert a hálózati kérés lassítja a teszteket
-- mert az MSW csak így működik
-- mert a böngésző tiltja a kéréseket
-= A tesztkörnyezet bukjon el hangosan; a mintaprojektben egy átnevezett beállítás miatt kezdetben csak figyelmeztetés jött.
++ mert különben a teszt észrevétlenül valódi vagy nem létező szervert hívhat, és a hiba félrevezető tünetként jelenik meg
+- mert minden hálózati kérés jelentősen lassítja a tesztek futását
+- mert az MSW csak ebben a beállításban fogja el a kéréseket
+- mert a tesztkörnyezet böngészője eleve tiltja a hálózati kéréseket
+= A tesztkörnyezet hangosan bukjon el; a mintaprojektben egy átnevezett beállítás miatt kezdetben csak figyelmeztetés jelent meg.
 
-T: Mit egészít ki a gyors, böngésző nélküli tesztek mellett egy valódi böngészőben, valódi backenddel végigjátszott forgatókönyv?
-+ a felület és a backend tényleges együttműködését
-+ a képernyőképes visszajelzést a megjelenésről
-+ az elrendezéstől függő tulajdonságokat (például a kontrasztot)
-- a backend adatbázis-migrációit
+T: Mivel egészíti ki a gyors, böngésző nélküli teszteket egy valódi böngészőben, valódi backenddel végigjátszott forgatókönyv?
++ a felület és a backend tényleges együttműködésének ellenőrzésével
++ képernyőképes visszajelzéssel a megjelenésről
++ az elrendezéstől függő tulajdonságok (például a kontraszt) ellenőrzésével
+- a backend adatbázis-migrációinak ellenőrzésével
 = A migrációkat a backend tesztjei ellenőrzik.
