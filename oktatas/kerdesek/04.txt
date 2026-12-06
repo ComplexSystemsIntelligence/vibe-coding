@@ -1,0 +1,143 @@
+# 4. Szoftverfejlesztési módszertanok ágenssel
+
+@ sec-modszertanok-1
+E: Mit javasolt Winston Royce 1970-es, a vízesésmodell forrásaként idézett cikke?
++ visszacsatolást a lépések között, a rendszer kétszeri (előbb kísérleti) megvalósítását és a megrendelő bevonását
+- a lépések szigorú, visszalépés nélküli egymásutániságát
+- kéthetes iterációkat és napi egyeztetést
+- a tesztelés elhagyását a dokumentáció javára
+= Royce a lineáris megvalósítást kockázatosnak tartotta; a „vízesés” szó nem is szerepel a cikkben.
+
+E: Mi a V-modell legfontosabb tulajdonsága?
++ a bal ág minden szintjéhez (igény, követelmény, terv) a jobb ágon egy ellenőrzés tartozik
+- a fejlesztés körökben, a legnagyobb kockázattól indulva halad
+- nincs benne tesztelés, csak tervezés
+- a csapat minden iteráció végén visszatekintést tart
+= Ezért szabályozott, tanúsítandó területeken ma is alapmodell; az ágenses munkában a követelmény–teszt pár viszi tovább.
+
+I+: Az agilis kiáltvány szerint a jobb oldali elemeknek (folyamat, dokumentáció, szerződés, terv) is van értéke, de a bal oldaliakat többre tartjuk.
+= A kiáltvány nem a dokumentáció ellen szól, hanem a sorrendről.
+
+E: Melyik helyzetben a legindokoltabb a V-modell, iteratív elemekkel?
++ tanúsítandó orvostechnikai szoftver fejlesztése
+- egyszeri kutatási prototípus
+- belső, felfedező kísérlet egy új könyvtárral
+- egy hackathon versenyfeladata
+= Ahol minden követelményhez igazolt ellenőrzés és dokumentáció kell.
+
+@ sec-modszertanok-2
+T: Melyek a Scrum Guide 2020 szerinti vállalások (commitments)?
++ termékcél
++ iterációcél (sprintcél)
++ Definition of Done
+- sebesség (velocity)
+- napi egyeztetés
+= Mindhárom egy-egy termékhez tartozik: termékbacklog, iterációs backlog, növekmény.
+
+E: Mi a Scrum három felelősségi köre a 2020-as útmutató szerint?
++ termékgazda, fejlesztők, Scrum Master
+- projektvezető, tesztelő, architekt
+- megrendelő, fejlesztő, üzemeltető
+- termékgazda, tesztelők, vezető fejlesztő
+= A csapat jellemzően legfeljebb tíz fő.
+
+E: Little törvénye szerint mi történik, ha az átnézés átbocsátása változatlan, de a csapat kétszer annyi munkát indít párhuzamosan?
++ az átlagos átfutási idő nagyjából megduplázódik
+- az átfutási idő a felére csökken
+- az átbocsátás megduplázódik
+- semmi nem változik, mert az ágens dolgozik
+= Átfutási idő = folyamatban lévő munka / átbocsátás.
+
+E: Hová érdemes tenni a WIP-korlátot egy ágenssel dolgozó csapat Kanban-tábláján?
++ a Folyamatban és az Átnézés oszlopra, az átnézési kapacitáshoz igazítva
+- csak az Ötlet oszlopra
+- a Kész oszlopra
+- sehová, mert az ágens korlátlanul párhuzamosítható
+= A szűk keresztmetszet az emberi átnézés.
+
+I-: A GitHub-projekt oszlopkorlátja megakadályozza, hogy a korlátnál több kártya kerüljön az oszlopba.
+= A korlát csak jelzés: a túllépést kiemeli, de nem akadályozza meg; a betartása csapatszabály.
+
+T: Mit végezhet az ágens az agilis ritmusban?
++ történetet bonthat kisebbre a felhasználói út mentén
++ elfogadási kritériumot javasolhat Given–When–Then formában
++ a visszatekintés tanulságából szabály-, skill- vagy hookjavaslatot írhat
+- eldöntheti a backlog sorrendjét
+- jóváhagyhatja a specifikációt
+= A prioritás és a jóváhagyás emberi döntés.
+
+@ sec-modszertanok-3
+E: Mi a TDD ciklusa ágenssel, a könyv munkarendje szerint?
++ bukó teszt, emberi átnézés a tesztről, a legkisebb megvalósítás, átszervezés, commit
+- kód, utána teszt, utána átszervezés
+- teszt és kód egyszerre, emberi átnézés nélkül
+- a teszt hozzáigazítása a kész kódhoz
+= A jóváhagyott tesztet a zöldért tilos átírni.
+
+E: Mit hozott a BDD a TDD-hez képest?
++ a figyelmet a viselkedésre terelte, és a viselkedést Given–When–Then példákban fogalmazta meg
+- megszüntette az automatikus teszteket
+- az architektúra tervezését tette első lépéssé
+- csak felületi teszteket enged
+= Dan North 2006-os írása; Adzic ezt példákkal való specifikációvá fejlesztette.
+
+E: Hogyan viszonyul egymáshoz az SDD, a BDD és a TDD?
++ egymásba ágyazódnak: funkció – történet – lépés
+- versengő módszerek, egy projektben csak egy használható
+- mindhárom ugyanazt a dokumentumot állítja elő
+- a TDD a legfelső szint, az SDD a legalsó
+= Az SDD mondja meg, mit és miért; a BDD, miből látszik, hogy kész; a TDD lépésenként kikényszeríti.
+
+I-: A specifikáció-vezérelt fejlesztés azt jelenti, hogy a teljes rendszert előre, egyszerre specifikáljuk, és csak utána kezdünk kódolni.
+= A specifikáció egy funkcióról szól, mélysége a kockázattal arányos, és a kóddal együtt él (spec-anchored).
+
+@ sec-modszertanok-4
+T: Melyik az öt DORA-mérőszám közül az átbocsátás csoportjába tartozik?
++ változás átfutási ideje
++ telepítési gyakoriság
++ hibás telepítés utáni helyreállítás ideje
+- változtatási hibaarány
+- újramunka aránya
+= A változtatási hibaarány és az újramunka aránya az instabilitás csoportja.
+
+E: Melyik mérőszám került be ötödikként a DORA-készletbe 2024-ben?
++ az újramunka aránya (a nem tervezett, éles hiba miatti telepítések aránya)
+- a pull requestek száma
+- az MI által generált kód aránya
+- a kódlefedettség
+= A 2023-as változás a helyreállítási idő újradefiniálása volt.
+
+E: Mi a DORA 2025-ös jelentésének fő megállapítása az MI-ről?
++ az MI felerősítő: a jól működő szervezet erősségeit és a küszködő gyengeségeit egyaránt felnagyítja
+- az MI minden szervezetben javítja a stabilitást
+- az MI-használat semmilyen kapcsolatban nincs a szállítással
+- az MI kiváltja a verziókezelést
+= Az MI-használat az átbocsátással már pozitív, a stabilitással továbbra is negatív kapcsolatot mutatott.
+
+I-: Az MI által generált kód aránya jó termelékenységi mérőszám, mert jól mutatja az eszköz hasznát.
+= A használat mértékét mutatja, nem az értéket; célként Goodhart törvénye szerint elveszíti a jelentését (Thoughtworks Radar, 2026).
+
+@ sec-modszertanok-5
+E: Melyik réteg felel a keretmodellben arra a kérdésre, hogy *mit* építünk és milyen sorrendben?
++ az agilis ritmus
+- a specifikáció-vezérelt mag
+- a DevOps-szállítás
+- egyik sem, ezt az ágens dönti el
+= A mag a hogyant, a szállítás az élesbe jutást kezeli.
+
+E: Ki adja a J2 jóváhagyást, és mire?
++ a vezető fejlesztő, a tervre (PLAN.md)
+- a termékgazda, a specifikációra
+- az átnéző, az összefésülésre
+- a kiadásért felelős, a kiadásra
+= J1 specifikáció, J2 terv, J3 commit, J4 összefésülés, J5 kiadás.
+
+I+: A kockázati osztály dönti el, hogy egy változtatásnál melyik jóváhagyás kötelező: R0-nál a legtöbb elmarad, R2-nél mind kötelező.
+= R2-nél az átnézéshez két ember kell.
+
+E: Mi történt a rendezvénynaptár backlogjának jóváhagyásról szóló tételeivel (B-04, B-05), amikor a termékgazda a közös karbantartás mellett döntött?
++ kikerültek a backlogból, a SPEC 003 változáskérés felváltotta a követelményeiket, és új tételek érkeztek
+- az ágens csendben átírta a kódot a specifikáció módosítása nélkül
+- változatlanul megmaradtak, mert a jóváhagyott SPEC nem változhat
+- a változást csak a következő projektben lehetett figyelembe venni
+= A döntés mindhárom rétegen átfutott: backlog, specifikáció és tesztek, migráció és kiadás.

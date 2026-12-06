@@ -1,11 +1,144 @@
 # 4. gyakorlat: Szoftverfejlesztési módszertanok ágenssel {#sec-labor-04}
 
-::: {.kitekintes title="Készülő gyakorlat"}
-A gyakorlat a [6. gyakorlat](06-specifikacio.qmd) mintáját követi: cél, háttér, előkészítés, lépésenként vezetett feladatok mintapromptokkal, ellenőrző szempontok és önellenőrzés.
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- egy projektleírásból történettérképet készíteni, és kiadásokra szeletelni úgy, hogy az első szelet végigfusson a felhasználói úton;
+- termékbacklogot írni felhasználói történetekből, MoSCoW-prioritással, kockázati osztállyal és kimondott nem-célokkal;
+- Kanban-táblát beállítani a GitHub-projektben oszlopszabályokkal és az átnézési kapacitáshoz igazított korlátokkal;
+- megfogalmazni az indíthatóság és a készültség feltételeit, és megnevezni, melyiket ki vagy mi ellenőrzi;
+- egy backlogtétel útját végigvezetni a háromrétegű keretmodellen, a J1–J5 jóváhagyásokkal.
 :::
 
-**Háttér:** [4. fejezet](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/04-modszertanok.html)
+**Háttér:** [a kézikönyv 4. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/04-modszertanok.html). **Kiinduló állapot:** `git switch -c sajat-04 m04-start`. **Mintamegoldás:** az `m04-kesz` címke `docs/tortenetterkep.md`, `docs/backlog.md`, `docs/kanban-tabla.md` és `docs/definition-of-done.md` fájlja. A 3. feladathoz saját GitHub-tárolóra van szükség (a kiinduló állapot feltöltve).
 
-**A gyakorlat tárgya.** A rendezvénynaptár első kiadásának megtervezése: történettérkép, backlog MoSCoW-prioritással, Kanban-tábla a GitHub Projectsben, sprintcél és a Definition of Done rögzítése.
+A gyakorlat folyamata: **történettérkép → backlog → tábla → indíthatóság és készültség → egy történet útja.** Ebben a gyakorlatban kódot nem írunk: a termékek dokumentumok és egy beállított tábla.
 
-**A mintaprojekt kiinduló állapota:** a `rendezvenynaptar` tároló `m04-start` címkéje; a várt végállapot az `m04-kesz` címke.
+## 1. feladat: történettérkép
+
+Olvasd el a `docs/mintaprojekt.md` fájlt, és gondold végig, mi egy rendezvény útja a felvételtől a lezárásig. Csak utána kérd az ágenst.
+
+::: {.prompt title="Történettérkép a projektleírásból"}
+```text
+Olvasd el a docs/mintaprojekt.md és a docs/alapelvek.md fájlt. Kódot ne írj.
+Készíts történettérképet a docs/tortenetterkep.md fájlba:
+- a gerinc a rendezvény útja: 5–8 felhasználói tevékenység balról jobbra
+  (például felvétel, igények, döntés a közzétételről, megjelenés …);
+- minden tevékenység alá a hozzá tartozó történetek, rövid címmel;
+- a szeletek a kiadások: az első szelet a legvékonyabb, végigfutó út legyen,
+  amely már bemutatható a termékgazdának;
+- külön sor: amit most nem építünk meg.
+Ha valamit a projektleírás nem dönt el, írd fel nyitott kérdésként, ne dönts helyettem.
+```
+:::
+
+1. Vesd össze a gerincet a mintamegoldáséval. Melyik tevékenységet hagyta ki vagy vonta össze az ágens? Ha a te térképed jobb, indokold meg.
+2. Írd le egy mondatban az első kiadás célját: mi az, amit a termékgazda a bemutatón végig tud próbálni?
+
+## 2. feladat: termékbacklog
+
+::: {.prompt title="Backlog a történettérképből"}
+```text
+A docs/tortenetterkep.md alapján írd meg a docs/backlog.md fájlt:
+- termékcél egy mondatban és az első kiadás célja;
+- minden tétel azonosítóval (B-01 …), „szerepként szeretném …, hogy …” formában;
+- MoSCoW-prioritás (M, S, C, W) és kockázati osztály (R0, R1, R2) javaslata,
+  egy-egy félmondatos indoklással: R2, ha szerepkört, jogosultságot, személyes adatot
+  vagy hitelesítést érint;
+- tételenként: melyik kiadásba tartozik;
+- „Most nem” lista a nem-célokkal.
+Számot, határidőt, jogosultsági szabályt ne találj ki; ami hiányzik, nyitott kérdés.
+```
+:::
+
+1. Nyiss egy **új** munkamenetet, és kérj független átnézést.
+
+::: {.prompt title="A backlog átnézése"}
+```text
+Nézd át a docs/backlog.md fájlt, csak olvasva. Tételenként:
+- teljesíti-e az INVEST-ismérveket (független, megtárgyalható, értéket ad, becsülhető,
+  kicsi, tesztelhető)? Ha nem, melyiket nem, és hogyan bontanád a felhasználói út mentén?
+- van-e benne kitalált üzleti szabály (szám, határidő, jogosultság)?
+- egyezik-e a kockázati osztály az indoklással?
+Ne javíts; listát kérek a hiányokról, tételazonosítóval.
+```
+:::
+
+2. Döntsd el, melyik javaslatot fogadod el, és javítsd a fájlt. A prioritásról és a sorrendről te döntesz, nem az ágens.
+3. Hasonlítsd össze a mintamegoldással. A mintamegoldás végén nyomonkövetési táblázat áll: mely tételből melyik követelmény lett a későbbi modulokban. Keress benne egy olyan tételt, amelyet egy későbbi döntés megváltoztatott. Mit tanít ez a backlog élő voltáról?
+
+## 3. feladat: Kanban-tábla a GitHub-projektben
+
+1. Hozz létre egy GitHub-projektet a tárolódhoz, táblanézettel. Az Állapot (Status) mező értékei legyenek: Ötlet, Specifikálandó, Indítható, Folyamatban, Átnézés, Kész. Vegyél fel még három egyszeres választású mezőt: Prioritás (M, S, C, W), Kockázat (R0, R1, R2), Kiadás.
+2. Állíts be oszlopkorlátot a Specifikálandó, az Indítható, a Folyamatban és az Átnézés oszlopra. Indokold meg írásban, miért éppen annyi: hány átnézést tudtok vállalni egyszerre?
+3. Ellenőrizd a beépített automatizmusokat: a lezárt jegy és az összefésült pull request kerüljön a Kész oszlopba.
+4. A backlog első kiadásának tételeit vedd fel jegyként (az „Új funkció” sablonnal), és tedd a projektbe.
+
+::: {.prompt title="Jegyek a backlogból"}
+```text
+A docs/backlog.md első kiadásának tételeiből nyiss jegyeket a .github/ISSUE_TEMPLATE/funkcio.md
+sablon szerint, a „funkció” címkével; a cím elején a tétel azonosítója (B-…).
+Előbb mutasd meg a parancsokat és a jegyek szövegét, és csak a jóváhagyásom után futtasd.
+A gh project parancsainak kapcsolóit a gh project --help kimenetéből ellenőrizd, ne emlékezetből.
+A projekt mezőit és oszlopkorlátait én állítom be a webes felületen.
+```
+:::
+
+5. Írd meg a `docs/kanban-tabla.md` fájlt: mezők, oszlopok, korlátok, oszloponként a kilépés feltétele, automatizmusok, és egy bekezdés arról, miért ott van a korlát, ahol van. Vesd össze a mintamegoldással.
+6. Próbáld ki: tegyél a Folyamatban oszlopba a korlátnál eggyel több kártyát. Mit mutat a tábla? Megakadályozza a túllépést?
+
+## 4. feladat: indíthatóság és készültség
+
+1. Készíttesd el a `docs/definition-of-done.md` vázlatát a `CLAUDE.md`, a `docs/alapelvek.md` és a pull request sablonja alapján: indíthatóság (Definition of Ready), készültség tételenként és kiadásonként.
+
+::: {.prompt title="Indíthatóság és készültség"}
+```text
+A CLAUDE.md, a docs/alapelvek.md és a .github/pull_request_template.md alapján írd meg
+a docs/definition-of-done.md vázlatát három részben: indíthatóság (mikor kerülhet egy tétel
+az Indítható oszlopba), készültség tételenként, készültség kiadásonként.
+Minden feltétel ellenőrizhető legyen: ne „jó minőségű kód”, hanem „minden REQ-hez van
+teszt, és a pull request táblázata mutatja”. Feltételenként írd mellé, ki vagy mi
+ellenőrzi: ember (melyik jóváhagyásnál, J1–J5), hook, CI vagy a tároló beállítása.
+Új szabályt ne vezess be, ami a forrásokban nincs; ha hiányt látsz, jelezd külön.
+```
+:::
+
+2. Melyik feltételt ellenőrzi ma még csak ember? Melyik kerülhetne később automatikus ellenőrzésbe (hook, CI)? A mintamegoldás utolsó szakasza ezt a szigorodást írja le.
+3. Vedd fel a `CLAUDE.md` Munkarend szakaszába egy sorban, hol van a backlog és a készültség meghatározása – hogy az ágens minden munkamenetben ismerje.
+
+## 5. feladat: egy történet útja a keretmodellben
+
+::: {.prompt title="Egy történet útja"}
+```text
+Vegyük a backlog B-06 tételét (nyilvános naptár). Kódot ne írj. Írd le lépésenként,
+mi történik vele a három rétegben: agilis ritmus (bontás, elfogadási kritérium, kiadás),
+specifikáció-vezérelt mag (kockázati osztály, mi kerül a SPEC-be és a PLAN-be, a tesztek
+sorrendje), DevOps-szállítás (mely ellenőrzések kellenek, mi kerül a kiadási jegyzetbe).
+Minden lépésnél nevezd meg a jóváhagyást (J1–J5) és azt, aki adja.
+Üzleti döntést ne hozz: írd fel nyitott kérdésként.
+```
+:::
+
+1. Rajzold fel az eredményt a kézikönyv keretmodell-ábrája mellé: melyik dobozban hol tart a tétel, és ki dönt a következő lépésről?
+2. Válaszolj írásban (3–5 mondat): ha a csapat holnap kétszer annyi ágenst indítana, mi változna a táblán, és melyik DORA-mutató romlana először?
+
+## Ellenőrző szempontok
+
+- A történettérkép gerince a felhasználói út, nem a technikai rétegek; az első szelet végigfut rajta.
+- Minden backlogtétel felhasználói történet, azonosítóval, prioritással, kockázati osztállyal; a nem-célok külön szerepelnek; nincs kitalált üzleti szabály.
+- A tábla oszlopai a backlogtól a készig tartanak; a korlátok az átnézési kapacitáshoz igazodnak, és a dokumentum megindokolja őket.
+- Az indíthatóság és a készültség minden feltétele ellenőrizhető, és meg van nevezve, ki vagy mi ellenőrzi.
+- A történet útja mindhárom rétegen végigmegy, és mind az öt jóváhagyás szerepel benne, a felelősével.
+- A prioritásról, a kockázati osztályról és a korlátokról ember döntött; az ágens javasolt.
+
+::: {.onell}
+1. Miért a felhasználói út mentén bontunk történetet, és miért nem rétegek (adatbázis, API, felület) szerint?
+2. Miért nem a gépek vagy az ágensek száma határozza meg a Folyamatban oszlop korlátját?
+3. Mi a különbség az indíthatóság és a készültség között, és melyik jóváhagyáshoz kötődik az egyik, illetve a másik?
+
+::: {.megoldas}
+1. Mert a felhasználói út mentén vágott szelet önmagában is értéket ad és kipróbálható; a rétegenként vágott tétel önmagában nem használható, és a hibák csak az összeillesztéskor derülnek ki.
+2. Mert az átfutást a szűk keresztmetszet, az átnézés szabja meg; Little törvénye szerint azonos átbocsátás mellett több párhuzamos munka csak hosszabb átfutást ad.
+3. Az indíthatóság azt rögzíti, mikor kezdhető egy tétel (jóváhagyott SPEC vagy elfogadási kritérium, kockázati osztály, nem-célok) – ez a J1. A készültség azt, mikor fejeződött be (tesztek, zöld ellenőrzés, átnézés, dokumentáció) – ez a J4-nél teljesül, kiadásonként a J5-nél.
+:::
+:::

@@ -2,11 +2,9 @@
 
 ![](../abrak/gen/terkep-04.svg){width=100%}
 
-A vízesésmodell, a Scrum, a Kanban, a tesztvezérelt fejlesztés és a DevOps mind ugyanarra a kérdésre ad más-más választ: hogyan jutunk el megbízhatóan a szándéktól a működő szoftverig. Az MI-ágens nem teszi fölöslegessé ezeket a módszereket, hanem új súlypontokat ad nekik: ahol a kódírás olcsó, ott a specifikáció, az ellenőrzés és a visszacsatolás lesz drága.
+Egy négyfős hallgatói csapat hétfőn kezd hozzá a rendezvénynaptárhoz. Mindenki elindít egy-egy ágenst a saját funkcióján, kettő közülük egy második munkamenetet is egy másik ágon, mert „úgyis megy magától”. Szerdára hat ág áll készen, hat pull request várja az átnézést. Pénteken a bemutatón egyetlen funkció sincs a fő ágon: az átnézők nem győzték, két ág ugyanazt a fájlt írta át másképp, és a jóváhagyás menetét két ágens két különböző módon valósította meg, mert senki nem rögzítette, hogyan kell működnie. A kód elkészült. A szoftver nem.
 
-::: {.kitekintes title="Készülő fejezet"}
-Ez a fejezet a tananyag vázát rögzíti: a tanulási eredményeket, a szakaszok tartalmát és a kapcsolódó gyakorlatot. A kidolgozás a [-@sec-specifikacio]. fejezet mintáját követi (nyitó eset, elmélet, futó eset, buktatók, összefoglalás, önellenőrzés, források).
-:::
+A vízesésmodell, a Scrum, a Kanban, a tesztvezérelt fejlesztés és a DevOps mind ugyanarra a kérdésre ad más-más választ: hogyan jutunk el megbízhatóan a szándéktól a működő szoftverig. Az MI-ágens nem teszi fölöslegessé ezeket a módszereket, hanem új súlypontokat ad nekik: ahol a kódírás olcsó, ott a specifikáció, az ellenőrzés és a visszacsatolás lesz drága. A nyitó eset csapata nem kevés kódot írt, hanem túl sokat egyszerre, közös szándék és átnézési kapacitás nélkül. Ez a fejezet azt mutatja meg, melyik módszer melyik bajra gyógyír, és hogyan illeszkednek egymáshoz egy ágenssel dolgozó csapatban.
 
 ::: {.cel}
 A fejezet végére képes leszel
@@ -18,33 +16,217 @@ A fejezet végére képes leszel
 - a könyv háromrétegű keretmodelljét (agilis ritmus, specifikáció-vezérelt mag, DevOps-szállítás) egy projektre alkalmazni.
 :::
 
-A fejezet öt lépésben halad: *Életciklusmodellek röviden*; *Agilis ritmus: Scrum és Kanban*; *Tesztvezérelt, viselkedésvezérelt, specifikáció-vezérelt*; *DevOps és a DORA-mérőszámok*; *A háromrétegű keretmodell*.
+A fejezet öt lépésben halad. Először röviden áttekintjük az életciklusmodelleket, és tisztázunk egy makacs félreértést a vízesésmodell eredetéről ([-@sec-modszertanok-1]. szakasz). Ezután az agilis ritmus két legelterjedtebb keretével, a Scrummal és a Kanbannal foglalkozunk, és itt készül el a rendezvénynaptár backlogja és táblája ([-@sec-modszertanok-2]. szakasz). A harmadik szakasz a változtatás belső ciklusáról szól: hogyan kapcsolódik egymáshoz a tesztvezérelt, a viselkedésvezérelt és a specifikáció-vezérelt fejlesztés ([-@sec-modszertanok-3]. szakasz). A negyedik a szállításról és a mérésről ([-@sec-modszertanok-4]. szakasz), az ötödik pedig a könyv keretmodelljéről, amely a három réteget egyetlen munkarendbe fogja össze ([-@sec-modszertanok-5]. szakasz).
 
 ## Életciklusmodellek röviden {#sec-modszertanok-1}
 
-Vízesés és V-modell, iteratív és inkrementális fejlesztés, agilis kiáltvány; mikor melyik illik (szabályozott környezet, kutatási prototípus, termékfejlesztés).
+Ebben a szakaszban a négy nagy életciklusmodellt vesszük sorra, és azt, hogy melyik milyen környezetben bizonyult jó választásnak.
+
+::: {.fogalom title="Életciklusmodell, iteratív, inkrementális"}
+Az **életciklusmodell** azt írja le, milyen tevékenységek (követelmény, tervezés, megvalósítás, ellenőrzés, átadás, üzemeltetés) milyen sorrendben és milyen visszacsatolással követik egymást. **Iteratív** a fejlesztés, ha ugyanazt a terméket ismételt körökben javítjuk; **inkrementális**, ha a terméket részenként, egyre bővülő, működő szeletekben adjuk át. A kettő többnyire együtt jár.
+:::
+
+**A vízesés – és amit Royce valójában írt.** A vízesésmodellt rendszerint Winston Royce 1970-es cikkéhez kötik, amely a követelménytől az üzemeltetésig egymást követő lépések sorát rajzolta fel [@royce1970waterfall]. A cikk azonban nem ajánlotta ezt a lineáris sorrendet: Royce maga írta, hogy ez a megvalósítás kockázatos, és kudarcot hív, mert a hibák jellemzően csak a tesztelésnél derülnek ki, amikor a javítás már a tervezésig nyúlik vissza. Ezért visszacsatolást javasolt a szomszédos lépések között, azt, hogy a fontos rendszert „kétszer kell megcsinálni” (előbb egy kicsinyített, kísérleti változatban), a tesztelés gondos megtervezését és a megrendelő folyamatos bevonását. A „vízesés” szó nem is szerepel a cikkben. A modell történetének tanulsága, hogy a szigorú egymásutániság nem Royce javaslata, hanem a cikk első ábrájának későbbi, leegyszerűsített olvasata.
+
+**A V-modell** a fejlesztés két ágát állítja egymással szembe [@forsberg1991vmodel]. A bal ág a felhasználói igénytől lefelé bontja a rendszert követelményekre, architektúrára és komponensekre; a jobb ág alulról fölfelé integrál és ellenőriz; és minden szinthez tartozik egy párja: a komponenstervhez az egységteszt, a rendszerkövetelményhez a rendszerteszt, a felhasználói igényhez az átvétel. Erőssége a nyomon követhetőség, ezért szabályozott, tanúsítandó területeken (járműipar, orvostechnika, repülés) ma is alapmodell.
+
+**Az iteratív és inkrementális fejlesztésnek** az agilis módszereknél jóval régebbi a története: Larman és Basili áttekintése szerint nagy, állami és ipari projektek évtizedekkel a kiáltvány előtt is rövid ciklusokban, részenként szállítottak [@larman2003iid]. Boehm spirálmodellje ezt kockázatvezérelt formába öntötte: minden kör a legnagyobb nyitott kockázat feltárásával kezdődik, és prototípussal, elemzéssel vagy szimulációval csökkenti azt, mielőtt a következő kör tovább építkezik [@boehm1988spiral].
+
+**Az agilis kiáltványt** 2001 februárjában tizenhét gyakorló szakember fogalmazta meg a Utah állambeli Snowbirdben [@beck2001manifesto]. Négy értékpárt mond ki: az egyének és a közöttük zajló párbeszéd fontosabb, mint a folyamatok és az eszközök; a működő szoftver fontosabb, mint a mindenre kiterjedő dokumentáció; a megrendelővel való együttműködés fontosabb, mint a szerződéses alku; a változásra való reagálás fontosabb, mint a terv követése. A záró mondat a lényeg: a jobb oldali elemeknek is van értéke, de a bal oldaliakat többre tartjuk. A kiáltvány tehát nem a dokumentáció vagy a terv ellen szól, hanem a sorrendjükről.
+
+| Helyzet | Illő modell | Miért |
+|:--|:--|:--|
+| tanúsítandó, szabályozott rendszer | V-modell, iteratív elemekkel | minden követelményhez igazolt ellenőrzés kell, a dokumentáció maga is termék |
+| kutatási prototípus, felderítő kísérlet | rövid iterációk, kevés formalitás | a kérdés még nyitott; a gyors tanulás többet ér a teljességnél |
+| termékfejlesztés változó igényekkel | agilis (Scrum vagy Kanban) | a használatból tanulunk; a sorrend az értéktől függ |
+| nagy kockázatú új technológia | spirál, kockázatvezérelt iterációk | előbb a legbizonytalanabb részt kell kipróbálni |
+
+: Életciklusmodellek és tipikus alkalmazási helyzeteik {#tbl-eletciklus}
+
+Az ágens két irányba mozdítja el ezt a képet. Egyrészt olcsóbbá teszi az iterációt: Royce „csináld meg kétszer” tanácsa, amely 1970-ben hónapokat jelentett, ma egy délutáni kísérleti változat. Másrészt felértékeli azt, ami a V-modellben mindig is erős volt: hogy a bal ág minden eleméhez a jobb ágon ellenőrzés tartozik. Az ágenses munkában ez a követelmény és a teszt párosa, kicsiben, minden funkcióra ([-@sec-specifikacio]. fejezet).
 
 ## Agilis ritmus: Scrum és Kanban {#sec-modszertanok-2}
 
-Szerepek, események, termékek; a backlog, a sprint és a retrospektív; WIP-korlát és áramlás. Mit csinál ebben az ágens: backlogtisztítás, becslési segítség, retrospektívból szabály és skill.
+Ebben a szakaszban a Scrum és a Kanban alapelemeit tekintjük át, és megnézzük, mit tesz hozzájuk az ágens, és hol kell a korlátot máshová tenni, mint ágens nélkül.
+
+**A Scrum** a 2020-as Scrum Guide meghatározása szerint könnyűsúlyú keretrendszer, amely összetett problémák alkalmazkodó megoldásában segít [@schwaber2020scrum]. Három felelősségi kört nevez meg: a *termékgazdát* (product owner), aki a termék értékéért és a backlog rendezéséért felel; a *fejlesztőket*, akik minden iterációban használható növekményt hoznak létre; és a *Scrum Mastert*, aki a keret működéséért és a csapat fejlődéséért felel. A csapat jellemzően legfeljebb tíz fő. Öt eseménye van: maga az iteráció (*sprint*, legfeljebb egy hónap), az iterációtervezés, a napi egyeztetés (tizenöt perc), az áttekintés (review) és a visszatekintés (retrospektív). Három terméke mindegyikéhez egy vállalás tartozik: a termékbacklogé a *termékcél*, az iterációs backlogé az *iterációcél*, a növekményé a *Definition of Done*, vagyis a készültség közös meghatározása. 2025-ben a keret egyik megalkotója, Jeff Sutherland két szerzőtársával kiegészítő anyagot adott ki, amely nem váltja fel a 2020-as útmutatót, hanem kíséri; külön fejezete foglalkozik az MI és a Scrum viszonyával [@sutherland2025expansion].
+
+**A Kanban** David Anderson módszereként a meglévő munkafolyamatból indul ki, és azt fejleszti fokozatosan [@anderson2010kanban]. A Kanban University hivatalos útmutatója hat általános gyakorlatot nevez meg: a munka láthatóvá tétele, a folyamatban lévő munka korlátozása (WIP-korlát), az áramlás kezelése, a szabályok kimondása, visszacsatolási pontok kialakítása, valamint a közös, kísérletező fejlesztés [@kanbanuniversity04guide]. A Kanban nem ír elő iterációt és szerepeket; a táblája oszlopokból áll, és minden oszlopnak lehet korlátja és belépési, kilépési szabálya.
+
+A WIP-korlát mögött egy sorbanállás-elméleti összefüggés áll. Little törvénye szerint egy stabil rendszerben az átlagosan benne tartózkodó munka egyenlő az átbocsátás és az átlagos átfutási idő szorzatával [@little1961]. Átrendezve: *átfutási idő = folyamatban lévő munka / átbocsátás*. Ha az átbocsátást az átnézés szabja meg, és az nem nő, akkor minden további párhuzamos munka csak az átfutási időt növeli. Ez a nyitó eset magyarázata: az ágensek a Folyamatban oszlopot gyorsan megtöltötték, az átnézés viszont emberi idő maradt.
+
+::: {.pelda title="Mit tesz az ágens az agilis ritmusba – és mit nem"}
+- **Backlog finomítása.** Történetet bont kisebbre a felhasználói út mentén, elfogadási kritériumot javasol Given–When–Then formában, ismétlődést és ellentmondást keres. A sorrendről és a prioritásról a termékgazda dönt.
+- **Becslés.** Az ágens a kódolás idejét rövidíti, az átnézés és a megértés idejét nem. A kapacitást ezért az átnézésre is tervezni kell, nem csak a megvalósításra.
+- **Párhuzamos munka.** A Claude Code külön munkapéldányban (git worktree) indít elkülönített munkamenetet, például `claude --worktree b06-naptar` paranccsal, így két feladat szerkesztései nem keverednek [@anthropic2026workflows]. A párhuzamosság felső határa azonban nem a gép, hanem az átnézési kapacitás.
+- **Visszatekintés.** A visszatérő hibából szabály (CLAUDE.md), skill vagy hook lesz, verziókezelve ([-@sec-halado]. fejezet). Ez az agilis réteg leghatékonyabb kapcsolata az ágenshez.
+:::
+
+A GitHub-projektek táblanézete egyszeres választású mezőből (például Állapot) képzi az oszlopokat, és oszloponként korlátot is beállíthatunk. A korlát azonban csak jelzés: a túllépést kiemeli, de nem akadályozza meg [@github04projectlimits]. A beépített automatizmusok közül alapértelmezésben kettő aktív: a lezárt jegy és az összefésült pull request automatikusan Kész állapotba kerül [@github04projectautomation]. A korlát betartása tehát csapatszabály, nem a szerszám dolga.
+
+![A rendezvénynaptár Kanban-táblája. Az oszlopok korlátja az átnézési kapacitáshoz igazodik; a narancs kártya a korlát fölötti munkát jelzi, amikor előbb átnézni kell, és csak utána indulhat új tétel. A zöld körök az oszlopokból való kilépéshez tartozó emberi jóváhagyások.](../abrak/gen/kanban-tabla.svg){#fig-kanban-tabla width=95%}
+
+::: {.eset eset="A" title="Rendezvénynaptár: történettérkép, backlog, tábla"}
+A 4. modul végére a mintaprojekt négy dokumentumot kap. A `docs/tortenetterkep.md` a rendezvény útját hét tevékenységre bontja (felvétel, igények, döntés a közzétételről, megjelenés, követés máshol, változás és lezárás, hozzáférés), és kiadásokra szeleteli: az első kiadás célja, hogy egy rendezvény végigjárja a teljes utat a rögzítéstől a nyilvános naptárig és a médiafeladatlistáig. A `docs/backlog.md` a termékcél alatt huszonkét felhasználói történetet sorol fel MoSCoW-prioritással és kockázati osztállyal, és kimondja, mi nem készül el most (teremfoglalás, jegyértékesítés, ismétlődő rendezvények, hírlevél). A `docs/kanban-tabla.md` a GitHub-projekt mezőit, oszlopait, korlátait és automatizmusait rögzíti ([-@fig-kanban-tabla]. ábra), a `docs/definition-of-done.md` pedig az indíthatóság és a készültség feltételeit. A backlog egyik tanulságos részlete a végén álló nyomonkövetési táblázat: utólag mutatja, melyik tétel melyik követelménnyé vált – és azt is, hogy a jóváhagyásról szóló két tételt a termékgazda egy későbbi döntése törölte ([-@sec-modszertanok-5]. szakasz).
+:::
+
+::: {.prompt title="Backlog a projektleírásból"}
+```text
+Olvasd el a docs/mintaprojekt.md és a docs/alapelvek.md fájlt. Készíts belőle
+történettérképet és termékbacklogot (docs/tortenetterkep.md, docs/backlog.md):
+- a gerinc a rendezvény útja (tevékenységek balról jobbra), a szeletek a kiadások;
+- minden tétel felhasználói történet („szerepként szeretném …, hogy …”), INVEST szerint;
+- MoSCoW-prioritás és kockázati osztály (R0–R2) javaslatként, indoklással;
+- az első kiadás a legvékonyabb, végigfutó szelet legyen;
+- külön lista: amit most nem építünk meg.
+Üzleti szabályt (számot, határidőt, jogosultságot) ne találj ki: ami hiányzik, az
+nyitott kérdés, a termékgazda nevével. A sorrendet és a prioritást én döntöm el.
+```
+:::
 
 ## Tesztvezérelt, viselkedésvezérelt, specifikáció-vezérelt {#sec-modszertanok-3}
 
-A piros–zöld–átszervezés ciklus, Given–When–Then, a specifikáció mint elsődleges termék; hogyan kapcsolódnak egymáshoz ([-@sec-specifikacio]. fejezet).
+Ebben a szakaszban a változtatás belső ciklusának három módszerét kapcsoljuk össze: mindhárom azt mondja ki, hogy előbb rögzítjük, mit várunk, és csak utána írjuk a kódot.
+
+**A tesztvezérelt fejlesztés** (TDD) Kent Beck leírásában rövid ciklusokból áll: előbb egy bukó teszt, amely a következő kis viselkedést rögzíti (*piros*), utána a legegyszerűbb kód, amitől a teszt átmegy (*zöld*), végül a kód rendbetétele úgy, hogy a tesztek zöldek maradjanak (*átszervezés*) [@beck2002tdd]. Ágenssel a ciklus egy lépéssel bővül: a bukó teszt után ember nézi át, hogy a teszt valóban a követelményt méri-e, és a zöldért a jóváhagyott tesztet tilos átírni ([-@fig-tdd-ciklus]. ábra, [-@sec-backend]. fejezet).
+
+**A viselkedésvezérelt fejlesztés** (BDD) Dan North tapasztalatából született: a TDD-t tanulók gyakran nem tudták, hol kezdjék és mit teszteljenek, ezért a figyelmet a tesztről a *viselkedésre* terelte [@north2006bdd]. A tesztek neve mondat lett arról, mit kell a rendszernek tennie, az elfogadási kritérium pedig Given–When–Then szerkezetet kapott: adott kiinduló állapot, egy esemény és a várt eredmény. Gojko Adzic ezt a csapat szintjére emelte: a követelményekben konkrét példákon keresztül egyezünk meg, és ezekből lesznek az automatikus elfogadási tesztek [@adzic2011sbe].
+
+**A specifikáció-vezérelt fejlesztés** (SDD) egy szinttel feljebb lép: a funkció elsődleges terméke a specifikáció, amelyből terv, feladatlista és kód készül. A GitHub Spec Kit ezt lépések sorává formálja: projektszintű alapelvek (az ő szóhasználatukban alkotmány), specifikáció, a kétértelműségek tisztázása, terv, feladatok, megvalósítás, közben választható minőségi ellenőrzésekkel [@speckit2026]. Böckeler három szintje közül (spec-first, spec-anchored, spec-as-source) a könyv a középsőt követi: a specifikáció a funkcióval együtt él és változik, a kódot és a teszteket a követelmény-azonosítók kötik hozzá [@bockeler2025sdd]. A részleteket a [-@sec-specifikacio]. fejezet tárgyalja.
+
+| Módszer | Mit rögzít előre? | Elsődleges terméke | Léptéke | A rendezvénynaptárban |
+|:--|:--|:--|:--|:--|
+| SDD | mit és miért, mi nem cél | SPEC.md, PLAN.md, TASKS.md | funkció | `specs/001-rendezvenyek/` |
+| BDD | a viselkedést példákon | elfogadási kritérium (Given–When–Then) | történet | AC-001a … AC-051a a SPEC 001-ben |
+| TDD | a következő kis lépést | bukó teszt | lépés | teszt REQ-hivatkozással, `feat(REQ-…)` commit |
+
+: A három „előbb a szándék” módszer egymásba ágyazva {#tbl-sdd-bdd-tdd}
+
+A három módszer nem verseng, hanem egymásba ágyazódik. Az SDD mondja meg, mit építünk és miért; a BDD-példák mondják meg, miből látszik, hogy a történet teljesült; a TDD pedig lépésenként kényszeríti ki, hogy a kód ezeket teljesítse. A nyitó eset csapatában a jóváhagyás két különböző megvalósítása pontosan a felső szint hiányából fakadt: nem volt közös specifikáció, amelyhez mindkét ágens igazodhatott volna.
+
+::: {.hiba title="A specifikáció mint új vízesés"}
+Az SDD-t könnyű félreérteni úgy, hogy előbb mindent le kell írni, és csak utána szabad kódolni – ez a vízesés legrosszabb olvasata. A könyv munkarendjében a specifikáció *egy funkcióról* szól, mélysége a kockázattal arányos, és élő dokumentum: ha a megvalósítás közben kiderül, hogy valami nem tartható, a SPEC.md módosul, és a jóváhagyó újra ránéz. Egy elíráshoz nem kell SPEC; egy jogosultsági változáshoz igen.
+:::
 
 ## DevOps és a DORA-mérőszámok {#sec-modszertanok-4}
 
-Folyamatos integráció és szállítás, a négy (öt) kulcsmérőszám, a DORA MI-képességmodellje; mit ne mérjünk (kódsorok, MI-elfogadási arány).
+Ebben a szakaszban azt nézzük meg, hogyan jut el a változtatás biztonságosan az éles rendszerbe, és hogyan mérhető, hogy ez jól működik-e.
+
+A **DevOps** a fejlesztés és az üzemeltetés közös felelősségét jelenti: a változtatás útja a commitól az éles rendszerig automatizált, ismételhető és mérhető. Technikai magja a folyamatos integráció és a folyamatos szállítás, amelyet a [-@sec-cicd]. fejezet épít fel a rendezvénynaptárhoz: minden változás ugyanazon az automatikus ellenőrzésen megy át, és a fő ág mindig kiadható állapotban van [@humble2010cd]. Az üzemeltetési oldal a [-@sec-felho]. fejezet témája.
+
+A szállítási teljesítmény mérésére a DORA-kutatás (DevOps Research and Assessment) mérőszámai terjedtek el. Az *Accelerate* című könyv még négy mutatót írt le [@forsgren2018accelerate]; a készlet azóta kétszer változott. 2023-ban a helyreállítás átlagos ideje helyett a hibás telepítés utáni helyreállítás ideje került be, 2024-ben pedig ötödikként megjelent az újramunka aránya, és a mutatók két csoportba rendeződtek: átbocsátás és instabilitás [@harvey04history]. A mai készletet a [-@tbl-dora]. táblázat mutatja [@dora2026metrics].
+
+| Csoport | Mutató | Mit mér? |
+|:--|:--|:--|
+| Átbocsátás | változás átfutási ideje | mennyi idő telik el a commit és az éles telepítés között |
+| | telepítési gyakoriság | hány telepítés történik egy időszak alatt |
+| | hibás telepítés utáni helyreállítás ideje | mennyi idő alatt áll helyre a szolgáltatás egy azonnali beavatkozást igénylő telepítés után |
+| Instabilitás | változtatási hibaarány | a telepítések hányad része igényel azonnali beavatkozást |
+| | újramunka aránya | a telepítések hányad része nem tervezett, éles hiba miatti telepítés |
+
+: A DORA öt szállítási mérőszáma {#tbl-dora}
+
+Az MI-eszközök hatását a DORA két egymást követő jelentése eltérően látta. A 2024-es jelentés szerint az MI-használat növekedése a szállítási átbocsátás becsült 1,5%-os és a stabilitás becsült 7,2%-os csökkenésével járt együtt [@dora2024report]. A 2025-ös, közel ötezer szakember válaszán alapuló jelentésben a válaszadók 90%-a használt MI-t a munkájában; az MI-használat ekkor már az átbocsátással és a termékteljesítménnyel is pozitív kapcsolatot mutatott, a stabilitással azonban továbbra is negatívat [@dora2025report]. A jelentés fő megállapítása, hogy az MI *felerősítő*: a jól működő szervezet erősségeit és a küszködő szervezet gyengeségeit egyaránt felnagyítja. A DORA MI-képességmodellje hét szervezeti képességet nevez meg, amely ezt a hatást a jó irányba fordítja: világos és ismert MI-álláspont, egészséges adatkörnyezet, az MI számára elérhető belső adatok, erős verziókezelési gyakorlat, kis lépésekben végzett munka, felhasználóközpontúság és minőségi belső platform [@dora2025aicap]. A könyv munkarendje közülük négyet közvetlenül épít: a verziókezelést ([-@sec-git]. fejezet), a kis lépéseket (TDD, kis pull requestek), a felhasználóközpontúságot (történet, elfogadási kritérium) és a belső platformot (CLAUDE.md, skillek, CI).
+
+::: {.hiba title="Amit nem érdemes mérni"}
+A Thoughtworks Technology Radar 2026 áprilisában a „tartózkodj tőle” (Hold) kategóriába sorolta a kódolási átbocsátást mint termelékenységi mérőszámot: a generált kódsorok vagy a pull requestek száma felszínes jelzés. Novemberben ugyanitt az MI által generált kód arányára és az elhasznált tokenekre is figyelmeztetett: a használat mértékét mutatják, a valódi termelékenységet nem, és ha célként kezeljük őket, Goodhart törvénye szerint elveszítik az értéküket – a Radar szerzői olyan fejlesztőket is láttak, akik csak a cél kedvéért gyártattak fölösleges MI-munkát [@thoughtworks2026throughput]. Helyettük a DORA-mutatókat ajánlják. Ugyanez igaz egyénekre: a mérés a folyamat javítását szolgálja, nem az egyéni teljesítmény megítélését.
+:::
+
+A rendezvénynaptár kicsi, egyetlen virtuális gépen fut, és a telepítést ember végzi ([-@sec-felho]. fejezet). A DORA-mutatók itt is értelmezhetők, csak egyszerűbb forrásból: a telepítési gyakoriságot és az átfutási időt a kiadások és a hozzájuk tartozó commitok időpontja adja, az újramunka arányát pedig a javító kiadások aránya. Egy tárolóban ehhez nem kell külön mérőrendszer, elég a következetes címkézés és egy ágensnek adott, csak olvasó feladat.
+
+::: {.prompt title="DORA-mutatók a tároló adataiból"}
+```text
+Számold ki a rendezvénynaptár szállítási mutatóit az elmúlt három kiadásra, csak olvasva:
+- a kiadások listája és időpontja: gh release list; a kiadásba került commitok: git log;
+- átfutási idő: commit → a kiadás időpontja, mediánnal, kiadásonként;
+- újramunka: a „fix:” típusú, kiadás után összefésült pull requestek aránya;
+- mutasd meg a parancsokat és a nyers adatokat, ne csak az eredményt.
+Ha egy mutatóhoz nincs adat (például éles telepítés időpontja), ne becsüld:
+írd le, milyen adatot kellene rögzítenünk hozzá. Egyéneket ne rangsorolj.
+```
+:::
 
 ## A háromrétegű keretmodell {#sec-modszertanok-5}
 
-Agilis ritmus kívül, specifikáció-vezérelt mag belül, DevOps-szállítás alul; az F0–F7 fázisok és a J1–J5 jóváhagyások.
+Ebben a szakaszban az eddigi módszereket a könyv keretmodelljébe illesztjük: három réteg, különböző időléptékkel, és öt emberi jóváhagyás, amely összeköti őket.
 
-::: {.forras title="Felhasznált előzetes anyagok"}
-- Útmutató v2.1: 5. fejezet (integrált keretmodell, módszertanok illesztése)
-- Útmutató v2.1: 10.5 (mérés)
+A módszertanok nem egymás versenytársai, hanem különböző időléptékű kérdésekre felelnek ([-@fig-keretmodell]. ábra). Az **agilis ritmus** hetes, iterációs léptékben azt dönti el, *mit* építünk és milyen sorrendben. A **specifikáció-vezérelt mag** órás, napos léptékben azt, *hogyan* készül el egy változtatás ellenőrizhetően. A **DevOps-szállítás** percek alatt, automatikusan azt, hogyan jut a változtatás biztonságosan élesbe, és mit tanulunk belőle. Az ágens mindhárom rétegben dolgozik, de a legnagyobb gyorsulást a középsőben hozza – ezért ott van a legnagyobb szükség fegyelemre.
+
+![A könyv háromrétegű keretmodellje. A kiválasztott történet az agilis rétegből a specifikáció-vezérelt magba lép, ahol specifikáció, terv és tesztvezérelt lépések következnek; a pull request a CI-kapun át a fő ágra és a kiadásba jut, a mérés és az üzemeltetés tanulsága pedig visszakerül a backlogba és a projektszabályokba.](../abrak/gen/keretmodell.svg){#fig-keretmodell width=100%}
+
+| Réteg | Időlépték | Fő kérdés | Az ágens szerepe | Az ember szerepe |
+|:--|:--|:--|:--|:--|
+| Agilis ritmus | iteráció, hét | Mit építünk, milyen sorrendben? | történetbontás, elfogadási kritérium javaslata, a visszatekintés adatainak elemzése | prioritás, hatókör, elfogadás |
+| Specifikáció-vezérelt mag | óra, nap | Hogyan készül el ellenőrizhetően? | interjú, SPEC- és tervvázlat, tesztek és kód kis lépésekben, átnézés a SPEC ellen | a SPEC és a terv jóváhagyása, a változás megértése, átnézés |
+| DevOps-szállítás | perc, automatikusan | Hogyan jut élesbe, mit tanulunk? | tájékoztató átnézés a CI-ban, kiadási jegyzet javaslata, naplóelemzés | kiadási döntés, éles jogosultság, utólagos elemzés |
+
+: A keretmodell három rétege {#tbl-retegek}
+
+A rétegeket a specifikáció és a verziókezelés köti össze: a történetből SPEC.md lesz, abból PLAN.md és TASKS.md, a lépésekből commitok, a commitokból pull request, abból kiadás. Minden átmenetnél ember dönt:
+
+- **J1 – specifikáció** (termékgazda): a követelmények teljesek és tesztelhetők, a nem-célok kimondva; a tétel indítható.
+- **J2 – terv** (vezető fejlesztő): megközelítés, kockázat, lépésméret, tesztstratégia, szükség esetén döntésnapló.
+- **J3 – commit** (fejlesztő): érti és meg tudja indokolni a változást, a tesztek zöldek.
+- **J4 – összefésülés** (átnéző, védett fő ág): helyesség, a specifikációnak való megfelelés, biztonság; zöld CI és emberi jóváhagyás.
+- **J5 – kiadás** (kiadásért felelős): kiadási jegyzet, visszaállítási terv, a telepítés időpontja.
+
+A könyv életciklus-térképének nyolc fázisa erre a három rétegre fekszik rá. Az F0 (alapozás, környezet) a projekt egyszeri beállítása, amelyhez a visszatekintések tanulsága visszatér. Az F1–F4 (követelmény, tervezés, megvalósítás, ellenőrzés) a specifikáció-vezérelt mag, a J1–J4 jóváhagyásokkal. Az F5–F7 (verziókezelés és CI, kiadás, üzemeltetés és tanulás) a DevOps-réteg, a J5 jóváhagyással. A J4 a két réteg határán áll: az összefésüléshez az átnézés (mag) és a zöld CI (szállítás) együtt kell. Az agilis ritmus mindezt keretezi: a backlogból indul, és a visszatekintésben zárul. Hogy egy változtatásnál melyik jóváhagyás kötelező, azt a kockázati osztály dönti el: felfedező (R0) munkánál a legtöbb elmarad, kritikus (R2) változtatásnál mind kötelező, és az átnézéshez két ember kell ([-@sec-specifikacio]. fejezet).
+
+::: {.eset eset="A" title="Rendezvénynaptár: egy történet útja – és egy változás"}
+A backlog B-04 és B-05 tétele (beküldés és jóváhagyás) az első kiadás része volt. A 6. modulban a SPEC 001 REQ-020…025 követelményeivé vált, R2 kockázati osztállyal, mert jogosultságot érint (J1). A terv (J2) után a megvalósítás a 8. modulban kis lépésekben, tesztvezérelten készült, a commitok a követelményre hivatkoznak (`feat(REQ-001…027): rendezvények, állapotgép, jóváhagyási munkafolyamat (TASKS 4–12)`), a 14. modultól pedig a CI-kapu és emberi jóváhagyás nélkül semmi nem kerül a fő ágra (J4). Később a termékgazda úgy döntött, hogy a naptárat közösen tartják karban, és a közzétételhez nem kell jóváhagyás. A döntés mindhárom rétegen átfutott: az agilis rétegben a backlog két tétele kikerült, és új tételek jöttek (témák, campusok, háttérdokumentumok); a magban egy változáskérés (SPEC 003) felváltotta a régi követelményeket, és jóváhagyás után új tesztekkel valósult meg; a szállítási rétegben pedig adatbázis-migrációként érkezett, amelynek visszafordítása – ahogy a [-@sec-cicd]. fejezet megmutatja – adatvesztéssel járhat, ezért a visszaállítás tervezése a kiadás része. A backlog nyomonkövetési táblázata (`docs/backlog.md`) ezt az utat ma is mutatja.
+:::
+
+::: {.prompt title="Egy történet útja a keretmodellben"}
+```text
+Vegyük a backlog B-06 tételét (nyilvános naptár lista- és havi nézettel).
+Kódot ne írj. Írd le lépésenként, mi történik vele a három rétegben:
+1. agilis réteg: kell-e bontani (INVEST), mi az elfogadási kritériuma, melyik kiadásba tartozik;
+2. mag: milyen kockázati osztályt javasolsz és miért, mi kerül a SPEC-be, mi a PLAN-be,
+   milyen sorrendben készülnek a tesztek;
+3. szállítás: mely ellenőrzéseknek kell zöldnek lenniük, és mi kerül a kiadási jegyzetbe.
+Minden lépésnél nevezd meg a jóváhagyást (J1–J5) és azt, aki adja. Ahol üzleti döntés
+kell, ne dönts: írd fel nyitott kérdésként.
+```
+:::
+
+::: {.osszefoglalo}
+**A módszer lépésekben.**
+
+1. **Válassz életciklust a helyzethez.** Szabályozott rendszerhez V-modell iteratív elemekkel, prototípushoz rövid kísérleti körök, termékhez agilis ritmus. A vízesés lineáris olvasata még Royce szerint is kockázatos.
+2. **Tedd láthatóvá a munkát.** Történettérkép a teljes úthoz, backlog termékcéllal és MoSCoW-prioritással, tábla oszlopszabályokkal.
+3. **Korlátozd a folyamatban lévő munkát ott, ahol a szűk keresztmetszet van.** Ágenssel ez az átnézés: a párhuzamos ágak száma az átnézési kapacitáshoz igazodjon, ne a gépekhez.
+4. **Előbb a szándék, aztán a kód.** SDD a funkcióra, BDD-példák az elfogadásra, TDD a lépésekre; a jóváhagyott tesztet a zöldért nem írjuk át.
+5. **Szállíts automatikus kapun át.** Zöld CI és emberi jóváhagyás nélkül nincs összefésülés; a kiadás emberi döntés.
+6. **Mérj DORA-mutatókkal, ne aktivitással.** Átbocsátás és instabilitás együtt; kódsor, pull requestszám és MI-arány nem cél.
+7. **Építsd vissza a tanulságot.** A visszatekintés eredménye backlogtétel, szabály, skill vagy hook – verziókezelve.
+:::
+
+::: {.onell}
+1. Mit javasolt valójában Royce 1970-es cikke, és miért félrevezető a vízesésmodell szokásos olvasata?
+2. Mi a V-modell bal és jobb ágának kapcsolata, és hol jelenik ez meg az ágenses munkában?
+3. Nevezd meg a Scrum három vállalását, és azt, hogy melyik termékhez tartoznak.
+4. A nyitó eset csapatában hat pull request várt átnézésre. Mit mond erről Little törvénye, és hová tennéd a WIP-korlátot?
+5. Hogyan ágyazódik egymásba az SDD, a BDD és a TDD?
+6. Melyik öt mérőszámot használja ma a DORA, és melyik került be 2024-ben?
+7. Miért nem jó termelékenységi mutató az MI által generált kód aránya?
+8. Melyik réteg melyik jóváhagyásához tartozik a SPEC jóváhagyása és a kiadás, és ki adja őket?
+
+::: {.megoldas}
+1. Royce a lineáris sorrendet kockázatosnak tartotta, mert a hibák csak a tesztelésnél derülnek ki; visszacsatolást, kétszeri (előbb kísérleti) megvalósítást, gondosan tervezett tesztelést és a megrendelő bevonását javasolta. A szigorú egymásutániság a cikk első ábrájának későbbi, leegyszerűsített olvasata.
+2. A bal ág minden szintjéhez (igény, követelmény, terv) a jobb ágon egy ellenőrzés tartozik (átvétel, rendszerteszt, egységteszt). Az ágenses munkában ez a követelmény–teszt pár: minden REQ-hez automatikus teszt.
+3. Termékcél (termékbacklog), iterációcél (iterációs backlog), Definition of Done (növekmény).
+4. Átfutási idő = folyamatban lévő munka / átbocsátás; ha az átnézés nem gyorsul, a több párhuzamos munka csak az átfutást növeli. A korlát a Folyamatban és az Átnézés oszlopra kerüljön, az átnézési kapacitáshoz igazítva.
+5. Az SDD rögzíti a funkció célját, hatókörét és követelményeit; a BDD konkrét Given–When–Then példákkal az elfogadást; a TDD lépésenként a következő viselkedést, bukó teszttel.
+6. Változás átfutási ideje, telepítési gyakoriság, hibás telepítés utáni helyreállítás ideje (átbocsátás); változtatási hibaarány és újramunka aránya (instabilitás). Az újramunka aránya 2024-ben került be.
+7. Mert a használat mértékét mutatja, nem az értéket vagy a minőséget; ha cél lesz, Goodhart törvénye szerint elveszíti a jelentését, és fölösleges munkát ösztönöz.
+8. A SPEC jóváhagyása (J1) a specifikáció-vezérelt magé, a termékgazda adja; a kiadás (J5) a DevOps-rétegé, a kiadásért felelős ember adja.
+:::
+:::
+
+::: {.forras}
+A vízesésmodell eredetéhez Royce cikke [@royce1970waterfall], a V-modellhez Forsberg és Mooz [@forsberg1991vmodel], az iteratív fejlesztés történetéhez Larman és Basili [@larman2003iid], a spirálmodellhez Boehm [@boehm1988spiral]. Az agilis kiáltvány [@beck2001manifesto], a Scrum Guide 2020 [@schwaber2020scrum] és kiegészítő anyaga [@sutherland2025expansion]; a Kanbanhoz Anderson könyve [@anderson2010kanban] és a Kanban University útmutatója [@kanbanuniversity04guide], az átfutási időhöz Little törvénye [@little1961]. A TDD-hez Beck [@beck2002tdd], a BDD-hez North [@north2006bdd] és Adzic [@adzic2011sbe], az SDD-hez a Spec Kit [@speckit2026] és Böckeler [@bockeler2025sdd]. A DORA-mutatókhoz az *Accelerate* [@forsgren2018accelerate], a DORA mai leírása és története [@dora2026metrics; @harvey04history], a 2024-es és 2025-ös jelentés [@dora2024report; @dora2025report] és az MI-képességmodell [@dora2025aicap]; a mérési buktatókhoz a Thoughtworks Radar [@thoughtworks2026throughput]. A GitHub-projektek korlátjaihoz és automatizmusaihoz a GitHub dokumentációja [@github04projectlimits; @github04projectautomation], a párhuzamos munkamenetekhez a Claude Code dokumentációja [@anthropic2026workflows].
 :::
 
 ::: {.labor}
-[4. gyakorlat](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/04-modszertanok.html): A rendezvénynaptár első kiadásának megtervezése: történettérkép, backlog MoSCoW-prioritással, Kanban-tábla a GitHub Projectsben, sprintcél és a Definition of Done rögzítése.
+A [4. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/04-modszertanok.html) a rendezvénynaptár első kiadását tervezzük meg: történettérképet és MoSCoW-prioritású backlogot készítünk a projektleírásból, Kanban-táblát állítunk be a GitHub-projektben oszlopkorlátokkal, megfogalmazzuk az első kiadás célját, rögzítjük az indíthatóság és a készültség feltételeit, végül egy történet útját végigvezetjük a háromrétegű keretmodellen.
 :::

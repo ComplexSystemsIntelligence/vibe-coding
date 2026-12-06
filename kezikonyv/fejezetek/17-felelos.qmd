@@ -42,7 +42,7 @@ Ebben a szakaszban kijelöljük, kinek mi a felelőssége az ágenses fejleszté
 
 Az ágenses fejlesztéshez nem kell új szervezeti egység, de a meglévő szerepek felelőssége kiegészül. A **fejlesztő** vezeti a munkamenetet, és szerzőként felel minden commitolt sorért, akár ő írta, akár az ágens: ha nem tudja elmagyarázni, nem commitolja. A **vezető fejlesztő** jóváhagyja a tervet és az architekturális döntéseket, és gazdája a tároló Claude Code-beállításainak. A **termékgazda** jóváhagyja a specifikációt, rögzíti a kockázati osztályt, és dönt a nyitott üzleti kérdésekről – a rendezvénynaptárban a platformról, a szolgáltatási szintről és a mentések megőrzéséről is ([-@sec-felho]. fejezet). Az **átnéző** a specifikáció ellen nézi át a változást; mellette egy friss kontextusú ágens tanácsot ad, de nem dönt. A **biztonsági felelős** meghatározza a jogosultsági és MCP-szabályokat, és a kritikus változásoknál maga is jóváhagy. Nagyobb szervezetben ehhez jön a **konfigurációgazda**, aki a közös skilleket, hookokat és a szervezeti beállításokat karbantartja, az **adatvédelmi tisztviselő** és a jogi terület, valamint az a vezető, aki az előfizetésről és a költségkeretről dönt.
 
-A jóváhagyási pontok (J1–J5) a könyv elejétől végigkísértek. A [-@fig-jovahagyasok]. ábra a teljes sort mutatja, a munka elejétől (J0, a projekt bekapcsolása) a tanulság beépítéséig (J7), mindegyiknél a felelőssel és azzal a technikai támasszal, amely a jóváhagyást kikényszeríthetővé teszi.
+A jóváhagyási pontok (J1–J5) a könyv elejétől végigkísértek. A [-@fig-jovahagyasok]. ábra a teljes sort mutatja, a munka elejétől (J0, a projekt bekapcsolása) a tanulság beépítéséig (J6), mindegyiknél a felelőssel és azzal a technikai támasszal, amely a jóváhagyást kikényszeríthetővé teszi.
 
 ![A jóváhagyási pontok sora és felelőseik. Mindegyik pontnál egy ember dönt; a dőlt betűs sor azt a technikai támaszt nevezi meg, amely nélkül a jóváhagyás csak szándék maradna. A tanulság a konfigurációba tér vissza.](../abrak/gen/jovahagyasok.svg){#fig-jovahagyasok width=98%}
 
@@ -53,15 +53,15 @@ A felelősség kiosztását a **RACI**-táblázat rögzíti. Minden döntésnél
 | J1 – SPEC jóváhagyása | C | C | A/R | I | C (R2-nél A is) |
 | J2 – terv és ADR | R | A | C | I | C (R2-nél A is) |
 | J3 – lépés commitja | A/R | I | – | – | – |
-| J4 – átnézés | C | I | – | R | C (R2-nél A is) |
-| J5 – beolvasztás a fő ágba | R | A | I | C | I |
+| J4 – átnézés és beolvasztás a fő ágba | R | C | – | A | C (R2-nél A is) |
+| J5 – kiadás | I | A/R | I | – | C |
 
-: Ki mit hagy jóvá a rendezvénynaptár csapatában. R2 (kritikus) változásnál a biztonsági felelős jóváhagyása is kell. {#tbl-raci}
+: Ki mit hagy jóvá a rendezvénynaptár csapatában. A kiadásért felelős szerepét itt a vezető fejlesztő tölti be. R2 (kritikus) változásnál a biztonsági felelős jóváhagyása is kell. {#tbl-raci}
 
 A táblázat a csapaton belüli döntéseket rögzíti. A szervezeti szintű döntéseket – mely eszköz és csomag használható, mi kerül a szervezeti beállításokba, mekkora a költségkeret – nem a csapat hozza meg, ezek a szabályzat részei ([-@sec-felelos-3]. szakasz).
 
 ::: {.hiba title="Jóváhagyás, amely csak papíron létezik"}
-A leggyakoribb hiba, hogy a jóváhagyás szabályként él, de semmi sem kényszeríti ki. „A fő ágra csak átnézett kód kerülhet” – amíg az ágvédelem nincs bekapcsolva, egy fáradt pénteki délután ez a szabály nem létezik. Ugyanígy: ha a SPEC fejlécében nincs jóváhagyó és dátum, utólag senki sem tudja megmondani, mire mondott igent a termékgazda. A rendezvénynaptárban ezért a J5-öt a tároló ágvédelme és a kötelező CI kényszeríti ki (ADR-0007), a J1-et a SPEC fejléce és a jóváhagyó pull request rögzíti, a J3-at pedig a tesztvédelmi hook támogatja, amely rákérdez, ha valaki a tesztet gyengítené. A Claude-átnézés a CI-ban tanácsot ad, de nem kapu: az összefésülés emberi döntés.
+A leggyakoribb hiba, hogy a jóváhagyás szabályként él, de semmi sem kényszeríti ki. „A fő ágra csak átnézett kód kerülhet” – amíg az ágvédelem nincs bekapcsolva, egy fáradt pénteki délután ez a szabály nem létezik. Ugyanígy: ha a SPEC fejlécében nincs jóváhagyó és dátum, utólag senki sem tudja megmondani, mire mondott igent a termékgazda. A rendezvénynaptárban ezért a J4 beolvasztását a tároló ágvédelme és a kötelező CI kényszeríti ki (ADR-0007), a J1-et a SPEC fejléce és a jóváhagyó pull request rögzíti, a J3-at pedig a tesztvédelmi hook támogatja, amely rákérdez, ha valaki a tesztet gyengítené. A Claude-átnézés a CI-ban tanácsot ad, de nem kapu: az összefésülés emberi döntés.
 :::
 
 ::: {.prompt title="RACI-táblázat ágenssel"}

@@ -38,14 +38,14 @@ d.kulcs(s, "Árnyék-MI ellen nem a tiltás hat, hanem a jóváhagyott, kényelm
 d.szakasz("02", "Szerepek és jóváhagyás", "Ki dönt, és mi kényszeríti ki a döntést?",
           ["Kijelöli a szerepeket", "RACI-t készít a J1–J5 pontokra", "Technikai támaszt rendel minden jóváhagyáshoz"], "Szakasznyitó.")
 
-s = d.tartalom("02 · Jóváhagyások", "A jóváhagyási pontok sora", """J0 a projekt bekapcsolása, J1 a SPEC, J2 a terv, J3 a commit, J4 az átnézés, J5 a beolvasztás, J6 az éles kiadás, J7 a tanulság beépítése. Mindegyiknél egy ember dönt, és mindegyikhez tartozik technikai támasz – e nélkül a jóváhagyás csak szándék.""")
+s = d.tartalom("02 · Jóváhagyások", "A jóváhagyási pontok sora", """J0 a projekt bekapcsolása, J1 a SPEC, J2 a terv, J3 a commit, J4 az átnézés és a beolvasztás, J5 a kiadás, J6 a tanulság beépítése. Mindegyiknél egy ember dönt, és mindegyikhez tartozik technikai támasz – e nélkül a jóváhagyás csak szándék.""")
 d.kep(s, str(KEP / "jovahagyasok.png"), y=1.9, h=3.75)
 d.kulcs(s, "R2 (kritikus) változásnál a biztonsági felelős is jóváhagy: J1, J2, J4.", y=5.8)
 
 s = d.tartalom("02 · RACI", "Döntésenként pontosan egy jóváhagyó", """R végrehajtja, A jóváhagyja és felel érte, C konzultál, I tájékoztatják. Ha egy sorban két A van, egyik sem felel igazán. A szervezeti döntések – eszköz, szervezeti beállítások, költségkeret – nem a csapat táblájába tartoznak, hanem a szabályzatba.""")
 d.tablazat(s, ["Döntés", "Fejlesztő", "Vez. fejl.", "Termékgazda", "Átnéző", "Biztonság"],
            [["J1 SPEC", "C", "C", "A/R", "I", "C (R2: A)"], ["J2 terv, ADR", "R", "A", "C", "I", "C (R2: A)"], ["J3 commit", "A/R", "I", "–", "–", "–"],
-            ["J4 átnézés", "C", "I", "–", "R", "C (R2: A)"], ["J5 fő ág", "R", "A", "I", "C", "I"]], y=2.55, oszlop=[2.6, 1.6, 1.7, 1.9, 1.5, 2.15], meret=12.5, sormag=0.46)
+            ["J4 átnézés, fő ág", "R", "C", "–", "A", "C (R2: A)"], ["J5 kiadás", "I", "A/R", "I", "–", "C"]], y=2.55, oszlop=[2.6, 1.6, 1.7, 1.9, 1.5, 2.15], meret=12.5, sormag=0.46)
 d.kulcs(s, "Buktató: a jóváhagyás, amely csak papíron létezik. Ágvédelem nélkül a szabály nem létezik.", y=5.6)
 
 d.szakasz("03", "Szabályzat és jog", "Mit mond ki egy oldal, és mit kényszerítenek ki a beállítások?",

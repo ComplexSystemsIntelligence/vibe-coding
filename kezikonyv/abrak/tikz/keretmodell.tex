@@ -1,0 +1,50 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  n/.style={doboz=25mm, font=\scriptsize, minimum height=13mm},
+  j/.style={circle, fill=peZold, text=white, font=\tiny\bfseries, minimum size=6mm, inner sep=0},
+  sav/.style={rounded corners=3pt, line width=0.6pt},
+  savcim/.style={font=\scriptsize, align=left, text width=24mm, anchor=west},
+  l/.style={font=\scriptsize, text=peSzurke, fill=white, inner sep=1pt, align=center}]
+  % --- sávok -------------------------------------------------------------
+  \fill[sav, peHalvany] (-0.6,3.0) rectangle (20.0,5.3);
+  \fill[sav, peKiemelH] (-0.6,0.1) rectangle (20.0,2.6);
+  \fill[sav, peZoldH] (-0.6,-2.7) rectangle (20.0,-0.3);
+  \node[savcim] at (-0.45,4.15) {\textbf{\textcolor{peSotet}{1 Agilis ritmus}}\\iteráció, hét\\\emph{Mit építünk, milyen\\sorrendben?}};
+  \node[savcim] at (-0.45,1.35) {\textbf{\textcolor{peKiemel}{2 Specifikáció-}}\\\textbf{\textcolor{peKiemel}{vezérelt mag}}\\óra, nap\\\emph{Hogyan készül el\\ellenőrizhetően?}};
+  \node[savcim] at (-0.45,-1.5) {\textbf{\textcolor{peZold}{3 DevOps-szállítás}}\\perc, automatikusan\\\emph{Hogyan jut élesbe,\\mit tanulunk belőle?}};
+  % --- 1. sáv --------------------------------------------------------------
+  \node[n] (vt) at (3.9,4.15) {\textbf{Áttekintés,\\visszatekintés}\\mi működött, mi nem};
+  \node[n] (bl) at (6.8,4.15) {\textbf{Backlog}\\történettérkép,\\MoSCoW};
+  \node[n] (fi) at (9.7,4.15) {\textbf{Finomítás}\\történet, elfogadási\\kritérium, R0--R2};
+  \node[n] (ic) at (12.6,4.15) {\textbf{Iterációcél}\\Kanban: WIP-korlát\\az átnézéshez};
+  % --- 2. sáv --------------------------------------------------------------
+  \node[liladoboz=25mm, font=\scriptsize, minimum height=13mm] (cl) at (5.6,1.35) {\textbf{Projektszabályok}\\CLAUDE.md, skill,\\hook};
+  \node[n] (sp) at (9.7,1.35) {\textbf{SPEC.md}\\követelmény, EARS,\\Given--When--Then};
+  \node[n] (pl) at (12.6,1.35) {\textbf{PLAN.md,}\\\textbf{TASKS.md}\\terv, kis lépések};
+  \node[n] (td) at (15.5,1.35) {\textbf{Lépés TDD-vel}\\piros -- zöld --\\átszervezés, commit};
+  \node[n] (pr) at (18.4,1.35) {\textbf{Pull request}\\ágens- és emberi\\átnézés a SPEC ellen};
+  % --- 3. sáv --------------------------------------------------------------
+  \node[kiemeltdoboz=25mm, font=\scriptsize, minimum height=13mm] (ci) at (18.4,-1.5) {\textbf{CI-kapu}\\minden ellenőrzés\\zöld};
+  \node[zolddoboz=25mm, font=\scriptsize, minimum height=13mm] (ki) at (15.5,-1.5) {\textbf{Fő ág, kiadás}\\szemantikus verzió,\\kiadási jegyzet};
+  \node[n] (uz) at (12.6,-1.5) {\textbf{Üzemeltetés}\\napló, metrika,\\riasztás};
+  \node[n] (me) at (9.7,-1.5) {\textbf{Mérés}\\DORA: átbocsátás\\és instabilitás};
+  % --- nyilak --------------------------------------------------------------
+  \draw[nyil] (vt) -- (bl); \draw[nyil] (bl) -- (fi); \draw[nyil] (fi) -- (ic);
+  \draw[nyil] (ic.south) -- ++(0,-0.35) -| node[l, pos=0.25, below] {kiválasztott történet} (sp.north);
+  \draw[nyil] (sp) -- (pl); \draw[nyil] (pl) -- (td); \draw[nyil] (td) -- (pr);
+  \draw[nyil] ($(td.south)+(0.5,0)$) to[out=-70, in=-110, looseness=1.6] node[l, below, fill=peKiemelH] {következő lépés} ($(td.south)+(-0.5,0)$);
+  \draw[nyil] (pr) -- (ci); \draw[nyil] (ci) -- (ki); \draw[nyil] (ki) -- (uz); \draw[nyil] (uz) -- (me);
+  \draw[nyil] (me.west) -- (3.9,-1.5) -- node[l, pos=0.42, left, fill=none] {adatok,\\hibák} (vt.south);
+  \draw[nyil, szaggatott, draw=peLila] (4.9,3.5) -- node[right, font=\scriptsize, text=peLila] {tanulság} (4.9,2.0);
+  \draw[nyil, szaggatott, draw=peLila] (cl) -- node[l, pos=0.4, above=3pt, fill=peKiemelH, text=peLila] {minden\\munkamenet} (sp);
+  % --- jóváhagyások --------------------------------------------------------
+  \node[j] at ($(sp.north east)+(-0.1,-0.05)$) {J1};
+  \node[j] at ($(pl.north east)+(-0.1,-0.05)$) {J2};
+  \node[j] at ($(td.north east)+(-0.1,-0.05)$) {J3};
+  \node[j] at ($(pr.north east)+(-0.1,-0.05)$) {J4};
+  \node[j] at ($(ki.north east)+(-0.1,-0.05)$) {J5};
+  \node[felirat, anchor=north west, align=left] at (-0.6,-2.85) {Zöld kör: emberi jóváhagyás. J1 termékgazda (SPEC) $\cdot$ J2 vezető fejlesztő (terv) $\cdot$ J3 fejlesztő (commit) $\cdot$ J4 átnéző, védett fő ág (összefésülés) $\cdot$ J5 kiadásért felelős (kiadás).};
+\end{tikzpicture}
+\end{document}
