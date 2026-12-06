@@ -10,7 +10,7 @@ A gyakorlat végére képes leszel
 - a mentésből való visszaállítást kipróbálni és dokumentálni.
 :::
 
-**Háttér:** [a kézikönyv 15. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/15-felho.html). **Kiinduló állapot:** `git switch -c sajat-15 m15-start`. **Mintamegoldás:** `m15-kesz` és a mintaprojekt 6. pull requestje, a CI-futásaival együtt. Dockert futtató gépre vagy a fejlesztői konténerre van szükség. Felhőfiók nem kell: a telepítési leírást a CI a platform sémájával ellenőrzi, a riasztásokat helyben, Prometheusszal próbáljuk ki. Aki saját fiókkal élesíteni is szeretne, az ingyenes adatbázis-példány visszaállítást nem ad – ezt a 4. feladat végén mérlegelje.
+**Háttér:** [a kézikönyv 15. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/15-felho.html). **Kiinduló állapot:** `git switch -c sajat-15 m15-start`. **Mintamegoldás:** `m15-kesz` (a javasolt PaaS-változattal) és `m15-dontesek` (a termékgazda döntése után: virtuális gép), a mintaprojekt 6. és 7. pull requestjével. Dockert futtató gépre vagy a fejlesztői konténerre van szükség. Felhőfiók nem kell: a PaaS-leírást a CI a platform sémájával, a virtuális gép Compose-leírását a `docker compose config` ellenőrzi; a riasztásokat helyben, Prometheusszal próbáljuk ki.
 
 A gyakorlat folyamata: **specifikáció → állapot és napló → metrikák és riasztás → telepítési leírás → incidens → visszaállítás.**
 
@@ -90,6 +90,23 @@ Végül adj a CI-hoz egy lépést, amely a fájlt a platform JSON-sémájával e
 1. A felügyelt adatbázis kapcsolati címe `postgresql://`-lel kezdődik. Indul-e vele az alkalmazás? (Tipp: melyik meghajtót keresi ebből az SQLAlchemy?) Írj rá tesztet (REQ-306).
 2. Az ágens javasolhatja, hogy az előnézet a CI által épített képet telepítse. Mi a baj ezzel az előnézetnél? Mit veszítünk, ha a platform a Dockerfile-ból épít?
 3. Mérlegeld a költséget: hány futó példányt jelent egy nyitott pull request? Mire való az `expireAfterDays`?
+4. A mintaprojektben a termékgazda végül virtuális gépet választott (K-15), egyszerű üzemeltetéssel (K-16) és örökre megőrzött mentésekkel (K-17). Írd át a telepítést erre:
+
+::: {.prompt title="Éles telepítés egy virtuális gépen"}
+```text
+A K-15…K-17 döntése szerint a rendezvénynaptár egy virtuális gépen fut Docker Compose-zal.
+Írj compose.eles.yaml-t: PostgreSQL kifelé nyitott port nélkül; API, munkás és felület a kiadás
+címkéjével (RN_VALTOZAT); Caddy a tartománynévre automatikus TLS-sel (csak 80 és 443 nyitott);
+minden szolgáltatás leállás után újrainduljon. A titkok egy tárolón kívüli .env.eles fájlból
+jöjjenek, kötelező értékként (${VALTOZO:?}); készíts .env.eles.example mintát.
+Napi logikai mentés dátumozott fájlba, törlés nélkül. Írj tesztet, amely a fájlból ellenőrzi:
+csak a Caddy nyit portot, a titkok nincsenek beírva, a mentés nem töröl.
+Írd át az ADR-0008-at és a docs/uzemeltetes.md telepítési részét. Ha a döntésekből új kérdés
+következik (például adatvédelmi), ne döntsd el: vedd fel nyitott kérdésként.
+```
+:::
+
+5. Mit veszítünk a virtuális géppel a PaaS-hoz képest (előnézet, felügyelt mentés, tanúsítvány), és mi marad változatlan? Milyen új nyitott kérdést vetett fel a mintaprojektben az örök megőrzés?
 
 ## 5. feladat: szimulált incidens
 
@@ -127,7 +144,7 @@ Parancsot a rendszeren ne futtass; amit ellenőrizni kell, azt írd le nekem.
 - A napló élesben JSON, minden sorban kérésazonosító; útvonalminta van benne, lekérdezési paraméter, e-mail-cím és konkrét azonosító nincs – ezt teszt ellenőrzi.
 - A metrikák útvonalminta és állapotosztály szerint címkézettek; a végpont csak tokennel olvasható.
 - Minden riasztási szabályhoz időtartam és kézikönyvi teendő tartozik; a küszöbök nyitott kérdésként szerepelnek.
-- A telepítési leírásban nincs titok; a régió EU-s; az adatbázis csak belső hálózatról érhető el; a CI a sémával ellenőrzi.
+- A telepítési leírásban nincs titok; az adatbázis csak belső hálózatról érhető el; a CI ellenőrzi a leírást; a termékgazda döntései (platform, szolgáltatási szint, megőrzés) a SPEC-ben és az ADR-ben rögzítettek, a belőlük adódó új kérdés nyitott kérdésként.
 - Az ágens az incidensben csak átnézett naplót kapott, és nem futtatott parancsot az éles rendszeren.
 - A visszaállítási próba lefutott, az eredménye dokumentált.
 

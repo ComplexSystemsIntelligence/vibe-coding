@@ -11,7 +11,7 @@ WEB = "https://complexsystemsintelligence.github.io/vibe-coding"
 d = Diasor(Path(__file__).parent / "sablon.pptx", "Vibe coding és MI-ágensek · 15. modul")
 
 d.cimdia("Felhőbe telepítés és üzemeltetés", "Vibe coding és hatékony szoftverfejlesztés MI-ágensekkel – 15. modul\nifj. Abonyi János · dr. Abonyi János · Pannon Egyetem",
-         f"Kézikönyv: {WEB}/kezikonyv/fejezetek/15-felho.html\nGyakorlat: {WEB}/gyakorlat/laborok/15-felho.html\nMintamegoldás: rendezvenynaptar, m15-start → m15-kesz; 6. pull request; SPEC 004, ADR-0008.")
+         f"Kézikönyv: {WEB}/kezikonyv/fejezetek/15-felho.html\nGyakorlat: {WEB}/gyakorlat/laborok/15-felho.html\nMintamegoldás: rendezvenynaptar, m15-start → m15-kesz → m15-dontesek; 6–7. pull request; SPEC 004, ADR-0008.")
 
 s = d.tartalom("Bevezetés", "A mai alkalom: felépítés és eredmények", "Öt szakasz; a futó esetben a rendezvénynaptár telepítési leírást, készenléti ellenőrzést, strukturált naplót, metrikákat, riasztásokat és kipróbált visszaállítást kap.")
 for i, (a, b) in enumerate([("01", "Felhőmodellek"), ("02", "Telepítés kódként"), ("03", "Megfigyelhetőség"), ("04", "Üzemeltetés ágenssel"), ("05", "Mentés, költség, megfelelés")]):
@@ -29,8 +29,8 @@ d.kulcs(s, "A telepítés néhány perc; az üzemeltetés folyamatos feladat.", 
 d.szakasz("01", "Felhőmodellek", "Mennyit vegyen át a szolgáltató az üzemeltetésből?",
           ["Megkülönbözteti az IaaS-t, a PaaS-t, a konténerplatformot és a szerver nélküli modellt", "A felépítéshez választ, nem divatból", "Mérsékli a kötöttséget"], "Szakasznyitó.")
 
-s = d.tartalom("01 · Modellek", "Négy szint, négy teher", """A rendezvénynaptár: API, folyamatosan futó munkás, statikus felület, PostgreSQL – kis csapat, külön üzemeltető nélkül. A választás: PaaS EU-régióban (ADR-0008, javasolt). A kötöttséget szabványos elemek mérséklik: konténerkép, környezeti változók, szabványos adatbázis, szabványos kimenetre írt napló.""")
-d.tablazat(s, ["Modell", "Amit a csapat visz", "A rendezvénynaptárhoz"], [["IaaS (virtuális gép)", "OS, frissítés, TLS, mentés", "sok teher; egyetemi VM-en lehetséges"], ["PaaS", "kép és beállítások", "illik – ez a minta"], ["Konténerplatform", "fürt, hálózat, telepítések", "négy összetevőhöz aránytalan"], ["Szerver nélküli", "függvények", "a munkás folyamatosan fut – nem illik"]], y=2.75, oszlop=[3.0, 4.0, 4.45], meret=12.5, sormag=0.5)
+s = d.tartalom("01 · Modellek", "Négy szint, négy teher", """A rendezvénynaptár: API, folyamatosan futó munkás, statikus felület, PostgreSQL – kis csapat, külön üzemeltető nélkül. A fejlesztő PaaS-t javasolt; a termékgazda virtuális gépet választott (K-15), egyszerű üzemeltetéssel (K-16). A váltás olcsó volt: a kötöttséget szabványos elemek mérséklik: konténerkép, környezeti változók, szabványos adatbázis, szabványos kimenetre írt napló.""")
+d.tablazat(s, ["Modell", "Amit a csapat visz", "A rendezvénynaptárhoz"], [["IaaS (virtuális gép)", "OS, frissítés, TLS, mentés", "a termékgazda döntése (K-15)"], ["PaaS", "kép és beállítások", "a fejlesztői javaslat"], ["Konténerplatform", "fürt, hálózat, telepítések", "négy összetevőhöz aránytalan"], ["Szerver nélküli", "függvények", "a munkás folyamatosan fut – nem illik"]], y=2.75, oszlop=[3.0, 4.0, 4.45], meret=12.5, sormag=0.5)
 
 d.szakasz("02", "Telepítés kódként", "Hogyan kerül biztonságosan élesbe egy új változat?",
           ["Verziókezelt leírást ír titok nélkül", "Megkülönbözteti az élő- és a készenléti ellenőrzést", "Migrációval és visszaállítással tervez"], "Szakasznyitó.")
@@ -38,6 +38,11 @@ d.szakasz("02", "Telepítés kódként", "Hogyan kerül biztonságosan élesbe e
 s = d.tartalom("02 · Leírás", "Egy fájl: szolgáltatások, adatbázis, régió", """Három környezet, egy kép (12 faktor): fejlesztői; előnézeti – pull requestenként, saját adatbázissal, mintaadattal, levélküldés nélkül; éles – ember telepíti. A titkok három forrása: a platform képzi (generateValue), a platform adja (fromDatabase), ember viszi fel (sync: false).""")
 d.kod(s, "render.yaml (részlet)", ["previews:", "  generation: automatic", "services:", "  - type: web", "    runtime: docker", "    autoDeployTrigger: off", "    region: frankfurt", "    healthCheckPath: /api/ready", "    preDeployCommand: alembic upgrade head"], h=3.5, meret=12.5)
 d.oldalkartya(s, "Amit a CI ellenőriz", ["a Blueprint a platform JSON-sémája szerint", "a riasztási szabályok promtool-lal", "a felület képe elindul a megadott API-címmel", "visszaállítási próba minden futáskor"], h=3.5)
+
+s = d.tartalom("02 · Döntés", "A termékgazda döntése: virtuális gép", """K-15: virtuális gép, a helye nem szempont. K-16: nem üzemkritikus, maradjon egyszerű – nincs ügyelet, nincs éles megfigyelő kiszolgáló. K-17: a mentéseket örökre megőrizzük. A konténerképek változatlanok; a telepítés leírása egy Compose-fájl lett, az előnézeti környezet elmaradt – ez a döntés ára.""",
+               lead="A fejlesztő javasol és következményt mutat; a döntés a termékgazdáé.")
+d.kod(s, "compose.eles.yaml (részlet)", ["db:      postgres:17, nincs ports", "api:     …-api:${RN_VALTOZAT:?}", "munkas:  python -m app.munkas", "web:     API_CIM: api:8000", "caddy:   reverse-proxy --from ${RN_TARTOMANY:?}", "         ports: 80, 443  # automatikus TLS", "mentes:  pg_dump -Fc naponta, törlés nélkül", "restart: unless-stopped (mindegyik)"], y=2.45, h=3.0, meret=12)
+d.oldalkartya(s, "Ami változott", ["titkok: .env.eles a gépen", "telepítés: pull, migráció, up -d", "előnézet: nincs", "új nyitott kérdés: K-18"], y=2.45, h=3.0)
 
 s = d.tartalom("02 · Sorrend", "Egy új változat útja élesbe", """Migráció a telepítés előtti lépésben – ha bukik, a régi változat fut tovább. Forgalom csak a /api/ready után: elérhető adatbázis és a kód migrációs fején álló séma. A /api/health adatbázis nélkül: egy adatbázis-hiba ne indítsa újra a példányt.""")
 d.kep(s, str(KEP / "telepites-folyamat.png"), y=1.95, h=3.6)
@@ -81,15 +86,16 @@ d.kulcs(s, "Mintaprompt: idővonal, hipotézis naplósorral, hiányzó adat megn
 d.szakasz("05", "Mentés, költség, megfelelés", "Visszaállítható-e az adat, mennyibe kerül, mit követel a jog?",
           ["Kipróbálja a visszaállítást", "Kordában tartja a költséget", "Felismeri, mi nem a fejlesztő döntése"], "Szakasznyitó.")
 
-s = d.tartalom("05 · Mentés", "A mentés értékét a visszaállítás bizonyítja", """RPO: mennyi adat veszhet el; RTO: mennyi ideig áll a rendszer. A felügyelt PostgreSQL folyamatos mentést és időpontra visszaállítást ad (az ablak az előfizetéstől függ; az ingyenes példányhoz nincs). A kézi logikai mentést a platform hét napig őrzi. A GDPR 32. cikke a kellő időben való visszaállítást és a rendszeres tesztelést is kéri.""")
+s = d.tartalom("05 · Mentés", "A mentés értékét a visszaállítás bizonyítja", """RPO: mennyi adat veszhet el; RTO: mennyi ideig áll a rendszer. PaaS-en a felügyelt PostgreSQL időpontra visszaállítást ad. A virtuális gépen egy Compose-szolgáltatás készít napi logikai mentést, törlés nélkül (K-17) – a mappát a gépen kívülre is másolni kell. A GDPR 32. cikke a kellő időben való visszaállítást és a rendszeres tesztelést is kéri.""")
 d.folyam(s, [("1 Mentés", "pg_dump -Fc, sorszámok"), ("2 Visszaállítás", "ideiglenes adatbázisba"), ("3 Összevetés", "sorok és séma"), ("4 Idő", "az RTO becslése")], y=2.95, h_fej=0.62, h_test=1.2, meret=12.5)
 d.kulcs(s, "A CI minden futáskor lefuttatja; élesben havonta ember, a próbanaplóba jegyezve.", y=4.9)
 
-s = d.tartalom("05 · Megfelelés", "Ami nem a fejlesztő döntése", """A régió az adat tárolási helyét dönti el (a mintában Frankfurt). A szolgáltató joghatósága, az adatfeldolgozói szerződés és az adattovábbítás jogalapja jogi kérdés. A műszaki munka nem áll meg: a képek, a megfigyelés és a próba bármelyik döntés mellett használható.""")
-d.kartyak(s, [("K-15 Platform", ["egyetemi infrastruktúra vagy külső felhő?", "", "**termékgazda, adatvédelmi tisztviselő, informatika**"]),
-              ("K-16 Szolgáltatási szint", ["rendelkezésre állás, küszöbök, ügyelet", "", "**termékgazda, üzemeltetés**"]),
-              ("K-17 Mentés", ["meddig és hol őrizzük?", "", "**adatvédelmi tisztviselő, üzemeltetés**"])], y=2.6, h=2.6, szin=[KEK, NARANCS, ZOLD], meret=12.5)
-d.kulcs(s, "Költség: mért terhelés, lejáró előnézetek, havi számla-áttekintés.", y=5.45)
+s = d.tartalom("05 · Megfelelés", "Ami nem a fejlesztő döntése", """A termékgazda három kérdést döntött el; a K-17-ből új kérdés következett. A GDPR 5. cikke szerint személyes adat csak a cél eléréséhez szükséges ideig tárolható azonosítható formában – az örökre megőrzött mentésben a törölt adat is megmarad. A fejlesztő ezt nem dönti el, de nem is hallgatja el.""")
+d.kartyak(s, [("K-15 Platform", ["döntés: virtuális gép", "a helye nem szempont"]),
+              ("K-16 Szolgáltatási szint", ["döntés: nem üzemkritikus", "nincs ügyelet, egyszerű marad"]),
+              ("K-17 Mentés", ["döntés: örökre megőrizzük", "napi pg_dump, törlés nélkül"]),
+              ("K-18 Nyitott", ["törölt személyes adat a mentésben", "**termékgazda, adatvédelmi tisztviselő**"])], y=2.6, h=2.6, szin=[KEK, NARANCS, ZOLD, TURKIZ], meret=12)
+d.kulcs(s, "Ha a döntés megőrzési időt ír elő, a mentési szolgáltatás egy sorral kiegészíthető.", y=5.45)
 
 s = d.tartalom("Zárás", "A módszer hét lépésben", "A kézikönyv összefoglaló dobozából.")
 lep = [("1 Modell", "a felépítéshez"), ("2 Leírás kódként", "titok nélkül"), ("3 Biztonságos sorrend", "migráció, ready"), ("4 Négy aranyjel", "napló, metrika"),
@@ -103,13 +109,13 @@ d.oldalkartya(s, "Gondold végig", ["Miért nem szerver nélküli?", "health vag
 d.kulcs(s, f"Önellenőrző teszt: {WEB}/oktatas/tesztek/15.html", y=5.8)
 
 s = d.tartalom("Zárás", "A 15. gyakorlat", f"Gyakorlat: {WEB}/gyakorlat/laborok/15-felho.html · Kiindulás: m15-start · Minta: m15-kesz", lead="Hat feladat a specifikációtól a visszaállítási próbáig.")
-d.kartyak(s, [("1 SPEC 004", ["interjú, nyitott kérdések"]), ("2 Élő, kész, napló", ["ready, JSON, kérésazonosító"]), ("3 Metrika, riasztás", ["aranyjelek, promtool"]), ("4 Leírás", ["render.yaml, séma"]), ("5 Incidens", ["leálló levelezés, ágens"]), ("6 Visszaállítás", ["próba, próbanapló"])], y=1.95, h=2.6, meret=12, cimmeret=13)
+d.kartyak(s, [("1 SPEC 004", ["interjú, nyitott kérdések"]), ("2 Élő, kész, napló", ["ready, JSON, kérésazonosító"]), ("3 Metrika, riasztás", ["aranyjelek, promtool"]), ("4 Leírás", ["render.yaml, majd virtuális gép"]), ("5 Incidens", ["leálló levelezés, ágens"]), ("6 Visszaállítás", ["próba, próbanapló"])], y=1.95, h=2.6, meret=12, cimmeret=13)
 d.kulcs(s, "Leadandó: zöld CI, kitöltött incidenselemzés, a visszaállítási próba eredménye.", y=4.85)
 
 s = d.tartalom("Források", "Fő források", "A teljes irodalomjegyzék a kézikönyv Irodalom fejezetében.")
 d.tb(s, 0.95, 1.4, 11.45, 4.8, ["Beyer et al. (szerk.): Site Reliability Engineering (2016) · Wiggins: The Twelve-Factor App (2011)", "OpenTelemetry: Signals · Prometheus: Alerting rules (2026)",
-     "Render: Blueprint YAML Reference; Render Postgres Recovery and Backups (2026)", "Az (EU) 2016/679 rendelet (GDPR) 32. és 33. cikke",
-     "Mintaprojekt: specs/004-uzemeltetes, docs/adr/0008-uzemeltetes.md, docs/uzemeltetes.md, render.yaml, uzemeltetes/ (m15-kesz)"], meret=13, ter=5)
+     "Render: Blueprint YAML Reference; Render Postgres Recovery and Backups (2026)", "Az (EU) 2016/679 rendelet (GDPR) 5., 32. és 33. cikke",
+     "Mintaprojekt: specs/004-uzemeltetes, docs/adr/0008-uzemeltetes.md, docs/uzemeltetes.md, compose.eles.yaml, uzemeltetes/ (m15-dontesek)"], meret=13, ter=5)
 
 d.ment(KI / "15-felho.pptx")
 print("kész:", len(d.prs.slides), "dia")
