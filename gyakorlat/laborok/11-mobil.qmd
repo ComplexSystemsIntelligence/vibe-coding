@@ -1,11 +1,103 @@
-# 11. gyakorlat: Mobil: a progresszív webalkalmazástól a natív appig {#sec-labor-11}
+# 11. gyakorlat: PWA és mobilalkalmazás a rendezvénynaptárhoz {#sec-labor-11}
 
-::: {.kitekintes title="Készülő gyakorlat"}
-A gyakorlat a [6. gyakorlat](06-specifikacio.qmd) mintáját követi: cél, háttér, előkészítés, lépésenként vezetett feladatok mintapromptokkal, ellenőrző szempontok és önellenőrzés.
+::: {.cel}
+A gyakorlat végére képes leszel
+
+- a webes felületet telepíthető, hálózat nélkül is olvasható PWA-vá alakítani, tesztelt gyorsítótár-stratégiával;
+- Expo-alkalmazást építeni a nyilvános API-ra, és React Native Testing Libraryvel tesztelni;
+- push-feliratkozást és -küldést írni a szerver oldalán, kimenő sorral és nyugtakezeléssel;
+- felismerni és a dokumentáció alapján javítani az ágens elavult API-ra épülő javaslatait.
 :::
 
-**Háttér:** [11. fejezet](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/11-mobil.html)
+**Háttér:** [a kézikönyv 11. fejezete](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/11-mobil.html). **Kiinduló állapot:** `git switch -c sajat-11 m11-start`. **Mintamegoldás:** `m11-kesz` és a mintaprojekt 8. pull requestje. Kell hozzá Node.js 22, a backend futtatókörnyezete és egy telefon. A push kipróbálásához fejlesztői build kell; ha nincs rá mód, a szerveroldali tesztek és a komponenstesztek ezt pótolják.
 
-**A gyakorlat tárgya.** A nyilvános naptár PWA-ként, offline gyorsítótárral; egyszerű Expo-alkalmazás a heti rendezvényekkel és push értesítéssel.
+A gyakorlat folyamata: **specifikáció → PWA → Expo-alkalmazás → push a szerveren → tesztek és elavult API → közzétételi terv.**
 
-**A mintaprojekt kiinduló állapota:** a `rendezvenynaptar` tároló `m11-start` címkéje; a várt végállapot az `m11-kesz` címke.
+## 1. feladat: specifikáció
+
+::: {.prompt title="SPEC 005 interjúval"}
+```text
+/fejlesztoi-keszlet:spec-interview
+Téma: a rendezvénynaptár mobilon (specs/005-mobil/SPEC.md). Kérdezz rá: kinek kell telepíthető
+webalkalmazás, kinek natív alkalmazás; mi legyen olvasható hálózat nélkül; mi váltson ki
+értesítést; kell-e bejelentkezés mobilon; milyen adatot tárolunk az eszközről, és meddig.
+Amit nem mondok ki, azt ne döntsd el: vedd fel feltételezésként vagy nyitott kérdésként.
+A követelményeket REQ-401-től számozd.
+```
+:::
+
+1. Vesd össze a mintaprojekt SPEC 005-ével. Mely pontok feltételezések benne, és miért nem követelmények?
+
+## 2. feladat: PWA
+
+1. Add ki a kézikönyv „Service worker – ágensnek” mintapromptját. Nézd át az eredményt: van-e a stratégiának olyan ága, amely bejelentkezett kérést gyorsítótárba tesz? Mi bizonyítja, hogy nincs?
+2. Építsd meg a felületet (`pnpm build`), és nyisd meg a `pnpm preview` címét Chrome-ban. A fejlesztői eszközök *Application* lapján nézd meg a manifestet és a service workert. Ajánlja-e a böngésző a telepítést?
+3. Kapcsold ki a hálózatot a fejlesztői eszközökben, és töltsd újra az oldalt. Mit látsz, és mit nem? Futtasd a `pnpm e2e` PWA-tesztjét.
+4. Miért gyorsítótár nélkül adja az nginx a `sw.js` fájlt? Mi történne, ha egy hibás service worker egy évre gyorsítótárba kerülne?
+
+## 3. feladat: Expo-alkalmazás
+
+::: {.prompt title="Expo-alkalmazás a nyilvános API-ra"}
+```text
+Hozz létre mobile/ mappában Expo-alkalmazást (TypeScript, a legfrissebb SDK; a változatot
+a create-expo-app kimenetéből olvasd, ne emlékezetből). Csak a nyilvános API-t használja:
+- lista a közelgő rendezvényekről, campusszűrővel (a szűrő állapotát a felirat is mondja);
+- részletek; időpont Europe/Budapest zónában;
+- követés: a követett azonosítók az eszközön (AsyncStorage), személyes adat nélkül.
+Navigációs könyvtár nélkül, két nézettel. Hozzáférhetőség: accessibilityRole, legalább 44 pontos
+érintési felület, legalább 16 pontos szöveg. Függőséget az SDK-hoz illő változattal vegyél fel
+(npx expo install, vagy ha az nem éri el a szervert, a node_modules/expo/bundledNativeModules.json
+szerint). Tesztek: jest-expo és React Native Testing Library – az API-t a telepített változat
+típusai és változásnaplója szerint használd.
+```
+:::
+
+1. Futtasd: `EXPO_PUBLIC_API_CIM=http://<a gép IP-címe>:8000 npx expo start`, és nyisd meg a telefonon. Miért nem jó itt a `localhost`?
+2. Futtasd a teszteket (`make test-mobil`). Ha bukik, add ki a kézikönyv „Elavult API gyanújánál” mintapromptját. Mit mond a telepített könyvtár változásnaplója?
+3. Kapcsold be a telefonon a felolvasót (VoiceOver vagy TalkBack). Érthető-e a lista és a szűrő?
+
+## 4. feladat: push a szerveren
+
+::: {.prompt title="Push-feliratkozás és -küldés"}
+```text
+A SPEC 005 REQ-404…407 követelményeit valósítsd meg a backendben, tesztekkel előre:
+- POST /api/public/push-feliratkozasok és /push-leiratkozasok (bejelentkezés nélkül, a nyilvános
+  sebességkorlát alatt): a token a kérés törzsében, Expo push token formátummal; csak közzétett,
+  nyilvános rendezvényre; tokenenkénti korlát. Előbb a szerződés (openapi.yaml), aztán a kód.
+- Lemondáskor és közzétett rendezvény időpontjának vagy helyszínének változásakor egy-egy üzenet
+  a kimenő push-sorba, a változás tranzakciójában (ADR-0005 mintájára).
+- A munkás az Expo push API-jának küld, legfeljebb 100 üzenetet kérésenként; a jegyeket elmenti,
+  15 perc után lekéri a nyugtákat; DeviceNotRegistered esetén a token feliratkozásait törli.
+  A végpontokat és a korlátokat az Expo dokumentációjából vedd, és hivatkozd meg.
+- A lejárt rendezvények feliratkozásai egy nappal a befejezés után törlődjenek.
+A külső szolgáltatást a tesztekben helyettesítsd; valódi hálózati hívás a tesztben ne legyen.
+```
+:::
+
+1. Nézd át: hol kerül a token az adatbázisba, és mikor törlődik? Van-e olyan út, amelyen soha nem törlődik?
+2. Miért nem elég a jegy „ok” állapota? Mit mutat a nyugta, amit a jegy nem?
+3. Ha van fejlesztői buildod: kövess egy rendezvényt a telefonon, mondd le a webes felületen, futtasd a munkást `PUSH_KULDES=igen` beállítással. Mennyi idő alatt jött meg az értesítés?
+
+## 5. feladat: közzétételi terv
+
+Írj egy oldalas közzétételi tervet (ütemezés nélkül, lépések és felelősök szerint): kinek a fejlesztői fiókjával jelenik meg az alkalmazás, ki írja alá, mit tartalmaz az adatkezelési nyilatkozat, és mit jelent a Google Play zárt tesztje egy új magánfióknál. Melyik lépést nem bíznád ágensre, és miért?
+
+## Ellenőrző szempontok
+
+- A manifest megfelel a telepíthetőség feltételeinek; a service worker döntései tesztelve vannak; bejelentkezett vagy módosító kérés nem kerül gyorsítótárba.
+- Hálózat nélkül a legutóbbi nyilvános naptár olvasható, szöveges jelzéssel; ezt böngészős teszt ellenőrzi.
+- A mobilalkalmazás csak a nyilvános API-t használja; időpont Europe/Budapest zónában; hozzáférhető feliratok és érintési felületek.
+- A push-token a kérés törzsében megy, a változás tranzakciójában kerül sorba; az érvénytelen és a lejárt feliratkozások törlődnek.
+- A függőségek az SDK-hoz illő változatúak; a tesztek a telepített könyvtárak API-ját használják.
+
+::: {.onell}
+1. Miért a stratégia tiszta függvényeit teszteljük, és nem a service workert magát?
+2. Miért nem a `localhost` az API címe a telefonon futó alkalmazásban?
+3. Mit tesz a munkás, ha az Expo 429-es választ ad?
+
+::: {.megoldas}
+1. Mert a service worker a böngésző eseményeihez kötött és nehezen tesztelhető; a döntései viszont tiszta függvények, amelyek gyorsan és teljesen tesztelhetők. A bekötést a böngészős végponttól végpontig tartó teszt ellenőrzi.
+2. Mert a telefonon a `localhost` magát a telefont jelenti; a fejlesztő gépét az IP-címén kell elérni.
+3. A csomagot nem dobja el: később, egyre hosszabb várakozással újra próbálja.
+:::
+:::

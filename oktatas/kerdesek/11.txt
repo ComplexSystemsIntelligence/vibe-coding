@@ -1,0 +1,118 @@
+# 11. Mobil: a progresszív webalkalmazástól a natív appig
+
+@ sec-mobil-1
+E: Mi különbözteti meg a progresszív webalkalmazást a reszponzív webhelytől?
++ egy manifest, amely leírja a telepített megjelenést, és egy service worker, amely a kéréseket elfogja és hálózat nélkül is válaszolhat
+- egy külön, natív kódban írt felület
+- az, hogy csak alkalmazásboltból telepíthető
+- az, hogy nincs szüksége HTTPS-re
+= A PWA ugyanaz a webhely, két kiegészítéssel.
+
+E: Miért készített a rendezvénynaptár natív alkalmazást is a PWA mellett?
++ mert a megbízható értesítéshez az iOS-en a webes push csak a kezdőképernyőre tett webalkalmazásnak, felhasználói műveletre adható meg, ami a látogatók többségének túl sok lépés
+- mert a PWA nem tud listát megjeleníteni
+- mert a service worker nem működik Androidon
+- mert a nyilvános API csak natív alkalmazásból érhető el
+= A döntést az ADR-0009 rögzíti; a reszponzív web és a PWA is megmaradt.
+
+I+: A React Native React-komponensekből natív felületi elemeket rajzol, így a React- és TypeScript-tudás átvihető.
+= A felületi elemek és a stílusok mások, a logika és a gondolkodás ugyanaz.
+
+@ sec-mobil-2
+T: Mi kell ahhoz, hogy egy Chromium-alapú böngésző felajánlja a telepítést?
++ HTTPS (vagy localhost)
++ manifest névvel, 192 és 512 képpontos ikonnal
++ kezdőcím és megjelenítési mód a manifestben
+- alkalmazásbolti regisztráció
+- push-értesítési engedély
+= Az iOS-en nincs telepítési felajánlás: a felhasználó a Safari menüjéből teszi a kezdőképernyőre.
+
+E: Melyik kérést NEM kezeli a rendezvénynaptár service workere?
++ a bejelentkezett munkatárs rendezvénylistájának lekérését
+- a nyilvános rendezvénylista lekérését
+- a hashelt JavaScript-fájl letöltését
+- az alkalmazás egy oldalára navigálást
+= Bejelentkezett és személyes adat nem kerülhet a böngésző gyorsítótárába (NFR-03).
+
+E: Miért tárolhatók nyugodtan gyorsítótárban a /assets/ fájlok?
++ mert a nevük a tartalmukból képzett, így egy adott nevű fájl tartalma soha nem változik
+- mert kicsik
+- mert nem tartalmaznak kódot
+- mert a böngésző úgyis mindig újratölti őket
+= Új tartalom új nevet kap; ezért lehet a stratégia „gyorsítótár előbb”.
+
+I-: A sw.js fájlt érdemes egy évre gyorsítótárba tenni, mert ritkán változik.
+= Épp ellenkezőleg: egy beragadt hibás service worker régi tartalmat szolgálna ki; ezért no-cache, és a gyorsítótár neve építésenként változik.
+
+E: Miért tiszta függvényekben él a service worker stratégiája?
++ hogy egységtesztekkel gyorsan és teljesen ellenőrizhető legyen; a bekötést a böngészős teszt nézi
+- mert a service worker nem tud függvényt hívni
+- mert így kisebb a letöltött fájl
+- mert a Vite csak így építi meg
+= A service worker hibája nehezen észrevehető, ezért a döntéseit külön teszteljük.
+
+@ sec-mobil-3
+E: Miért csak a nyilvános API-t használja a rendezvénynaptár mobilalkalmazása?
++ mert így nem kell a munkamenet-sütit és az egyetemi azonosítást mobilra átültetni; a munkatársak a reszponzív webes felületet használják
+- mert a nyilvános API gyorsabb
+- mert az Expo nem tud HTTPS-kérést küldeni
+- mert a bejelentkezés tilos mobilon
+= Tudatos szűkítés, a SPEC 005 hatóköre kimondja.
+
+E: Hogyan kell egy Expo-projektben natív modult felvenni?
++ az SDK-hoz illő változattal: npx expo install, vagy ha az nem éri el a szervert, az SDK bundledNativeModules listája szerint
+- mindig a legfrissebb változattal
+- a webes felület package.json-jából másolva
+- változat megadása nélkül, a csomagkezelőre bízva
+= A legfrissebb változat nem feltétlenül illik az SDK-hoz.
+
+T: Mit mutattak a rendezvénynaptár első mobil tesztjei?
++ a React Native Testing Library 14-es változatában a render és a fireEvent aszinkron lett
++ a jest.spyOn nem helyettesítette a modul függvényeit; jest.mock kellett
++ a tároló tartalma egyik tesztből a másikba átöröklődött
+- hibás volt az alkalmazás üzleti logikája
+- a TypeScript-fordító nem ismerte a JSX-et
+= Egyik hiba sem a logikában volt: az eszközök gyorsabban változnak, mint a róluk szóló tudás.
+
+@ sec-mobil-4
+E: Miért kerül a push-token a kérés törzsébe, és nem az URL-be?
++ mert az URL naplókba és proxykba is eljut
+- mert az URL-be nem fér el
+- mert a GET-kérés nem lehet nyilvános
+- mert az Expo így kéri
+= A rendezvénynaptár saját naplója nem rögzít lekérdezési paramétert, de a köztes eszközök igen.
+
+E: Mit jelent az Expo push szolgáltatásának „ok” jegye?
++ hogy az Expo átvette az üzenetet; a kézbesítés eredményét a nyugta mutatja
+- hogy a felhasználó elolvasta az üzenetet
+- hogy a telefon megkapta az üzenetet
+- hogy a token érvényes, és örökre az marad
+= Az Expo a nyugtát 15 perc után javasolja lekérdezni, és 24 óra után törli.
+
+E: Mit tesz a rendezvénynaptár „DeviceNotRegistered” hibánál?
++ nem küld többet arra a tokenre, és törli a token összes feliratkozását
+- háromszor újra megpróbálja
+- e-mailt küld a felhasználónak
+- leállítja a munkást
+= Az Expo dokumentációja szerint az ilyen tokenre a küldést abba kell hagyni.
+
+I+: Az Expo Go az SDK 53 óta nem támogatja a push-értesítést; a kipróbáláshoz fejlesztői build kell.
+= A rendezvénynaptár ezért a token lekérését hibatűrően írja meg, és szövegesen jelzi, ha nincs értesítés.
+
+E: Mit követel meg a Google Play a 2023. november 13. után létrehozott magánszemélyes fejlesztői fiókoktól az éles közzététel előtt?
++ zárt tesztet legalább 12 tesztelővel, akik 14 napig folyamatosan benne vannak
+- egy évnyi fejlesztői tagságot
+- kódátvilágítást a Google mérnökeitől
+- semmit, ha az alkalmazás ingyenes
+= Egyetemi alkalmazásnál ezért érdemes intézményi fiókot használni.
+
+@ sec-mobil-5
+E: Mit nem lát az ágens egy mobilfelületből?
++ a képernyő tényleges megjelenését és a valódi eszközön futó szolgáltatásokat (push, felolvasó)
+- a forráskódot
+- a tesztek kimenetét
+- a package.json változatait
+= Képernyőkép és ember kell, valódi eszközön.
+
+I-: Ha az ágens magabiztosan javasol egy API-t, az a telepített változatban is biztosan létezik.
+= A telepített változat típusai és változásnaplója dönt, nem az ágens emlékezete.

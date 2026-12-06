@@ -2,48 +2,161 @@
 
 ![](../abrak/gen/terkep-11.svg){width=100%}
 
-A látogatók többsége telefonon nézi meg, mi lesz a héten az egyetemen. Mobilra kétféleképpen lehet eljutni: a webes felületből progresszív webalkalmazást (PWA) készítünk, vagy React Native-vel natív alkalmazást építünk. A fejezet mindkét utat bemutatja, és megmutatja, mikor melyik éri meg.
+A rendezvénynaptár mobilos változatának első tesztjei rögtön elbuktak: a felületi tesztek nem találták a képernyőn azt a gombot, amely ott volt. A kód jó volt, a tesztek írásmódja viszont elavult. A tesztkönyvtár (React Native Testing Library) 14-es változatában a képernyő felrajzolása és az érintés szimulálása aszinkron lett, a tesztek pedig a korábbi, szinkron írásmóddal készültek – ahogyan az ágens a tanítóadataiból ismerte. Ugyanebben a munkamenetben derült ki, hogy az Expo csomagtelepítője nem éri el a szolgáltatója szerverét a vállalati proxy mögül, és hogy a push-értesítés a fejlesztéshez használt Expo Go alkalmazásban már nem próbálható ki.
 
-::: {.kitekintes title="Készülő fejezet"}
-Ez a fejezet a tananyag vázát rögzíti: a tanulási eredményeket, a szakaszok tartalmát és a kapcsolódó gyakorlatot. A kidolgozás a [-@sec-specifikacio]. fejezet mintáját követi (nyitó eset, elmélet, futó eset, buktatók, összefoglalás, önellenőrzés, források).
-:::
+A mobilfejlesztés gyorsan változó terep: a keretrendszerek évente többször adnak ki új változatot, az áruházak szabályai módosulnak, és ami egy éve igaz volt, ma már nem az. Ez a fejezet megmutatja, hogyan jut el a rendezvénynaptár a telefonokra – előbb a webes felületből készített telepíthető webalkalmazásként, aztán egy egyszerű natív alkalmazásként, push-értesítéssel –, és hogyan dolgozzunk ágenssel úgy, hogy az elavult tudása ne kerüljön a kódba.
 
 ::: {.cel}
 A fejezet végére képes leszel
 
-- összevetni a reszponzív web, a PWA, a keresztplatformos és a natív mobilalkalmazás előnyeit és korlátait;
-- a webes felületből PWA-t készíteni (manifest, service worker, offline gyorsítótár, telepíthetőség);
-- React Native- és Expo-alapú alkalmazást építeni, amely a meglévő API-t használja;
-- push értesítést beállítani, és ismerni az alkalmazásbolti közzététel lépéseit;
-- mobilfelületet tesztelni emulátoron és valós eszközön.
+- összevetni a reszponzív web, a progresszív webalkalmazás (PWA) és a natív alkalmazás előnyeit és korlátait, és egy adott igényhez választani;
+- a webes felületből telepíthető, hálózat nélkül is olvasható PWA-t készíteni (manifest, service worker, gyorsítótár-stratégia), úgy, hogy személyes adat ne kerüljön a gyorsítótárba;
+- Expo- és React Native-alapú alkalmazást építeni, amely a meglévő nyilvános API-t használja, és tesztekkel ellenőrizni;
+- push-értesítést megtervezni a szerver és az eszköz oldalán (token, kimenő sor, nyugták, érvénytelen tokenek), és ismerni az áruházi közzététel lépéseit;
+- mobilfelületet tesztelni emulátoron, valós eszközön és automatikusan, és felismerni, mikor ad elavult választ az ágens.
 :::
 
-A fejezet öt lépésben halad: *Döntés: web, PWA vagy app?*; *PWA a webes felületből*; *Natív alkalmazás React Native-vel és Expóval*; *Értesítés és közzététel*; *Tesztelés mobilon*.
+A fejezet öt lépésben halad. Előbb a három mobilút közül választunk ([-@sec-mobil-1]. szakasz), majd a webes felületből PWA-t készítünk ([-@sec-mobil-2]. szakasz). A harmadik szakasz a natív alkalmazást építi fel Expóval ([-@sec-mobil-3]. szakasz), a negyedik a push-értesítésről és a közzétételről szól ([-@sec-mobil-4]. szakasz), az ötödik a mobil tesztelésről és az ágens korlátairól ([-@sec-mobil-5]. szakasz).
 
 ## Döntés: web, PWA vagy app? {#sec-mobil-1}
 
-Elérés, telepítés, offline működés, értesítés, áruházi szabályok, karbantartási költség.
+Ebben a szakaszban a három mobilút közül választunk, a rendezvénynaptár igényei alapján.
+
+A **reszponzív webes felület** minden eszközön ugyanaz a webhely, a képernyőhöz igazodva. Nincs telepítés, nincs áruház, és minden kiadás azonnal mindenkihez eljut; cserébe a felület a böngészőben fut, hálózat nélkül üres, és a telefon kezdőképernyőjén sincs helye. A **progresszív webalkalmazás** (PWA) ugyanez a webhely két kiegészítéssel: egy *manifesttel*, amely leírja, hogyan jelenjen meg telepítve (név, ikon, önálló ablak), és egy *service workerrel*, egy a háttérben futó szkripttel, amely a hálózati kéréseket elfogja, és hálózat nélkül is válaszolhat. A **natív alkalmazás** az áruházból telepíthető, a telefon minden képességéhez hozzáfér, és megbízhatóan fogad push-értesítést; cserébe külön építési, aláírási és áruházi folyamata van.
+
+A választás kérdésekből áll össze ([-@fig-mobil-valasztas]. ábra). A rendezvénynaptár nyilvános naptárát a látogatók többnyire egy-egy pillantásra nyitják meg – erre a reszponzív web elég, és a 9. modul óta megvan. Aki rendszeresen nézi, annak a telepíthető, hálózat nélkül is olvasható PWA kényelmes; ez a meglévő kódból kevés munkával elkészül. A harmadik igény az értesítés: aki egy rendezvényt követ, tudni szeretné, ha elmarad. A webes push az iOS-en is létezik, de csak a kezdőképernyőre tett webalkalmazásnak, és csak a felhasználó kifejezett műveletére kérhet engedélyt [@webkit2023webpush]. Ez a látogatók nagy részének túl sok lépés, ezért a rendezvénynaptár mindhárom utat bejárja: reszponzív web mindenkinek, PWA a rendszeres olvasóknak, és egy egyszerű natív alkalmazás a követéshez. A döntést az ADR-0009 rögzíti.
+
+![Mobilút választása a rendezvénynaptárban. A kérdések sorrendje: kell-e telepíteni, kell-e hálózat nélkül működnie, kell-e megbízható értesítés, és van-e erőforrás az áruházi jelenlétre.](../abrak/gen/mobil-valasztas.svg){#fig-mobil-valasztas width=95%}
+
+::: {.fogalom title="Egy kódbázis, több felület"}
+A natív alkalmazás nem feltétlenül jelent új nyelvet. A **React Native** React-komponensekből natív felületi elemeket rajzol, az **Expo** pedig keretrendszert, kész modulokat (értesítés, tárolás, eszközadatok) és felhőbeli építést ad hozzá. A rendezvénynaptár csapata Reactben és TypeScriptben dolgozik, így a mobilalkalmazás ugyanazzal a tudással készül – a felületi elemek és a stílusok mások, a logika és a gondolkodás ugyanaz.
+:::
 
 ## PWA a webes felületből {#sec-mobil-2}
 
-Web app manifest, service worker, offline stratégia, telepítés, Web Push.
+Ebben a szakaszban a meglévő webes felületet telepíthetővé tesszük, és megtanítjuk hálózat nélkül is olvashatónak lenni – úgy, hogy közben személyes adat ne kerüljön a gyorsítótárba.
+
+**Telepíthetőség.** A Chromium-alapú böngészők akkor ajánlják fel a telepítést, ha a webhely HTTPS-en fut, és a manifest megad egy nevet, egy 192 és egy 512 képpontos ikont, egy kezdőcímet és a megjelenítés módját [@mdn2026pwa]. Az iOS-en nincs telepítési felajánlás: a felhasználó a Safari menüjéből teszi a webalkalmazást a kezdőképernyőre [@webdev2026pwa]. A rendezvénynaptár manifestje magyar nevet, a PE-kék színt, önálló megjelenítést és három ikont ad (egy maszkolhatót is, amelyet az Android a saját formájára vághat).
+
+**Service worker és gyorsítótár-stratégia.** A service worker minden kérést elfoghat, ezért a legfontosabb kérdés az, hogy *mit nem* kezel. A rendezvénynaptár négy esetet különböztet meg:
+
+| Kérés | Stratégia | Miért |
+|---|---|---|
+| az alkalmazás oldalai | hálózat előbb, tartalékként a mentett `index.html` | a friss változat a fontos; hálózat nélkül is induljon |
+| a Vite-építés hashelt fájljai (`/assets/`) | gyorsítótár előbb | a fájlnév a tartalomból képzett, ami nem változik, nyugodtan tárolható |
+| a nyilvános lista, témák, campusok | hálózat előbb, tartalékként a legutóbbi válasz | hálózat nélkül a legutóbb látott naptár olvasható |
+| minden más: bejelentkezett és módosító kérés | érintetlen | személyes és belső adat nem kerülhet a böngésző gyorsítótárába (NFR-03) |
+
+A stratégia tiszta függvényekben él (`web/src/pwa/strategia.ts`), egységtesztekkel; maga a service worker csak összeköti őket a böngésző eseményeivel. Ennek két oka van. A service worker hibája nehezen észrevehető – a felhasználó régi vagy rossz tartalmat lát, és nem tudja, miért –, ezért a döntéseit külön kell tesztelni. A másik ok az ágens: egy kész PWA-könyvtár beállításait könnyű félreérteni vagy elavult formában leírni, egy negyvensoros, tesztelt modul viszont átlátható. A gyorsítótár neve építésenként változik, így egy új kiadás után a régi tartalom törlődik; a webszerver a `sw.js` fájlt gyorsítótár nélkül szolgálja ki, hogy a frissítés azonnal érvényes legyen.
+
+A felület hálózat nélkül szövegesen jelzi az állapotot („Nincs hálózati kapcsolat – a legutóbb betöltött nyilvános rendezvényeket látod.”), nem csak színnel, és a felolvasóprogram is bemondja. Egy végponttól végpontig tartó teszt a valódi böngészőben ellenőrzi: betölti a naptárat, lekapcsolja a hálózatot, újratölt, és ugyanazokat a rendezvényeket várja, a jelzéssel együtt.
+
+::: {.prompt title="Service worker – ágensnek"}
+```text
+Tedd a web/ felületet telepíthetővé és hálózat nélkül olvashatóvá (SPEC 005, REQ-401, REQ-402).
+- manifest.webmanifest: magyar név, start_url, display standalone, 192 és 512 px ikon, maszkolható ikon.
+- Service worker külön fájlban (dist/sw.js), a stratégia tiszta függvényekben, egységtesztekkel:
+  oldalak és a /api/public/(events|temak|campusok) GET: hálózat előbb, gyorsítótár-tartalékkal;
+  /assets/: gyorsítótár előbb; MINDEN MÁS kérés érintetlen (bejelentkezett adat soha nem kerül
+  a gyorsítótárba – ezt teszt is ellenőrizze).
+- A gyorsítótár neve építésenként változzon; a régi törlődjön az activate eseményben.
+- Regisztráció csak éles építésben. Az nginx a sw.js-t no-cache fejléccel adja.
+- Hálózat nélkül szöveges jelzés (role="status"). Playwright-teszt: betölt, offline, újratölt.
+Könyvtárat ne vegyél fel; ha mégis szükségesnek látod, indokold, és kérdezz.
+```
+:::
 
 ## Natív alkalmazás React Native-vel és Expóval {#sec-mobil-3}
 
-Projektszerkezet, navigáció, közös típusok és API-kliens a webbel, Expo Go és fejlesztői build.
+Ebben a szakaszban felépítjük a rendezvénynaptár mobilalkalmazását, és megnézzük, mit érdemes – és mit nem – átvenni a webes felületből.
+
+Az alkalmazás az Expo 58-as SDK-jára épül, amely 2026 októberében jelent meg, a React Native 0.88-as változatával [@expo2026sdk58]. Három dolgot tud: listázza a közelgő nyilvános rendezvényeket campus szerinti szűréssel, megmutatja egy rendezvény adatait, és lehetővé teszi a követést. Bejelentkezés nincs: a mobilalkalmazás csak a nyilvános API-t használja, így nem kell a 8. modul munkamenet-sütijét és az egyetemi azonosítást mobilra átültetni. A munkatársak szerkesztésre a reszponzív webes felületet használják. Ez szűkítés, de tudatos: a SPEC 005 hatóköre kimondja.
+
+A felépítés szándékosan kicsi. Két nézet van (lista és részletek), navigációs könyvtár nélkül, egy állapotváltozóval. A webes felületből a *gondolkodás* kerül át, nem a kód. Az időpont itt is mindig Europe/Budapest zónában jelenik meg, az eszköz zónájától függetlenül. A hibát itt is szöveg jelzi, a szűrő állapotát pedig a felirat is mondja („Veszprém (kiválasztva)”), nem csak a szín. A felületi elemek mások: `View`, `Text`, `Pressable` és `FlatList` a HTML elemei helyett. A hozzáférhetőség eszközei is mások: `accessibilityRole` és `accessibilityState` az ARIA-attribútumok helyett, legalább 44 pontos érintési felülettel. A követett rendezvények az eszközön tárolódnak (AsyncStorage), személyes adat nélkül.
+
+**Függőségek.** Egy Expo-projektben a natív modulok változatának illeszkednie kell az SDK-hoz; erre való az `npx expo install`, amely a megfelelő változatot választja. A mintaprojektben ez a parancs nem érte el a szolgáltató szerverét, ezért a változatokat az SDK saját listájából (`node_modules/expo/bundledNativeModules.json`) vettük. Ezt az ágens javasolta, és ez helyes megoldás, mert ugyanazt az adatot használja. Hibás megoldás lett volna a legfrissebb változat telepítése, amelyet egy ágens első ötletként gyakran felkínál.
+
+::: {.eset eset="A" title="Rendezvénynaptár: amit a mobil tesztek elsőre mutattak"}
+Az első futásnál a nyolc tesztből négy bukott. Az okok sorban: a React Native Testing Library 14-es változatában a `render` és a `fireEvent` aszinkron, ezért `await` kell eléjük; a tesztek a korábbi, szinkron írásmóddal készültek. Az `api` modul függvényeit a teszt `jest.spyOn`-nal akarta helyettesíteni, de a modulrendszer ezt nem engedte, így a valódi hálózati hívások futottak – a megoldás a modulszintű `jest.mock`. A harmadik hibát a tárolás okozta: a követett rendezvények listája egyik tesztből a másikba átöröklődött, így a második teszt már követettnek látta a rendezvényt; minden teszt előtt üríteni kell a tárolót. A negyedik nem bukás volt, hanem figyelmeztetés: a React Native saját `SafeAreaView` eleme elavult, a `react-native-safe-area-context` csomag kell helyette. Egyik hiba sem a logikában volt, mindegyik abból fakadt, hogy az eszközök gyorsabban változnak, mint a róluk szóló tudás.
+:::
 
 ## Értesítés és közzététel {#sec-mobil-4}
 
-Push-szolgáltatások, jogosultságkérés, EAS Build és Submit, áruházi felülvizsgálat.
+Ebben a szakaszban végigkövetjük egy push-értesítés útját a változástól az eszközig, és sorra vesszük az áruházi közzététel lépéseit.
+
+**A push útja.** Az értesítést nem a szerver juttatja el közvetlenül a telefonra, hanem a platform szolgáltatása: Androidon a Firebase Cloud Messaging (FCM), iOS-en az Apple Push Notification service (APNs). Az Expo push szolgáltatása e kettő előtt áll, egyetlen tokennel és egyetlen API-val [@expo2026push]. A rendezvénynaptárban a folyamat a [-@fig-push-folyamat]. ábra szerint halad. Az alkalmazás engedélyt kér, lekéri az eszköz Expo push tokenjét, és a rendezvény követésekor elküldi a szervernek; a token a kérés törzsébe kerül, nem az URL-be, mert az URL naplókba és proxykba is eljut. Amikor a rendezvényt lemondják, vagy közzétett állapotban megváltozik az időpontja vagy a helyszíne, a szerver ugyanabban a tranzakcióban egy-egy üzenetet tesz a kimenő push-sorba – ugyanúgy, ahogy a 10. fejezet e-mailjeinél (ADR-0005). A küldés a munkás dolga.
+
+![Egy push-értesítés útja a rendezvénynaptárban. A változás és az üzenet sorba állítása egy tranzakció; a küldés a munkásé. Az Expo jegyet ad, a kézbesítés eredményét a nyugta mutatja 15 perc után. Az érvénytelen tokenek feliratkozásai törlődnek.](../abrak/gen/push-folyamat.svg){#fig-push-folyamat width=98%}
+
+A munkás egy kérésben legfeljebb 100 üzenetet küldhet, és mindegyikre azonnal *jegyet* (ticket) kap. Az „ok” jegy csak annyit jelent, hogy az Expo átvette az üzenetet; hogy a platform kézbesítette-e, azt a *nyugta* (receipt) mutatja, amelyet az Expo dokumentációja 15 perc múlva javasol lekérdezni, és amelyet 24 óra után töröl [@expo2026push]. A „DeviceNotRegistered” hiba azt jelenti, hogy az eszköz többé nem fogad üzenetet: ilyenkor a küldést abba kell hagyni [@expo2026push]. A rendezvénynaptár ezért ilyenkor törli a token összes feliratkozását. A véget ért rendezvények feliratkozásai egy nappal a befejezés után maguktól törlődnek. A token nem név és nem e-mail-cím, de egy eszközt azonosít. Ezért a rendezvénynaptár csak addig tárolja, amíg a követéshez kell.
+
+::: {.hiba title="Expo Go és push"}
+Az Expo Go a fejlesztés gyors eszköze: a telefonon futó alkalmazás, amely a fejlesztő gépéről tölti be a kódot. Az SDK 53 óta azonban nem támogatja a push-értesítést; a kipróbálásához *fejlesztői build* kell [@expo2026push]. A rendezvénynaptár ezért a token lekérését hibatűrően írja meg, és ha nincs token, szövegesen jelzi, hogy értesítés nem jön. Egy ágens, amelynek a tudása régebbi, magabiztosan javasolhatja az Expo Go-t a push teszteléséhez; a hibaüzenetet és a dokumentációt kell elé tenni.
+:::
+
+**Közzététel.** Az alkalmazásboltba az alkalmazás aláírt csomagként kerül. Az Expo felhőbeli építési szolgáltatása (EAS Build) a tanúsítványokat és a kulcsokat is kezeli; a feltöltést az EAS Submit végzi. Mindkét áruház fejlesztői fiókot kér. Az Apple-nél ez éves díjas, a Google Playnél egyszeri regisztrációs díj. A Google Play az új *magánszemélyként* regisztrált fejlesztőktől azt is megköveteli, hogy a 2023. november 13. után létrehozott fiókkal az éles közzététel előtt zárt tesztet futtassanak, legalább 12 tesztelővel, akik 14 napig folyamatosan benne vannak [@googleplay2026testing]. Egy egyetemi alkalmazásnál ezért érdemes intézményi fiókot használni, és a közzétételt nem a fejlesztőre bízni. Az áruházi adatlapon adatkezelési nyilatkozat is kell. A rendezvénynaptár esetében ez rövid: a push-token és a követett rendezvények azonosítói, más adat nincs.
 
 ## Tesztelés mobilon {#sec-mobil-5}
 
-Emulátor, valós eszköz, végponttól végpontig tesztek mobilon; az ágens szerepe és korlátai.
+Ebben a szakaszban azt nézzük meg, milyen szinteken ellenőrizhető egy mobilalkalmazás, és mit nem lát belőle az ágens.
 
-::: {.forras title="Felhasznált előzetes anyagok"}
-- A mintaprojekt mobil követelményei ([-@sec-mintaprojekt]. függelék)
+A 12. fejezet tesztpiramisa mobilon is érvényes, csak az eszközök mások:
+
+- **Egységteszt.** A tiszta logika – az API-kliens URL-jei, az időpont formázása, a service worker döntései – gyors, eszköz nélküli tesztekkel ellenőrizhető (Jest, Vitest).
+- **Komponensteszt.** A felület viselkedése szerep, felirat és szöveg szerint kereshető (React Native Testing Library), ugyanazzal a szemlélettel, mint a weben. A külső függőségeket – a hálózatot, az értesítési modult, a tárolást – helyettesítjük.
+- **Végponttól végpontig.** A PWA-t a valódi böngésző teszteli (Playwright), a hálózat ki- és bekapcsolásával. A natív alkalmazásnál erre emulátoron vagy valódi eszközön futó eszközök valók; a rendezvénynaptár mintaprojektje ezt a szintet kézi ellenőrzéssel pótolja.
+- **Valódi eszköz.** A push, az engedélykérés, az érintési felületek mérete és a felolvasóprogram (VoiceOver, TalkBack) csak valódi eszközön ellenőrizhető hitelesen. Ezt ember végzi, ellenőrzőlistával.
+
+Az ágens a mobilfejlesztésben ugyanúgy segít, mint máshol, két megszorítással. Az egyik az előző szakaszok tapasztalata: a mobil eszközei gyorsan változnak, így az ágens tudása könnyen elavult. Ilyenkor nem a magabiztosabb válasz a jó, hanem az, amelyik a telepített változat dokumentációjára vagy a hibaüzenetre épül. A másik, hogy a képernyőt az ágens nem látja úgy, mint a felhasználó. Egy kilógó szöveg, egy túl kicsi érintési felület vagy egy rossz kontraszt a tesztekből nem derül ki; képernyőképet kell kérni, és embernek kell megnéznie.
+
+::: {.prompt title="Elavult API gyanújánál – ágensnek"}
+```text
+A mobile/ tesztjei bukottak: [a teljes kimenet]. A package.json szerint a változatok:
+@testing-library/react-native [x], jest-expo [y], expo [z].
+1. Mielőtt javítasz, nézd meg a node_modules-ban az adott könyvtár változásnaplóját vagy típusait:
+   változott-e az API (például aszinkron lett-e a render vagy a fireEvent)?
+2. Ha igen, idézd a változásnapló vonatkozó sorát, és ennek megfelelően javítsd a teszteket.
+3. Tesztet ne gyengíts; ha egy teszt a régi API miatt hibás, írd át, ne töröld.
+```
+:::
+
+::: {.osszefoglalo}
+**A módszer lépésekben.**
+
+1. **Az igényből indulj.** Egy pillantás: reszponzív web. Rendszeres olvasás, hálózat nélkül is: PWA. Megbízható értesítés és áruházi jelenlét: natív alkalmazás. Több is lehet egyszerre.
+2. **PWA kevés kóddal, tesztelt stratégiával.** Manifest, service worker; a gyorsítótár-döntések tiszta függvényekben, tesztekkel. Bejelentkezett és személyes adat soha nem kerül gyorsítótárba.
+3. **Natív alkalmazás szűk hatókörrel.** Csak a nyilvános API; a web gondolkodása (időzóna, szöveges állapot, hozzáférhetőség) átkerül, a kód nem. Függőség az SDK-hoz illő változattal.
+4. **Push sorból, nyugtával.** Token a kérés törzsében; sorba állítás a változás tranzakciójában; küldés a munkásból, 100-as csomagokban; nyugta 15 perc után; az érvénytelen token törlése.
+5. **Közzététel tervvel.** Intézményi fejlesztői fiók, EAS Build és Submit, adatkezelési nyilatkozat; a Google Play zárt tesztje új magánfióknál.
+6. **Tesztelj szintenként, a valódi eszközt is.** Egység, komponens, böngészős végponttól végpontig; a push és a felolvasó valódi eszközön. Elavult API gyanújánál a telepített változat dokumentációja dönt, nem az ágens emlékezete.
+:::
+
+::: {.onell}
+1. Mikor elég a reszponzív webes felület, és mikor kell PWA vagy natív alkalmazás?
+2. Mi kell ahhoz, hogy egy Chromium-alapú böngésző felajánlja a telepítést?
+3. Miért nem kezeli a rendezvénynaptár service workere a bejelentkezett kéréseket?
+4. Miért hashelt a `/assets/` fájlok neve, és miért tárolhatók ezért nyugodtan?
+5. Miért kerül a push-token a kérés törzsébe, és miért nem az URL-be?
+6. Mi a különbség az Expo push szolgáltatásának jegye és nyugtája között, és mit kell tenni „DeviceNotRegistered” esetén?
+7. Miért nem próbálható ki a push Expo Go-ban?
+8. Mit nem lát az ágens egy mobilfelületből, és ki pótolja?
+
+::: {.megoldas}
+1. Egy-egy pillantásnyi használatra elég a reszponzív web. Rendszeres olvasáshoz, hálózat nélkül is, PWA kell; megbízható értesítéshez és áruházi jelenléthez natív alkalmazás.
+2. HTTPS (vagy localhost) és egy manifest névvel, 192 és 512 képpontos ikonnal, kezdőcímmel és megjelenítési móddal.
+3. Mert a válaszuk személyes vagy belső adatot tartalmazhat, amely nem kerülhet a böngésző gyorsítótárába (NFR-03).
+4. A név a tartalomból képzett, így új tartalom új nevet kap; egy adott nevű fájl tartalma soha nem változik.
+5. Mert az URL naplókba és proxykba is eljut; a kérés törzse nem.
+6. A jegy azt jelenti, hogy az Expo átvette az üzenetet; a nyugta azt, hogy mi lett vele a platformnál. „DeviceNotRegistered” esetén a tokenre többé nem szabad küldeni – a rendezvénynaptár törli a feliratkozásait.
+7. Mert az Expo Go az SDK 53 óta nem támogatja; fejlesztői build kell.
+8. A képernyő tényleges megjelenését (kilógó szöveg, érintési felület, kontraszt) és a valódi eszközön futó szolgáltatásokat (push, felolvasó). Képernyőkép és ember, valódi eszközön.
+:::
+:::
+
+::: {.forras}
+A PWA telepíthetőségéhez az MDN és a web.dev leírása [@mdn2026pwa; @webdev2026pwa], az iOS webes pushához a WebKit közleménye [@webkit2023webpush]. Az Expo 58-as SDK-jához a kiadási jegyzet [@expo2026sdk58], a push-küldéshez, a nyugtákhoz és az Expo Go korlátjához az Expo dokumentációja [@expo2026push]. A Google Play tesztelési követelménye a Play Console súgója szerint [@googleplay2026testing].
 :::
 
 ::: {.labor}
-[11. gyakorlat](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/11-mobil.html): A nyilvános naptár PWA-ként, offline gyorsítótárral; egyszerű Expo-alkalmazás a heti rendezvényekkel és push értesítéssel.
+A [11. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/11-mobil.html) a rendezvénynaptár webes felületét telepíthető, hálózat nélkül is olvasható PWA-vá alakítjuk, Expo-alkalmazást építünk a nyilvános API-ra, megírjuk a push-feliratkozást és -küldést a szerver oldalán, és a tesztek hibáiból megtanuljuk felismerni az elavult API-t.
 :::
