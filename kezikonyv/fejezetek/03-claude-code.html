@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="hu" xml:lang="hu"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Nyílt hozzáférésű kézikönyv az MI-ágensekkel támogatott szoftverfejlesztésről: vibe coding és fegyelmezett, specifikációvezérelt munka, git, tesztelés, CI/CD, frontend, backend, middleware, felhő és mobil, Claude Code-dal a teljes életcikluson át.">
+
+<title>3&nbsp; A Claude Code felületei és a fejlesztői környezet – A vibe codingtól az ágensalapú szoftverfejlesztésig</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../fejezetek/04-munkarend.html" rel="next">
+<link href="../fejezetek/02-modell-prompt.html" rel="prev">
+<link href="../assets/logo/pe-favicon.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-98d0e266bb69816ff6718be1db9b040a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nincs találat",
+    "search-matching-documents-text": "találat",
+    "search-copy-link-title": "Keresési hivatkozás másolása",
+    "search-hide-matches-text": "További találatok elrejtése",
+    "search-more-match-text": "további találat ebben a fejezetben",
+    "search-more-matches-text": "további találat ebben a fejezetben",
+    "search-clear-button-title": "Törlés",
+    "search-text-placeholder": "Keresés a könyvben",
+    "search-detached-cancel-button-title": "Mégse",
+    "search-submit-button-title": "Keresés",
+    "search-label": "Keresés"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+
+<meta property="og:title" content="3&nbsp; A Claude Code felületei és a fejlesztői környezet – A vibe codingtól az ágensalapú szoftverfejlesztésig">
+<meta property="og:description" content="Nyílt hozzáférésű kézikönyv az MI-ágensekkel támogatott szoftverfejlesztésről: vibe coding és fegyelmezett, specifikációvezérelt munka, git, tesztelés, CI/CD, frontend, backend, middleware, felhő és mobil, Claude Code-dal a teljes életcikluson át.">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/abrak/gen/terkep-03.svg">
+<meta property="og:site_name" content="A vibe codingtól az ágensalapú szoftverfejlesztésig">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/vibe-coding/">
+    <span class="navbar-title">A vibe codingtól az ágensalapú szoftverfejlesztésig</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Navigáció ki/be" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Kézikönyv</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/"> 
+<span class="menu-text">Gyakorlati útmutató</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/vibe-coding/oktatas/"> 
+<span class="menu-text">Órai anyagok</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">Összes tankönyv</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/tree/main/kezikonyv/" title="Forráskód" class="quarto-navigation-tool px-1" aria-label="Forráskód"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Letöltés" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Letöltés"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../vibe-coding.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Letöltés PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../vibe-coding.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Letöltés ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+            <div id="quarto-search" class="" title="Keresés"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Oldalsáv ki/be" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../fejezetek/01-vibe-coding.html">I. rész – Alapok</a></li><li class="breadcrumb-item"><a href="../fejezetek/03-claude-code.html"><span class="chapter-number">3.</span>&nbsp; <span class="chapter-title">A Claude Code felületei és a fejlesztői környezet</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/vibe-coding/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="Pannon Egyetem" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="Pannon Egyetem" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Előszó</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. rész – Alapok</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/01-vibe-coding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1.</span>&nbsp; <span class="chapter-title">Mi a vibe coding, és mikor nem elég?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/02-modell-prompt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2.</span>&nbsp; <span class="chapter-title">A nyelvi modell, a prompt és a kontextus</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/03-claude-code.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">3.</span>&nbsp; <span class="chapter-title">A Claude Code felületei és a fejlesztői környezet</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/04-munkarend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4.</span>&nbsp; <span class="chapter-title">Rendszerezett munka ágenssel: útmutató, eljárások, védőkorlátok</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. rész – Módszer és munkarend</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/05-modszertanok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5.</span>&nbsp; <span class="chapter-title">Szoftverfejlesztési módszertanok ágenssel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/06-git.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6.</span>&nbsp; <span class="chapter-title">Verziókezelés és együttműködés gittel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/07-specifikacio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7.</span>&nbsp; <span class="chapter-title">Követelmény és specifikáció: amit az ágensnek tudnia kell</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/08-architektura.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8.</span>&nbsp; <span class="chapter-title">Tervezés és architektúra</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. rész – Az alkalmazás rétegei</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/09-backend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9.</span>&nbsp; <span class="chapter-title">Backend: API, adatbázis, hitelesítés</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/10-frontend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10.</span>&nbsp; <span class="chapter-title">Frontend: felhasználói felület React-tel és TypeScripttel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/11-middleware.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11.</span>&nbsp; <span class="chapter-title">Middleware és integráció</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/12-mobil.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12.</span>&nbsp; <span class="chapter-title">Mobil: a progresszív webalkalmazástól a natív appig</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">IV. rész – Minőség és szállítás</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/13-teszteles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13.</span>&nbsp; <span class="chapter-title">Tesztelés ágenssel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/14-minoseg-biztonsag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14.</span>&nbsp; <span class="chapter-title">Kódminőség, kódátnézés és biztonság</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/15-cicd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15.</span>&nbsp; <span class="chapter-title">CI/CD és automatizálás</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/16-felho.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16.</span>&nbsp; <span class="chapter-title">Felhőbe telepítés és üzemeltetés</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">V. rész – Csapat és szervezet</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/17-halado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17.</span>&nbsp; <span class="chapter-title">Ágensmunka csapatban: több ágens, munkafolyamatok, terjesztés</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/18-felelos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18.</span>&nbsp; <span class="chapter-title">Felelős működtetés: szabályzat, szerepek, mérés</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../zarszo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Zárszó</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../irodalom.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Irodalom</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Függelékek</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/a-sablonok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A.</span>&nbsp; <span class="chapter-title">Sablonok</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/b-mintapromptok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B.</span>&nbsp; <span class="chapter-title">Mintapromptok</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/c-mintaprojekt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C.</span>&nbsp; <span class="chapter-title">A mintaprojekt: rendezvénynaptár</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/d-tanulasi-utak.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D.</span>&nbsp; <span class="chapter-title">Tanulási utak és a tanulási eredmények igazolása</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/e-szoszedet.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E.</span>&nbsp; <span class="chapter-title">Fogalomtár</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/f-ellenorzolistak.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F.</span>&nbsp; <span class="chapter-title">Ellenőrzőlisták</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/g-bevezetes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">G.</span>&nbsp; <span class="chapter-title">Bevezetés csapatban: gyakori kérdések és módszertani mankó</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Ezen az oldalon</h2>
+   
+  <ul>
+  <li><a href="#sec-cc-feluletek" id="toc-sec-cc-feluletek" class="nav-link active" data-scroll-target="#sec-cc-feluletek"><span class="header-section-number">3.1.</span> Egy ágens, több felület</a></li>
+  <li><a href="#sec-cc-telepites" id="toc-sec-cc-telepites" class="nav-link" data-scroll-target="#sec-cc-telepites"><span class="header-section-number">3.2.</span> A terminál és a telepítés</a>
+  <ul class="collapse">
+  <li><a href="#a-terminál-alapjai-kezdőknek" id="toc-a-terminál-alapjai-kezdőknek" class="nav-link" data-scroll-target="#a-terminál-alapjai-kezdőknek"><span class="header-section-number">3.2.1.</span> A terminál alapjai kezdőknek</a></li>
+  <li><a href="#telepítés-ellenőrzés-bejelentkezés" id="toc-telepítés-ellenőrzés-bejelentkezés" class="nav-link" data-scroll-target="#telepítés-ellenőrzés-bejelentkezés"><span class="header-section-number">3.2.2.</span> Telepítés, ellenőrzés, bejelentkezés</a></li>
+  </ul></li>
+  <li><a href="#sec-cc-vscode" id="toc-sec-cc-vscode" class="nav-link" data-scroll-target="#sec-cc-vscode"><span class="header-section-number">3.3.</span> A VS Code és az asztali alkalmazás kezdőknek</a>
+  <ul class="collapse">
+  <li><a href="#a-visual-studio-code-felülete" id="toc-a-visual-studio-code-felülete" class="nav-link" data-scroll-target="#a-visual-studio-code-felülete"><span class="header-section-number">3.3.1.</span> A Visual Studio Code felülete</a></li>
+  <li><a href="#a-claude-code-a-vs-code-ban" id="toc-a-claude-code-a-vs-code-ban" class="nav-link" data-scroll-target="#a-claude-code-a-vs-code-ban"><span class="header-section-number">3.3.2.</span> A Claude Code a VS Code-ban</a></li>
+  <li><a href="#a-claude-asztali-alkalmazása" id="toc-a-claude-asztali-alkalmazása" class="nav-link" data-scroll-target="#a-claude-asztali-alkalmazása"><span class="header-section-number">3.3.3.</span> A Claude asztali alkalmazása</a></li>
+  </ul></li>
+  <li><a href="#sec-cc-beallitasok" id="toc-sec-cc-beallitasok" class="nav-link" data-scroll-target="#sec-cc-beallitasok"><span class="header-section-number">3.4.</span> Engedélyek, szabályok, beállítások</a>
+  <ul class="collapse">
+  <li><a href="#az-engedélyezési-módok" id="toc-az-engedélyezési-módok" class="nav-link" data-scroll-target="#az-engedélyezési-módok"><span class="header-section-number">3.4.1.</span> Az engedélyezési módok</a></li>
+  <li><a href="#a-claude.md-a-projekt-írásos-útmutatója" id="toc-a-claude.md-a-projekt-írásos-útmutatója" class="nav-link" data-scroll-target="#a-claude.md-a-projekt-írásos-útmutatója"><span class="header-section-number">3.4.2.</span> A CLAUDE.md: a projekt írásos útmutatója</a></li>
+  <li><a href="#hol-élnek-a-beállítások" id="toc-hol-élnek-a-beállítások" class="nav-link" data-scroll-target="#hol-élnek-a-beállítások"><span class="header-section-number">3.4.3.</span> Hol élnek a beállítások?</a></li>
+  <li><a href="#mihez-fér-hozzá-az-ágens-a-gépen" id="toc-mihez-fér-hozzá-az-ágens-a-gépen" class="nav-link" data-scroll-target="#mihez-fér-hozzá-az-ágens-a-gépen"><span class="header-section-number">3.4.4.</span> Mihez fér hozzá az ágens a gépen?</a></li>
+  <li><a href="#mi-hagyja-el-a-gépet" id="toc-mi-hagyja-el-a-gépet" class="nav-link" data-scroll-target="#mi-hagyja-el-a-gépet"><span class="header-section-number">3.4.5.</span> Mi hagyja el a gépet?</a></li>
+  </ul></li>
+  <li><a href="#sec-cc-kornyezet" id="toc-sec-cc-kornyezet" class="nav-link" data-scroll-target="#sec-cc-kornyezet"><span class="header-section-number">3.5.</span> Reprodukálható és elszigetelt környezet</a>
+  <ul class="collapse">
+  <li><a href="#a-fejlesztői-konténer" id="toc-a-fejlesztői-konténer" class="nav-link" data-scroll-target="#a-fejlesztői-konténer"><span class="header-section-number">3.5.1.</span> A fejlesztői konténer</a></li>
+  <li><a href="#a-sandbox" id="toc-a-sandbox" class="nav-link" data-scroll-target="#a-sandbox"><span class="header-section-number">3.5.2.</span> A sandbox</a></li>
+  <li><a href="#hogyan-működik-a-programod" id="toc-hogyan-működik-a-programod" class="nav-link" data-scroll-target="#hogyan-működik-a-programod"><span class="header-section-number">3.5.3.</span> Hogyan működik a programod?</a></li>
+  <li><a href="#parancsok-munka-közben" id="toc-parancsok-munka-közben" class="nav-link" data-scroll-target="#parancsok-munka-közben"><span class="header-section-number">3.5.4.</span> Parancsok munka közben</a></li>
+  </ul></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/edit/main/kezikonyv/fejezetek/03-claude-code.qmd" class="toc-action"><i class="bi bi-github"></i>Oldal szerkesztése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/issues/new" class="toc-action"><i class="bi empty"></i>Hiba vagy javaslat bejelentése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/blob/main/kezikonyv/fejezetek/03-claude-code.qmd" class="toc-action"><i class="bi empty"></i>Forrás megtekintése</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../fejezetek/01-vibe-coding.html">I. rész – Alapok</a></li><li class="breadcrumb-item"><a href="../fejezetek/03-claude-code.html"><span class="chapter-number">3.</span>&nbsp; <span class="chapter-title">A Claude Code felületei és a fejlesztői környezet</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-claude-code" class="quarto-section-identifier"><span class="chapter-number">3.</span>&nbsp; <span class="chapter-title">A Claude Code felületei és a fejlesztői környezet</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><img src="../abrak/gen/terkep-03.svg" class="img-fluid" style="width:100.0%"></p>
+<div class="doboz doboz-nyito"><div class="doboz-cim">Egy eset a gyakorlatból – Nálam működik</div><div class="doboz-tartalom">
+<p>Egy egyetemi csoport első gyakorlati óráján tizenöt hallgató tölti le ugyanazt a programot, és ugyanazt az útmutatót követi. Fél óra múlva öten dolgoznak. Az egyik gépen egy parancsot „nem talál” a rendszer, pedig a telepítés hibátlanul lefutott. A másikon a program elindul, de nem éri el az adatbázist. A harmadikon minden működik, csak a tesztek buknak el – kiderül, hogy egy régebbi programnyelv-változat van telepítve. Egy hallgató pedig büszkén mutatja, hogy az MI-asszisztens mindent beállított helyette; hogy pontosan mit módosított a gépén, azt nem tudja.</p>
+<p>Az oktató a következő órára mást kér: mindenki ugyanazt a környezetet indítsa el. Ezt néhány fájl írja le, a saját gépen belül, de attól elkülönítve fut, és benne az asszisztens csak azt teheti meg, amit a csoport előre megengedett. Az óra végére mindenkinél ugyanaz a program fut, ugyanazokkal az eredményekkel. A különbséget nem a tehetség, hanem a rendezett környezet és a világos szabályok hozták.</p>
+</div></div>
+<p>Ez a fejezet azt az eszközt és munkakörnyezetet mutatja be, amellyel a könyv további fejezeteiben dolgozunk. Megismerjük a Claude Code kódolóágenst és felületeit, az alapvető fejlesztői eszközöket (a terminált és a Visual Studio Code szerkesztőt), az ágens önállóságát szabályozó engedélyezési módokat és beállításokat, végül azt, hogyan lesz a fejlesztői környezet mindenkinél azonos és a saját gépünktől elkülönített. Arról, hogyan dolgozzunk ezen a felszerelésen rendszerezetten, a 4. fejezet szól. A fejezet kezdőknek is szól: aki még nem használt terminált vagy programozói szerkesztőt, itt megkapja a szükséges alapokat. A gép lépésenkénti előkészítését a gyakorlati útmutató 0. gyakorlata írja le.</p>
+<div class="doboz doboz-cel"><div class="doboz-cim">Tanulási eredmények</div><div class="doboz-tartalom">
+<p>A fejezet végére képes leszel</p>
+<ul>
+<li>megnevezni a Claude Code felületeit és közös elemeiket, és megindokolni, melyik feladathoz melyik illik (<a href="#sec-cc-feluletek" class="quarto-xref"><span>3.1</span></a>. szakasz);</li>
+<li>terminálban tájékozódni és parancsot futtatni, valamint telepíteni, ellenőrizni és bejelentkezéssel használatba venni a Claude Code-ot (<a href="#sec-cc-telepites" class="quarto-xref"><span>3.2</span></a>. szakasz);</li>
+<li>kezdőként használni a Visual Studio Code-ot és a Claude asztali alkalmazását, és a Claude Code-dal ezekben dolgozni (<a href="#sec-cc-vscode" class="quarto-xref"><span>3.3</span></a>. szakasz);</li>
+<li>a feladathoz és a kockázathoz illő engedélyezési módot választani és beállítani, megmondani, mire való a projekt CLAUDE.md fájlja, és tiltó szabállyal rögzíteni, amit az ágens soha nem tehet meg (<a href="#sec-cc-beallitasok" class="quarto-xref"><span>3.4</span></a>. szakasz);</li>
+<li>reprodukálható és elszigetelt fejlesztői környezetet használni fejlesztői konténerrel és sandboxszal, és elmagyarázni, milyen részekből áll és hogyan indul egy futó webalkalmazás (<a href="#sec-cc-kornyezet" class="quarto-xref"><span>3.5</span></a>. szakasz).</li>
+</ul>
+</div></div>
+<div class="doboz doboz-mittudsz"><div class="doboz-cim">Mit tudsz már?</div><div class="doboz-tartalom">
+<p>Néhány kérdés a fejezet szakaszaiból. A válaszaid alapján megmutatjuk, melyik szakaszt futhatod át, és melyikkel érdemes alaposan foglalkozni.</p>
+<div class="kviz" data-mod="belepo" id="kviz-03-1" data-extra="{&quot;szakaszok&quot;:[{&quot;azon&quot;:&quot;sec-cc-feluletek&quot;,&quot;cim&quot;:&quot;Egy ágens, több felület&quot;,&quot;sorszam&quot;:1},{&quot;azon&quot;:&quot;sec-cc-telepites&quot;,&quot;cim&quot;:&quot;A terminál és a telepítés&quot;,&quot;sorszam&quot;:2},{&quot;azon&quot;:&quot;sec-cc-vscode&quot;,&quot;cim&quot;:&quot;A VS Code és az asztali alkalmazás kezdőknek&quot;,&quot;sorszam&quot;:3},{&quot;azon&quot;:&quot;sec-cc-beallitasok&quot;,&quot;cim&quot;:&quot;Engedélyek, szabályok, beállítások&quot;,&quot;sorszam&quot;:4},{&quot;azon&quot;:&quot;sec-cc-kornyezet&quot;,&quot;cim&quot;:&quot;Reprodukálható és elszigetelt környezet&quot;,&quot;sorszam&quot;:5}]}"><script type="application/json">[{"helyes":0,"id":"03-01","kerdes":"Miben különbözik egy kódolóágens, például a Claude Code, egy egyszerű\ncsevegőasszisztenstől?","magyarazat":"A kódolóágens eszközöket használ (fájlok olvasása és írása, parancsok),\nés a lépések eredményét visszacsatolja; a nyelvi modell a szolgáltatónál\nfut, a gépen a Claude Code kerete fut.","szakasz":"sec-cc-feluletek","tipus":"egy","valaszok":["a projekt fájljain dolgozik, parancsot futtat, és az eredményből javít","szebben fogalmaz, de a projekt fájljaihoz nem fér hozzá","csak a felhőben futhat, a saját gépen soha nem indul el","a nyelvi modellt a saját gépen, internet nélkül futtatja"]},{"helyes":0,"id":"03-08","kerdes":"Mit jelent a terminálban a munkakönyvtár?","magyarazat":"A munkakönyvtárat a pwd parancs mutatja meg, a cd parancs váltja.","szakasz":"sec-cc-telepites","tipus":"egy","valaszok":["a mappát, amelyben a terminál éppen áll, és amelyhez a relatív útvonal\nviszonyul","a gép összes telepített programját tartalmazó rendszermappát","azt a mappát, ahová a böngésző a letöltött fájlokat menti","a Claude Code beállításait tartalmazó rejtett mappát a saját gépen"]},{"helyes":0,"id":"03-15","kerdes":"Mi a VS Code parancspalettája?","magyarazat":"A parancspalettáról indítható például a Dev Containers: Reopen in\nContainer parancs is.","szakasz":"sec-cc-vscode","tipus":"egy","valaszok":["a szerkesztő összes parancsát kereshetővé tevő lista (Ctrl+Shift+P,\nCmd+Shift+P)","a megnyitott mappa fájljait fastruktúrában mutató oldalsáv","a szerkesztő alatti panel, amelyben a beépített terminál fut","a telepített bővítmények listája a frissítési lehetőségekkel"]},{"helyes":0,"id":"03-20","kerdes":"Mit határoz meg az engedélyezési mód?","magyarazat":"A mód a terminálban Shift+Tab-bal, a VS Code-ban és az asztali\nalkalmazásban a beviteli mező alatti jelzővel váltható.","szakasz":"sec-cc-beallitasok","tipus":"egy","valaszok":["mit tehet a Claude Code kérdés nélkül, és mire kell engedélyt kérnie","melyik modellel és milyen erőfeszítési szinten dolgozik az ágens","milyen nyelven válaszol, és milyen hosszú lehet egy válasza","melyik felületen fut a munkamenet, és hol mentődnek az előzmények"]},{"helyes":0,"id":"03-32","kerdes":"Mi a fejlesztői konténer?","magyarazat":"A szerkesztő a gazdagépen, az eszközök és az ágens a konténerben futnak;\na projekt csatolt mappa.","szakasz":"sec-cc-kornyezet","tipus":"egy","valaszok":["a projektben fájllal leírt, elszigetelt környezet, amelyhez a szerkesztő\ncsatlakozik","egy felhős tárhely, amelyben a csapat a forráskódot közösen tárolja","a VS Code egyik beépített nézete, amely a futó programokat listázza","egy virtuális gép, amely a saját gép operációs rendszerét lecseréli"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+<p><strong>Önálló tanuláshoz:</strong> <a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/03-claude-code.html#sec-labor-03" target="_blank" rel="noopener">a fejezet tanulói útvonala a gyakorlati útmutatóban</a>, <a href="https://complexsystemsintelligence.github.io/vibe-coding/oktatas/oravazlat/03.html" target="_blank" rel="noopener">óravázlat</a>.</p>
+</div></div>
+<p>A fejezet öt lépésben halad. Először azt nézzük meg, mi a Claude Code, és milyen felületeken érhető el (<a href="#sec-cc-feluletek" class="quarto-xref"><span>3.1</span></a>. szakasz). Ezután a terminál alapjaitól a telepítésig és az első indításig jutunk (<a href="#sec-cc-telepites" class="quarto-xref"><span>3.2</span></a>. szakasz). A harmadik szakasz a két grafikus felületet, a Visual Studio Code-ot és a Claude asztali alkalmazását mutatja be kezdőknek (<a href="#sec-cc-vscode" class="quarto-xref"><span>3.3</span></a>. szakasz). A negyedik rendszerezetten végigveszi az engedélyezési módokat – mennyi önállóságot kap az ágens, mikor melyik mód illik a munkához, és hogyan váltunk köztük –, és megmutatja, hol rögzítjük a projekt szabályait (<a href="#sec-cc-beallitasok" class="quarto-xref"><span>3.4</span></a>. szakasz). Az ötödik a reprodukálható, elszigetelt környezetről szól, és megmutatja, hogyan működik és hogyan indul a könyv futó webalkalmazása (<a href="#sec-cc-kornyezet" class="quarto-xref"><span>3.5</span></a>. szakasz). A fejezet végén rövid átvezetés mutat a 4. fejezet rendszerezett munkarendjére.</p>
+<section id="sec-cc-feluletek" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="sec-cc-feluletek"><span class="header-section-number">3.1.</span> Egy ágens, több felület</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel megnevezni a Claude Code felületeit és közös elemeiket, és megindokolni, melyik feladathoz melyik illik.</p>
+</div></div>
+<p>A 2. fejezetben megismertük az ágenst: azt a nyelvimodell-alapú rendszert, amely egy cél érdekében maga választja meg a lépéseit, eszközöket használ, és a lépések eredményét visszacsatolja a következő döntéséhez. A szoftverfejlesztésben az ágens eszközei a fájlok olvasása és írása, a parancsok futtatása és a programkimenet elolvasása.</p>
+<div class="doboz doboz-fogalom"><div class="doboz-cim">Claude Code</div><div class="doboz-tartalom">
+<p>A <strong>Claude Code</strong> az Anthropic kódolóágense. A gépünkön (vagy egy felhős virtuális gépen) fut, a projekt fájljaiban dolgozik: olvas, keres, szerkeszt, parancsot futtat (teszt, fordítás, ellenőrzés), és az eredmény alapján javít, amíg a feladat teljesül. A nyelvi modell a szolgáltatónál fut; a Claude Code a gépen futó „keret”, amely a modell kéréseit végrehajtja, és a végrehajtás előtt a beállított szabályok szerint engedélyt kér vagy megtagadja a lépést.</p>
+</div></div>
+<p>A Claude Code ugyanaz az ágens, bárhonnan indítjuk: ugyanazokat a modelleket és eszközöket használja, ugyanazt a projektszintű utasításfájlt olvassa be, és ugyanazokat a bővítéseket tölti be (<a href="#fig-feluletek" class="quarto-xref"><span>3.1</span></a>. ábra; a bővítésekről a 4. fejezetben lesz szó). A felhasználói beállítások egy közös fájlban, a <code>~/.claude/settings.json</code>-ban élnek, és ezek a terminálra és a szerkesztőbővítményre egyaránt vonatkoznak <span class="citation" data-cites="anthropic2026vscode">(<a href="../irodalom.html#ref-anthropic2026vscode" role="doc-biblioref">Anthropic 2026u</a>)</span>.</p>
+<div id="fig-feluletek" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-feluletek-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/feluletek.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-feluletek-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">3.1. ábra.</span> A Claude Code felületei. A helyi felületek ugyanazt a beállítási és projektkörnyezetet használják; a felhős munkamenet a GitHub-tárolót klónozza, és ágat ad vissza.
+</figcaption>
+</figure>
+</div>
+<div id="tbl-feluletek" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-feluletek-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">3.1. táblázat.</span> A Claude Code felületei
+</figcaption>
+<div aria-describedby="tbl-feluletek-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Felület</th>
+<th style="text-align: left;">Erőssége</th>
+<th style="text-align: left;">Mikor válasszuk?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Terminál (parancssor)</td>
+<td style="text-align: left;">minden parancs elérhető, szkriptelhető, nem interaktív mód (<code>claude -p</code>)</td>
+<td style="text-align: left;">gyors munka, automatizálás, szerver</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">VS Code-bővítmény</td>
+<td style="text-align: left;">oldalsáv, kétoszlopos összevetés, hivatkozás sortartományra, kijelölés mint kontextus</td>
+<td style="text-align: left;">napi fejlesztés, ahol a változtatásokat a kód mellett nézzük át</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">JetBrains-bővítmény</td>
+<td style="text-align: left;">integráció az IntelliJ-családdal</td>
+<td style="text-align: left;">akinek ez a megszokott környezete</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Asztali alkalmazás (Code fül)</td>
+<td style="text-align: left;">grafikus felület terminál nélkül, párhuzamos munkamenetek, beépített böngészős előnézet</td>
+<td style="text-align: left;">kezdés terminál nélkül; több feladat egyszerre; a felület ellenőrzése futás közben</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Felhő (web, mobil)</td>
+<td style="text-align: left;">a gép kikapcsolása után is fut, bármely eszközről irányítható</td>
+<td style="text-align: left;">hosszabb, jól körülírt feladat; ágat vagy pull requestet ad vissza</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Néhány különbség a gyakorlatban is számít. A VS Code-bővítmény a parancsoknak csak egy részét támogatja, a terminál mindet <span class="citation" data-cites="anthropic2026vscode">(<a href="../irodalom.html#ref-anthropic2026vscode" role="doc-biblioref">Anthropic 2026u</a>)</span>. Az asztali alkalmazás egy munkamenetet a projekt elszigetelt másolatában is futtathat, és el tudja indítani a fejlesztői kiszolgálót, majd egy beépített böngészőpanelen ellenőrizni a felületet <span class="citation" data-cites="anthropic2026desktop">(<a href="../irodalom.html#ref-anthropic2026desktop" role="doc-biblioref">Anthropic 2026d</a>)</span>. A felhős munkamenet az Anthropic infrastruktúráján fut, a laptop lezárása után is dolgozik, és a csomag felhasználási keretéből fogy; a GitHub-távtároló aktuális ágát klónozza, nem a helyi másolatot, ezért a helyi változtatásokat előbb fel kell tölteni <span class="citation" data-cites="anthropic2026web">(<a href="../irodalom.html#ref-anthropic2026web" role="doc-biblioref">Anthropic 2026t</a>)</span>. (A verziókezelés – ág, commit, feltöltés – fogalmait a 6. fejezet vezeti be.)</p>
+<p>A Claude Code használatához fizetős csomag (Pro, Max, Ultra, Team, Enterprise) vagy Console-fiók kell; az ingyenes claude.ai-csomag nem tartalmazza <span class="citation" data-cites="anthropic2026setup">(<a href="../irodalom.html#ref-anthropic2026setup" role="doc-biblioref">Anthropic 2026a</a>)</span>. <span class="allapot">Állapot: 2026. december</span></p>
+<p><strong>Az eredmény megosztása: artifact a munkamenetből.</strong> A 2. fejezetben a böngészős Claude artifactjával ismerkedtünk meg. A Claude Code ugyanígy közzé tud tenni egy munkamenet eredményét: az <strong>artifact</strong> itt egy önálló, interaktív weboldal, amelyet a munkamenet egy privát claude.ai-címre tesz közzé, és amely a munka folytatásával ugyanazon a címen frissül <span class="citation" data-cites="anthropicCartifacts">(<a href="../irodalom.html#ref-anthropicCartifacts" role="doc-biblioref">Anthropic 2026q</a>)</span>. Akkor érdemes kérni, ha az eredményt könnyebb megnézni, mint végigolvasni: egy jegyzetekkel ellátott változtatás átnézésre, egy összesítő tábla, több megoldási változat egymás mellett, egy hosszú feladat haladását mutató lista. Kezdetben csak a készítője látja; megosztani a lap fejlécéből lehet, a csomagtól függően a szervezeten belül vagy nyilvános hivatkozással. A munkamenetben a Ctrl+] a legutóbbi artifactot nyitja meg újra, a <code>/artifacts</code> pedig listázza a sajátjainkat és a velünk megosztottakat, és egy másik munkamenethez is hozzácsatolhatja őket. Az artifact egyetlen, háttérszolgáltatás nélküli oldal (legfeljebb 16 MiB): eszköz bemutatására, nem alkalmazás üzemeltetésére való. Bejelentkezett claude.ai-fiók és fizetős csomag kell hozzá; API-kulccsal és a nem interaktív <code>claude -p</code> futásban alapértelmezés szerint nem érhető el <span class="citation" data-cites="anthropicCartifacts">(<a href="../irodalom.html#ref-anthropicCartifacts" role="doc-biblioref">Anthropic 2026q</a>)</span>.</p>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Artifact a munkamenet eredményéből</div><div class="doboz-tartalom">
+<pre class="text"><code>Készíts artifactot az előbbi feltérképezés eredményéből: a projekt fő részei egy ábrán,
+alatta táblázat (rész, mappa, indítási parancs, melyik porton fut), fájlhivatkozásokkal.
+Ami a kódból nem derült ki, azt külön, szürkével jelöld. Ne módosíts fájlt a tárolóban.</code></pre>
+</div></div>
+<p>Egy gyakori kérdés: használható-e a Claude Code a „nagy” Visual Studióban (a .NET-fejlesztés környezetében)? Erre a dokumentáció nem nevez meg külön bővítményt; a terminálos Claude Code azonban bármely terminálban fut, azokban a szerkesztőkben is, amelyekbe a bővítmény nem telepíthető <span class="citation" data-cites="anthropic2026vscode">(<a href="../irodalom.html#ref-anthropic2026vscode" role="doc-biblioref">Anthropic 2026u</a>)</span>. A könyv a Visual Studio Code-ot használja: ingyenes, minden platformon fut, és a fejlesztői konténerrel (<a href="#sec-cc-kornyezet" class="quarto-xref"><span>3.5</span></a>. szakasz) is ebben a legegyszerűbb dolgozni.</p>
+<div class="doboz doboz-hiba"><div class="doboz-cim">A felület nem a lényeg</div><div class="doboz-tartalom">
+<p>Kezdő csapatokban gyakori vita, melyik felület „a jó”. A felület ízlés és helyzet kérdése: ugyanaz az ágens, ugyanazokkal a szabályokkal dolgozik mindegyikben. Ami valóban számít, az a közös környezet és a közös szabályok – ezekről szól a fejezet második fele.</p>
+</div></div>
+<div class="doboz doboz-esetA"><div class="doboz-cim">Rendezvénynaptár: melyik felület mire?</div><div class="doboz-tartalom">
+<p>A könyv futó példája, a rendezvénynaptár egy webalkalmazás adatbázissal, programozói felülettel (API) és webes felülettel. A napi fejlesztést a VS Code-ban végezzük, a Claude-panelben és a beépített terminálban; a felület változásait az asztali alkalmazás előnézetében is ellenőrizhetjük; egy jól körülírt, hosszabb feladat (például egy tesztkészlet bővítése) a felhőben is futhat, amíg mi mással foglalkozunk.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-03-2"><script type="application/json">[{"helyes":0,"id":"03-02","kerdes":"Mi közös a Claude Code terminálos változatában és a VS\nCode-bővítményben?","magyarazat":"A felület csak az ablak: az ágens, a modellek, a projekt útmutatója és a\n~/.claude/settings.json beállításai közösek.","szakasz":"sec-cc-feluletek","tipus":"egy","valaszok":["ugyanazt a felhasználói beállítási fájlt és a projekt CLAUDE.md-jét\nhasználják","a bővítmény erősebb modellt használ, mint a terminálos változat","a terminálos változat a projekt CLAUDE.md-jét nem olvassa be","semmi: a két felület egymástól független beállításokkal dolgozik"]},{"id":"03-03","kerdes":"Párosítsd a felületet a tipikus feladattal!","magyarazat":"A felület választása a feladattól függ; az ágens mindegyikben ugyanaz.","parok":[["terminál","automatizálás, nem interaktív futtatás, szerver"],["VS Code-bővítmény","napi fejlesztés kétoszlopos összevetéssel"],["asztali alkalmazás","kezdés terminál nélkül, párhuzamos munkamenetek, előnézet"],["felhős munkamenet","hosszabb, jól körülírt feladat, amely a gép kikapcsolása után is fut"]],"szakasz":"sec-cc-feluletek","tipus":"par"}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Ugyanazt a kis feladatot oldd meg a terminálban és a VS Code-ban, és vesd össze, melyikben láttad jobban, mi változik.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/03-claude-code.html#sec-labor-03-1" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 1. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-cc-telepites" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="sec-cc-telepites"><span class="header-section-number">3.2.</span> A terminál és a telepítés</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel terminálban tájékozódni és parancsot futtatni, valamint telepíteni, ellenőrizni és bejelentkezéssel használatba venni a Claude Code-ot.</p>
+</div></div>
+<p>A fejlesztői eszközök többsége – a Claude Code, a verziókezelő, a csomagkezelők, a tesztfuttatók – szöveges parancsokkal irányítható. Ehhez kell a terminál. Aki eddig csak grafikus programokat használt, annak ez az első akadály, de néhány fogalom ismeretében könnyen leküzdhető.</p>
+<section id="a-terminál-alapjai-kezdőknek" class="level3" data-number="3.2.1">
+<h3 data-number="3.2.1" class="anchored" data-anchor-id="a-terminál-alapjai-kezdőknek"><span class="header-section-number">3.2.1.</span> A terminál alapjai kezdőknek</h3>
+<div class="doboz doboz-fogalom"><div class="doboz-cim">Terminál, parancsértelmező, munkakönyvtár, útvonal</div><div class="doboz-tartalom">
+<p>A <strong>terminál</strong> (parancssor) olyan ablak, amelyben szöveges parancsokat írunk be, és a gép szövegesen válaszol. A beírt parancsot egy <strong>parancsértelmező</strong> (<em>shell</em>) hajtja végre: macOS-en és Linuxon jellemzően a <code>zsh</code> vagy a <code>bash</code>, Windows-on a PowerShell. A terminál mindig egy mappában „áll”: ez a <strong>munkakönyvtár</strong>. Egy fájl vagy mappa helyét az <strong>útvonal</strong> adja meg, amely lehet abszolút (a meghajtó vagy a gyökér felől, például <code>/Users/anna/projektek</code> vagy <code>C:\Users\Anna\projektek</code>), vagy relatív (a munkakönyvtárhoz képest, például <code>api/tests</code>).</p>
+</div></div>
+<p><strong>Megnyitás.</strong> macOS-en a Cmd+Szóköz megnyitja a Spotlight keresőt; ide a „Terminal” szót kell beírni <span class="citation" data-cites="anthropic03terminalguide">(<a href="../irodalom.html#ref-anthropic03terminalguide" role="doc-biblioref">Anthropic 2026r</a>)</span>. Windows-on a Win+X menüből a <strong>Terminal</strong> vagy a <strong>Windows PowerShell</strong> választható; a PowerShell sor eleji jelzése <code>PS C:\Users\Név&gt;</code>, a régebbi parancssoré (CMD) ugyanez <code>PS</code> nélkül <span class="citation" data-cites="anthropic03terminalguide">(<a href="../irodalom.html#ref-anthropic03terminalguide" role="doc-biblioref">Anthropic 2026r</a>)</span>. A Visual Studio Code-nak saját, beépített terminálja is van (<a href="#sec-cc-vscode" class="quarto-xref"><span>3.3</span></a>. szakasz); a fejlesztői konténerben ez Linux-terminál, bash parancsértelmezővel.</p>
+<p><strong>Tájékozódás.</strong> Néhány parancs elég a mindennapokhoz:</p>
+<div id="tbl-terminal" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-terminal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">3.2. táblázat.</span> Alapparancsok a terminálban
+</figcaption>
+<div aria-describedby="tbl-terminal-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Mit szeretnél?</th>
+<th style="text-align: left;">macOS, Linux (bash, zsh)</th>
+<th style="text-align: left;">Windows PowerShell</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">hol vagyok?</td>
+<td style="text-align: left;"><code>pwd</code></td>
+<td style="text-align: left;"><code>pwd</code> vagy <code>Get-Location</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">mi van itt?</td>
+<td style="text-align: left;"><code>ls</code></td>
+<td style="text-align: left;"><code>ls</code> vagy <code>dir</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">belépés egy mappába</td>
+<td style="text-align: left;"><code>cd api</code></td>
+<td style="text-align: left;"><code>cd api</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">egy szinttel feljebb</td>
+<td style="text-align: left;"><code>cd ..</code></td>
+<td style="text-align: left;"><code>cd ..</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">vissza a saját mappába</td>
+<td style="text-align: left;"><code>cd ~</code></td>
+<td style="text-align: left;"><code>cd ~</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">fájl tartalma</td>
+<td style="text-align: left;"><code>cat README.md</code></td>
+<td style="text-align: left;"><code>Get-Content README.md</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">futó parancs leállítása</td>
+<td style="text-align: left;">Ctrl+C</td>
+<td style="text-align: left;">Ctrl+C</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">előző parancsok</td>
+<td style="text-align: left;">felfelé nyíl</td>
+<td style="text-align: left;">felfelé nyíl</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Több terminál egyszerre.</strong> Egy fejlesztői kiszolgáló (például egy webes felület) addig fut, amíg le nem állítjuk, és közben elfoglalja a terminált. Ilyenkor új terminálablakot vagy -lapot nyitunk a következő parancsnak. A futó programot a saját terminálján a Ctrl+C állítja le.</p>
+<p><strong>bash és PowerShell.</strong> A két parancsértelmező sok mindenben hasonlít, de néhány gyakori fordulat eltér. A legfontosabb: bashben egy környezeti változó egyetlen parancs idejére a parancs elé írva állítható be (<code>VALTOZO=ertek parancs</code>), PowerShellben ez nem működik; ott előbb külön sorban kell beállítani (<code>$env:VALTOZO="ertek"</code>), és utána futtatni a parancsot. A könyv parancsai bash szerint íródtak, mert az ajánlott környezet, a fejlesztői konténer (<a href="#sec-cc-kornyezet" class="quarto-xref"><span>3.5</span></a>. szakasz) Linuxon fut; ahol a helyi Windows-os út eltér, mindkét változatot megadjuk.</p>
+<div class="doboz doboz-hiba"><div class="doboz-cim">A parancs nem található – pedig telepítettem</div><div class="doboz-tartalom">
+<p>Telepítés után a terminál gyakran azt írja: <code>command not found</code> vagy „nem ismeri fel” a parancsot. Ennek ritkán az az oka, hogy a telepítés nem sikerült. A parancsértelmező a programokat a <code>PATH</code> nevű változóban felsorolt mappákban keresi, és ezt a listát csak induláskor olvassa be. A telepítés után nyitott <strong>új</strong> terminálablak többnyire megoldja a gondot; ha nem, a telepítő által kiírt mappát kell a <code>PATH</code>-hoz adni <span class="citation" data-cites="anthropic03terminalguide">(<a href="../irodalom.html#ref-anthropic03terminalguide" role="doc-biblioref">Anthropic 2026r</a>)</span>.</p>
+</div></div>
+</section>
+<section id="telepítés-ellenőrzés-bejelentkezés" class="level3" data-number="3.2.2">
+<h3 data-number="3.2.2" class="anchored" data-anchor-id="telepítés-ellenőrzés-bejelentkezés"><span class="header-section-number">3.2.2.</span> Telepítés, ellenőrzés, bejelentkezés</h3>
+<p>A Claude Code macOS 13-as vagy újabb, Windows 10 1809-es vagy újabb, Ubuntu 20.04+, Debian 10+ és Alpine 3.19+ rendszeren fut, legalább 4 GB memóriával <span class="citation" data-cites="anthropic2026setup">(<a href="../irodalom.html#ref-anthropic2026setup" role="doc-biblioref">Anthropic 2026a</a>)</span>. A natív telepítő az ajánlott, mert a háttérben automatikusan frissül <span class="citation" data-cites="anthropic2026setup">(<a href="../irodalom.html#ref-anthropic2026setup" role="doc-biblioref">Anthropic 2026a</a>)</span>:</p>
+<p>macOS, Linux, WSL:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://claude.ai/install.sh <span class="kw">|</span> <span class="fu">bash</span></span></code></pre></div><button title="Másolás a vágólapra" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Windows PowerShell:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode powershell code-with-copy"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">irm</span> https<span class="op">://</span>claude<span class="op">.</span><span class="fu">ai</span><span class="op">/</span>install<span class="op">.</span><span class="fu">ps1</span> <span class="op">|</span> <span class="fu">iex</span></span></code></pre></div><button title="Másolás a vágólapra" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Homebrew-val (<code>brew install --cask claude-code</code>) és WinGet-tel (<code>winget install Anthropic.ClaudeCode</code>) is telepíthető; ezek alapértelmezés szerint nem frissülnek maguktól <span class="citation" data-cites="anthropic2026setup">(<a href="../irodalom.html#ref-anthropic2026setup" role="doc-biblioref">Anthropic 2026a</a>)</span>. Natív Windows-on a Git for Windows telepítése ajánlott: ezzel a Claude Code a Bash-eszközt használhatja, nélküle PowerShellen keresztül futtat parancsokat <span class="citation" data-cites="anthropic2026setup">(<a href="../irodalom.html#ref-anthropic2026setup" role="doc-biblioref">Anthropic 2026a</a>)</span>. <span class="allapot">Állapot: 2026. december</span></p>
+<p>Telepítés után <strong>új</strong> terminálablakban két parancs ellenőriz <span class="citation" data-cites="anthropic2026setup">(<a href="../irodalom.html#ref-anthropic2026setup" role="doc-biblioref">Anthropic 2026a</a>)</span>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> <span class="at">--version</span>     <span class="co"># a verziószámot írja ki</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> doctor        <span class="co"># a telepítés és a beállítások állapota, munkamenet indítása nélkül</span></span></code></pre></div><button title="Másolás a vágólapra" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Az első <code>claude</code> indításkor a böngészőben kell bejelentkezni a Claude-fiókkal <span class="citation" data-cites="anthropic2026setup">(<a href="../irodalom.html#ref-anthropic2026setup" role="doc-biblioref">Anthropic 2026a</a>)</span>. A munkamenetben a gépelt kérés mellett <strong>/ parancsokkal</strong> irányítjuk az eszközt: a perjellel kezdődő szó az üzenet elején parancs, a mögötte álló szöveg az argumentuma; a <code>/</code> beírása után a lista szűrhető <span class="citation" data-cites="anthropic03commands">(<a href="../irodalom.html#ref-anthropic03commands" role="doc-biblioref">Anthropic 2026g</a>)</span>. Az első napokban három elég: a <code>/help</code> (súgó), a <code>/status</code> (verzió, modell, fiók, kapcsolat) és a <code>/exit</code> (kilépés). A futó választ az Esc szakítja meg <span class="citation" data-cites="anthropic03terminalguide">(<a href="../irodalom.html#ref-anthropic03terminalguide" role="doc-biblioref">Anthropic 2026r</a>)</span>. A 2. fejezetben megismert modellválasztás és erőfeszítési szint itt is él: a <code>/model</code> a modellt, az <code>/effort</code> a gondolkodási szintet állítja, ugyanazokkal a fokozatokkal <span class="citation" data-cites="anthropic03commands anthropic02modelconfig">(<a href="../irodalom.html#ref-anthropic03commands" role="doc-biblioref">Anthropic 2026g</a>, <a href="../irodalom.html#ref-anthropic02modelconfig" role="doc-biblioref">2026n</a>)</span>. Mindkettőt a munkamenet elején érdemes megválasztani: a munka közbeni modellváltás a teljes beszélgetést újra feldolgoztatja, és a legtöbb modellnél az erőfeszítési szint váltása is – a mai 5.5-ös modelleknél előfizetéssel vagy API-kulccsal ez utóbbi már nem <span class="citation" data-cites="anthropic02cccaching">(<a href="../irodalom.html#ref-anthropic02cccaching" role="doc-biblioref">Anthropic 2026m</a>)</span>. Ha csak egyetlen kérdés nehezebb a többinél, nem kell a szintet átállítani: az <code>ultrathink</code> szó a promptban arra az egy körre kér mélyebb gondolkodást, a beállított szint változatlanul hagyásával; más fordulatokat („gondolkodj alaposan”) a Claude Code közönséges szövegként ad tovább <span class="citation" data-cites="anthropic02modelconfig">(<a href="../irodalom.html#ref-anthropic02modelconfig" role="doc-biblioref">Anthropic 2026n</a>)</span>. A teljes, témakörönként rendezett parancslista a gyakorlati útmutató „Parancs- és fájlpuska” függelékében található.</p>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Első kérdés a telepítés után</div><div class="doboz-tartalom">
+<p>Mondd el röviden, milyen eszközöket használhatsz ebben a munkamenetben, melyik mappában dolgozol, és mit kell tőlem megkérdezned, mielőtt fájlt módosítanál vagy parancsot futtatnál. Ne módosíts semmit.</p>
+</div></div>
+<div class="doboz doboz-esetB"><div class="doboz-cim">Rendezvénynaptár: telepítés helyett konténer</div><div class="doboz-tartalom">
+<p>A mintaprojektben a Claude Code-ot nem kell a saját gépre telepíteni: a fejlesztői konténer (<a href="#sec-cc-kornyezet" class="quarto-xref"><span>3.5</span></a>. szakasz) tartalmazza, és a VS Code-bővítményt is hozzáadja. A saját gépre telepített változat akkor kell, ha a konténeren kívül, más projektekben is dolgozni szeretnénk.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-03-3"><script type="application/json">[{"helyes":0,"id":"03-09","kerdes":"Telepítés után a terminál azt írja: „command not found: claude”. Mi az\nelső teendő?","magyarazat":"Az új ablak többnyire megoldja; ha nem, a telepítő által kiírt mappát\nkell a PATH-hoz adni. A sudo jogosultsági gondokat okozhat.","szakasz":"sec-cc-telepites","tipus":"egy","valaszok":["új terminálablakot nyitni, mert a PATH-t a parancsértelmező induláskor\nolvassa be","a Claude Code-ot rendszergazdaként, sudo-val újra telepíteni ugyanabban\naz ablakban","az operációs rendszert frissíteni, mert a telepítés biztosan nem\nsikerült","a projekt CLAUDE.md-jébe beírni, hol található a claude parancs"]},{"helyes":0,"id":"03-10","kerdes":"Egy fejlesztői kiszolgáló fut a terminálban, és újabb parancsot kell\nkiadnod. Mi a helyes eljárás?","magyarazat":"A futó program elfoglalja a terminált; több terminál egyidejű használata\ntermészetes, a leállítás pedig a saját terminálján a Ctrl+C.","szakasz":"sec-cc-telepites","tipus":"egy","valaszok":["új terminált nyitsz, a kiszolgálót pedig a saját terminálján Ctrl+C-vel\nállítod le","a futó kiszolgáló terminálján begépeled a következő parancsot, miközben\naz fut","leállítod a kiszolgálót a terminálablak bezárásával, és újat nyitsz\nhelyette","kikapcsolod a gépet, mert egy terminálban egyszerre csak egy parancs\nfuthat"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Nyiss terminált, járd be a projekt mappáit a <code>cd</code>, <code>ls</code> (<code>dir</code>) és <code>pwd</code> parancsokkal, majd ellenőrizd a Claude Code-ot a <code>claude --version</code> és a <code>/status</code> paranccsal.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/03-claude-code.html#sec-labor-03-2" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 2. feladatára</a></p>
+</div></div>
+</section>
+</section>
+<section id="sec-cc-vscode" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="sec-cc-vscode"><span class="header-section-number">3.3.</span> A VS Code és az asztali alkalmazás kezdőknek</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel kezdőként használni a Visual Studio Code-ot és a Claude asztali alkalmazását, és a Claude Code-dal ezekben dolgozni.</p>
+</div></div>
+<p>A terminál mellett két grafikus felület segíti a munkát. A Visual Studio Code programozói szerkesztő: ebben látjuk a projekt fájljait, a változtatásokat és a futó programok kimenetét. A Claude asztali alkalmazása terminál nélkül is használható; kezdőknek és párhuzamos feladatokhoz kényelmes.</p>
+<section id="a-visual-studio-code-felülete" class="level3" data-number="3.3.1">
+<h3 data-number="3.3.1" class="anchored" data-anchor-id="a-visual-studio-code-felülete"><span class="header-section-number">3.3.1.</span> A Visual Studio Code felülete</h3>
+<p>A VS Code ablaka néhány állandó részből áll <span class="citation" data-cites="vscode03ui">(<a href="../irodalom.html#ref-vscode03ui" role="doc-biblioref">Microsoft 2026c</a>)</span>:</p>
+<ul>
+<li><strong>Tevékenységsáv</strong> (<em>Activity Bar</em>): a bal szélső ikonsor; ezzel váltunk a nézetek között (fájlkezelő, keresés, forrásvezérlés, bővítmények, távoli kapcsolatok).</li>
+<li><strong>Elsődleges oldalsáv</strong>: a kiválasztott nézet, például a <strong>fájlkezelő</strong> (<em>Explorer</em>), amely a megnyitott mappa fájljait mutatja.</li>
+<li><strong>Szerkesztőterület</strong>: a megnyitott fájlok lapokon.</li>
+<li><strong>Panel</strong>: a szerkesztő alatti terület a <strong>beépített terminállal</strong>, a hibákkal és a <strong>Portok</strong> nézettel, amely a továbbított hálózati portokat sorolja fel <span class="citation" data-cites="vscode03ports">(<a href="../irodalom.html#ref-vscode03ports" role="doc-biblioref">Microsoft 2026b</a>)</span>.</li>
+<li><strong>Másodlagos oldalsáv</strong>: a szerkesztő másik oldalán; ide is elhelyezhető a Claude-panel.</li>
+<li><strong>Állapotsor</strong>: alul; mutatja például, hogy a szerkesztő konténerhez kapcsolódik-e.</li>
+</ul>
+<p>A VS Code mindig egy <strong>mappát</strong> nyit meg (File → Open Folder), és ez a mappa a projekt: a fájlkezelő, a terminál és a Claude Code is ebben dolgozik. A <strong>parancspaletta</strong> (Windows, Linux: Ctrl+Shift+P; macOS: Cmd+Shift+P) a szerkesztő összes parancsát kereshetővé teszi <span class="citation" data-cites="vscode03ui">(<a href="../irodalom.html#ref-vscode03ui" role="doc-biblioref">Microsoft 2026c</a>)</span>; a könyv ebben futtatja például a <strong>Dev Containers: Reopen in Container</strong> parancsot, amely a projektet fejlesztői konténerben nyitja meg újra (<a href="#sec-cc-kornyezet" class="quarto-xref"><span>3.5</span></a>. szakasz). A <strong>bővítmények</strong> nézete (Ctrl+Shift+X, macOS-en Cmd+Shift+X) új képességeket telepít <span class="citation" data-cites="anthropic2026vscode">(<a href="../irodalom.html#ref-anthropic2026vscode" role="doc-biblioref">Anthropic 2026u</a>)</span>. A <strong>forrásvezérlés</strong> nézete a módosított fájlokat és a változtatásokat mutatja; ennek fogalmait a 6. fejezet vezeti be.</p>
+</section>
+<section id="a-claude-code-a-vs-code-ban" class="level3" data-number="3.3.2">
+<h3 data-number="3.3.2" class="anchored" data-anchor-id="a-claude-code-a-vs-code-ban"><span class="header-section-number">3.3.2.</span> A Claude Code a VS Code-ban</h3>
+<p>A bővítmény neve a piactéren <em>Claude Code</em> (azonosítója <code>anthropic.claude-code</code>), legalább a VS Code 1.94-es változatát igényli <span class="citation" data-cites="anthropic2026vscode">(<a href="../irodalom.html#ref-anthropic2026vscode" role="doc-biblioref">Anthropic 2026u</a>)</span>. A Claude-panelt a szerkesztő eszköztárának szikra ikonja, a tevékenységsáv, a parancspaletta vagy az állapotsor jobb alsó sarkában lévő „Claude Code” felirat nyitja meg <span class="citation" data-cites="anthropic2026vscode">(<a href="../irodalom.html#ref-anthropic2026vscode" role="doc-biblioref">Anthropic 2026u</a>)</span>. A napi munkát néhány fogás gyorsítja:</p>
+<ul>
+<li><strong>Változtatás összevetésben.</strong> A beviteli mező alján az engedélyezési mód váltható (<a href="#sec-cc-beallitasok" class="quarto-xref"><span>3.4</span></a>. szakasz). Kézi jóváhagyásnál a javasolt szerkesztés kétoszlopos összevetésben jelenik meg, elfogadás és elutasítás gombbal <span class="citation" data-cites="anthropic2026vscode">(<a href="../irodalom.html#ref-anthropic2026vscode" role="doc-biblioref">Anthropic 2026u</a>)</span>.</li>
+<li><strong>Pontos kontextus.</strong> A <code>@</code> hivatkozás fájlt, mappát vagy sortartományt (például <code>@app.ts#5-10</code>; Alt+K, macOS-en Option+K) tesz a kérésbe, a <code>@terminal:név</code> egy terminál kimenetét <span class="citation" data-cites="anthropic2026vscode">(<a href="../irodalom.html#ref-anthropic2026vscode" role="doc-biblioref">Anthropic 2026u</a>)</span>.</li>
+<li><strong>Közös előzmények.</strong> A bővítmény és a terminálos változat közös beszélgetési előzményeket használ: a <code>claude --resume</code> a terminálban folytatja a bővítményben kezdett munkát <span class="citation" data-cites="anthropic2026vscode">(<a href="../irodalom.html#ref-anthropic2026vscode" role="doc-biblioref">Anthropic 2026u</a>)</span>.</li>
+</ul>
+<div class="doboz doboz-hiba"><div class="doboz-cim">Két Claude Code a gépen</div><div class="doboz-tartalom">
+<p>„A bővítmény működik, de a terminálban a <code>claude</code> parancs nem található.” A bővítmény saját példányt használ, és nem teszi a <code>claude</code> parancsot a terminál számára elérhetővé; ahhoz a terminálos változatot külön kell telepíteni <span class="citation" data-cites="anthropic2026vscode">(<a href="../irodalom.html#ref-anthropic2026vscode" role="doc-biblioref">Anthropic 2026u</a>)</span>. A fejlesztői konténerben ez a gond nem jelentkezik, mert a konténer mindkettőt tartalmazza.</p>
+</div></div>
+</section>
+<section id="a-claude-asztali-alkalmazása" class="level3" data-number="3.3.3">
+<h3 data-number="3.3.3" class="anchored" data-anchor-id="a-claude-asztali-alkalmazása"><span class="header-section-number">3.3.3.</span> A Claude asztali alkalmazása</h3>
+<p>Az asztali alkalmazás macOS-re, Windows-ra és (béta változatban) Linuxra érhető el <span class="citation" data-cites="anthropic03desktopquick">(<a href="../irodalom.html#ref-anthropic03desktopquick" role="doc-biblioref">Anthropic 2026l</a>)</span>. Három fő része van:</p>
+<ul>
+<li><strong>Beszélgetés</strong> (<em>Chat</em>): a böngészős Claude-dal azonos csevegés, amelyet a 2. fejezetben használtunk.</li>
+<li><strong>Cowork</strong>: a Claude Code-éval azonos ágensfelépítés terminál nélkül, többlépéses, hosszabb munkához; asztali gépen a Claude csak a hozzá kapcsolt mappákban olvas és ír <span class="citation" data-cites="anthropic03cowork">(<a href="../irodalom.html#ref-anthropic03cowork" role="doc-biblioref">Anthropic 2026k</a>)</span>. Irodai, dokumentumokkal végzett munkára való, nem szoftverfejlesztésre.</li>
+<li><strong>Code</strong>: maga a Claude Code grafikus felülettel. A Claude Code az alkalmazás része, ezért ehhez sem a terminálos változatot, sem más futtatókörnyezetet nem kell telepíteni <span class="citation" data-cites="anthropic03desktopquick">(<a href="../irodalom.html#ref-anthropic03desktopquick" role="doc-biblioref">Anthropic 2026l</a>)</span>.</li>
+</ul>
+<p>A Code fülön a beviteli mező alatti sorban választjuk ki a környezetet (helyi gép, felhő, távoli gép SSH-n, Windows-on WSL 2) és a <strong>projektmappát</strong> (Open folder…), majd a modellt <span class="citation" data-cites="anthropic03desktopquick">(<a href="../irodalom.html#ref-anthropic03desktopquick" role="doc-biblioref">Anthropic 2026l</a>)</span>. Kézi jóváhagyásnál az alkalmazás minden változtatást összevetésben mutat, elfogadás és elutasítás gombbal; automatikus módban a változtatásokat utólag, a <code>+12 -1</code> jellegű jelzőre kattintva nézhetjük át, és soronként megjegyzést fűzhetünk hozzájuk <span class="citation" data-cites="anthropic03desktopquick">(<a href="../irodalom.html#ref-anthropic03desktopquick" role="doc-biblioref">Anthropic 2026l</a>)</span>. Az oldalsáv <strong>+ New</strong> gombjával <strong>párhuzamos munkamenetek</strong> indíthatók; mindegyik a projekt egy elszigetelt másolatában is futhat, amihez Git kell <span class="citation" data-cites="anthropic2026desktop">(<a href="../irodalom.html#ref-anthropic2026desktop" role="doc-biblioref">Anthropic 2026d</a>)</span>. Az <strong>előnézet</strong> a fejlesztői kiszolgálót elindítja, és a felületet a beépített böngészőpanelen nyitja meg, ahol a Claude a futó alkalmazást is megnézheti <span class="citation" data-cites="anthropic03desktopquick">(<a href="../irodalom.html#ref-anthropic03desktopquick" role="doc-biblioref">Anthropic 2026l</a>)</span>.</p>
+<p><strong>Mire elég önmagában, és mit kell mellé telepíteni?</strong> Egy mappában dolgozó kis projekthez, dokumentumokhoz vagy egy egyszerű weboldalhoz az alkalmazás önmagában elég. A párhuzamos, elszigetelt munkamenetekhez Git kell (a legtöbb Mac-en előre telepítve) <span class="citation" data-cites="anthropic2026desktop">(<a href="../irodalom.html#ref-anthropic2026desktop" role="doc-biblioref">Anthropic 2026d</a>)</span>; Windows-on a Git for Windows ajánlott <span class="citation" data-cites="anthropic2026setup">(<a href="../irodalom.html#ref-anthropic2026setup" role="doc-biblioref">Anthropic 2026a</a>)</span>. A könyv mintaprojektjéhez ennél több kell – adatbázis, Python- és Node.js-környezet –, ezért ott a VS Code és a fejlesztői konténer az ajánlott út.</p>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Ismerkedés a VS Code-ban, kijelöléssel</div><div class="doboz-tartalom">
+<p>@api/app/main.py Magyarázd el, mit csinál ez a fájl, és hogyan kapcsolódik a projekt többi részéhez. Fájlhivatkozásokkal válaszolj, és ne módosíts semmit.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-03-4"><script type="application/json">[{"allitas":"A VS Code-bővítmény telepítése után a terminálban is elérhető a claude\nparancs.","helyes":false,"id":"03-16","magyarazat":"A bővítmény saját példányt használ, és nem teszi a claude-ot a terminál\nszámára elérhetővé; ahhoz külön telepítés kell.","szakasz":"sec-cc-vscode","tipus":"igaz"},{"helyes":0,"id":"03-17","kerdes":"Mire való a VS Code Portok nézete a fejlesztői konténerrel?","magyarazat":"A szerkesztő a konténerben figyelő portokat a saját gépre továbbítja; a\nböngésző a továbbított címen éri el a programot.","szakasz":"sec-cc-vscode","tipus":"egy","valaszok":["megmutatja, melyik konténerbeli port melyik helyi címen érhető el","a fejlesztői konténert újraépíti, ha a beállítása megváltozott","a Git-ágak között vált, és mutatja a módosított fájlokat","a Claude Code engedélyezési módját váltja a beviteli mező alatt"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Nyisd meg a projektet a VS Code-ban, keresd meg a fájlkezelőben, a terminálban és a Portok nézetben ugyanazt a programrészt, majd kérdezz róla a Claude-panelben sortartományra hivatkozva.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/03-claude-code.html#sec-labor-03-3" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 3. feladatára</a></p>
+</div></div>
+</section>
+</section>
+<section id="sec-cc-beallitasok" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="sec-cc-beallitasok"><span class="header-section-number">3.4.</span> Engedélyek, szabályok, beállítások</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel a feladathoz és a kockázathoz illő engedélyezési módot választani és beállítani, megmondani, mire való a projekt CLAUDE.md fájlja, és tiltó szabállyal rögzíteni, amit az ágens soha nem tehet meg.</p>
+</div></div>
+<p>Egy ágensre csak akkor bízhatunk önálló munkát, ha a mozgásterét megbízhatóan korlátozni tudjuk. Ezt három eszköz szabja meg: az engedélyezési mód (mit tehet kérdés nélkül), a projekt írásos útmutatója (mit tudjon a projektről) és a beállítások (mit tehet, mit nem, kivétel nélkül).</p>
+<section id="az-engedélyezési-módok" class="level3" data-number="3.4.1">
+<h3 data-number="3.4.1" class="anchored" data-anchor-id="az-engedélyezési-módok"><span class="header-section-number">3.4.1.</span> Az engedélyezési módok</h3>
+<div class="doboz doboz-fogalom"><div class="doboz-cim">Engedélyezési mód</div><div class="doboz-tartalom">
+<p>Az <strong>engedélyezési mód</strong> azt határozza meg, mit tehet a Claude Code kérdés nélkül, és mire kell engedélyt kérnie. A terminálban a Shift+Tab váltogat a módok között, a VS Code-ban és az asztali alkalmazásban a beviteli mező alján lévő jelzőre kell kattintani <span class="citation" data-cites="anthropic2026permissions">(<a href="../irodalom.html#ref-anthropic2026permissions" role="doc-biblioref">Anthropic 2026o</a>)</span>.</p>
+</div></div>
+<div id="tbl-modok" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-modok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">3.3. táblázat.</span> Az engedélyezési módok <span class="citation" data-cites="anthropic2026permissions">(<a href="../irodalom.html#ref-anthropic2026permissions" role="doc-biblioref">Anthropic 2026o</a>)</span>
+</figcaption>
+<div aria-describedby="tbl-modok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Mód</th>
+<th style="text-align: left;">Mit tehet kérdés nélkül?</th>
+<th style="text-align: left;">Mikor?</th>
+<th style="text-align: left;">Mi a kockázata?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">kézi (<em>Manual</em>, <code>default</code>)</td>
+<td style="text-align: left;">olvasás a munkakönyvtárban; szerkesztés és parancs előtt kérdez</td>
+<td style="text-align: left;">ismeretlen vagy kényes munka, tanulás</td>
+<td style="text-align: left;">sok kérdés után figyelmetlenül jóváhagyunk</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">szerkesztések elfogadása (<code>acceptEdits</code>)</td>
+<td style="text-align: left;">olvasás, fájlszerkesztés, egyszerű fájlparancsok a munkakönyvtárban</td>
+<td style="text-align: left;">figyelt rutinszerkesztés, amelyet utólag átnézünk</td>
+<td style="text-align: left;">a változtatást csak utólag látjuk; át kell nézni</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">tervezés (<code>plan</code>)</td>
+<td style="text-align: left;">olvas, felderít, tervet ír; a forrást nem módosítja</td>
+<td style="text-align: left;">felderítés, nagyobb változtatás előtt</td>
+<td style="text-align: left;">kevés: csak a terv minősége a kérdés</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">automatikus (<code>auto</code>)</td>
+<td style="text-align: left;">mindent, de egy osztályozó előbb ellenőriz</td>
+<td style="text-align: left;">hosszabb, jól körülírt feladat, megbízható irány mellett</td>
+<td style="text-align: left;">az osztályozó is tévedhet; nem helyettesíti az átnézést</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">csak előre engedélyezett (<code>dontAsk</code>)</td>
+<td style="text-align: left;">olvasás és az előre engedélyezett eszközök; minden mást elutasít</td>
+<td style="text-align: left;">felügyelet nélküli szkriptek, CI</td>
+<td style="text-align: left;">ami nincs az engedélylistán, csendben elmarad</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ellenőrzés nélkül (<code>bypassPermissions</code>)</td>
+<td style="text-align: left;">mindent</td>
+<td style="text-align: left;">kizárólag elszigetelt konténerben vagy virtuális gépen</td>
+<td style="text-align: left;">nem véd sem a rosszindulatú tartalom, sem a tévedés ellen</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div id="fig-engedely-modok" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-engedely-modok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/engedely-modok.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-engedely-modok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">3.2. ábra.</span> Az engedélyezési módok az emberi kontrolltól az önállóságig. A tiltó szabályok minden módban érvényesek, a jóváhagyások teljes kikapcsolása csak elszigetelt környezetben megengedett.
+</figcaption>
+</figure>
+</div>
+<p><strong>Hogyan váltunk?</strong> Három út van <span class="citation" data-cites="anthropic2026permissions">(<a href="../irodalom.html#ref-anthropic2026permissions" role="doc-biblioref">Anthropic 2026o</a>)</span>. Munka közben a terminálban a Shift+Tab lépteti a módokat: a kézi, a szerkesztések elfogadása és a tervezés mindig szerepel a körben, az automatikus akkor, ha elérhető, az ellenőrzés nélküli csak akkor, ha az indításkor engedélyeztük; a <code>dontAsk</code> sosem kerül a körbe. A VS Code-ban és az asztali alkalmazásban a beviteli mező alatti jelző vált. Indításkor a <code>--permission-mode</code> kapcsoló adja meg a módot (például <code>claude --permission-mode plan</code>); a parancssor a <code>manual</code> szót is elfogadja a <code>default</code> helyett. Tartósan a beállítások <code>permissions.defaultMode</code> kulcsa rögzíti a kezdő módot. A sorrend: előbb a kapcsoló, aztán a beállítás, végül a beépített alapérték <span class="citation" data-cites="anthropic2026permissions">(<a href="../irodalom.html#ref-anthropic2026permissions" role="doc-biblioref">Anthropic 2026o</a>)</span>.</p>
+<p>A 2.1.283-as és újabb változatok a terminálban és a VS Code-ban automatikus módban indulnak <span class="citation" data-cites="anthropic2026permissions">(<a href="../irodalom.html#ref-anthropic2026permissions" role="doc-biblioref">Anthropic 2026o</a>)</span>. <span class="allapot">Állapot: 2026. december</span> Az automatikus módban egy osztályozó vizsgálja a műveleteket, mielőtt lefutnak; alapértelmezés szerint letiltja többek között a letöltött kód futtatását, a visszavonhatatlan műveleteket és a biztonsági ellenőrzések kikapcsolását, és ha egymás után háromszor (vagy összesen hússzor) tilt, visszaáll a kérdezésre <span class="citation" data-cites="anthropic2026permissions anthropic2026bestpractices">(<a href="../irodalom.html#ref-anthropic2026permissions" role="doc-biblioref">Anthropic 2026o</a>, <a href="../irodalom.html#ref-anthropic2026bestpractices" role="doc-biblioref">2026c</a>)</span>. Ez csökkenti a kérdések számát, de a dokumentáció szerint nem garancia: olyan munkára való, amelynek az irányában megbízunk, és nem helyettesíti az átnézést. Kezdőként és ismeretlen kódon ezért érdemes kézi módban dolgozni, hogy lássuk, mit csinál az ágens. A nem interaktív <code>claude -p</code> futás a mai változatokban kézi módban indul, és ami jóváhagyást kérne, azt elutasítja <span class="citation" data-cites="anthropic2026permissions">(<a href="../irodalom.html#ref-anthropic2026permissions" role="doc-biblioref">Anthropic 2026o</a>)</span>.</p>
+<p><strong>Melyiket mikor?</strong> A választás két kérdésen múlik: mennyire ismerjük a kódot és a feladatot, és mennyit ér egy észrevétlen hiba. Ismeretlen kódon és kényes munkán (titok, adatszerkezet, jogosultság) kézi vagy tervezési mód; figyelt, jól körülírt szerkesztésnél a szerkesztések elfogadása, utólagos átnézéssel; hosszabb, jól körülírt feladatnál, ahol az irány biztos, az automatikus mód; felügyelet nélküli szkriptben a <code>dontAsk</code>, szűk engedélylistával; az ellenőrzés nélküli módot pedig csak eldobható, elszigetelt környezetben használjuk.</p>
+<p>Külön figyelmet érdemel a <strong>plan mód</strong> (tervezési mód): ebben az ágens olvas, a feltáráshoz parancsot futtathat és tervet ír, de a forrásfájlokat nem módosítja, amíg a tervet jóvá nem hagyjuk <span class="citation" data-cites="anthropic2026permissions">(<a href="../irodalom.html#ref-anthropic2026permissions" role="doc-biblioref">Anthropic 2026o</a>)</span>. Egy ismeretlen projekt első munkamenete ezért plan módban induljon. Egyetlen kérésre a <code>/plan</code> előtag is bekapcsolja <span class="citation" data-cites="anthropic2026permissions">(<a href="../irodalom.html#ref-anthropic2026permissions" role="doc-biblioref">Anthropic 2026o</a>)</span>. A VS Code-ban a terv Markdown-dokumentumként nyílik meg, amelyhez a megvalósítás előtt soron belüli megjegyzéseket fűzhetünk <span class="citation" data-cites="anthropic2026vscode">(<a href="../irodalom.html#ref-anthropic2026vscode" role="doc-biblioref">Anthropic 2026u</a>)</span>. Hogy a terv jóváhagyásakor melyik módban folytassuk a munkát, azt a 4. fejezet munkaciklusa mutatja meg.</p>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Első munkamenet egy ismeretlen projektben (plan mód)</div><div class="doboz-tartalom">
+<p>Térképezd fel ezt a projektet: mi a célja, milyen fő részekből áll, hogyan kell elindítani és tesztelni? Fájlhivatkozásokkal válaszolj, és jelöld, amit nem tudtál a kódból megállapítani. Ne módosíts semmit.</p>
+</div></div>
+</section>
+<section id="a-claude.md-a-projekt-írásos-útmutatója" class="level3" data-number="3.4.2">
+<h3 data-number="3.4.2" class="anchored" data-anchor-id="a-claude.md-a-projekt-írásos-útmutatója"><span class="header-section-number">3.4.2.</span> A CLAUDE.md: a projekt írásos útmutatója</h3>
+<div class="doboz doboz-fogalom"><div class="doboz-cim">CLAUDE.md</div><div class="doboz-tartalom">
+<p>A <strong>CLAUDE.md</strong> a projekt gyökerében álló Markdown-fájl, amelyet a Claude Code minden munkamenet elején beolvas. Azt írjuk bele, amit az ágens a kódból nem tud kiolvasni: az indítási és tesztelési parancsokat, a megszokottól eltérő konvenciókat, a munkarendet és a buktatókat <span class="citation" data-cites="anthropic2026bestpractices">(<a href="../irodalom.html#ref-anthropic2026bestpractices" role="doc-biblioref">Anthropic 2026c</a>)</span>.</p>
+</div></div>
+<p>Mivel a fájl minden munkamenetbe betöltődik, minden sora figyelmet köt le; ezért rövid, és csak azt tartalmazza, amit a kódból nem lehet kiolvasni <span class="citation" data-cites="anthropic2026bestpractices">(<a href="../irodalom.html#ref-anthropic2026bestpractices" role="doc-biblioref">Anthropic 2026c</a>)</span>. A mintaprojekt CLAUDE.md-je ebben a fejezetben még csak néhány tucat sor: a környezet indítása, a munkarend és két szabály. Hogy mi kerüljön bele és mi ne, hogyan készíttessük el és hogyan tartsuk karban, azt a 4. fejezet mutatja meg részletesen; a sablont a kézikönyv függeléke tartalmazza (<a href="../fuggelek/a-sablonok.html#sec-sablon-claudemd" class="quarto-xref"><span>A.1</span></a>. szakasz).</p>
+</section>
+<section id="hol-élnek-a-beállítások" class="level3" data-number="3.4.3">
+<h3 data-number="3.4.3" class="anchored" data-anchor-id="hol-élnek-a-beállítások"><span class="header-section-number">3.4.3.</span> Hol élnek a beállítások?</h3>
+<p>A <strong>beállítások</strong> JSON-fájlokban élnek, több szinten <span class="citation" data-cites="anthropic2026settingsref">(<a href="../irodalom.html#ref-anthropic2026settingsref" role="doc-biblioref">Anthropic 2026b</a>)</span>:</p>
+<div id="tbl-beallitasok" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-beallitasok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">3.4. táblázat.</span> A beállítások szintjei
+</figcaption>
+<div aria-describedby="tbl-beallitasok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Szint</th>
+<th style="text-align: left;">Fájl</th>
+<th style="text-align: left;">Kire vonatkozik?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Felhasználói</td>
+<td style="text-align: left;"><code>~/.claude/settings.json</code></td>
+<td style="text-align: left;">rád, minden projektben; a terminál és a VS Code közös fájlja</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Projekt</td>
+<td style="text-align: left;"><code>.claude/settings.json</code> (a tároló része)</td>
+<td style="text-align: left;">mindenkire, aki a projektben dolgozik</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Helyi</td>
+<td style="text-align: left;"><code>.claude/settings.local.json</code> (nem kerül a tárolóba)</td>
+<td style="text-align: left;">rád, csak ebben a projektben</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Központi</td>
+<td style="text-align: left;">a szervezet által terjesztett beállítás</td>
+<td style="text-align: left;">mindenkire, felülírhatatlanul (<a href="18-felelos.html" class="quarto-xref"><span>18</span></a>. fejezet)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>A beállításokban három listába kerülnek a jogosultsági szabályok: amit kérdés nélkül megtehet (<code>allow</code>), amire mindig kérdezzen (<code>ask</code>), és amit soha nem tehet meg (<code>deny</code>) <span class="citation" data-cites="anthropic2026permrules">(<a href="../irodalom.html#ref-anthropic2026permrules" role="doc-biblioref">Anthropic 2026h</a>)</span>. Ez utóbbi a <strong>tiltó szabály</strong>: minden módban érvényes, az ellenőrzés nélküli módban is <span class="citation" data-cites="anthropic2026permissions">(<a href="../irodalom.html#ref-anthropic2026permissions" role="doc-biblioref">Anthropic 2026o</a>)</span>. A szabályokat munka közben a <code>/permissions</code> parancs listázza és szerkeszti <span class="citation" data-cites="anthropic03commands">(<a href="../irodalom.html#ref-anthropic03commands" role="doc-biblioref">Anthropic 2026g</a>)</span>. Ha egy munkamenetben az ágens csak olvashat – például egy ismeretlen tároló első felderítésekor –, a beépített eszközök köre indításkor szűkíthető: a <code>claude --tools "Read,Grep,Glob"</code> munkamenetben nincs szerkesztés és parancsfuttatás, csak fájlolvasás és keresés. Ez szigorúbb a plan módnál: ott a terv jóváhagyása után az ágens szerkeszthet, itt a hiányzó eszköz a munkamenet végéig hiányzik. Az MCP-szerverek eszközeit a kapcsoló nem érinti <span class="citation" data-cites="anthropicCcli anthropicCtoolsref">(<a href="../irodalom.html#ref-anthropicCcli" role="doc-biblioref">Anthropic 2026f</a>, <a href="../irodalom.html#ref-anthropicCtoolsref" role="doc-biblioref">2026s</a>)</span>.</p>
+<p>A Claude Code dokumentációja két utasításfajtát különböztet meg. A <strong>nem determinisztikus</strong> utasítást (prompt, CLAUDE.md) a modell olvassa el, és ő dönti el, mit kezd vele; a <strong>determinisztikus</strong> utasítást (tiltó szabály, központilag kezelt beállítás) a Claude Code mindig végrehajtja, akármit dönt a modell <span class="citation" data-cites="anthropic2026bestpractices">(<a href="../irodalom.html#ref-anthropic2026bestpractices" role="doc-biblioref">Anthropic 2026c</a>)</span>. Ami nem lehet kivétel, az ezért nem a CLAUDE.md-be, hanem tiltó szabályba kerül; a determinisztikus eszközök további fajtáit a 4. fejezet mutatja be.</p>
+<p>Két részlet gyakran meglepi a kezdőket. A projekt beállításaiban (<code>.claude/settings.json</code>, <code>.claude/settings.local.json</code>) megadott automatikus vagy ellenőrzés nélküli kezdő mód nem lép életbe, mert egy letöltött projekt nem kapcsolhatja ki a jóváhagyásokat a felhasználó helyett; a többi kezdő módot a projekt is beállíthatja <span class="citation" data-cites="anthropic2026permissions">(<a href="../irodalom.html#ref-anthropic2026permissions" role="doc-biblioref">Anthropic 2026o</a>)</span>. A tiltó szabály pedig engedéllyel nem írható felül.</p>
+<div class="doboz doboz-pelda"><div class="doboz-cim">Közös beállítások egy projektben</div><div class="doboz-tartalom">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"$schema"</span><span class="fu">:</span> <span class="st">"https://json.schemastore.org/claude-code-settings.json"</span><span class="fu">,</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"permissions"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"allow"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"Bash(uv run pytest *)"</span><span class="ot">,</span> <span class="st">"Bash(pnpm test *)"</span><span class="ot">,</span> <span class="st">"Bash(make *)"</span><span class="ot">,</span> <span class="st">"Bash(git diff *)"</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"deny"</span><span class="fu">:</span>  <span class="ot">[</span><span class="st">"Read(./.env)"</span><span class="ot">,</span> <span class="st">"Read(./.env.*)"</span><span class="ot">,</span> <span class="st">"Bash(git push --force *)"</span><span class="ot">,</span> <span class="st">"Bash(git push origin main)"</span><span class="ot">]</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Másolás a vágólapra" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Az engedélylista a gyakori, biztonságos parancsokat engedi kérdés nélkül; a tiltólista a titkokat tartalmazó <code>.env</code> fájlok olvasását és a közös fő ág felülírását zárja ki, minden módban.</p>
+</div></div>
+</section>
+<section id="mihez-fér-hozzá-az-ágens-a-gépen" class="level3" data-number="3.4.4">
+<h3 data-number="3.4.4" class="anchored" data-anchor-id="mihez-fér-hozzá-az-ágens-a-gépen"><span class="header-section-number">3.4.4.</span> Mihez fér hozzá az ágens a gépen?</h3>
+<p>Alapértelmezés szerint a Claude Code annak a mappának a fájljaihoz fér hozzá, amelyben elindítottuk: ez a munkamenet <strong>munkakönyvtára</strong>. További mappát az indításkor a <code>--add-dir</code> kapcsolóval, munka közben a <code>/add-dir</code> paranccsal, tartósan a beállítások <code>additionalDirectories</code> kulcsával adhatunk hozzá; ezekre ugyanazok a szabályok vonatkoznak, mint a munkakönyvtárra <span class="citation" data-cites="anthropic2026permrules">(<a href="../irodalom.html#ref-anthropic2026permrules" role="doc-biblioref">Anthropic 2026h</a>)</span>. Kézi módban a beépített fájleszközök rákérdeznek, mielőtt a munkakönyvtáron kívül olvasnának vagy írnának. Ez a határ azonban engedélykérés, nem fal: egy jóváhagyott parancs mindenhová írhat, ahová a felhasználói fiókunk <span class="citation" data-cites="anthropic2026ccsecurity">(<a href="../irodalom.html#ref-anthropic2026ccsecurity" role="doc-biblioref">Anthropic 2026e</a>)</span>. A parancsok ugyanis a mi nevünkben futnak, a mi jogainkkal – ha a gépen be vagyunk jelentkezve egy kódtárhely-szolgáltatóhoz, az ágens által futtatott verziókezelő parancs is a mi hitelesítő adatainkkal dolgozik (a verziókezelésről és a közös tárolóról a 6. fejezetben lesz szó). A hozzáférést ezért három eszköz szűkíti együtt: a tiltó szabály, az operációs rendszer szintjén a sandbox, és az, hogy mi kerül egyáltalán az ágens környezetébe (<a href="#sec-cc-kornyezet" class="quarto-xref"><span>3.5</span></a>. szakasz).</p>
+</section>
+<section id="mi-hagyja-el-a-gépet" class="level3" data-number="3.4.5">
+<h3 data-number="3.4.5" class="anchored" data-anchor-id="mi-hagyja-el-a-gépet"><span class="header-section-number">3.4.5.</span> Mi hagyja el a gépet?</h3>
+<p>A Claude Code a gépünkön fut, a nyelvi modell a szolgáltatónál. A dokumentáció szerint a Claude Code titkosított kapcsolaton küldi el a hálózaton a promptokat és a modell válaszait <span class="citation" data-cites="anthropic2026datausage">(<a href="../irodalom.html#ref-anthropic2026datausage" role="doc-biblioref">Anthropic 2026i</a>)</span>; a gyakorlatban így eljut a szolgáltatóhoz minden, ami a kontextusba kerül: a beolvasott fájlrészek, a parancsok kimenete és a projekt útmutatója is. A munkamenetek átirata a gépen, a <code>~/.claude/projects/</code> mappában is megmarad, alapértelmezés szerint 30 napig <span class="citation" data-cites="anthropic2026datausage">(<a href="../irodalom.html#ref-anthropic2026datausage" role="doc-biblioref">Anthropic 2026i</a>)</span>. Hogy a szolgáltató mire használhatja az adatot, az a csomagtól függ. Egyéni (Free, Pro, Max, Ultra) fióknál a felhasználó beállításán múlik, hogy a beszélgetések a modellek továbbfejlesztéséhez felhasználhatók-e; üzleti feltételek mellett (Team, Enterprise, API) az Anthropic a Claude Code-ba küldött kódot és promptot nem használja fel modelltanításra <span class="citation" data-cites="anthropic2026datausage">(<a href="../irodalom.html#ref-anthropic2026datausage" role="doc-biblioref">Anthropic 2026i</a>)</span>. <span class="allapot">Állapot: 2026. december</span> A gyakorlati következmény egyszerű: titok, jelszó és valódi személyes adat nem kerülhet a munkamenetbe – és ezt a tiltó szabálynak és az elszigetelésnek (<a href="#sec-cc-kornyezet" class="quarto-xref"><span>3.5</span></a>. szakasz) kell garantálnia, nem a jó szándéknak. A szervezeti szabályokat a 18. fejezet tárgyalja.</p>
+<div class="doboz doboz-esetC"><div class="doboz-cim">Rendezvénynaptár: a közös szabályok</div><div class="doboz-tartalom">
+<p>A mintaprojekt <code>.claude/settings.json</code> fájlja a fenti mintát követi: kérdés nélkül futhatnak a tesztek és a projekt <code>make</code> parancsai, tilos a <code>.env</code> fájlok olvasása és a közös fő ág felülírása. A CLAUDE.md rövid: a környezet indítása, a munkarend és néhány projektszabály. Ezt a 4. fejezetben dolgozzuk át, és ott egészítjük ki a munkarend további elemeivel.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-03-5"><script type="application/json">[{"helyes":0,"id":"03-21","kerdes":"Miért érdemes egy ismeretlen projektet plan módban kezdeni?","magyarazat":"Ismeretlen kódban az első lépés a megértés; módosítani csak a terv\njóváhagyása után érdemes.","szakasz":"sec-cc-beallitasok","tipus":"egy","valaszok":["mert az ágens olvas és tervez, de a forrást a jóváhagyás előtt nem\nmódosítja","mert plan módban a modell gyorsabban válaszol, és kevesebb tokent\nhasznál","mert plan módban a tiltó szabályok nem érvényesek, így mindent láthat","mert plan módban a tesztek minden lépés után maguktól lefutnak"]},{"helyes":0,"id":"03-22","kerdes":"Hová kerül a „soha ne olvasd a .env fájlt” szabály?","magyarazat":"Ami nem lehet kivétel, az determinisztikus utasítás: tiltó szabály. A\nCLAUDE.md csak kérés, amelyet a modell értelmez.","szakasz":"sec-cc-beallitasok","tipus":"egy","valaszok":["tiltó szabályként a .claude/settings.json deny listájába","a projekt CLAUDE.md-jébe, nagybetűs figyelmeztetésként","a README-be, hogy minden csapattárs is elolvassa","a .env fájl első sorába, megjegyzésként"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Váltogasd a módokat Shift+Tab-bal és a <code>--permission-mode</code> kapcsolóval, térképezd fel plan módban a projektet, majd próbáld ki, mit tesz az ágens, ha a tiltó szabállyal védett fájlt kéred tőle.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/03-claude-code.html#sec-labor-03-4" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 4. feladatára</a></p>
+</div></div>
+</section>
+</section>
+<section id="sec-cc-kornyezet" class="level2" data-number="3.5">
+<h2 data-number="3.5" class="anchored" data-anchor-id="sec-cc-kornyezet"><span class="header-section-number">3.5.</span> Reprodukálható és elszigetelt környezet</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel reprodukálható és elszigetelt fejlesztői környezetet használni fejlesztői konténerrel és sandboxszal, és elmagyarázni, milyen részekből áll és hogyan indul egy futó webalkalmazás.</p>
+</div></div>
+<p>Egy valódi projekthez több eszköz kell: programnyelvek adott változatai, csomagkezelők, adatbázis. Ha ezeket mindenki kézzel telepíti, a változatok eltérnek, és a „nálam működik” jelenség a csapat mindennapjainak része lesz. A másik gond a biztonság: az ágens parancsokat futtat a gépünkön, és amit a gép elér, azt elvben ő is eléri. A két gondra ugyanaz a válasz: a környezetet fájlban írjuk le, és elkülönítve futtatjuk.</p>
+<section id="a-fejlesztői-konténer" class="level3" data-number="3.5.1">
+<h3 data-number="3.5.1" class="anchored" data-anchor-id="a-fejlesztői-konténer"><span class="header-section-number">3.5.1.</span> A fejlesztői konténer</h3>
+<div class="doboz doboz-fogalom"><div class="doboz-cim">Konténer, fejlesztői konténer</div><div class="doboz-tartalom">
+<p>A <strong>konténer</strong> egy program és a futtatásához szükséges összes összetevő elszigetelt csomagja, amely a gazdagépen, de attól elkülönítve fut; a könyvben a Docker futtatja. A <strong>fejlesztői konténer</strong> (<em>development container</em>, dev container) egy nyílt specifikáció szerint, a projektben (<code>.devcontainer/devcontainer.json</code>) leírt fejlesztői környezet: egy konténer a projekt eszközeivel, amelyhez a szerkesztő csatlakozik <span class="citation" data-cites="devcontainers2026spec">(<a href="../irodalom.html#ref-devcontainers2026spec" role="doc-biblioref">Development Containers 2026</a>)</span>.</p>
+</div></div>
+<p>A szerkesztő a gazdagépen fut, a terminál, a nyelvi kiszolgálók és az építőeszközök viszont a konténerben; a projekt mappája csatolva jelenik meg a konténerben, így a módosítások azonnal látszanak a saját gépen is <span class="citation" data-cites="anthropic2026devcontainer">(<a href="../irodalom.html#ref-anthropic2026devcontainer" role="doc-biblioref">Anthropic 2026j</a>)</span>. Ha a Claude Code a konténerben fut, az általa futtatott parancsok is ott futnak, nem a gazdagépen <span class="citation" data-cites="anthropic2026devcontainer">(<a href="../irodalom.html#ref-anthropic2026devcontainer" role="doc-biblioref">Anthropic 2026j</a>)</span> (<a href="#fig-devcontainer" class="quarto-xref"><span>3.3</span></a>. ábra). A VS Code-ban ehhez a <em>Dev Containers</em> bővítmény és Docker kell; Windows-on a Docker Desktop WSL 2-es háttérrel <span class="citation" data-cites="vscode03containers">(<a href="../irodalom.html#ref-vscode03containers" role="doc-biblioref">Microsoft 2026a</a>)</span>.</p>
+<div id="fig-devcontainer" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-devcontainer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/devcontainer.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-devcontainer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">3.3. ábra.</span> A fejlesztői konténer felépítése. A szerkesztő a saját gépen fut, a Claude Code és az eszközök a konténerben; a projekt csatolt mappaként, a bejelentkezés névvel ellátott kötetben él. A gazdagép titkait nem csatoljuk.
+</figcaption>
+</figure>
+</div>
+<p>A konténer egy <strong>konténerképből</strong> indul. A mintaprojekt a sajátját előre elkészíti, és nyilvánosan közzéteszi a GitHub konténerregiszterében (<code>ghcr.io/complexsystemsintelligence/rendezvenynaptar-fejlesztoi</code>): benne van a Python, a <code>uv</code>, a Node.js és a GitHub parancssori eszköze, Intel- és Apple-processzoros gépekre is. Így a konténer első megnyitása gyorsabb, és mindenki pontosan ugyanazokat a változatokat kapja. A Claude Code a hivatalos konténerösszetevővel (<em>Dev Container Feature</em>) kerül a konténerbe, a megnyitáskor; a VS Code-ban az összetevő a bővítményt is hozzáadja <span class="citation" data-cites="anthropic2026devcontainer">(<a href="../irodalom.html#ref-anthropic2026devcontainer" role="doc-biblioref">Anthropic 2026j</a>)</span>. A bejelentkezés megőrzéséhez egy névvel ellátott kötet és a <code>CLAUDE_CONFIG_DIR</code> változó kell, mert a konténer saját mappája újraépítéskor elvész <span class="citation" data-cites="anthropic2026devcontainer">(<a href="../irodalom.html#ref-anthropic2026devcontainer" role="doc-biblioref">Anthropic 2026j</a>)</span>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="st">"features"</span><span class="er">:</span> <span class="fu">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"ghcr.io/anthropics/devcontainer-features/claude-code:1.0"</span><span class="fu">:</span> <span class="fu">{}</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span><span class="er">,</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="st">"mounts"</span><span class="er">:</span> <span class="ot">[</span><span class="st">"source=claude-code-config-${devcontainerId},target=/home/vscode/.claude,type=volume"</span><span class="ot">]</span><span class="er">,</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="st">"containerEnv"</span><span class="er">:</span> <span class="fu">{</span> <span class="dt">"CLAUDE_CONFIG_DIR"</span><span class="fu">:</span> <span class="st">"/home/vscode/.claude"</span> <span class="fu">}</span></span></code></pre></div><button title="Másolás a vágólapra" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="doboz doboz-hiba"><div class="doboz-cim">A konténer nem varázspajzs</div><div class="doboz-tartalom">
+<p>A dokumentáció kifejezetten figyelmeztet: ha a konténerben a jóváhagyások kikapcsolásával fut az ágens, a konténer nem akadályozza meg, hogy egy rosszindulatú projekt mindent kiszivárogtasson, ami a konténerben elérhető, a Claude Code saját hitelesítő adatait is beleértve <span class="citation" data-cites="anthropic2026devcontainer">(<a href="../irodalom.html#ref-anthropic2026devcontainer" role="doc-biblioref">Anthropic 2026j</a>)</span>. Fejlesztői konténert csak megbízható projekttel használjunk, a gazdagép titkait (<code>~/.ssh</code>, felhős kulcsfájlok) ne csatoljuk, és a kérdések nélküli futáshoz korlátozzuk a kimenő hálózati forgalmat is <span class="citation" data-cites="anthropic2026devcontainer">(<a href="../irodalom.html#ref-anthropic2026devcontainer" role="doc-biblioref">Anthropic 2026j</a>)</span>.</p>
+</div></div>
+</section>
+<section id="a-sandbox" class="level3" data-number="3.5.2">
+<h3 data-number="3.5.2" class="anchored" data-anchor-id="a-sandbox"><span class="header-section-number">3.5.2.</span> A sandbox</h3>
+<div class="doboz doboz-fogalom"><div class="doboz-cim">Sandbox</div><div class="doboz-tartalom">
+<p>A <strong>sandbox</strong> az operációs rendszer által kikényszerített határ a Claude által futtatott parancsok körül: korlátozza, mely fájlokat írhatják, és mely hálózati címeket érhetik el. macOS-en a beépített Seatbelt, Linuxon és WSL 2-n a bubblewrap valósítja meg; natív Windows-on nem érhető el <span class="citation" data-cites="anthropic03sandboxing">(<a href="../irodalom.html#ref-anthropic03sandboxing" role="doc-biblioref">Anthropic 2026p</a>)</span>.</p>
+</div></div>
+<p>A sandbox alapértelmezés szerint ki van kapcsolva; a <code>/sandbox</code> paranccsal vagy a beállításokban kapcsolható be <span class="citation" data-cites="anthropic03sandboxing">(<a href="../irodalom.html#ref-anthropic03sandboxing" role="doc-biblioref">Anthropic 2026p</a>)</span>. Bekapcsolva a parancsok a munkakönyvtárba és néhány ideiglenes mappába írhatnak, a hálózatot pedig egy helyi közvetítőn át, csak az engedélyezett tartományokra érik el, amelyek listája kezdetben üres <span class="citation" data-cites="anthropic03sandboxing">(<a href="../irodalom.html#ref-anthropic03sandboxing" role="doc-biblioref">Anthropic 2026p</a>)</span>. Mivel a korlátot az operációs rendszer kényszeríti ki, a sandboxban futó parancsokat a Claude Code kérdés nélkül is engedélyezheti <span class="citation" data-cites="anthropic03sandboxing">(<a href="../irodalom.html#ref-anthropic03sandboxing" role="doc-biblioref">Anthropic 2026p</a>)</span>: kevesebb jóváhagyás, ugyanakkora biztonság. Két korlátját ismerni kell. Egyrészt csak a parancsokra vonatkozik; a beépített fájl- és webeszközökre a jogosultsági szabályok érvényesek, a Claude Code saját bővítései (ezekről a 4. fejezetben lesz szó) pedig a sandboxon kívül futnak <span class="citation" data-cites="anthropic03sandboxing">(<a href="../irodalom.html#ref-anthropic03sandboxing" role="doc-biblioref">Anthropic 2026p</a>)</span>. Másrészt olvasni alapértelmezés szerint a gép nagy részét olvashatják, a hitelesítő fájlokat is <span class="citation" data-cites="anthropic03sandboxing">(<a href="../irodalom.html#ref-anthropic03sandboxing" role="doc-biblioref">Anthropic 2026p</a>)</span>. A teljes elszigeteléshez ezért a Claude Code-ot magát kell konténerben vagy virtuális gépen futtatni.</p>
+<div id="tbl-elszigeteles" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-elszigeteles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">3.5. táblázat.</span> Az elszigetelés rétegei
+</figcaption>
+<div aria-describedby="tbl-elszigeteles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Réteg</th>
+<th style="text-align: left;">Mit véd?</th>
+<th style="text-align: left;">Mit nem?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">engedélyezési mód és tiltó szabály</td>
+<td style="text-align: left;">a Claude Code eszközeit, minden módban</td>
+<td style="text-align: left;">a megszabott eszközökön kívül futó programokat</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">sandbox</td>
+<td style="text-align: left;">a parancsok írását és hálózatát, operációsrendszer-szinten</td>
+<td style="text-align: left;">a beépített fájleszközöket; az olvasást alapértelmezés szerint</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">fejlesztői konténer</td>
+<td style="text-align: left;">a gazdagépet: minden a konténerben fut</td>
+<td style="text-align: left;">a konténerben elérhető adatokat és a csatolt projektmappát</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="hogyan-működik-a-programod" class="level3" data-number="3.5.3">
+<h3 data-number="3.5.3" class="anchored" data-anchor-id="hogyan-működik-a-programod"><span class="header-section-number">3.5.3.</span> Hogyan működik a programod?</h3>
+<p>Egy mai webalkalmazás nem egyetlen program, hanem több, egymással hálózaton beszélő részből áll. Mindegyik egy <strong>porton</strong> figyel: ez a gépen belüli „házszám”, amelyen a kéréseket fogadja. A böngészőben a <code>localhost</code> a saját gépet jelenti, a mögötte álló szám a portot: a <code>http://localhost:5173</code> a gépen az 5173-as porton figyelő programot.</p>
+<p>A könyv futó alkalmazásának részei – az 1. fejezetben (<a href="01-vibe-coding.html#sec-vibe-alkalmazas" class="quarto-xref"><span>1.5</span></a>. szakasz) megismert rétegek, most futó programként (<a href="#fig-program-futasa" class="quarto-xref"><span>3.4</span></a>. ábra): a felület, amelyet a böngésző megjelenít; az API, amely a felület kéréseit kiszolgálja; az adatbázis, amely az adatokat tárolja; egy <strong>háttérfolyamat</strong> (a projektben: munkás), amely a kérésektől függetlenül dolgozik, például leveleket küld; egy <strong>levélfogó</strong>, amely fejlesztés közben a kiküldött leveleket elfogja és megmutatja, hogy valódi címzetthez ne jusson levél; és – csak az üzemeltetés kipróbálásához – egy megfigyelő rendszer, amely a futó program mérőszámait gyűjti. Az adatbázis, a levélfogó és a megfigyelő rendszer kész programok, ezért külön konténerekben futnak; a felületet, az API-t és a munkást mi fejlesztjük, ezek a fejlesztői konténerben (vagy a saját gépen) futnak.</p>
+<div id="fig-program-futasa" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-program-futasa-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/program-futasa.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-program-futasa-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">3.4. ábra.</span> Hogyan működik a rendezvénynaptár fejlesztés közben? A böngésző a felülettel (5173) beszél, a felület az API-val (8000), az API az adatbázissal (5432). A munkás az adatbázisból olvassa a kiküldendő leveleket, és a levélfogónak (1025) adja át; a levelek a 8025-ös porton olvashatók. A megfigyelő rendszer (9090) nem kötelező.
+</figcaption>
+</figure>
+</div>
+<p>Az indítás sorrendje az ábra irányát követi: előbb az adatbázis, majd az API függőségei, az adatbázis szerkezetének létrehozása (migráció), a próbaadatok, végül az API, és külön terminálban a felület. Ha valamelyik lépés kimarad, a hibaüzenet többnyire egy későbbi lépésnél jelentkezik („nem éri el az adatbázist”, „hiányzó tábla”) – ezért érdemes a sorrendet és a siker jelét ismerni.</p>
+<div id="tbl-mit-mikor" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-mit-mikor-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">3.6. táblázat.</span> Mit mikor futtass? A mintaprojekt parancsai
+</figcaption>
+<div aria-describedby="tbl-mit-mikor-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parancs</th>
+<th style="text-align: left;">Mire jó?</th>
+<th style="text-align: left;">Mikor?</th>
+<th style="text-align: left;">A siker jele</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>make db</code></td>
+<td style="text-align: left;">adatbázis és levélfogó Dockerben</td>
+<td style="text-align: left;">helyi úton egyszer, a munka elején; a konténerben nem kell</td>
+<td style="text-align: left;">a <code>docker compose ps</code> két futó szolgáltatást mutat</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>make api-telepites</code></td>
+<td style="text-align: left;">a Python-függőségek</td>
+<td style="text-align: left;">először, és ha a függőségek változtak</td>
+<td style="text-align: left;">a csomagok listája, hibaüzenet nélkül</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>make migracio</code></td>
+<td style="text-align: left;">az adatbázis szerkezete a legfrissebb állapotra</td>
+<td style="text-align: left;">először, és minden frissítés után</td>
+<td style="text-align: left;"><code>Running upgrade … -&gt;</code> sorok, vagy semmi, ha már naprakész</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>make mintaadatok</code></td>
+<td style="text-align: left;">próbafelhasználók és rendezvények</td>
+<td style="text-align: left;">egyszer, üres adatbázisba</td>
+<td style="text-align: left;">„Mintaadatok betöltve: …”</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>make api</code></td>
+<td style="text-align: left;">az API fejlesztői kiszolgálója</td>
+<td style="text-align: left;">munka közben, saját terminálban</td>
+<td style="text-align: left;">a <code>http://localhost:8000/docs</code> oldal betölt</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>make web-telepites</code></td>
+<td style="text-align: left;">a felület függőségei</td>
+<td style="text-align: left;">először, és ha változtak</td>
+<td style="text-align: left;">hibaüzenet nélküli telepítés</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>make web</code></td>
+<td style="text-align: left;">a felület fejlesztői kiszolgálója</td>
+<td style="text-align: left;">munka közben, második terminálban</td>
+<td style="text-align: left;">a <code>http://localhost:5173</code> oldalon megjelenik a naptár</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>make munkas</code></td>
+<td style="text-align: left;">a háttérfolyamat (levelek, emlékeztetők)</td>
+<td style="text-align: left;">ha leveleket is ki akarsz próbálni, harmadik terminálban</td>
+<td style="text-align: left;">a levelek megjelennek a <code>http://localhost:8025</code> oldalon</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>make test-api</code>, <code>make test-web</code></td>
+<td style="text-align: left;">az automatikus tesztek</td>
+<td style="text-align: left;">minden változtatás után</td>
+<td style="text-align: left;"><code>passed</code>, hibás teszt nélkül</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Ctrl+C</td>
+<td style="text-align: left;">a futó kiszolgáló leállítása</td>
+<td style="text-align: left;">a munka végén, a saját terminálján</td>
+<td style="text-align: left;">visszakapod a parancssort</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="parancsok-munka-közben" class="level3" data-number="3.5.4">
+<h3 data-number="3.5.4" class="anchored" data-anchor-id="parancsok-munka-közben"><span class="header-section-number">3.5.4.</span> Parancsok munka közben</h3>
+<p>Hosszabb munkában azok a / parancsok a legfontosabbak, amelyek a munkamenet kontextusát kezelik (a 2. fejezet fogalmaival): <code>/context</code>, <code>/compact</code>, <code>/clear</code> és <code>/rewind</code> <span class="citation" data-cites="anthropic03commands">(<a href="../irodalom.html#ref-anthropic03commands" role="doc-biblioref">Anthropic 2026g</a>)</span>. Mikor melyikhez nyúljunk, azt a 4. fejezet munkaciklusa mutatja meg. A teljes, témakörönként rendezett lista és a fájlok helye („mi hol él”) a gyakorlati útmutató „Parancs- és fájlpuska” függelékében található.</p>
+<div class="doboz doboz-esetD"><div class="doboz-cim">Rendezvénynaptár: egy kattintás a működő környezetig</div><div class="doboz-tartalom">
+<p>A mintaprojekt fejlesztői konténere Python 3.12-t, Node.js 22-t, a GitHub parancssori eszközét és a Claude Code-ot tartalmazza. Az adatbázis és a levélfogó a konténerrel együtt indul, és vele közös hálózaton osztozik, ezért a konténerből a <code>localhost:5432</code> az adatbázis – pontosan úgy, mint a helyi telepítésnél. A VS Code a tároló megnyitásakor felajánlja a <em>Reopen in Container</em> lehetőséget; az első építés után mindenki ugyanazokkal a változatokkal dolgozik, a portokat (5173, 8000, 8025) a szerkesztő a saját gépre továbbítja. A <code>.gitattributes</code> fájl gondoskodik arról, hogy a szkriptek Windows-on klónozva is Linux-sorvégekkel kerüljenek a konténerbe.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-03-6"><script type="application/json">[{"helyes":0,"id":"03-33","kerdes":"Miért kell névvel ellátott kötet és CLAUDE_CONFIG_DIR a fejlesztői\nkonténerben?","magyarazat":"A kötet megtartja a ~/.claude mappa tartalmát, a változó pedig a\n.claude.json fájlt is oda irányítja.","szakasz":"sec-cc-kornyezet","tipus":"egy","valaszok":["mert újraépítéskor a konténer saját mappája, vele a bejelentkezés elvész","mert enélkül a Docker a konténert egyáltalán nem tudja elindítani","mert a Python-csomagok így gyorsabban települnek a konténerbe","mert a VS Code ezt a beállítást minden konténerhez kötelezővé teszi"]},{"helyes":0,"id":"03-34","kerdes":"Mire nem vonatkozik a Claude Code sandboxa?","magyarazat":"A sandbox operációsrendszer-szinten csak a parancsokat korlátozza; a\nbeépített eszközökre a jogosultsági szabályok vonatkoznak. A teljes\nelszigeteléshez konténer kell.","szakasz":"sec-cc-kornyezet","tipus":"egy","valaszok":["a beépített fájl- és webeszközökre","a parancsok fájlírására","a parancsok hálózati kapcsolataira","a parancsok által indított folyamatokra"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Készíttess fejlesztői konténert a kiinduló projekthez plan módban, vesd össze a mintamegoldással, és rajzold fel, melyik porton melyik programrész figyel.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/03-claude-code.html#sec-labor-03-5" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 5. feladatára</a></p>
+</div></div>
+<p><strong>Merre tovább?</strong> A felület, a terminál, az engedélyek és a környezet együtt adják az ágens alapfelszerelését. Egy kis, egyszeri feladathoz ennyi elég. Ahogy azonban a munka hosszabb és rendszeresebb lesz, újfajta kérdések jönnek: hogyan haladjunk egy feladaton lépésről lépésre, mi kerüljön az ágens állandó útmutatójába, hogyan ne gépeljük be hétről hétre ugyanazt a kérést, és hogyan tegyük megkerülhetetlenné a legfontosabb ellenőrzéseket. Ezekkel – a rendszerezett munkarenddel – a 4. fejezet foglalkozik.</p>
+<div class="doboz doboz-osszefoglalo"><div class="doboz-cim">Összefoglalás</div><div class="doboz-tartalom">
+<p><strong>A módszer lépésekben.</strong></p>
+<ol type="1">
+<li><strong>Válaszd meg a felületet a feladathoz.</strong> Napi fejlesztéshez a VS Code-bővítmény, automatizáláshoz a terminál, terminál nélküli kezdéshez és párhuzamos munkához az asztali alkalmazás, hosszabb, jól körülírt feladathoz a felhő; a megnézendő eredményt artifactként oszd meg.</li>
+<li><strong>Tanuld meg a terminál alapjait.</strong> Munkakönyvtár, útvonal, <code>cd</code>, Ctrl+C, több terminál; ha a bash és a PowerShell eltér, tudd, melyikben vagy.</li>
+<li><strong>Telepítsd és ellenőrizd.</strong> <code>claude --version</code>, <code>claude doctor</code>, <code>/status</code> – vagy használd a fejlesztői konténert, amely mindezt tartalmazza.</li>
+<li><strong>Válassz módot a kockázathoz.</strong> Ismeretlen kódon plan vagy kézi mód; figyelt rutinmunkán a szerkesztések elfogadása; jól körülírt, hosszabb feladaton az automatikus mód; felügyelet nélkül <code>dontAsk</code> szűk engedélylistával; ellenőrzés nélkül csak elszigetelt környezetben. Az első munkamenet plan módban – vagy <code>--tools</code> kapcsolóval csak olvasó munkamenetben – térképezze fel a projektet.</li>
+<li><strong>Rögzítsd a szabályokat a projektben.</strong> <code>.claude/settings.json</code> engedély- és tiltólistával; ami nem lehet kivétel, az tiltó szabály, nem CLAUDE.md-sor. Titok nem kerül a munkamenetbe.</li>
+<li><strong>Tedd reprodukálhatóvá és elszigeteltté a környezetet.</strong> Fejlesztői konténer kötettel a bejelentkezéshez, a gazdagép titkai nélkül; ahol lehet, sandbox.</li>
+<li><strong>Ismerd a programod részeit.</strong> Melyik rész melyik porton figyel, milyen sorrendben indul, és mi a siker jele.</li>
+</ol>
+</div></div>
+<div class="doboz doboz-ismetles"><div class="doboz-cim">Ismétlés a korábbi fejezetekből</div><div class="doboz-tartalom">
+<p>Kérdések a korábbi fejezetekből, amelyekre ez a fejezet épít. A rendszeres felidézés tartósabbá teszi a tudást.</p>
+<div class="kviz" data-mod="ismetles" id="kviz-03-7"><script type="application/json">[{"helyes":0,"id":"02-01","kerdes":"Mit csinál alapvetően egy nagy nyelvi modell?","magyarazat":"Ezért tud új szöveget és kódot írni, és ezért tud magabiztosan tévedni\nis.","szakasz":"sec-modell-1","tipus":"egy","valaszok":["a kapott kontextus és a tanult minták alapján valószínű szövegfolytatást\nállít elő","egy adatbázisban keresi meg a kérdésre adott helyes választ","lefordítja a kérdést programkódra, és lefuttatja","az internetről tölti le a választ minden kérésnél"]},{"helyes":0,"id":"02-14","kerdes":"Mi a kész-kritérium szerepe a promptban?","magyarazat":"Ettől lesz a kimenet ellenőrizhető; egyszerű kérésnél sem érdemes\nkihagyni.","szakasz":"sec-modell-3","tipus":"egy","valaszok":["megmondja, mikor jó az eredmény, hogyan ellenőrizzük, és mit mutasson a\nmodell bizonyítékként","meghatározza a válasz hosszát karakterben","megadja, melyik modell dolgozzon a feladaton","a prompt végén megköszöni a modell munkáját"]},{"helyes":0,"id":"02-20","kerdes":"Mit tegyél, ha ugyanabban a beszélgetésben kétszer sikertelenül\njavíttattad ugyanazt?","magyarazat":"A sikertelen kísérletek a kontextusban maradnak, és a modell újra meg\nújra elolvassa őket.","szakasz":"sec-modell-4","tipus":"egy","valaszok":["kezdj új beszélgetést egy olyan prompttal, amely tartalmazza, amit a két\nkísérletből megtanultál","írj harmadik, még határozottabb javítási kérést","válts kétszer modellt a beszélgetés közben","másold be újra az összes eddigi hibás választ"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-onell"><div class="doboz-cim">Önellenőrzés</div><div class="doboz-tartalom">
+<ol type="1">
+<li>Miért nem elég a VS Code-bővítményt telepíteni, ha a terminálban is használni szeretnéd a Claude Code-ot?</li>
+<li>Telepítés után a terminál nem ismeri a <code>claude</code> parancsot. Mi az első teendő, és miért?</li>
+<li>Mi a különbség a nem determinisztikus és a determinisztikus utasítás között? Hova kerül a „soha ne olvasd a <code>.env</code> fájlt” szabály?</li>
+<li>Miben egészíti ki egymást a sandbox és a fejlesztői konténer?</li>
+<li>A felület betölt a böngészőben, de minden kérésre hibát ad. Melyik részeket és milyen sorrendben ellenőriznéd?</li>
+<li>Egy hosszabb, jól körülírt feladatnál automatikus módot választanál, egy ismeretlen kódbázis első munkamenetében viszont nem. Miért, és melyik módot választanád ott?</li>
+</ol>
+<details class="megoldas"><summary>Megoldás</summary>
+<ol type="1">
+<li>A bővítmény saját, beépített példányt használ, és nem teszi elérhetővé a <code>claude</code> parancsot; ahhoz külön telepítés kell <span class="citation" data-cites="anthropic2026vscode">(<a href="../irodalom.html#ref-anthropic2026vscode" role="doc-biblioref">Anthropic 2026u</a>)</span>.</li>
+<li>Új terminálablakot nyitni: a parancsértelmező a <code>PATH</code> változót induláskor olvassa be. Ha ez nem segít, a telepítő által kiírt mappát kell a <code>PATH</code>-hoz adni <span class="citation" data-cites="anthropic03terminalguide">(<a href="../irodalom.html#ref-anthropic03terminalguide" role="doc-biblioref">Anthropic 2026r</a>)</span>.</li>
+<li>A nem determinisztikus utasítást (prompt, CLAUDE.md) a modell értelmezi, és dönt róla; a determinisztikusat (tiltó szabály) a Claude Code mindig végrehajtja <span class="citation" data-cites="anthropic2026bestpractices">(<a href="../irodalom.html#ref-anthropic2026bestpractices" role="doc-biblioref">Anthropic 2026c</a>)</span>. A <code>.env</code> tiltása tiltó szabály a <code>.claude/settings.json</code>-ban.</li>
+<li>A sandbox operációsrendszer-szinten korlátozza a parancsok írását és hálózatát, de a beépített eszközökre nem vonatkozik, és olvasni alapértelmezés szerint sokat enged <span class="citation" data-cites="anthropic03sandboxing">(<a href="../irodalom.html#ref-anthropic03sandboxing" role="doc-biblioref">Anthropic 2026p</a>)</span>; a konténer a gazdagépet választja le egészében, de a benne elérhető adatokat nem védi <span class="citation" data-cites="anthropic2026devcontainer">(<a href="../irodalom.html#ref-anthropic2026devcontainer" role="doc-biblioref">Anthropic 2026j</a>)</span>. Együtt erősebbek.</li>
+<li>A böngésző → felület → API → adatbázis lánc mentén: fut-e az API (<code>http://localhost:8000/docs</code>), eléri-e az adatbázist, lefutott-e a migráció; a hibaüzenet az API termináljában látszik.</li>
+<li>Az automatikus mód osztályozója csökkenti a kérdéseket, de a dokumentáció szerint nem garancia, és olyan munkára való, amelynek az irányában megbízunk <span class="citation" data-cites="anthropic2026permissions">(<a href="../irodalom.html#ref-anthropic2026permissions" role="doc-biblioref">Anthropic 2026o</a>)</span>. Ismeretlen kódon előbb érteni kell: ezért plan módban térképezünk fel, és utána is kézi módban követjük, mit csinál az ágens.</li>
+</ol>
+</details>
+</div></div>
+<div class="doboz doboz-forras"><div class="doboz-cim">Továbbolvasás</div><div class="doboz-tartalom">
+<p>A felületekről és a beállításokról a Claude Code dokumentációja a legfrissebb forrás: a telepítés <span class="citation" data-cites="anthropic2026setup">(<a href="../irodalom.html#ref-anthropic2026setup" role="doc-biblioref">Anthropic 2026a</a>)</span>, a terminál kezdőknek <span class="citation" data-cites="anthropic03terminalguide">(<a href="../irodalom.html#ref-anthropic03terminalguide" role="doc-biblioref">Anthropic 2026r</a>)</span>, a parancsok <span class="citation" data-cites="anthropic03commands">(<a href="../irodalom.html#ref-anthropic03commands" role="doc-biblioref">Anthropic 2026g</a>)</span>, a VS Code-bővítmény <span class="citation" data-cites="anthropic2026vscode">(<a href="../irodalom.html#ref-anthropic2026vscode" role="doc-biblioref">Anthropic 2026u</a>)</span>, az asztali alkalmazás <span class="citation" data-cites="anthropic03desktopquick anthropic2026desktop">(<a href="../irodalom.html#ref-anthropic03desktopquick" role="doc-biblioref">Anthropic 2026l</a>, <a href="../irodalom.html#ref-anthropic2026desktop" role="doc-biblioref">2026d</a>)</span>, az engedélyezési módok <span class="citation" data-cites="anthropic2026permissions">(<a href="../irodalom.html#ref-anthropic2026permissions" role="doc-biblioref">Anthropic 2026o</a>)</span>, a sandbox <span class="citation" data-cites="anthropic03sandboxing">(<a href="../irodalom.html#ref-anthropic03sandboxing" role="doc-biblioref">Anthropic 2026p</a>)</span>, a fejlesztői konténerek <span class="citation" data-cites="anthropic2026devcontainer">(<a href="../irodalom.html#ref-anthropic2026devcontainer" role="doc-biblioref">Anthropic 2026j</a>)</span>, az adatkezelés <span class="citation" data-cites="anthropic2026datausage">(<a href="../irodalom.html#ref-anthropic2026datausage" role="doc-biblioref">Anthropic 2026i</a>)</span>, az artifactok <span class="citation" data-cites="anthropicCartifacts">(<a href="../irodalom.html#ref-anthropicCartifacts" role="doc-biblioref">Anthropic 2026q</a>)</span>, a parancssori kapcsolók és a beépített eszközök <span class="citation" data-cites="anthropicCcli anthropicCtoolsref">(<a href="../irodalom.html#ref-anthropicCcli" role="doc-biblioref">Anthropic 2026f</a>, <a href="../irodalom.html#ref-anthropicCtoolsref" role="doc-biblioref">2026s</a>)</span> oldala. A VS Code felületét és a fejlesztői konténereket a Microsoft dokumentációja írja le <span class="citation" data-cites="vscode03ui vscode03containers">(<a href="../irodalom.html#ref-vscode03ui" role="doc-biblioref">Microsoft 2026c</a>, <a href="../irodalom.html#ref-vscode03containers" role="doc-biblioref">2026a</a>)</span>, a fejlesztői konténerek nyílt specifikációja a containers.dev oldalon érhető el <span class="citation" data-cites="devcontainers2026spec">(<a href="../irodalom.html#ref-devcontainers2026spec" role="doc-biblioref">Development Containers 2026</a>)</span>. A Claude Code gyorsan változik, ezért a konkrét parancsokat és beállításokat mindig a dokumentáció aktuális változatával vessük össze.</p>
+</div></div>
+<div class="doboz doboz-labor"><div class="doboz-cim">Gyakorlat</div><div class="doboz-tartalom">
+<p>A <a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/00-elokeszites.html" target="_blank" rel="noopener">0. gyakorlat</a> lépésenként, Windows-ra és macOS-re külön végigvezet a gép előkészítésén, a mintaprojekt elindításán és az első Claude Code-munkameneten. A <a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/03-claude-code.html" target="_blank" rel="noopener">3. gyakorlatban</a> erre építve összevetjük a felületeket, gyakoroljuk a terminált és a VS Code-ot, megismerjük a projekt CLAUDE.md-jét és közös szabályait, kipróbáljuk az engedélyezési módokat, és magunk is megírjuk a fejlesztői konténert.</p>
+</div></div>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-anthropic2026setup" class="csl-entry" role="listitem">
+Anthropic. 2026a. <em>Advanced setup: system requirements, installation, updates (<span>Claude Code</span> documentation)</em>. <a href="https://code.claude.com/docs/en/setup" class="uri">Https://code.claude.com/docs/en/setup</a>.
+</div>
+<div id="ref-anthropic2026settingsref" class="csl-entry" role="listitem">
+Anthropic. 2026b. <em>All settings – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/settings-reference" class="uri">Https://code.claude.com/docs/en/settings-reference</a>.
+</div>
+<div id="ref-anthropic2026bestpractices" class="csl-entry" role="listitem">
+Anthropic. 2026c. <em>Best practices for <span>Claude Code</span></em>. <a href="https://code.claude.com/docs/en/best-practices" class="uri">Https://code.claude.com/docs/en/best-practices</a>.
+</div>
+<div id="ref-anthropic2026desktop" class="csl-entry" role="listitem">
+Anthropic. 2026d. <em><span>Claude Code</span> Desktop (<span>Claude Code</span> documentation)</em>. <a href="https://code.claude.com/docs/en/desktop" class="uri">Https://code.claude.com/docs/en/desktop</a>.
+</div>
+<div id="ref-anthropic2026ccsecurity" class="csl-entry" role="listitem">
+Anthropic. 2026e. <em>Claude Code Docs: Security</em>. <a href="https://code.claude.com/docs/en/security" class="uri">Https://code.claude.com/docs/en/security</a>.
+</div>
+<div id="ref-anthropicCcli" class="csl-entry" role="listitem">
+Anthropic. 2026f. <em>CLI reference – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/cli-reference" class="uri">Https://code.claude.com/docs/en/cli-reference</a>.
+</div>
+<div id="ref-anthropic03commands" class="csl-entry" role="listitem">
+Anthropic. 2026g. <em>Commands – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/commands" class="uri">Https://code.claude.com/docs/en/commands</a>.
+</div>
+<div id="ref-anthropic2026permrules" class="csl-entry" role="listitem">
+Anthropic. 2026h. <em>Configure permissions – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/permissions" class="uri">Https://code.claude.com/docs/en/permissions</a>.
+</div>
+<div id="ref-anthropic2026datausage" class="csl-entry" role="listitem">
+Anthropic. 2026i. <em>Data usage – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/data-usage" class="uri">Https://code.claude.com/docs/en/data-usage</a>.
+</div>
+<div id="ref-anthropic2026devcontainer" class="csl-entry" role="listitem">
+Anthropic. 2026j. <em>Development containers (<span>Claude Code</span> documentation)</em>. <a href="https://code.claude.com/docs/en/devcontainer" class="uri">Https://code.claude.com/docs/en/devcontainer</a>.
+</div>
+<div id="ref-anthropic03cowork" class="csl-entry" role="listitem">
+Anthropic. 2026k. <em>Get started with Claude Cowork – Claude Help Center</em>. <a href="https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork" class="uri">Https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork</a>.
+</div>
+<div id="ref-anthropic03desktopquick" class="csl-entry" role="listitem">
+Anthropic. 2026l. <em>Get started with the desktop app – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/desktop-quickstart" class="uri">Https://code.claude.com/docs/en/desktop-quickstart</a>.
+</div>
+<div id="ref-anthropic02cccaching" class="csl-entry" role="listitem">
+Anthropic. 2026m. <em>How <span>Claude Code</span> uses prompt caching (<span>Claude Code</span> documentation)</em>. <a href="https://code.claude.com/docs/en/prompt-caching" class="uri">Https://code.claude.com/docs/en/prompt-caching</a>.
+</div>
+<div id="ref-anthropic02modelconfig" class="csl-entry" role="listitem">
+Anthropic. 2026n. <em>Model configuration (<span>Claude Code</span> documentation)</em>. <a href="https://code.claude.com/docs/en/model-config" class="uri">Https://code.claude.com/docs/en/model-config</a>.
+</div>
+<div id="ref-anthropic2026permissions" class="csl-entry" role="listitem">
+Anthropic. 2026o. <em>Permission modes (<span>Claude Code</span> documentation)</em>. <a href="https://code.claude.com/docs/en/permission-modes" class="uri">Https://code.claude.com/docs/en/permission-modes</a>.
+</div>
+<div id="ref-anthropic03sandboxing" class="csl-entry" role="listitem">
+Anthropic. 2026p. <em>Sandboxing – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/sandboxing" class="uri">Https://code.claude.com/docs/en/sandboxing</a>.
+</div>
+<div id="ref-anthropicCartifacts" class="csl-entry" role="listitem">
+Anthropic. 2026q. <em>Share session output as artifacts – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/artifacts" class="uri">Https://code.claude.com/docs/en/artifacts</a>.
+</div>
+<div id="ref-anthropic03terminalguide" class="csl-entry" role="listitem">
+Anthropic. 2026r. <em>Terminal guide for new users – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/terminal-guide" class="uri">Https://code.claude.com/docs/en/terminal-guide</a>.
+</div>
+<div id="ref-anthropicCtoolsref" class="csl-entry" role="listitem">
+Anthropic. 2026s. <em>Tools reference – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/tools-reference" class="uri">Https://code.claude.com/docs/en/tools-reference</a>.
+</div>
+<div id="ref-anthropic2026web" class="csl-entry" role="listitem">
+Anthropic. 2026t. <em>Use <span>Claude Code</span> in the cloud (<span>Claude Code</span> documentation)</em>. <a href="https://code.claude.com/docs/en/claude-code-on-the-web" class="uri">Https://code.claude.com/docs/en/claude-code-on-the-web</a>.
+</div>
+<div id="ref-anthropic2026vscode" class="csl-entry" role="listitem">
+Anthropic. 2026u. <em>Use <span>Claude Code</span> in <span>VS Code</span></em>. <a href="https://code.claude.com/docs/en/vs-code" class="uri">Https://code.claude.com/docs/en/vs-code</a>.
+</div>
+<div id="ref-devcontainers2026spec" class="csl-entry" role="listitem">
+Development Containers. 2026. <em>Development Container Specification</em>. <a href="https://containers.dev/" class="uri">Https://containers.dev/</a>.
+</div>
+<div id="ref-vscode03containers" class="csl-entry" role="listitem">
+Microsoft. 2026a. <em>Developing inside a Container – Visual Studio Code</em>. <a href="https://code.visualstudio.com/docs/devcontainers/containers" class="uri">Https://code.visualstudio.com/docs/devcontainers/containers</a>.
+</div>
+<div id="ref-vscode03ports" class="csl-entry" role="listitem">
+Microsoft. 2026b. <em>Port forwarding – Visual Studio Code</em>. <a href="https://code.visualstudio.com/docs/debugtest/port-forwarding" class="uri">Https://code.visualstudio.com/docs/debugtest/port-forwarding</a>.
+</div>
+<div id="ref-vscode03ui" class="csl-entry" role="listitem">
+Microsoft. 2026c. <em>User Interface – Visual Studio Code</em>. <a href="https://code.visualstudio.com/docs/getstarted/userinterface" class="uri">Https://code.visualstudio.com/docs/getstarted/userinterface</a>.
+</div>
+</div>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script>
+/* A mikrotanulási elemek: interaktív kérdések, tanulói útvonal, tanulási napló.
+   Minden adat csak a böngészőben (localStorage) tárolódik, ha az elérhető. */
+(function () {
+  "use strict";
+  var tar = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* nem baj */ } }
+  };
+  var BETU = "abcdefgh";
+
+  function el(tag, osztaly, html) {
+    var e = document.createElement(tag);
+    if (osztaly) e.className = osztaly;
+    if (html !== undefined) e.innerHTML = html;
+    return e;
+  }
+
+  function kerdesDoboz(q, i, nev) {
+    var d = el("div", "kviz-kerdes");
+    var szoveg = q.kerdes || q.allitas || "";
+    var cim = q.tipus === "igaz" ? "Igaz vagy hamis? " + szoveg : szoveg;
+    if (q.tipus === "tobb") cim += " <em>(Több helyes válasz is lehet.)</em>";
+    d.appendChild(el("div", "kviz-szoveg", (i + 1) + ". " + cim));
+    var mezok = [];
+    if (q.tipus === "egy" || q.tipus === "tobb") {
+      q.valaszok.forEach(function (v, j) {
+        var l = el("label", "kviz-valasz");
+        var inp = document.createElement("input");
+        inp.type = q.tipus === "egy" ? "radio" : "checkbox";
+        inp.name = nev; inp.value = j;
+        l.appendChild(inp);
+        l.appendChild(el("span", "", BETU[j] + ") " + v));
+        d.appendChild(l); mezok.push(inp);
+      });
+    } else if (q.tipus === "igaz") {
+      ["igaz", "hamis"].forEach(function (v) {
+        var l = el("label", "kviz-valasz");
+        var inp = document.createElement("input");
+        inp.type = "radio"; inp.name = nev; inp.value = v;
+        l.appendChild(inp); l.appendChild(el("span", "", v));
+        d.appendChild(l); mezok.push(inp);
+      });
+    } else if (q.tipus === "par") {
+      var jobbok = q.parok.map(function (p) { return p[1]; }).slice().sort();
+      q.parok.forEach(function (p, j) {
+        var sor = el("div", "kviz-par");
+        sor.appendChild(el("span", "", p[0]));
+        var s = document.createElement("select");
+        s.appendChild(new Option("válassz…", ""));
+        jobbok.forEach(function (jb) { var o = new Option("", jb); o.innerHTML = jb; s.appendChild(o); });
+        sor.appendChild(s); d.appendChild(sor); mezok.push(s);
+      });
+    } else if (q.tipus === "szam") {
+      var inp = document.createElement("input");
+      inp.type = "text"; inp.inputMode = "decimal"; inp.size = 10;
+      d.appendChild(inp);
+      if (q.egyseg) d.appendChild(el("span", "", " " + q.egyseg));
+      mezok.push(inp);
+    }
+    var gomb = el("button", "kviz-gomb", "Ellenőrzöm");
+    gomb.type = "button";
+    var vissza = el("div", "kviz-visszajelzes");
+    vissza.setAttribute("aria-live", "polite");
+    d.appendChild(gomb); d.appendChild(vissza);
+    d._ertekel = function () {
+      var jo = false;
+      if (q.tipus === "egy") {
+        mezok.forEach(function (m) { if (m.checked && +m.value === q.helyes) jo = true; });
+      } else if (q.tipus === "tobb") {
+        var jel = mezok.filter(function (m) { return m.checked; }).map(function (m) { return +m.value; }).sort().join(",");
+        jo = jel === q.helyes.slice().sort().join(",");
+      } else if (q.tipus === "igaz") {
+        mezok.forEach(function (m) { if (m.checked && (m.value === "igaz") === q.helyes) jo = true; });
+      } else if (q.tipus === "par") {
+        jo = mezok.every(function (s, j) {
+          var t = document.createElement("div"); t.innerHTML = q.parok[j][1];
+          var u = document.createElement("div"); u.innerHTML = s.value;
+          return s.value !== "" && t.textContent === u.textContent;
+        });
+      } else if (q.tipus === "szam") {
+        var x = parseFloat(String(mezok[0].value).replace(",", ".").replace(/\s/g, ""));
+        var tur = q.tures || 0; if (q.relativ) tur = Math.abs(q.valasz) * tur / 100;
+        jo = !isNaN(x) && Math.abs(x - q.valasz) <= tur + 1e-9;
+      }
+      vissza.className = "kviz-visszajelzes " + (jo ? "jo" : "rossz");
+      vissza.innerHTML = (jo ? "<strong>Helyes.</strong> " : "<strong>Nem egészen.</strong> ") + (q.magyarazat || "");
+      return jo;
+    };
+    gomb.addEventListener("click", function () { d._ertekel(); if (d._utana) d._utana(); });
+    return d;
+  }
+
+  function kviz(doboz) {
+    var adat;
+    try { adat = JSON.parse(doboz.querySelector("script").textContent); } catch (e) { return; }
+    var mod = doboz.getAttribute("data-mod");
+    var extra = {};
+    try { extra = JSON.parse(doboz.getAttribute("data-extra") || "{}"); } catch (e) { extra = {}; }
+    var kerdesek = adat.map(function (q, i) {
+      var k = kerdesDoboz(q, i, doboz.id + "-" + i);
+      doboz.appendChild(k);
+      return k;
+    });
+    if (mod === "belepo" && extra.szakaszok) {
+      var gomb = el("button", "kviz-gomb", "Javaslat a válaszaim alapján");
+      gomb.type = "button";
+      var jav = el("div", "kviz-javaslat"); jav.style.display = "none";
+      gomb.addEventListener("click", function () {
+        var alapos = [], atfut = [];
+        kerdesek.forEach(function (k, i) {
+          var sz = extra.szakaszok[i]; if (!sz) return;
+          var link = '<a href="#' + sz.azon + '">' + sz.cim + "</a>";
+          (k._ertekel() ? atfut : alapos).push(link);
+        });
+        var h = "";
+        if (alapos.length) h += "<p><strong>Olvasd alaposan:</strong></p><ul><li>" + alapos.join("</li><li>") + "</li></ul>";
+        if (atfut.length) h += "<p><strong>Átfuthatod (de az „Ellenőrizd magad” kérdéseket ott is töltsd ki):</strong></p><ul><li>" + atfut.join("</li><li>") + "</li></ul>";
+        jav.innerHTML = h; jav.style.display = "block";
+        tar.set("mittudsz-" + doboz.id, JSON.stringify({ alapos: alapos.length, atfut: atfut.length }));
+      });
+      doboz.appendChild(gomb); doboz.appendChild(jav);
+    }
+  }
+
+  function utvonal(ol) {
+    var kulcs = ol.getAttribute("data-kulcs");
+    var allapot = {};
+    try { allapot = JSON.parse(tar.get(kulcs) || "{}"); } catch (e) { allapot = {}; }
+    var kijelzo = ol.parentNode.querySelector(".utvonal-allapot");
+    var dobozok = ol.querySelectorAll("input[type=checkbox]");
+    function frissit() {
+      var n = 0;
+      dobozok.forEach(function (c) {
+        c.closest("li").classList.toggle("kesz", c.checked);
+        if (c.checked) n++;
+      });
+      if (kijelzo) kijelzo.textContent = "Elvégezve: " + n + " / " + dobozok.length + " lépés";
+    }
+    dobozok.forEach(function (c) {
+      c.checked = !!allapot[c.getAttribute("data-lepes")];
+      c.addEventListener("change", function () {
+        allapot[c.getAttribute("data-lepes")] = c.checked;
+        tar.set(kulcs, JSON.stringify(allapot));
+        frissit();
+      });
+    });
+    frissit();
+  }
+
+  function naplo(d) {
+    var kulcs = d.getAttribute("data-kulcs");
+    var t = d.querySelector("textarea");
+    var all = d.querySelector(".naplo-allapot");
+    t.value = tar.get(kulcs) || "";
+    var idozito;
+    t.addEventListener("input", function () {
+      clearTimeout(idozito);
+      idozito = setTimeout(function () { tar.set(kulcs, t.value); if (all) all.textContent = "Mentve ebben a böngészőben."; }, 400);
+    });
+    d.querySelector(".naplo-letolt").addEventListener("click", function () {
+      var blob = new Blob([t.value], { type: "text/plain;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = kulcs + ".txt";
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+
+  /* A tartalomban minden olyan hivatkozás, amely elvinne az aktuális oldalról (más fejezet,
+     a másik kötet, külső forrás, irodalmi tétel), új lapon nyílik; az oldalon belüli ugrások
+     (ábra, szakasz, lábjegyzet, hivatkozott tétel) helyben maradnak. A navigációt nem érinti. */
+  function kotet(ut) {
+    var m = ut.match(/\/(kezikonyv|gyakorlat|oktatas)\//);
+    return m ? m[1] : null;
+  }
+
+  function uj_lapon() {
+    var tartalom = document.querySelector("main") || document.body;
+    tartalom.querySelectorAll("a[href]").forEach(function (a) {
+      var h = a.getAttribute("href");
+      if (!h || h.charAt(0) === "#" || /^(mailto|javascript):/i.test(h)) return;
+      var cel;
+      try { cel = new URL(h, location.href); } catch (e) { return; }
+      if (cel.origin === location.origin && cel.pathname === location.pathname) return;
+      // ugyanazon a köteten belül (kézikönyv, gyakorlati útmutató, órai anyagok) ugyanazon a lapon navigálunk
+      if (cel.origin === location.origin && kotet(cel.pathname) && kotet(cel.pathname) === kotet(location.pathname)) return;
+      a.setAttribute("target", "_blank");
+      var rel = (a.getAttribute("rel") || "").split(/\s+/);
+      if (rel.indexOf("noopener") < 0) rel.push("noopener");
+      a.setAttribute("rel", rel.join(" ").trim());
+    });
+  }
+
+  function indit() {
+    uj_lapon();
+    document.querySelectorAll(".kviz").forEach(kviz);
+    document.querySelectorAll("ol.utvonal").forEach(utvonal);
+    document.querySelectorAll(".naplo-mezo").forEach(naplo);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", indit);
+  else indit();
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kimásolva!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kimásolva!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/vibe-coding\/kezikonyv\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../fejezetek/02-modell-prompt.html" class="pagination-link" aria-label="A nyelvi modell, a prompt és a kontextus">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">2.</span>&nbsp; <span class="chapter-title">A nyelvi modell, a prompt és a kontextus</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../fejezetek/04-munkarend.html" class="pagination-link" aria-label="Rendszerezett munka ágenssel: útmutató, eljárások, védőkorlátok">
+        <span class="nav-page-text"><span class="chapter-number">4.</span>&nbsp; <span class="chapter-title">Rendszerezett munka ágenssel: útmutató, eljárások, védőkorlátok</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2027 ifj. Abonyi János, dr. Abonyi János · Pannon Egyetem · CC BY-NC-SA 4.0</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/edit/main/kezikonyv/fejezetek/03-claude-code.qmd" class="toc-action"><i class="bi bi-github"></i>Oldal szerkesztése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/issues/new" class="toc-action"><i class="bi empty"></i>Hiba vagy javaslat bejelentése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/blob/main/kezikonyv/fejezetek/03-claude-code.qmd" class="toc-action"><i class="bi empty"></i>Forrás megtekintése</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/" target="_blank" rel="noopener">Gyakorlati útmutató</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

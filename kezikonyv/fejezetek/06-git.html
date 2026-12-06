@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="hu" xml:lang="hu"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Nyílt hozzáférésű kézikönyv az MI-ágensekkel támogatott szoftverfejlesztésről: vibe coding és fegyelmezett, specifikációvezérelt munka, git, tesztelés, CI/CD, frontend, backend, middleware, felhő és mobil, Claude Code-dal a teljes életcikluson át.">
+
+<title>6&nbsp; Verziókezelés és együttműködés gittel – A vibe codingtól az ágensalapú szoftverfejlesztésig</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../fejezetek/07-specifikacio.html" rel="next">
+<link href="../fejezetek/05-modszertanok.html" rel="prev">
+<link href="../assets/logo/pe-favicon.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-98d0e266bb69816ff6718be1db9b040a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nincs találat",
+    "search-matching-documents-text": "találat",
+    "search-copy-link-title": "Keresési hivatkozás másolása",
+    "search-hide-matches-text": "További találatok elrejtése",
+    "search-more-match-text": "további találat ebben a fejezetben",
+    "search-more-matches-text": "további találat ebben a fejezetben",
+    "search-clear-button-title": "Törlés",
+    "search-text-placeholder": "Keresés a könyvben",
+    "search-detached-cancel-button-title": "Mégse",
+    "search-submit-button-title": "Keresés",
+    "search-label": "Keresés"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+
+<meta property="og:title" content="6&nbsp; Verziókezelés és együttműködés gittel – A vibe codingtól az ágensalapú szoftverfejlesztésig">
+<meta property="og:description" content="Nyílt hozzáférésű kézikönyv az MI-ágensekkel támogatott szoftverfejlesztésről: vibe coding és fegyelmezett, specifikációvezérelt munka, git, tesztelés, CI/CD, frontend, backend, middleware, felhő és mobil, Claude Code-dal a teljes életcikluson át.">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/abrak/gen/terkep-06.svg">
+<meta property="og:site_name" content="A vibe codingtól az ágensalapú szoftverfejlesztésig">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/vibe-coding/">
+    <span class="navbar-title">A vibe codingtól az ágensalapú szoftverfejlesztésig</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Navigáció ki/be" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Kézikönyv</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/"> 
+<span class="menu-text">Gyakorlati útmutató</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/vibe-coding/oktatas/"> 
+<span class="menu-text">Órai anyagok</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">Összes tankönyv</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/tree/main/kezikonyv/" title="Forráskód" class="quarto-navigation-tool px-1" aria-label="Forráskód"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Letöltés" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Letöltés"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../vibe-coding.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Letöltés PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../vibe-coding.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Letöltés ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+            <div id="quarto-search" class="" title="Keresés"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Oldalsáv ki/be" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../fejezetek/05-modszertanok.html">II. rész – Módszer és munkarend</a></li><li class="breadcrumb-item"><a href="../fejezetek/06-git.html"><span class="chapter-number">6.</span>&nbsp; <span class="chapter-title">Verziókezelés és együttműködés gittel</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/vibe-coding/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="Pannon Egyetem" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="Pannon Egyetem" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Előszó</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. rész – Alapok</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/01-vibe-coding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1.</span>&nbsp; <span class="chapter-title">Mi a vibe coding, és mikor nem elég?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/02-modell-prompt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2.</span>&nbsp; <span class="chapter-title">A nyelvi modell, a prompt és a kontextus</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/03-claude-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3.</span>&nbsp; <span class="chapter-title">A Claude Code felületei és a fejlesztői környezet</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/04-munkarend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4.</span>&nbsp; <span class="chapter-title">Rendszerezett munka ágenssel: útmutató, eljárások, védőkorlátok</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. rész – Módszer és munkarend</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/05-modszertanok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5.</span>&nbsp; <span class="chapter-title">Szoftverfejlesztési módszertanok ágenssel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/06-git.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6.</span>&nbsp; <span class="chapter-title">Verziókezelés és együttműködés gittel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/07-specifikacio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7.</span>&nbsp; <span class="chapter-title">Követelmény és specifikáció: amit az ágensnek tudnia kell</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/08-architektura.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8.</span>&nbsp; <span class="chapter-title">Tervezés és architektúra</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. rész – Az alkalmazás rétegei</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/09-backend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9.</span>&nbsp; <span class="chapter-title">Backend: API, adatbázis, hitelesítés</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/10-frontend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10.</span>&nbsp; <span class="chapter-title">Frontend: felhasználói felület React-tel és TypeScripttel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/11-middleware.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11.</span>&nbsp; <span class="chapter-title">Middleware és integráció</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/12-mobil.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12.</span>&nbsp; <span class="chapter-title">Mobil: a progresszív webalkalmazástól a natív appig</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">IV. rész – Minőség és szállítás</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/13-teszteles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13.</span>&nbsp; <span class="chapter-title">Tesztelés ágenssel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/14-minoseg-biztonsag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14.</span>&nbsp; <span class="chapter-title">Kódminőség, kódátnézés és biztonság</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/15-cicd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15.</span>&nbsp; <span class="chapter-title">CI/CD és automatizálás</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/16-felho.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16.</span>&nbsp; <span class="chapter-title">Felhőbe telepítés és üzemeltetés</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">V. rész – Csapat és szervezet</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/17-halado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17.</span>&nbsp; <span class="chapter-title">Ágensmunka csapatban: több ágens, munkafolyamatok, terjesztés</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/18-felelos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18.</span>&nbsp; <span class="chapter-title">Felelős működtetés: szabályzat, szerepek, mérés</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../zarszo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Zárszó</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../irodalom.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Irodalom</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Függelékek</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/a-sablonok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A.</span>&nbsp; <span class="chapter-title">Sablonok</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/b-mintapromptok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B.</span>&nbsp; <span class="chapter-title">Mintapromptok</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/c-mintaprojekt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C.</span>&nbsp; <span class="chapter-title">A mintaprojekt: rendezvénynaptár</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/d-tanulasi-utak.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D.</span>&nbsp; <span class="chapter-title">Tanulási utak és a tanulási eredmények igazolása</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/e-szoszedet.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E.</span>&nbsp; <span class="chapter-title">Fogalomtár</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/f-ellenorzolistak.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F.</span>&nbsp; <span class="chapter-title">Ellenőrzőlisták</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/g-bevezetes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">G.</span>&nbsp; <span class="chapter-title">Bevezetés csapatban: gyakori kérdések és módszertani mankó</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Ezen az oldalon</h2>
+   
+  <ul>
+  <li><a href="#sec-git-1" id="toc-sec-git-1" class="nav-link active" data-scroll-target="#sec-git-1"><span class="header-section-number">6.1.</span> A git adatmodellje és alapműveletei</a></li>
+  <li><a href="#sec-git-2" id="toc-sec-git-2" class="nav-link" data-scroll-target="#sec-git-2"><span class="header-section-number">6.2.</span> Ágak, összefésülés, ütközések</a></li>
+  <li><a href="#sec-git-3" id="toc-sec-git-3" class="nav-link" data-scroll-target="#sec-git-3"><span class="header-section-number">6.3.</span> Együttműködés GitHubon</a></li>
+  <li><a href="#sec-git-4" id="toc-sec-git-4" class="nav-link" data-scroll-target="#sec-git-4"><span class="header-section-number">6.4.</span> Git ágenssel</a></li>
+  <li><a href="#sec-git-5" id="toc-sec-git-5" class="nav-link" data-scroll-target="#sec-git-5"><span class="header-section-number">6.5.</span> Visszaállás hibás állapotból</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/edit/main/kezikonyv/fejezetek/06-git.qmd" class="toc-action"><i class="bi bi-github"></i>Oldal szerkesztése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/issues/new" class="toc-action"><i class="bi empty"></i>Hiba vagy javaslat bejelentése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/blob/main/kezikonyv/fejezetek/06-git.qmd" class="toc-action"><i class="bi empty"></i>Forrás megtekintése</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../fejezetek/05-modszertanok.html">II. rész – Módszer és munkarend</a></li><li class="breadcrumb-item"><a href="../fejezetek/06-git.html"><span class="chapter-number">6.</span>&nbsp; <span class="chapter-title">Verziókezelés és együttműködés gittel</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-git" class="quarto-section-identifier"><span class="chapter-number">6.</span>&nbsp; <span class="chapter-title">Verziókezelés és együttműködés gittel</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><img src="../abrak/gen/terkep-06.svg" class="img-fluid" style="width:100.0%"></p>
+<div class="doboz doboz-nyito"><div class="doboz-cim">Egy eset a gyakorlatból – A pénteki gyors javítás</div><div class="doboz-tartalom">
+<p>Egy kutatócsoport közös mappában tartja a mérések kiértékelő programját. Pénteken délután egy doktorandusz egy MI-asszisztens segítségével „csak gyorsan” kijavít benne egy hibát; az asszisztens a javítás kedvéért húsz fájlt alakít át egyszerre. Hétfőn a csoport másik tagja észreveszi, hogy a heti kiértékelés eredményei megváltoztak. Senki sem tudja megmondani, pontosan mi módosult, miért, és melyik változtatás okozza az eltérést.</p>
+<p>A csütörtöki, még jó állapotot sem lehet visszahozni: a mappáról nincs mentés, a fájlok neve pedig nem árulja el, melyik a régi. A javítást tehát nem lehet sem megérteni, sem visszavonni, sem részenként megtartani. A program hibája egy délután alatt keletkezett; a belőle következő bizonytalanság hetekig tart.</p>
+</div></div>
+<p>A verziókezelés erre a helyzetre ad választ: minden változás egy-egy visszakereshető, megindokolt, visszavonható lépés, és a közös változatba csak az kerül, amit valaki átnézett. Ágenssel ez nem adminisztráció, hanem biztonsági háló. Az ágens percek alatt tucatnyi fájlt módosít, és ami csak kérés – „a közös változatot ne írd közvetlenül” –, az a sietségben elmarad. Hálóként viszont csak akkor tart, ha a lépések valóban kicsik, és ha a közös változatot nem a jó szándék, hanem a kiszolgáló védi.</p>
+<p>Ez a fejezet a git és a GitHub használatát mutatja be úgy, ahogy egy ágenssel dolgozó csapatnak szüksége van rá. Az 5. fejezet jóváhagyási pontjai közül kettő itt kap technikai alapot: a commit (J3), valamint az átnézés és beolvasztás (J4).</p>
+<div class="doboz doboz-cel"><div class="doboz-cim">Tanulási eredmények</div><div class="doboz-tartalom">
+<p>A fejezet végére képes leszel</p>
+<ul>
+<li>elmagyarázni a git alapfogalmait (commit, ág, címke, távoli tároló) és a mögöttük álló adatmodellt (<a href="#sec-git-1" class="quarto-xref"><span>6.1</span></a>. szakasz);</li>
+<li>ágakkal dolgozni, összefésülni, ütközést feloldani, és egyszerű ágkezelési stratégiát választani (GitHub flow, trunk-alapú fejlesztés) (<a href="#sec-git-2" class="quarto-xref"><span>6.2</span></a>. szakasz);</li>
+<li>pull requestet nyitni, átnézni és összefésülni, és a fő ágat a kiszolgálón védeni (<a href="#sec-git-3" class="quarto-xref"><span>6.3</span></a>. szakasz);</li>
+<li>biztonságosan dolgozni ágenssel gitben: kis konvencionális commitok, worktree a párhuzamos munkához, kiszolgálóoldali kapu (<a href="#sec-git-4" class="quarto-xref"><span>6.4</span></a>. szakasz);</li>
+<li>visszaállni hibás állapotból (revert, reset, reflog) adatvesztés nélkül (<a href="#sec-git-5" class="quarto-xref"><span>6.5</span></a>. szakasz).</li>
+</ul>
+</div></div>
+<div class="doboz doboz-mittudsz"><div class="doboz-cim">Mit tudsz már?</div><div class="doboz-tartalom">
+<p>Néhány kérdés a fejezet szakaszaiból. A válaszaid alapján megmutatjuk, melyik szakaszt futhatod át, és melyikkel érdemes alaposan foglalkozni.</p>
+<div class="kviz" data-mod="belepo" id="kviz-06-1" data-extra="{&quot;szakaszok&quot;:[{&quot;azon&quot;:&quot;sec-git-1&quot;,&quot;cim&quot;:&quot;A git adatmodellje és alapműveletei&quot;,&quot;sorszam&quot;:1},{&quot;azon&quot;:&quot;sec-git-2&quot;,&quot;cim&quot;:&quot;Ágak, összefésülés, ütközések&quot;,&quot;sorszam&quot;:2},{&quot;azon&quot;:&quot;sec-git-3&quot;,&quot;cim&quot;:&quot;Együttműködés GitHubon&quot;,&quot;sorszam&quot;:3},{&quot;azon&quot;:&quot;sec-git-4&quot;,&quot;cim&quot;:&quot;Git ágenssel&quot;,&quot;sorszam&quot;:4},{&quot;azon&quot;:&quot;sec-git-5&quot;,&quot;cim&quot;:&quot;Visszaállás hibás állapotból&quot;,&quot;sorszam&quot;:5}]}"><script type="application/json">[{"helyes":0,"id":"06-01","kerdes":"Mire való elsősorban a verziókezelés egy közösen fejlesztett projektben?","magyarazat":"A verziókezelés nem előzi meg a hibát, de megmutatja, mi változott, és\nlehetővé teszi a visszalépést.","szakasz":"sec-git-1","tipus":"egy","valaszok":["a változások visszakereshető, visszavonható rögzítésére, a szerző\nmegjelölésével","a program futásának gyorsítására, tömörített tárolással","az automatikus tesztek kiváltására kézi ellenőrzéssel","annak megakadályozására, hogy hibás kód készüljön"]},{"helyes":0,"id":"06-07","kerdes":"Mire jó egy külön ág?","magyarazat":"Az állandó név egy állapotra a címke; az ág mozgó mutató, amely a\nmunkával együtt halad.","szakasz":"sec-git-2","tipus":"egy","valaszok":["arra, hogy egy változtatás a közös változat zavarása nélkül készülhessen\nel","arra, hogy a projekt egy régi változatát véglegesen elmentsük kiadásként","arra, hogy a fájlokat tömörítve tároljuk","arra, hogy a távoli tárolóhoz ne kelljen hozzáférés"]},{"helyes":0,"id":"06-13","kerdes":"Mi a pull request?","magyarazat":"Ahogy az ágra újabb commitok kerülnek, a pull request magától frissül; a\nkönyv keretmodelljében a J4 tárgya.","szakasz":"sec-git-3","tipus":"egy","valaszok":["kérés arra, hogy egy ág változását átnézzék és összefésüljék a cél ágba","a távoli tároló letöltése a saját gépre","egy commit visszavonása","a git beállításainak exportja"]},{"helyes":0,"id":"06-19","kerdes":"Miért különösen fontos ágenssel a kis, atomi commit?","magyarazat":"A commit szerzője (J3) a változást érti és meg tudja indokolni; ez kis\nlépésekben lehetséges.","szakasz":"sec-git-4","tipus":"egy","valaszok":["mert az ágens egy kérésre is nagy változást készít, a kis commit pedig\nátnézhető és visszavonható","mert a git nem tud több száz fájlt érintő commitot tárolni","mert a kis commit gyorsabban lefut a CI-ban, így olcsóbb","mert az ágens technikai okból csak kis commitot tud készíteni"]},{"helyes":0,"id":"06-27","kerdes":"Mi az első kérdés, mielőtt egy hibás állapotot visszacsinálnánk?","magyarazat":"Ami megosztott, azt új committal ellensúlyozzuk (revert); ami csak\nnálunk van, átrendezhetjük.","szakasz":"sec-git-5","tipus":"egy","valaszok":["fel van-e már töltve, vagyis láthatták-e mások","melyik ágens okozta","hány fájlt érint","mennyi ideje készült"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+<p><strong>Önálló tanuláshoz:</strong> <a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/06-git.html#sec-labor-06" target="_blank" rel="noopener">a fejezet tanulói útvonala a gyakorlati útmutatóban</a>, <a href="https://complexsystemsintelligence.github.io/vibe-coding/oktatas/oravazlat/06.html" target="_blank" rel="noopener">óravázlat</a>.</p>
+</div></div>
+<p>A fejezet öt lépésben halad. Előbb a git adatmodelljét nézzük meg, mert minden későbbi művelet ezen a néhány fogalmon nyugszik (<a href="#sec-git-1" class="quarto-xref"><span>6.1</span></a>. szakasz). Utána az ágakról, az összefésülésről és az ütközésekről lesz szó, a két elterjedt ágkezelési stratégiával együtt (<a href="#sec-git-2" class="quarto-xref"><span>6.2</span></a>. szakasz). A harmadik szakasz a GitHubon folyó együttműködésről szól: pull request, átnézés, védett ág (<a href="#sec-git-3" class="quarto-xref"><span>6.3</span></a>. szakasz). A negyedik azt mutatja meg, milyen szabályokkal dolgozik biztonságosan egy ágens a tárolóban (<a href="#sec-git-4" class="quarto-xref"><span>6.4</span></a>. szakasz), az ötödik pedig azt, hogyan jutunk vissza egy hibás állapotból (<a href="#sec-git-5" class="quarto-xref"><span>6.5</span></a>. szakasz).</p>
+<section id="sec-git-1" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="sec-git-1"><span class="header-section-number">6.1.</span> A git adatmodellje és alapműveletei</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel elmagyarázni a git alapfogalmait és a mögöttük álló adatmodellt.</p>
+</div></div>
+<p>A <strong>git</strong> elosztott verziókezelő: a projekt teljes története minden résztvevő gépén megvan, és a <strong>tároló</strong> (repository) ezt a történetet tartalmazza. Érdemes megérteni, mit tárol valójában, mert ebből érthető, miért olcsó egy ág, és miért nehéz igazán elveszíteni egy commitot.</p>
+<p><strong>Pillanatképek, nem különbségek.</strong> A git nem változások sorát tárolja, hanem <strong>pillanatképeket</strong>: minden <strong>commit</strong> a projekt teljes állapotát rögzíti <span class="citation" data-cites="chacon2014progit">(<a href="../irodalom.html#ref-chacon2014progit" role="doc-biblioref">Chacon és Straub 2014</a>)</span>. A tárolás alapja egy tartalom szerint címzett kulcs–érték tár, háromféle objektummal. A <strong>blob</strong> egy fájl tartalma, név nélkül; a <strong>tree</strong> egy mappa, amely neveket rendel blobokhoz és további tree-khez; a commit pedig a gyökér-tree-re mutat, megnevezi a szülő commitot (összefésülésnél a szülőket), és rögzíti a szerzőt, az időt és az üzenetet. Minden objektum neve a tartalmából képzett SHA-1 kivonat, így ugyanaz a tartalom mindig ugyanazt a nevet kapja, és egy utólagos módosítás új nevet adna <span class="citation" data-cites="chacon2014progit">(<a href="../irodalom.html#ref-chacon2014progit" role="doc-biblioref">Chacon és Straub 2014</a>)</span>. Ha egy fájl két commit között nem változott, mindkét tree ugyanarra a blobra hivatkozik, így a pillanatkép nem foglal kétszer helyet.</p>
+<div class="doboz doboz-fogalom"><div class="doboz-cim">Commit, ág, HEAD, címke</div><div class="doboz-tartalom">
+<p>A <strong>commit</strong> a projekt egy rögzített, névvel (kivonattal) azonosított pillanatképe a szülőjére mutató hivatkozással és egy üzenettel. Az <strong>ág</strong> (branch) egy könnyű, mozgatható mutató egy commitra: egyetlen fájl, amely a commit 40 karakteres kivonatát tartalmazza – létrehozni ezért szinte semmibe sem kerül <span class="citation" data-cites="chacon2014progit">(<a href="../irodalom.html#ref-chacon2014progit" role="doc-biblioref">Chacon és Straub 2014</a>)</span>. A <strong>HEAD</strong> azt mutatja, melyik ágon állunk; új commitnál ez az ág lép tovább. A <strong>címke</strong> (tag) is mutató, de nem mozdul: egy kiadás vagy egy mérföldkő állandó neve, például <code>v1.0.0</code>.</p>
+</div></div>
+<div id="fig-git-adatmodell" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-git-adatmodell-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/git-adatmodell.svg" class="img-fluid figure-img" style="width:95.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-git-adatmodell-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">6.1. ábra.</span> A git adatmodellje egy valódi összefésülésen. A commit egy pillanatképre (tree) és a szülőire mutat; az ág, a címke és a HEAD csak mutató. Az objektumok neve a tartalmukból képzett kivonat.
+</figcaption>
+</figure>
+</div>
+<p><strong>A három munkaterület.</strong> A munka három helyen folyik <span class="citation" data-cites="chacon2014progit">(<a href="../irodalom.html#ref-chacon2014progit" role="doc-biblioref">Chacon és Straub 2014</a>)</span>. A <strong>munkakönyvtár</strong> a fájlok szerkeszthető példánya; az <strong>index</strong> (előkészítési terület) a következő commit javasolt pillanatképe; a <strong>HEAD</strong> az utolsó commit. A <code>git add</code> a munkakönyvtárból az indexbe visz, a <code>git commit</code> az indexből új commitot készít. Ez a három hely magyarázza a visszaállító parancsok különbségeit is (<a href="#sec-git-5" class="quarto-xref"><span>6.5</span></a>. szakasz).</p>
+<div id="tbl-git-parancsok" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-git-parancsok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">6.1. táblázat.</span> A git leggyakoribb parancsai
+</figcaption>
+<div aria-describedby="tbl-git-parancsok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parancs</th>
+<th>Mit csinál</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>git clone</code>, <code>git init</code></td>
+<td>tároló másolása, illetve létrehozása</td>
+</tr>
+<tr class="even">
+<td><code>git status</code>, <code>git diff</code>, <code>git diff --staged</code></td>
+<td>mi változott a munkakönyvtárban, illetve az indexben</td>
+</tr>
+<tr class="odd">
+<td><code>git add -p</code></td>
+<td>változások indexbe vétele darabonként – így lesz egy commitban egy logikai lépés</td>
+</tr>
+<tr class="even">
+<td><code>git commit</code></td>
+<td>új commit az index tartalmából</td>
+</tr>
+<tr class="odd">
+<td><code>git log --oneline --graph</code></td>
+<td>az előzmény gráfként</td>
+</tr>
+<tr class="even">
+<td><code>git switch -c &lt;ág&gt;</code></td>
+<td>új ág létrehozása és átállás rá</td>
+</tr>
+<tr class="odd">
+<td><code>git restore &lt;fájl&gt;</code></td>
+<td>a munkakönyvtár változásának eldobása</td>
+</tr>
+<tr class="even">
+<td><code>git tag &lt;név&gt;</code></td>
+<td>címke az aktuális commitra</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div class="doboz doboz-esetA"><div class="doboz-cim">Rendezvénynaptár: egy commit belülről</div><div class="doboz-tartalom">
+<p>A mintaprojekt tárolójában minden fejezet munkája egy összefésüléssel kerül a fő ágra. Az egyik ilyen összefésülő commit belülről így néz ki (<a href="#fig-git-adatmodell" class="quarto-xref"><span>6.1</span></a>. ábra):</p>
+<pre class="text"><code>$ git cat-file -p 231243c
+tree 1a5fada4e3929d28774654442a52c2675cfacd73
+parent 2f573f3f5081fee38c7142a9e9c84821f5936337
+parent f15c9eba68dc889c9c2499c20963ed62a8457560
+author dr. Abonyi János &lt;…&gt; 1796517311 +0100
+gpgsig -----BEGIN SSH SIGNATURE----- …
+
+Merge: 12. modul – Mobil: PWA, Expo-alkalmazás, push (#8)</code></pre>
+<p>A két <code>parent</code> sor jelzi az összefésülést: az egyik szülő a fő ág előző állapota, a másik a beolvasztott ág csúcsa. A <code>gpgsig</code> mező szerint a commit SSH-kulccsal aláírt. Erre a commitra mutat a gyakorlati útmutató <code>m12-kesz</code> címkéje is, és amikor elkészült, ide mutatott a fő ág – két mutató, egy pillanatkép.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-06-2"><script type="application/json">[{"helyes":0,"id":"06-02","kerdes":"Mit tárol a git egy commitban?","magyarazat":"A git pillanatképeket tárol; a változatlan fájlok blobjára több tree is\nhivatkozhat, így a pillanatkép nem foglal kétszer helyet.","szakasz":"sec-git-1","tipus":"egy","valaszok":["a projekt teljes állapotának pillanatképét (egy gyökér-tree-t), a szülő\ncommitokat, a szerzőt, az időt és az üzenetet","csak az előző commithoz képesti változásokat","a módosított fájlok listáját és a fejlesztő gépének állapotát","a teljes munkakönyvtárat, a nem követett fájlokkal együtt"]},{"helyes":0,"id":"06-03","kerdes":"Mi a blob a git adatmodelljében?","magyarazat":"A nevet a tree tárolja; a blob neve a tartalmából képzett kivonat.","szakasz":"sec-git-1","tipus":"egy","valaszok":["egy fájl tartalma, a fájl neve nélkül","egy mappa, amely neveket rendel fájlokhoz","egy ág, amely egy commitra mutat","egy tömörített változáslista"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Nézz bele egy valódi tároló előzményébe: számold meg az összefésüléseket, és bonts ki egy commitot a tree-jéig és a blobjaiig.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/06-git.html#sec-labor-06-1" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 1. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-git-2" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="sec-git-2"><span class="header-section-number">6.2.</span> Ágak, összefésülés, ütközések</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel ágakkal dolgozni, összefésülni, ütközést feloldani, és egyszerű ágkezelési stratégiát választani.</p>
+</div></div>
+<p>Az ág lényege, hogy egy változtatás a közös változat zavarása nélkül készülhet el. A kérdés az, hogyan kerül vissza – és mi történik, ha közben más is ugyanahhoz a részhez nyúlt.</p>
+<p><strong>Összefésülés.</strong> Az <strong>összefésülés</strong> (merge) kétféleképpen mehet végbe. Ha a fő ág az ág elágazása óta nem mozdult, a git egyszerűen előretolja a mutatót: ez a <strong>gyors előretolás</strong> (fast-forward). Ha mindkét oldalon született munka, a git háromutas összefésülést végez a két ágcsúcs és a közös ős pillanatképéből, és az eredményt egy kétszülős összefésülő commit rögzíti <span class="citation" data-cites="chacon2014progit">(<a href="../irodalom.html#ref-chacon2014progit" role="doc-biblioref">Chacon és Straub 2014</a>)</span>. Az utóbbi előnye, hogy az előzményből egy pillantással látszik, mi tartozott egy egységbe.</p>
+<p><strong>Átbázisolás.</strong> Az <strong>átbázisolás</strong> (rebase) ehelyett az ág commitjait újrajátssza a fő ág aktuális csúcsán. Az előzmény egyenes lesz, de a commitok új nevet kapnak – vagyis valójában új commitok jönnek létre. A Pro Git aranyszabálya ezért: ne bázisolj át olyan commitot, amely már a saját tárolódon kívül is létezik, és amelyre mások építhettek. Helyben, a feltöltés előtt nyugodtan rendezhetjük vele a saját munkánkat, de amit már feltöltöttünk, azt nem <span class="citation" data-cites="chacon2014progit">(<a href="../irodalom.html#ref-chacon2014progit" role="doc-biblioref">Chacon és Straub 2014</a>)</span>.</p>
+<p><strong>Ütközés.</strong> <strong>Ütközés</strong> akkor keletkezik, ha két ág ugyanazt a részt eltérően módosította. A git ilyenkor jelölőkkel írja be mindkét változatot a fájlba (<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code>); a feloldás azt jelenti, hogy kézzel – vagy az ágenssel – megírjuk a helyes változatot, eltávolítjuk a jelölőket, és <code>git add</code>-dal jelezzük, hogy kész <span class="citation" data-cites="chacon2014progit">(<a href="../irodalom.html#ref-chacon2014progit" role="doc-biblioref">Chacon és Straub 2014</a>)</span>. Az ágens itt hasznos segítő, mert mindkét oldal szándékát el tudja olvasni a commitüzenetekből és a hozzájuk tartozó leírásból. A döntés azonban a miénk: az ütközés gyakran azt jelzi, hogy két változás ugyanazt a követelményt érti eltérően.</p>
+<div class="doboz doboz-hiba"><div class="doboz-cim">Ütközés nélkül is lehet ütközés</div><div class="doboz-tartalom">
+<p>A git sorokat fésül össze, nem jelentést. Ha két ág más-más sorhoz nyúl, a git ütközés nélkül egyesíti őket, akkor is, ha együtt hibásak. A tipikus eset az adatbázis szerkezetét módosító lépés (a <em>migráció</em>, amelyről a <a href="09-backend.html" class="quarto-xref"><span>9</span></a>. fejezet szól). Ha két párhuzamos ág egyaránt „hetedik” lépést hoz létre a hatodikra építve, a két fájl neve különbözik, így a git nem jelez semmit – a migrációs eszköz viszont két egymással versengő utolsó lépést talál, és leáll. Az ilyen <em>szemantikus ütközést</em> a teszt és az automatikus ellenőrzés fogja meg, nem a git.</p>
+</div></div>
+<p><strong>Ágkezelési stratégia.</strong> A stratégia azt dönti el, mennyi ideig él egy ág, és mikor kerül vissza. A <strong>GitHub flow</strong> egyszerű: rövid, beszédes nevű ág a fő ágból; commitok, amelyek mindegyike lehetőleg egy elkülönült, teljes változás; pull request; átnézés; összefésülés; végül az ág törlése <span class="citation" data-cites="github2026flow">(<a href="../irodalom.html#ref-github2026flow" role="doc-biblioref">GitHub 2026f</a>)</span>. A <strong>trunk-alapú fejlesztésben</strong> mindenki egyetlen fő ágon („törzsön”) dolgozik, a rövid életű ágak csak az átnézést és az automatikus ellenőrzést szolgálják <span class="citation" data-cites="hammant2026tbd">(<a href="../irodalom.html#ref-hammant2026tbd" role="doc-biblioref">Hammant 2026</a>)</span>. A DORA kutatási programja szerint a csapatok szállítási és üzemeltetési teljesítménye magasabb, ha legfeljebb három aktív águk van, az ágakat legalább naponta visszafésülik a törzsbe, és nem tartanak kódfagyasztást <span class="citation" data-cites="dora2026tbd">(<a href="../irodalom.html#ref-dora2026tbd" role="doc-biblioref">DORA 2026</a>)</span>. A két stratégia nem zárja ki egymást: egy kis csapat a GitHub flow-t gyakorolva lényegében trunk-alapon fejleszt, ha az ágai rövidek.</p>
+<p><strong>Miért fontos ez ágenssel?</strong> Az ágens gyorsan dolgozik, ezért nagy a kísértés, hogy hosszú életű ágat nyissunk, és sok mindent belepakoljunk. Minél tovább él egy ág, annál jobban eltávolodik a fő ágtól, és annál nagyobb, kockázatosabb az összefésülés. A rövid ág és a gyakori visszafésülés ugyanazt szolgálja, mint a kis commit: az átnézhetőséget.</p>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Ütközés feloldása – ágenssel</div><div class="doboz-tartalom">
+<pre class="text"><code>A fix/57-ical-idozona ág összefésülése a main ágra ütközést jelez.
+1. Sorold fel az ütköző fájlokat, és mindegyiknél foglald össze a két oldal szándékát
+   a commitüzenetek és a hivatkozott hibajegyek alapján.
+2. Javasolj feloldást, de még ne írd be. Ha a két oldal ugyanazt a követelményt eltérően
+   érti, állj meg, és kérdezz.
+3. Jóváhagyás után oldd fel, futtasd a gyors ellenőrzést (make gyors), és mutasd meg a kimenetet.
+   Ha valamelyik oldal adatbázis-módosító lépést hoz, a lépések sorrendjét külön ellenőrizd.</code></pre>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-06-3"><script type="application/json">[{"helyes":0,"id":"06-08","kerdes":"Mikor végez a git gyors előretolást (fast-forward) összefésüléskor?","magyarazat":"Ha mindkét oldalon van munka, háromutas összefésülés és kétszülős commit\nkövetkezik.","szakasz":"sec-git-2","tipus":"egy","valaszok":["ha a cél ág az elágazás óta nem mozdult, így csak a mutatót kell\nelőrevinni","ha az ágak között nincs ütközés","ha a felhasználó a –squash kapcsolót adja meg","ha az ág egyetlen commitból áll"]},{"helyes":0,"id":"06-09","kerdes":"Mi a Pro Git aranyszabálya az átbázisolásról?","magyarazat":"Az átbázisolás új commitokat hoz létre; ami már megosztott, azt nem\nírjuk át.","szakasz":"sec-git-2","tipus":"egy","valaszok":["ne bázisolj át olyan commitot, amely már a saját tárolódon kívül is\nlétezik, és amelyre mások építhettek","átbázisolni csak a fő ágon szabad","átbázisolás után mindig kényszerített feltöltés kell","az átbázisolás megőrzi a commitok kivonatát"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Hozz létre két ágat, módosítsd mindkettőben ugyanazt a sort, és oldd fel az ütközést ágenssel úgy, hogy a feloldásról te döntesz.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/06-git.html#sec-labor-06-2" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 2. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-git-3" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="sec-git-3"><span class="header-section-number">6.3.</span> Együttműködés GitHubon</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel pull requestet nyitni, átnézni és összefésülni, és a fő ágat a kiszolgálón védeni.</p>
+</div></div>
+<p>Amíg egyedül dolgozunk, a git a saját gépünkön elég. Csapatban – és ágenssel is – szükség van egy közös helyre, ahol a változtatások találkoznak, ahol átnézik őket, és ahol egy szabály dönti el, mi kerülhet a fő ágra.</p>
+<p><strong>Távoli tároló és pull request.</strong> A <strong>távoli tároló</strong> (például a GitHubon lévő <code>origin</code>) ugyanolyan git-tároló, mint a helyi; a <code>git push</code> és a <code>git fetch</code> objektumokat és mutatókat visz át a kettő között. Akinek nincs írási joga, az <strong>elágaztatott másolatban</strong> (fork) dolgozik, és onnan kéri a beolvasztást. A <strong>pull request</strong> kérés arra, hogy egy ág változását átnézzék és összefésüljék; ahogy az ágra újabb commitok kerülnek, a pull request magától frissül <span class="citation" data-cites="github2026flow">(<a href="../irodalom.html#ref-github2026flow" role="doc-biblioref">GitHub 2026f</a>)</span>. Az 5. fejezet nyelvén a pull request a J4 tárgya: itt történik az átnézés, és innen indul a beolvasztás. A <a href="#fig-github-flow" class="quarto-xref"><span>6.2</span></a>. ábra a teljes utat mutatja.</p>
+<div id="fig-github-flow" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-github-flow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/github-flow.svg" class="img-fluid figure-img" style="width:95.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-github-flow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">6.2. ábra.</span> A GitHub flow a jóváhagyási pontokkal. Az ágból kis commitok, majd pull request lesz; a kapu a zöld CI és az emberi jóváhagyás. Az ágens átnézése tájékoztató, a közvetlen feltöltést a fő ágra a védett ág elutasítja.
+</figcaption>
+</figure>
+</div>
+<div class="doboz doboz-fogalom"><div class="doboz-cim">CI, védett ág</div><div class="doboz-tartalom">
+<p>A <strong>folyamatos integráció</strong> (CI) minden feltöltött változáson automatikusan ugyanazokat az ellenőrzéseket futtatja (tesztek, kódelemzők) egy semleges környezetben; az eredménye a pull requesten zöld vagy piros jelzés. A <a href="15-cicd.html" class="quarto-xref"><span>15</span></a>. fejezet építi fel. A <strong>védett ág</strong> (ágvédelem, <em>branch protection</em>) olyan ág, amelyre a kiszolgáló csak meghatározott feltételekkel enged változtatást: például csak pull requesten át, jóváhagyással és zöld CI-vel.</p>
+</div></div>
+<p><strong>Három összefésülési mód.</strong> A GitHub háromféle összefésülést kínál <span class="citation" data-cites="github2026mergemethods">(<a href="../irodalom.html#ref-github2026mergemethods" role="doc-biblioref">GitHub 2026b</a>)</span>. Az <strong>összefésülő commit</strong> megtartja az ág commitjait, és egy külön commit köti őket a fő ághoz. Az <strong>összevonás</strong> (squash) az ág összes commitját egyetlen commitba sűríti – az egyes lépések szerzője és ideje ilyenkor elvész. Az <strong>átbázisoló összefésülés</strong> (rebase and merge) egyenként újrajátssza a commitokat, összefésülő commit nélkül, új kivonatokkal. Ha a kis commitok az átnézésnél és a hibakeresésnél hasznosak, az első a jó választás.</p>
+<p><strong>Az ágvédelem a kiszolgálón él.</strong> A védett ág szabályai a kiszolgálón érvényesülnek, nem a fejlesztő gépén. A GitHub kérhet összefésülés előtt jóváhagyó átnézést, sikeres állapotellenőrzéseket, lezárt beszélgetéseket, aláírt commitokat és egyenes előzményt; a védett ágon a kényszerített feltöltés (force push) és az ág törlése alapból tiltott <span class="citation" data-cites="github2026protected">(<a href="../irodalom.html#ref-github2026protected" role="doc-biblioref">GitHub 2026c</a>)</span>. A <strong>szabálykészlet</strong> (ruleset) ugyanezt rugalmasabban adja: több készlet is vonatkozhat egy ágra, ilyenkor a legszigorúbb szabály érvényes, és a készlet törlés nélkül kikapcsolható <span class="citation" data-cites="github2026rulesets">(<a href="../irodalom.html#ref-github2026rulesets" role="doc-biblioref">GitHub 2026d</a>)</span>. Mindkettő elérhető a GitHub ingyenes csomagjában a nyilvános tárolókhoz <span class="citation" data-cites="github2026protected github2026rulesets">(<a href="../irodalom.html#ref-github2026protected" role="doc-biblioref">GitHub 2026c</a>, <a href="../irodalom.html#ref-github2026rulesets" role="doc-biblioref">2026d</a>)</span>. A <strong>CODEOWNERS</strong> fájl megnevezi, kinek a felelőssége egy-egy útvonal; a GitHub őket automatikusan felkéri átnézésre, és a védett ág megkövetelheti a jóváhagyásukat <span class="citation" data-cites="github2026codeowners">(<a href="../irodalom.html#ref-github2026codeowners" role="doc-biblioref">GitHub 2026a</a>)</span>.</p>
+<div id="tbl-agvedelem" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-agvedelem-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">6.2. táblázat.</span> A fő ág ajánlott védelme
+</figcaption>
+<div aria-describedby="tbl-agvedelem-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>A fő ág védelme egy ágenssel dolgozó csapatban</th>
+<th>Előírás</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>összefésülés csak pull requesttel</td>
+<td>igen</td>
+</tr>
+<tr class="even">
+<td>legalább egy jóváhagyó átnézés (kritikus változtatásnál kettő); új commit után a régi jóváhagyás érvényét veszti</td>
+<td>igen</td>
+</tr>
+<tr class="odd">
+<td>kötelező állapotellenőrzés: a CI feladatai</td>
+<td>igen</td>
+</tr>
+<tr class="even">
+<td>a beszélgetések lezárása összefésülés előtt</td>
+<td>igen</td>
+</tr>
+<tr class="odd">
+<td>kényszerített feltöltés, az ág törlése</td>
+<td>nem engedélyezett</td>
+</tr>
+<tr class="even">
+<td>kivétel a rendszergazdáknak</td>
+<td>nincs</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Sablonok.</strong> Az átnézés minősége azon múlik, mit lát az átnéző. A pull request-sablon (<code>.github/pull_request_template.md</code>) kéri a változtatás célját, a követelmények és a tesztek megfeleltetését, a futtatott ellenőrzések kimenetét, a kockázatot és az MI-közreműködést. A hibabejelentés pedig űrlap lehet (<code>.github/ISSUE_TEMPLATE/</code> mappában egy YAML-fájl), kötelező mezőkkel: lépések, várt és tapasztalt viselkedés, környezet <span class="citation" data-cites="github2026issueforms">(<a href="../irodalom.html#ref-github2026issueforms" role="doc-biblioref">GitHub 2026i</a>)</span>.</p>
+<div class="doboz doboz-esetB"><div class="doboz-cim">Rendezvénynaptár: az előzmény mint lelőhely</div><div class="doboz-tartalom">
+<p>A mintaprojekt előzménye nyilvános, és érdemes úgy olvasni, ahogy a régész a lelőhelyet. A fő ágon a fejezet írásakor 60 commit áll, ebből 15 összefésülés – de csak hat érkezett pull requesten át, és tíz commit közvetlenül a fő ágra került, holott a projektszabályok kezdettől kimondják: „a main ágra közvetlenül soha”. <span class="allapot">Állapot: 2026. december</span> Az egyik ágat helyben, pull request nélkül fésülték össze; a fő ágon ezután lefutó CI megbukott, és a fő ág addig piros maradt, amíg a következő, már pull requesten érkező változás után újra zöld nem lett. A tárolóban kezdettől volt pull request-sablon, az egyik pull request leírása mégis szabad szöveg lett, átnézés nélkül, mert semmi nem követelte meg. A tanulság: a projektszabályokba írt tiltás csak kérés; kapu csak a kiszolgáló beállításából lesz. A mintaprojekt <code>docs/agkezeles.md</code> fájlja ezért a <a href="#tbl-agvedelem" class="quarto-xref"><span>6.2</span></a>. táblázat szerinti védelmet írja elő, és kimondja, hogy az ágens a pull request leírását a sablonból írja.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-06-4"><script type="application/json">[{"helyes":0,"id":"06-14","kerdes":"Hol érvényesülnek a védett ág szabályai?","magyarazat":"Ezért erősebb a projektszabályban leírt kérésnél és a helyi tiltásnál.","szakasz":"sec-git-3","tipus":"egy","valaszok":["a kiszolgálón (például a GitHubon), minden feltöltésre, bárki küldi","csak a fejlesztő gépén, a helyi git-beállításokban","csak az ágens munkameneteiben","csak a pull request leírásában, ajánlásként"]},{"helyes":0,"id":"06-15","kerdes":"Mit tilt a GitHub alapból egy védett ágon?","magyarazat":"A többi szabályt (átnézés, állapotellenőrzés stb.) a tároló gazdája\nkapcsolja be.","szakasz":"sec-git-3","tipus":"egy","valaszok":["a kényszerített feltöltést és az ág törlését","a pull requestek megnyitását","az ág olvasását a nem tagok számára","a CI futtatását"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Írj ágenssel ágkezelési szabályt, pull request-sablont és hibajegy-űrlapot, kapcsold be a fő ág védelmét, és próbáld ki, mit válaszol a kiszolgáló egy közvetlen feltöltésre.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/06-git.html#sec-labor-06-3" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 3. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-git-4" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="sec-git-4"><span class="header-section-number">6.4.</span> Git ágenssel</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel biztonságosan dolgozni ágenssel gitben: kis konvencionális commitokkal, worktree-vel a párhuzamos munkához és kiszolgálóoldali kapuval.</p>
+</div></div>
+<p>Az ágens ugyanazokat a git-parancsokat futtatja, mint mi, csak gyorsabban és nagyobb lépésekben. Ebben a szakaszban azokat a szabályokat és eszközöket nézzük meg, amelyekkel minden lépése átnézhető és visszavonható marad.</p>
+<p><strong>Kis, atomi commitok.</strong> Egy commit egy logikai lépés, működő állapottal. Ágensnél ez még fontosabb, mint embernél, mert az ágens egyetlen kérésre is nagy, sok témát érintő változást készít. A kis commit átnézhető, egyenként visszavonható (<a href="#sec-git-5" class="quarto-xref"><span>6.5</span></a>. szakasz), és a <code>git bisect</code> – amely felezéssel keresi meg, melyik commit rontott el valamit – csak kis lépések között talál pontos okot. Ez a J3 tárgya: a commit szerzője, akár ő írta a kódot, akár az ágens, érti és meg tudja indokolni a változást. Ha egy változás mégis nagyra nőtt, a <code>git add -p</code> segítségével, átgondolt sorrendben szétbonthatjuk.</p>
+<p><strong>Konvencionális commitüzenetek.</strong> A Conventional Commits 1.0.0 szerkezete <code>&lt;típus&gt;[(hatókör)]: &lt;leírás&gt;</code>, utána törzs és lábléc <span class="citation" data-cites="conventionalcommits100">(<a href="../irodalom.html#ref-conventionalcommits100" role="doc-biblioref">Conventional Commits 2019</a>)</span>. A <code>fix</code> hibajavítás, a <code>feat</code> új funkció; ezek a szemantikus verzió javító-, illetve mellékszámának felelnek meg. A nem visszafelé kompatibilis változást a típus utáni <code>!</code> vagy egy <code>BREAKING CHANGE:</code> lábléc jelzi, és ez a főszám növelését jelenti. További típusok is használhatók (<code>docs</code>, <code>test</code>, <code>ci</code>, <code>chore</code>, <code>refactor</code> és mások). A hatókör a kódbázis egy részét megnevező főnév (<code>fix(parser):</code>); a lábléc a git trailer-formáját követi, például <code>Refs: #57</code> <span class="citation" data-cites="conventionalcommits100">(<a href="../irodalom.html#ref-conventionalcommits100" role="doc-biblioref">Conventional Commits 2019</a>)</span>. Ha a projekt követelményeket azonosítóval jelöl (a <a href="07-specifikacio.html" class="quarto-xref"><span>7</span></a>. fejezetben ezt vezetjük be), az azonosító is a láblécbe kerül.</p>
+<div class="doboz doboz-pelda"><div class="doboz-cim">Egy jó commitüzenet</div><div class="doboz-tartalom">
+<pre class="text"><code>feat(export)!: az iCal-export időpontjai mindig budapesti időzónában
+
+A korábbi export a kiszolgáló időzónáját használta, ezért nyári időszámításkor
+egy órával eltolva jelentek meg a rendezvények a naptárprogramokban.
+
+BREAKING CHANGE: az export minden időpontja TZID=Europe/Budapest jelöléssel érkezik.
+Refs: #57
+Co-authored-by: Claude &lt;noreply@anthropic.com&gt;</code></pre>
+<p>A fejléc típusa, hatóköre és <code>!</code> jele géppel is olvasható; a törzs a miértet mondja el; a lábléc a hibajegyre és a közreműködőre hivatkozik.</p>
+</div></div>
+<p><strong>Közreműködés jelölése.</strong> A GitHub a <code>Co-authored-by:</code> láblécből ismeri fel a társszerzőt; a sor előtt üres sornak kell állnia <span class="citation" data-cites="github2026coauthor">(<a href="../irodalom.html#ref-github2026coauthor" role="doc-biblioref">GitHub 2026e</a>)</span>. A Claude Code alapból ilyen láblécet ír az általa készített commitokba, és ezt az <code>attribution</code> beállítással módosíthatjuk vagy kikapcsolhatjuk <span class="citation" data-cites="anthropic2026settingsref">(<a href="../irodalom.html#ref-anthropic2026settingsref" role="doc-biblioref">Anthropic 2026a</a>)</span>. Az előzmény így maga is dokumentálja, hol dolgozott ágens.</p>
+<div class="doboz doboz-esetC"><div class="doboz-cim">Rendezvénynaptár: egy commit, amelynek hatnak kellett volna lennie</div><div class="doboz-tartalom">
+<p>A mintaprojekt egyik commitja („Közös karbantartás: témák, campusok, háttérdokumentumok”) 80 fájlt módosít, hat követelményt valósít meg, adatbázis-módosítást hoz, és a nyilvános API leírását nem visszafelé kompatibilis módon változtatja. Az üzenetének nincs típusa, és sem <code>!</code>, sem <code>BREAKING CHANGE:</code> nem jelzi a törést; egy kiadási jegyzetet előállító eszköz így nem venné észre. A törzse viszont példás: felsorolja a döntést, a követelményeket és a nyitott kérdéseket. Jobb lett volna hat commit, mindegyik egy-egy témával, az elsőn <code>feat(karbantartas)!:</code> fejléccel és <code>BREAKING CHANGE:</code> lábléccel.</p>
+</div></div>
+<p><strong>Amit az ágens nem tehet.</strong> Nem tölt fel közvetlenül a fő ágra, nem használ kényszerített feltöltést, nem bázisol át feltöltött commitot, és nem írja át az előzményt. Ezt három szinten írhatjuk elő, és a három szint nem egyformán erős.</p>
+<ol type="1">
+<li><strong>Projektszabály.</strong> Egy sor a CLAUDE.md-ben. Az ágens olvassa, de ez kérés, nem korlát.</li>
+<li><strong>Helyi tiltás és hook.</strong> A <code>.claude/settings.json</code> tiltó szabályai, például <code>Bash(git push --force *)</code> és <code>Bash(git push origin main)</code> (<a href="03-claude-code.html#sec-cc-beallitasok" class="quarto-xref"><span>3.4</span></a>. szakasz). Ezek azonban a parancs szövegére illeszkednek: a dokumentáció szerint egy <code>Bash(git push *)</code> tiltás sem állítja meg a <code>git -C . push origin main</code> alakot, és a szabályok nem biztonsági határok <span class="citation" data-cites="anthropic2026permrules">(<a href="../irodalom.html#ref-anthropic2026permrules" role="doc-biblioref">Anthropic 2026e</a>)</span>. Erősebb egy parancsfuttatás előtti hook (a 4. fejezetben megismert <code>PreToolUse</code>, <a href="04-munkarend.html#sec-munkarend-6" class="quarto-xref"><span>4.6</span></a>. szakasz), amely a teljes parancsot megvizsgálhatja és elutasíthatja <span class="citation" data-cites="anthropic2026hooks">(<a href="../irodalom.html#ref-anthropic2026hooks" role="doc-biblioref">Anthropic 2026f</a>)</span>. A fejlesztő saját parancsait egyik sem érinti.</li>
+<li><strong>Kiszolgálóoldali kapu.</strong> A védett ág minden feltöltést elutasít, amely nem pull requesten, jóváhagyással és zöld CI-vel érkezik – bármilyen alakban, bárkitől.</li>
+</ol>
+<div class="doboz doboz-hiba"><div class="doboz-cim">A kérés nem kapu</div><div class="doboz-tartalom">
+<p>A leggyakoribb hiba, hogy a csapat beírja a projektszabályokba: „a fő ágra közvetlenül soha”, és ezzel késznek tekinti. Az első két szint az ágens útját szabályozza, és azt is csak a parancs szövegén át; egy siető ember vagy egy másként megfogalmazott parancs megkerüli. Ezért kell a fő ág védelmét a GitHubon bekapcsolni: az 5. fejezet nyelvén a J4-et csak ez kényszeríti ki.</p>
+</div></div>
+<p><strong>Párhuzamos munka worktree-vel.</strong> Egy git-tárolóhoz több munkakönyvtár tartozhat, mindegyikben más ág. Ez a <strong>worktree</strong> (csatolt munkakönyvtár): mindent közösen használ a tárolóból, kivéve a saját <code>HEAD</code>-jét és indexét, és ugyanaz az ág alapból nem lehet egyszerre két munkakönyvtárban <span class="citation" data-cites="git2026worktree">(<a href="../irodalom.html#ref-git2026worktree" role="doc-biblioref">Git 2026c</a>)</span>. A Claude Code <code>claude --worktree &lt;név&gt;</code> parancsa ilyen munkakönyvtárat készít a <code>.claude/worktrees/&lt;név&gt;/</code> mappában, <code>worktree-&lt;név&gt;</code> nevű új ágon, és abban indítja a munkamenetet; egy második terminálban más névvel egy második, elszigetelt munkamenet indul <span class="citation" data-cites="anthropic2026worktrees anthropic2026workflows">(<a href="../irodalom.html#ref-anthropic2026worktrees" role="doc-biblioref">Anthropic 2026g</a>, <a href="../irodalom.html#ref-anthropic2026workflows" role="doc-biblioref">2026d</a>)</span>. A worktree friss másolat, ezért a függőségeket benne is telepíteni kell, a git által figyelmen kívül hagyott fájlokat (például <code>.env</code>) pedig a <code>.worktreeinclude</code> fájl másolja át. Kilépéskor a Claude Code ellenőrzi, maradt-e benne munka (módosított vagy új fájl, új commit), és ha igen, megkérdezi, megtartsa-e; a <code>.gitignore</code> által kizárt fájlok nem számítanak munkának, így ezek elveszhetnek <span class="citation" data-cites="anthropic2026worktrees">(<a href="../irodalom.html#ref-anthropic2026worktrees" role="doc-biblioref">Anthropic 2026g</a>)</span>. Érdemes a <code>.claude/worktrees/</code> sort a <code>.gitignore</code>-ba írni, hogy ezek a mappák ne jelenjenek meg követetlen fájlként. <span class="allapot">Állapot: 2026. december</span></p>
+<p><strong>A párhuzamosság határa.</strong> A worktree a gépi oldalon oldja meg a párhuzamos munkát: két munkamenet szerkesztései nem keverednek. Az emberi oldalon nem: minden worktree-ből egy újabb pull request lesz, amelyet valakinek át kell néznie. Az 5. fejezetben megismert Little-törvény itt is érvényes – a worktree-k számát az átnézési kapacitás korlátozza.</p>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Két feladat párhuzamosan, két worktree-ben</div><div class="doboz-tartalom">
+<pre class="text"><code># 1. terminál
+claude --worktree export-csv
+&gt; A #61-es hibajegyben leírt CSV-exportot valósítsd meg. Kis commitok, Conventional
+&gt; Commits, a hibajegy a láblécben (Refs: #61). A main ágra ne tölts fel;
+&gt; a végén nyiss pull requestet a .github/pull_request_template.md szerint kitöltve.
+
+# 2. terminál
+claude --worktree fix-ical-idozona
+&gt; Reprodukáld teszttel a #57-es hibajegy időzóna-hibáját, javítsd, és nyiss pull requestet.
+&gt; Ha ugyanahhoz a fájlhoz nyúlnál, mint az export-csv ág, jelezd, és várj.</code></pre>
+</div></div>
+<p><strong>A Claude Code a GitHubon.</strong> A Claude Code a GitHub automatikus munkafolyamataiban is futhat (<a href="15-cicd.html" class="quarto-xref"><span>15</span></a>. fejezet): egy pull requestben vagy hibajegyben <code>@claude</code> említésre válaszol, de egy eseményre automatikusan is indítható <span class="citation" data-cites="anthropic2026githubactions">(<a href="../irodalom.html#ref-anthropic2026githubactions" role="doc-biblioref">Anthropic 2026c</a>)</span>. A gyors beállítás a Claude Code-ból indított <code>/install-github-app</code> parancs; ehhez rendszergazdai jog kell a tárolón. Elindítani csak írási joggal rendelkező felhasználó tudja, robot csak külön engedéllyel <span class="citation" data-cites="anthropic2026githubactions">(<a href="../irodalom.html#ref-anthropic2026githubactions" role="doc-biblioref">Anthropic 2026c</a>)</span>. Az ágens ott is tájékoztató átnéző: nem fésül össze és nem hagy jóvá.</p>
+<p><strong>Milyen úton és milyen joggal éri el az ágens a tárolót?</strong> Csapatban ez az első kérdés, és a válasz attól függ, honnan dolgozik az ágens. Három út van, és mindháromnál két dolgot kell tudni: kinek a nevében dolgozik az ágens, és mekkora joggal (<a href="#tbl-hozzaferes" class="quarto-xref"><span>6.3</span></a>. táblázat).</p>
+<div id="tbl-hozzaferes" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-hozzaferes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">6.3. táblázat.</span> A tárolóhoz vezető utak és jogosultságaik
+</figcaption>
+<div aria-describedby="tbl-hozzaferes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Út</th>
+<th style="text-align: left;">Kinek a nevében, milyen joggal?</th>
+<th style="text-align: left;">Fő kockázat</th>
+<th style="text-align: left;">Ajánlás</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">helyi munkamenet (saját gép vagy fejlesztői konténer)</td>
+<td style="text-align: left;">a fejlesztőében: a <code>git</code> és a <code>gh</code> a fejlesztő hitelesítő adataival fut; a VS Code a helyi git-hitelesítést és az SSH-ügynököt a fejlesztői konténerbe is továbbítja <span class="citation" data-cites="vscodeGgitcred">(<a href="../irodalom.html#ref-vscodeGgitcred" role="doc-biblioref">Microsoft 2026</a>)</span></td>
+<td style="text-align: left;">az ágens mindent megtehet, amit a fejlesztő: feltölthet, pull requestet nyithat, más tárolóba is írhat</td>
+<td style="text-align: left;">tiltó szabály a fő ágra való feltöltésre; szűkítéshez egy tárolóra korlátozott, finomhangolt hozzáférési token; a fő ág védelme</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">felhős munkamenet (<a href="03-claude-code.html#sec-cc-feluletek" class="quarto-xref"><span>3.1</span></a>. szakasz)</td>
+<td style="text-align: left;">a GitHub-kapcsolatéban: a Claude GitHub-alkalmazás vagy a <code>/web-setup</code> paranccsal átadott <code>gh</code>-token jogaival; a hitelesítő adat nem jut a munkamenet gépére <span class="citation" data-cites="anthropic2026web">(<a href="../irodalom.html#ref-anthropic2026web" role="doc-biblioref">Anthropic 2026h</a>)</span></td>
+<td style="text-align: left;">a munkamenet minden ágra feltölthet, amelyre a kapcsolat engedi</td>
+<td style="text-align: left;">ágvédelem vagy szabálykészlet; az eredmény ág vagy pull request, amelyet ember néz át</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">GitHub Actions (<a href="15-cicd.html" class="quarto-xref"><span>15</span></a>. fejezet)</td>
+<td style="text-align: left;">alapértelmezésben a Claude GitHub-alkalmazáséban, a munkafolyamat jogosultsági blokkjával szűkítve; hibajegy- és pull request-eseményre csak írási joggal rendelkező felhasználó indíthatja <span class="citation" data-cites="anthropic2026githubactions">(<a href="../irodalom.html#ref-anthropic2026githubactions" role="doc-biblioref">Anthropic 2026c</a>)</span></td>
+<td style="text-align: left;">bárki által írható szöveg (hibajegy, pull request) kerül a bemenetébe; az alkalmazás jogkészlete tág</td>
+<td style="text-align: left;">a munkafolyamat csak a szükséges jogokat kapja; tájékoztató átnézéshez olvasás és megjegyzésírás; a kulcs titokként él</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>A helyi út a legkézenfekvőbb, és a legkevésbé szembetűnő: az ágensnek nincs saját fiókja, a mi jogainkkal dolgozik (<a href="03-claude-code.html#sec-cc-beallitasok" class="quarto-xref"><span>3.4</span></a>. szakasz). Ha ezt szűkíteni akarjuk, a GitHub a <strong>finomhangolt személyes hozzáférési tokent</strong> (<em>fine-grained personal access token</em>) ajánlja a klasszikus helyett: kiválasztott tárolókra korlátozható, és jogonként adható, míg a klasszikus token minden olyan tárolóhoz hozzáfér, amelyhez a tulajdonosa <span class="citation" data-cites="githubGpat">(<a href="../irodalom.html#ref-githubGpat" role="doc-biblioref">GitHub 2026g</a>)</span>. A felhős munkamenetben a GitHub hitelesítő adata titkosítva a szolgáltatónál marad; a munkamenet egy rövid életű, csak rá szóló azonosítót kap, és a forgalmat egy közvetítő viszi, amely elutasítja az ágak törlését és mindent, ami nem ág (például a címkét). Hogy mely ágakra írhat, azt a tároló ágvédelme és szabálykészletei döntik el – ha a kapcsolat jogosult egy szabály megkerülésére, a munkamenet is <span class="citation" data-cites="anthropic2026ccsecurity">(<a href="../irodalom.html#ref-anthropic2026ccsecurity" role="doc-biblioref">Anthropic 2026b</a>)</span>. A Claude GitHub-alkalmazás pedig telepítéskor egy több funkciót kiszolgáló, közös jogkészletet kér (többek között a tartalom, a hibajegyek, a pull requestek és a munkafolyamatok írását), amelyből részhalmaz nem fogadható el; maga az Action ebből a tartalom, a hibajegyek és a pull requestek írását használja, és aki szűkebbet akar, ezzel a hárommal saját GitHub-alkalmazást készíthet <span class="citation" data-cites="anthropic2026githubactions">(<a href="../irodalom.html#ref-anthropic2026githubactions" role="doc-biblioref">Anthropic 2026c</a>)</span>.</p>
+<p>A közös szabály a <strong>legkisebb jogosultság elve</strong>: az ágens annyi jogot kap, amennyi a feladatához kell, titkot nem kap, és a fő ág védelméből senki sem kap kivételt – az ágens kapcsolata sem.</p>
+<p><strong>Ki commitol: az ágens vagy a fejlesztő?</strong> A commit elkészítése és a commitért vállalt felelősség két külön kérdés. A felelősség mindig a fejlesztőé (J3): ő a commit szerzője, akár ő gépelte a parancsot, akár az ágens. Hogy a parancsot ki adja ki, azt a csapat dönti el, és négy bevált munkamód közül választhat (<a href="#tbl-commit-modok" class="quarto-xref"><span>6.4</span></a>. táblázat).</p>
+<div id="tbl-commit-modok" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-commit-modok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">6.4. táblázat.</span> Ki commitol? Négy munkamód
+</figcaption>
+<div aria-describedby="tbl-commit-modok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Munkamód</th>
+<th style="text-align: left;">Az ágens…</th>
+<th style="text-align: left;">Mi tartja a határt?</th>
+<th style="text-align: left;">Mikor?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1. a fejlesztő commitol</td>
+<td style="text-align: left;">szerkeszt és ellenőriz; a változást a fejlesztő nézi át és commitolja a saját környezetéből (<code>git add -p</code>)</td>
+<td style="text-align: left;">tiltó szabály: <code>Bash(git commit *)</code>, <code>Bash(git push *)</code></td>
+<td style="text-align: left;">tanulás, ismeretlen kód, R2-es változás kényes része</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2. az ágens helyben, munkaágon commitol</td>
+<td style="text-align: left;">kis, konvencionális commitokat készít társszerzői lábléccel; nem tölt fel</td>
+<td style="text-align: left;">a commit jóváhagyással vagy engedélylistán, a feltöltés tiltva; a „kész” hook; a fejlesztő feltöltés előtt átnézi (<code>git log -p</code>)</td>
+<td style="text-align: left;">mindennapi R1-es munka</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">3. az ágens feltölt és pull requestet nyit</td>
+<td style="text-align: left;">a munkaágra tölt fel, és a sablon szerint kitöltött pull requestet nyit</td>
+<td style="text-align: left;">a fő ág védelme: beolvasztás csak emberi jóváhagyással és zöld CI-vel</td>
+<td style="text-align: left;">jól körülírt R1-es feladat, párhuzamos munka worktree-ben</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4. az ágens a felhőben vagy a CI-ban dolgozik</td>
+<td style="text-align: left;">saját ágon dolgozik, és ágat vagy pull requestet ad vissza</td>
+<td style="text-align: left;">a kapcsolat jogai, az ágvédelem, a munkafolyamat jogosultsági blokkja</td>
+<td style="text-align: left;">hosszabb, jól körülírt feladat; hibajegyből pull request</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>A négy mód nem egymás versenytársa: egy csapat feladatonként, a kockázati osztály szerint választ közülük, és egy feladaton belül is válthat (a kényes részt az 1., a rutinszerű folytatást a 2. módban). Mind a négyben közös, hogy a fő ágra az ágens nem ír közvetlenül, a beolvasztásról ember dönt (J4), és a társszerzői lábléc megmutatja, hol dolgozott ágens. A Claude Code dokumentációja maga is azt kéri, hogy az ágens által készített pull requestet beküldés előtt nézzük át <span class="citation" data-cites="anthropic2026workflows">(<a href="../irodalom.html#ref-anthropic2026workflows" role="doc-biblioref">Anthropic 2026d</a>)</span>. A tiltó szabályok itt is csak a parancs szövegére illeszkednek; az 1. és a 2. módban a valódi határ az, hogy a fejlesztő átnézi a változást, mielőtt az elhagyja a gépét, a 3. és a 4. módban pedig a kiszolgálón élő ágvédelem.</p>
+<div class="doboz doboz-pelda"><div class="doboz-cim">A 2. munkamód beállítása: commit kérdésre, feltöltés soha</div><div class="doboz-tartalom">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"permissions"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"ask"</span><span class="fu">:</span>  <span class="ot">[</span><span class="st">"Bash(git commit *)"</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"deny"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"Bash(git push *)"</span><span class="ot">,</span> <span class="st">"Bash(gh pr create *)"</span><span class="ot">]</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Másolás a vágólapra" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Az ágens minden commit előtt megmutatja az üzenetet, és jóváhagyást kér; feltölteni és pull requestet nyitni nem tud – ezt a fejlesztő végzi, miután a commitokat átnézte.</p>
+</div></div>
+<div class="doboz doboz-esetD"><div class="doboz-cim">Rendezvénynaptár: melyik munkamódban dolgozunk?</div><div class="doboz-tartalom">
+<p>A mintaprojekt <code>.claude/settings.json</code> fájlja a commitot nem engedi és nem tiltja, ezért kézi módban az ágens minden commit előtt jóváhagyást kér; a közvetlen és a kényszerített feltöltést a fő ágra tiltja. Ez a 2. munkamód. A párhuzamos worktree-feladatoknál a 3. módra váltunk: az ágens a munkaágra tölt fel, és a <code>docs/agkezeles.md</code> szerint a pull request leírását a sablonból írja. A fő ág védelmét a tároló gazdája állítja be, nem az ágens.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-06-5"><script type="application/json">[{"helyes":0,"id":"06-20","kerdes":"Melyik commitfejléc jelöl a Conventional Commits 1.0.0 szerint nem\nvisszafelé kompatibilis változást?","magyarazat":"A törést a típus utáni ! vagy egy BREAKING CHANGE: lábléc jelzi; ez a\nfőszám növelését jelenti.","szakasz":"sec-git-4","tipus":"egy","valaszok":["feat(karbantartas)!: közös karbantartás, jóváhagyás nélkül","feat(karbantartas): közös karbantartás, jóváhagyás nélkül","Közös karbantartás: témák, campusok, háttérdokumentumok","breaking(karbantartas): közös karbantartás"]},{"helyes":0,"id":"06-21","kerdes":"Miért nem elegendő a fő ág védelméhez a .claude/settings.json „Bash(git\npush origin main)” tiltása?","magyarazat":"A dokumentáció szerint a szabályok nem biztonsági határok; a döntő\nvédelem a kiszolgálón van.","szakasz":"sec-git-4","tipus":"egy","valaszok":["mert a szabály a parancs szövegére illeszkedik, egy másként írt\nparancsot nem állít meg, és a fejlesztő saját parancsait sem érinti","mert a Claude Code a tiltási szabályokat figyelmen kívül hagyja","mert a tiltás csak a webes felületen érvényes","mert a git push parancsot a Claude Code nem tudja futtatni"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Elemeztesd egy tároló commitüzeneteit a Conventional Commits szerint, majd futtass két Claude Code-munkamenetet két worktree-ben, két külön pull requesttel.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/06-git.html#sec-labor-06-4" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 4. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-git-5" class="level2" data-number="6.5">
+<h2 data-number="6.5" class="anchored" data-anchor-id="sec-git-5"><span class="header-section-number">6.5.</span> Visszaállás hibás állapotból</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel visszaállni hibás állapotból adatvesztés nélkül.</p>
+</div></div>
+<p>A verziókezelés egyik ígérete, hogy minden visszavonható. Ez igaz – ha tudjuk, melyik paranccsal. Ebben a szakaszban azt nézzük meg, melyik eszköz mire való, és melyikkel lehet közben valódi kárt okozni.</p>
+<p><strong>Az első kérdés: feltöltöttük-e már?</strong> Amit mások már láthattak, azt nem írjuk át, hanem új committal ellensúlyozzuk; ami csak nálunk van, azt átrendezhetjük.</p>
+<div id="tbl-visszaallitas" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-visszaallitas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">6.5. táblázat.</span> Visszaállítás helyzet szerint
+</figcaption>
+<div aria-describedby="tbl-visszaallitas-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Helyzet</th>
+<th>Megoldás</th>
+<th>Kockázat</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>a munkakönyvtár változását eldobnám</td>
+<td><code>git restore &lt;fájl&gt;</code></td>
+<td>a nem commitolt változás elvész</td>
+</tr>
+<tr class="even">
+<td>félbehagynám, és később folytatnám</td>
+<td><code>git stash</code>, majd <code>git stash pop</code></td>
+<td>alacsony</td>
+</tr>
+<tr class="odd">
+<td>az utolsó, még fel nem töltött commit üzenete rossz</td>
+<td><code>git commit --amend</code></td>
+<td>feltöltött commitnál tilos</td>
+</tr>
+<tr class="even">
+<td>fel nem töltött commitokat bontanék újra</td>
+<td><code>git reset --soft</code> vagy <code>--mixed</code></td>
+<td>alacsony: a változás megmarad</td>
+</tr>
+<tr class="odd">
+<td>a munkakönyvtárat is eldobnám</td>
+<td><code>git reset --hard</code></td>
+<td>a nem commitolt munka visszavonhatatlanul elvész</td>
+</tr>
+<tr class="even">
+<td>feltöltött commitot vonnék vissza</td>
+<td><code>git revert &lt;commit&gt;</code></td>
+<td>alacsony: új commit, az előzmény marad</td>
+</tr>
+<tr class="odd">
+<td>melyik commit rontotta el?</td>
+<td><code>git bisect</code></td>
+<td>nincs</td>
+</tr>
+<tr class="even">
+<td>elveszett egy commit vagy ág</td>
+<td><code>git reflog</code>, majd <code>git branch mentes &lt;kivonat&gt;</code></td>
+<td>a reflog csak helyi</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Reset és revert.</strong> A <code>reset</code> három lépésben írja felül a három munkaterületet: előbb az ágat állítja át (<code>--soft</code> itt megáll), aztán az indexet (az alapértelmezett <code>--mixed</code> itt áll meg), végül a munkakönyvtárat (<code>--hard</code>). A Pro Git szerint a <code>--hard</code> a <code>reset</code> egyetlen veszélyes alakja, és azon kevés eset egyike, amikor a git valóban adatot semmisít meg: amit nem commitoltunk, az utána nem hozható vissza <span class="citation" data-cites="chacon2014progit">(<a href="../irodalom.html#ref-chacon2014progit" role="doc-biblioref">Chacon és Straub 2014</a>)</span>. A <code>git revert</code> ezzel szemben új commitot ír, amely egy korábbi hatását fordítja meg <span class="citation" data-cites="git2026revert">(<a href="../irodalom.html#ref-git2026revert" role="doc-biblioref">Git 2026b</a>)</span>. Összefésülő commitnál meg kell adni, melyik szülő a fő vonal (<code>-m 1</code>), és tudni kell, hogy ezzel kijelentjük: az összefésült ág változásait nem akarjuk – ha később mégis összefésülnénk, a git a már visszavont commitokat nem hozza be újra <span class="citation" data-cites="git2026revert">(<a href="../irodalom.html#ref-git2026revert" role="doc-biblioref">Git 2026b</a>)</span>.</p>
+<p><strong>A reflog a mentőöv.</strong> A <strong>reflog</strong> a git naplója: minden alkalommal feljegyzi, hová mutatott a HEAD és az ágak csúcsa, így egy <code>reset --hard</code> után is megtalálható az elveszettnek hitt commit, és egy új ággal újra elérhetővé tehető <span class="citation" data-cites="chacon2014progit">(<a href="../irodalom.html#ref-chacon2014progit" role="doc-biblioref">Chacon és Straub 2014</a>)</span>. Két korlátja van: csak a helyi tárolóban él, és a bejegyzései alapbeállítás szerint 90 nap, az elérhetetlenné vált commitokéi 30 nap után lejárnak <span class="citation" data-cites="git2026reflog">(<a href="../irodalom.html#ref-git2026reflog" role="doc-biblioref">Git 2026a</a>)</span>.</p>
+<p><strong>Ágenssel: előbb nézz, aztán nyúlj.</strong> Egy hibás állapotban az ágens hajlamos gyorsan „rendbe tenni” a dolgokat, akár egy <code>reset --hard</code>-dal is. A biztonságos sorrend fordított: előbb csak olvasó parancsokkal (<code>git status</code>, <code>git log</code>, <code>git reflog</code>) feltárja, mi történt; utána mentő ágat készít a megtalált állapotra; és csak ezután, jóváhagyással, módosít bármit.</p>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Visszaállás ágenssel – előbb nézz, aztán nyúlj</div><div class="doboz-tartalom">
+<pre class="text"><code>Elrontottam valamit: a feature/61-export-csv ágon a reset után eltűnt a tegnapi munkám.
+1. Ne módosíts semmit. Futtasd a git status, a git log --oneline -10 és a git reflog -20
+   parancsot, és magyarázd el, mi történt.
+2. Javasolj visszaállítást úgy, hogy semmi ne vesszen el: először egy mentő ág
+   (git branch mentes-… &lt;kivonat&gt;), csak utána bármi más.
+3. reset --hard, push --force és az előzmény átírása csak az én kifejezett kérésemre.</code></pre>
+</div></div>
+<div class="doboz doboz-hiba"><div class="doboz-cim">Titkos kulcs a tárolóban</div><div class="doboz-tartalom">
+<p>Ha jelszó, API-kulcs vagy token került egy feltöltött commitba, az első lépés nem a git, hanem a titok visszavonása és cseréje: tekintsük kiszivárgottnak. Az előzmény átírása (<code>git-filter-repo</code>) ezután is szóba jöhet, de egyeztetést kíván a többiekkel, minden commit kivonata megváltozik, és az elágaztatott másolatokból és a mások gépén lévő klónokból a titkot nem tudjuk eltávolítani <span class="citation" data-cites="github2026sensitive">(<a href="../irodalom.html#ref-github2026sensitive" role="doc-biblioref">GitHub 2026h</a>)</span>. A megelőzés olcsóbb: a <code>.gitignore</code> kizárja a <code>.env</code> fájlokat, egy hook megtagadja, hogy az ágens ismert formátumú titkot írjon egy fájlba, a CI pedig a teljes előzményben keres titkot (<a href="14-minoseg-biztonsag.html" class="quarto-xref"><span>14</span></a>. fejezet).</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-06-6"><script type="application/json">[{"helyes":0,"id":"06-28","kerdes":"Hogyan vonjunk vissza egy már feltöltött, hibás commitot?","magyarazat":"A feltöltött előzményt nem írjuk át; a revert az előzményben is látható,\nátnézhető lépés.","szakasz":"sec-git-5","tipus":"egy","valaszok":["git revert, mert új commitot ír, és nem írja át a megosztott előzményt","git reset –hard, majd git push –force","git commit –amend","git stash"]},{"helyes":0,"id":"06-29","kerdes":"Melyik reset-alak semmisíthet meg végleg nem commitolt munkát?","magyarazat":"A –hard a munkakönyvtárat is felülírja; amit nem commitoltunk, az\nelvész.","szakasz":"sec-git-5","tipus":"egy","valaszok":["git reset –hard","git reset –soft","git reset –mixed","egyik sem, a reset mindig visszavonható"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Veszíts el szándékosan három commitot egy <code>reset --hard</code>-dal, hozd vissza őket a reflogból, majd vonj vissza egy feltöltött hibás commitot reverttel.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/06-git.html#sec-labor-06-5" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 5. feladatára</a></p>
+</div></div>
+<div class="doboz doboz-osszefoglalo"><div class="doboz-cim">Összefoglalás</div><div class="doboz-tartalom">
+<p><strong>A módszer lépésekben.</strong></p>
+<ol type="1">
+<li><strong>Egy változás, egy ág.</strong> Rövid életű, beszédes nevű ág a fő ágból, naponta visszafésülve.</li>
+<li><strong>Egy commit, egy logikai lépés (J3).</strong> <code>git add -p</code>, Conventional Commits, a nem visszafelé kompatibilis változás <code>!</code>-lel jelölve, a hibajegy vagy a követelmény a láblécben.</li>
+<li><strong>Pull request a sablon szerint.</strong> Mit és miért, követelmény–teszt megfeleltetés, ellenőrzések kimenete, kockázat, MI-közreműködés.</li>
+<li><strong>A kapu a kiszolgálón (J4).</strong> Védett fő ág: zöld CI, emberi jóváhagyás, kényszerített feltöltés nélkül. A projektszabály és a helyi tiltás csak kiegészítés.</li>
+<li><strong>Párhuzamos ágens, külön worktree.</strong> Saját ág, saját munkakönyvtár, saját függőségek – és annyi, amennyit át tudunk nézni.</li>
+<li><strong>Visszaállás: előbb nézz, aztán nyúlj.</strong> Feltöltöttük már? Ha igen, <code>revert</code>; ha nem, <code>reset</code> a lehető legkíméletesebb alakban. Előtte mentő ág a reflogból; titoknál előbb a csere.</li>
+</ol>
+</div></div>
+<div class="doboz doboz-ismetles"><div class="doboz-cim">Ismétlés a korábbi fejezetekből</div><div class="doboz-tartalom">
+<p>Kérdések a korábbi fejezetekből, amelyekre ez a fejezet épít. A rendszeres felidézés tartósabbá teszi a tudást.</p>
+<div class="kviz" data-mod="ismetles" id="kviz-06-7"><script type="application/json">[{"helyes":0,"id":"03-20","kerdes":"Mit határoz meg az engedélyezési mód?","magyarazat":"A mód a terminálban Shift+Tab-bal, a VS Code-ban és az asztali\nalkalmazásban a beviteli mező alatti jelzővel váltható.","szakasz":"sec-cc-beallitasok","tipus":"egy","valaszok":["mit tehet a Claude Code kérdés nélkül, és mire kell engedélyt kérnie","melyik modellel és milyen erőfeszítési szinten dolgozik az ágens","milyen nyelven válaszol, és milyen hosszú lehet egy válasza","melyik felületen fut a munkamenet, és hol mentődnek az előzmények"]},{"helyes":0,"id":"03-32","kerdes":"Mi a fejlesztői konténer?","magyarazat":"A szerkesztő a gazdagépen, az eszközök és az ágens a konténerben futnak;\na projekt csatolt mappa.","szakasz":"sec-cc-kornyezet","tipus":"egy","valaszok":["a projektben fájllal leírt, elszigetelt környezet, amelyhez a szerkesztő\ncsatlakozik","egy felhős tárhely, amelyben a csapat a forráskódot közösen tárolja","a VS Code egyik beépített nézete, amely a futó programokat listázza","egy virtuális gép, amely a saját gép operációs rendszerét lecseréli"]},{"helyes":0,"id":"05-25","kerdes":"Mi a jóváhagyási pont a könyv keretmodelljében?","magyarazat":"Öt ilyen pont van (J1–J5); az ágens javasol és ellenőriz, de ezeken nem\ndönt.","szakasz":"sec-modszertanok-5","tipus":"egy","valaszok":["egy hely a munkafolyamatban, ahol egy megnevezett ember dönt arról, hogy\na munka továbbmehet-e","az a pont, ahol az ágens befejezi a munkát","egy automatikus teszt, amely zöldre vált","a projekt határideje"]},{"helyes":0,"id":"05-31","kerdes":"Mi dönti el egy feladat kockázati osztályát?","magyarazat":"Az osztály a feladathoz tartozik; bizonytalanságnál a magasabb érvényes.","szakasz":"sec-modszertanok-6","tipus":"egy","valaszok":["az, hogy mekkora kárt okozhat egy észrevétlen hiba, és mit érint a\nváltoztatás","a feladat mérete sorokban","az, hogy ki írja a kódot, ember vagy ágens","a projekt egésze: egy projektben minden feladat ugyanabba az osztályba\ntartozik"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-onell"><div class="doboz-cim">Önellenőrzés</div><div class="doboz-tartalom">
+<ol type="1">
+<li>Miért olcsó egy ág létrehozása a gitben?</li>
+<li>Mi a különbség a gyors előretolás és a háromutas összefésülés között?</li>
+<li>Mikor nem szabad átbázisolni?</li>
+<li>Két ág más-más sorokat módosított, a git ütközés nélkül összefésülte őket. Lehet-e mégis hibás az eredmény? Mi veszi észre?</li>
+<li>Miért nem elég a fő ág védelméhez a projektszabály és a <code>.claude/settings.json</code> tiltása?</li>
+<li>Mit nyerünk azzal, ha két ágensmunkamenet két külön worktree-ben fut, és mi marad a párhuzamosság korlátja?</li>
+<li>Feltöltött hibás commitot <code>reset</code> vagy <code>revert</code> paranccsal vonjunk vissza? Miért?</li>
+<li>Mi az első teendő, ha titkos kulcs került egy feltöltött commitba?</li>
+</ol>
+<details class="megoldas"><summary>Megoldás</summary>
+<ol type="1">
+<li>Mert az ág csak egy mutató: egy fájl, benne egy commit 40 karakteres kivonatával.</li>
+<li>Gyors előretolásnál a fő ág nem mozdult, a git csak a mutatót viszi előre; háromutas összefésülésnél mindkét oldalon van munka, és egy kétszülős commit egyesíti őket a közös ős alapján.</li>
+<li>Ha a commitok már a saját tárolónkon kívül is léteznek, és mások építhettek rájuk.</li>
+<li>Igen: a git sorokat fésül össze, nem jelentést. A szemantikus ütközést – például két azonos sorszámú adatbázis-módosító lépést – a teszt és a CI fogja meg.</li>
+<li>Mert ezek kérések és a parancs szövegére illeszkedő szabályok: a fejlesztőt nem kötik, és egy másként írt parancs megkerülheti őket. A kiszolgálóoldali védelem minden feltöltésre érvényes.</li>
+<li>Saját ágat és saját munkakönyvtárat: a két munkamenet szerkesztései nem ütköznek, és mindkettő külön pull requestként nézhető át. A korlát az átnézési kapacitás.</li>
+<li><code>revert</code>, mert új commitot ír, és nem írja át a már megosztott előzményt.</li>
+<li>A titok visszavonása és cseréje; az előzmény átírása csak ezután, és nem pótolja.</li>
+</ol>
+</details>
+</div></div>
+<div class="doboz doboz-forras"><div class="doboz-cim">Továbbolvasás</div><div class="doboz-tartalom">
+<p>A git adatmodelljéhez, az ágakhoz, az átbázisoláshoz, a <code>reset</code>-hez és a refloghoz Chacon és Straub Pro Git könyve <span class="citation" data-cites="chacon2014progit">(<a href="../irodalom.html#ref-chacon2014progit" role="doc-biblioref">Chacon és Straub 2014</a>)</span>, a parancsok részleteihez a git dokumentációja <span class="citation" data-cites="git2026worktree git2026revert git2026reflog">(<a href="../irodalom.html#ref-git2026worktree" role="doc-biblioref">Git 2026c</a>, <a href="../irodalom.html#ref-git2026revert" role="doc-biblioref">2026b</a>, <a href="../irodalom.html#ref-git2026reflog" role="doc-biblioref">2026a</a>)</span>. Az ágkezelési stratégiákhoz a GitHub flow leírása <span class="citation" data-cites="github2026flow">(<a href="../irodalom.html#ref-github2026flow" role="doc-biblioref">GitHub 2026f</a>)</span>, a trunk-alapú fejlesztés honlapja <span class="citation" data-cites="hammant2026tbd">(<a href="../irodalom.html#ref-hammant2026tbd" role="doc-biblioref">Hammant 2026</a>)</span> és a DORA összefoglalója <span class="citation" data-cites="dora2026tbd">(<a href="../irodalom.html#ref-dora2026tbd" role="doc-biblioref">DORA 2026</a>)</span>; a commitüzenetekhez a Conventional Commits 1.0.0 <span class="citation" data-cites="conventionalcommits100">(<a href="../irodalom.html#ref-conventionalcommits100" role="doc-biblioref">Conventional Commits 2019</a>)</span>. A pull requesthez, az összefésülési módokhoz, a védett ágakhoz, a szabálykészletekhez, a CODEOWNERS-hez, a hibajegy-űrlapokhoz, a társszerzőséghez és a titkok eltávolításához a GitHub dokumentációja <span class="citation" data-cites="github2026mergemethods github2026protected github2026rulesets github2026codeowners github2026issueforms github2026coauthor github2026sensitive">(<a href="../irodalom.html#ref-github2026mergemethods" role="doc-biblioref">GitHub 2026b</a>, <a href="../irodalom.html#ref-github2026protected" role="doc-biblioref">2026c</a>, <a href="../irodalom.html#ref-github2026rulesets" role="doc-biblioref">2026d</a>, <a href="../irodalom.html#ref-github2026codeowners" role="doc-biblioref">2026a</a>, <a href="../irodalom.html#ref-github2026issueforms" role="doc-biblioref">2026i</a>, <a href="../irodalom.html#ref-github2026coauthor" role="doc-biblioref">2026e</a>, <a href="../irodalom.html#ref-github2026sensitive" role="doc-biblioref">2026h</a>)</span>. A Claude Code worktree-használatához, engedélyszabályaihoz, hookjaihoz és GitHub-integrációjához a Claude Code dokumentációja <span class="citation" data-cites="anthropic2026worktrees anthropic2026workflows anthropic2026permrules anthropic2026hooks anthropic2026settingsref anthropic2026githubactions">(<a href="../irodalom.html#ref-anthropic2026worktrees" role="doc-biblioref">Anthropic 2026g</a>, <a href="../irodalom.html#ref-anthropic2026workflows" role="doc-biblioref">2026d</a>, <a href="../irodalom.html#ref-anthropic2026permrules" role="doc-biblioref">2026e</a>, <a href="../irodalom.html#ref-anthropic2026hooks" role="doc-biblioref">2026f</a>, <a href="../irodalom.html#ref-anthropic2026settingsref" role="doc-biblioref">2026a</a>, <a href="../irodalom.html#ref-anthropic2026githubactions" role="doc-biblioref">2026c</a>)</span>.</p>
+</div></div>
+<div class="doboz doboz-labor"><div class="doboz-cim">Gyakorlat</div><div class="doboz-tartalom">
+<p>Az <a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/06-git.html" target="_blank" rel="noopener">6. gyakorlatban</a> egy valódi tároló előzményét olvassuk, szándékosan ütközést okozunk és feloldjuk, ágkezelési szabályt és sablonokat írunk, bekapcsoljuk a fő ág védelmét, két Claude Code-munkamenetet futtatunk két worktree-ben, végül egy elrontott állapotot a reflog segítségével állítunk vissza.</p>
+</div></div>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-anthropic2026settingsref" class="csl-entry" role="listitem">
+Anthropic. 2026a. <em>All settings – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/settings-reference" class="uri">Https://code.claude.com/docs/en/settings-reference</a>.
+</div>
+<div id="ref-anthropic2026ccsecurity" class="csl-entry" role="listitem">
+Anthropic. 2026b. <em>Claude Code Docs: Security</em>. <a href="https://code.claude.com/docs/en/security" class="uri">Https://code.claude.com/docs/en/security</a>.
+</div>
+<div id="ref-anthropic2026githubactions" class="csl-entry" role="listitem">
+Anthropic. 2026c. <em>Claude Code GitHub Actions – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/github-actions" class="uri">Https://code.claude.com/docs/en/github-actions</a>.
+</div>
+<div id="ref-anthropic2026workflows" class="csl-entry" role="listitem">
+Anthropic. 2026d. <em>Common workflows – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/common-workflows" class="uri">Https://code.claude.com/docs/en/common-workflows</a>.
+</div>
+<div id="ref-anthropic2026permrules" class="csl-entry" role="listitem">
+Anthropic. 2026e. <em>Configure permissions – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/permissions" class="uri">Https://code.claude.com/docs/en/permissions</a>.
+</div>
+<div id="ref-anthropic2026hooks" class="csl-entry" role="listitem">
+Anthropic. 2026f. <em>Hooks reference – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/hooks" class="uri">Https://code.claude.com/docs/en/hooks</a>.
+</div>
+<div id="ref-anthropic2026worktrees" class="csl-entry" role="listitem">
+Anthropic. 2026g. <em>Run parallel sessions with worktrees – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/worktrees" class="uri">Https://code.claude.com/docs/en/worktrees</a>.
+</div>
+<div id="ref-anthropic2026web" class="csl-entry" role="listitem">
+Anthropic. 2026h. <em>Use <span>Claude Code</span> in the cloud (<span>Claude Code</span> documentation)</em>. <a href="https://code.claude.com/docs/en/claude-code-on-the-web" class="uri">Https://code.claude.com/docs/en/claude-code-on-the-web</a>.
+</div>
+<div id="ref-chacon2014progit" class="csl-entry" role="listitem">
+Chacon, Scott, és Ben Straub. 2014. <em>Pro Git</em>. 2. kiad. Apress.
+</div>
+<div id="ref-conventionalcommits100" class="csl-entry" role="listitem">
+Conventional Commits. 2019. <em>Conventional Commits 1.0.0</em>. <a href="https://www.conventionalcommits.org/en/v1.0.0/" class="uri">Https://www.conventionalcommits.org/en/v1.0.0/</a>.
+</div>
+<div id="ref-dora2026tbd" class="csl-entry" role="listitem">
+DORA. 2026. <em>Capabilities: Trunk-based development</em>. <a href="https://dora.dev/capabilities/trunk-based-development/" class="uri">Https://dora.dev/capabilities/trunk-based-development/</a>.
+</div>
+<div id="ref-git2026reflog" class="csl-entry" role="listitem">
+Git. 2026a. <em>git-reflog – Manage reflog information</em>. <a href="https://git-scm.com/docs/git-reflog" class="uri">Https://git-scm.com/docs/git-reflog</a>.
+</div>
+<div id="ref-git2026revert" class="csl-entry" role="listitem">
+Git. 2026b. <em>git-revert – Revert some existing commits</em>. <a href="https://git-scm.com/docs/git-revert" class="uri">Https://git-scm.com/docs/git-revert</a>.
+</div>
+<div id="ref-git2026worktree" class="csl-entry" role="listitem">
+Git. 2026c. <em>git-worktree – Manage multiple working trees</em>. <a href="https://git-scm.com/docs/git-worktree" class="uri">Https://git-scm.com/docs/git-worktree</a>.
+</div>
+<div id="ref-github2026codeowners" class="csl-entry" role="listitem">
+GitHub. 2026a. <em>About code owners – GitHub Docs</em>. <a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners" class="uri">Https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners</a>.
+</div>
+<div id="ref-github2026mergemethods" class="csl-entry" role="listitem">
+GitHub. 2026b. <em>About merge methods on <span>GitHub</span> – GitHub Docs</em>. <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github" class="uri">Https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github</a>.
+</div>
+<div id="ref-github2026protected" class="csl-entry" role="listitem">
+GitHub. 2026c. <em>About protected branches – GitHub Docs</em>. <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches" class="uri">Https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches</a>.
+</div>
+<div id="ref-github2026rulesets" class="csl-entry" role="listitem">
+GitHub. 2026d. <em>About rulesets – GitHub Docs</em>. <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets" class="uri">Https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets</a>.
+</div>
+<div id="ref-github2026coauthor" class="csl-entry" role="listitem">
+GitHub. 2026e. <em>Creating a commit with multiple authors – GitHub Docs</em>. <a href="https://docs.github.com/en/pull-requests/committing-changes-to-your-project/creating-and-editing-commits/creating-a-commit-with-multiple-authors" class="uri">Https://docs.github.com/en/pull-requests/committing-changes-to-your-project/creating-and-editing-commits/creating-a-commit-with-multiple-authors</a>.
+</div>
+<div id="ref-github2026flow" class="csl-entry" role="listitem">
+GitHub. 2026f. <em><span>GitHub</span> flow – GitHub Docs</em>. <a href="https://docs.github.com/en/get-started/using-github/github-flow" class="uri">Https://docs.github.com/en/get-started/using-github/github-flow</a>.
+</div>
+<div id="ref-githubGpat" class="csl-entry" role="listitem">
+GitHub. 2026g. <em>Managing your personal access tokens (<span>GitHub Docs</span>)</em>. <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens" class="uri">Https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens</a>.
+</div>
+<div id="ref-github2026sensitive" class="csl-entry" role="listitem">
+GitHub. 2026h. <em>Removing sensitive data from a repository – GitHub Docs</em>. <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository" class="uri">Https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository</a>.
+</div>
+<div id="ref-github2026issueforms" class="csl-entry" role="listitem">
+GitHub. 2026i. <em>Syntax for issue forms – GitHub Docs</em>. <a href="https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms" class="uri">Https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/syntax-for-issue-forms</a>.
+</div>
+<div id="ref-hammant2026tbd" class="csl-entry" role="listitem">
+Hammant, Paul. 2026. <em>Trunk Based Development</em>. <a href="https://trunkbaseddevelopment.com/" class="uri">Https://trunkbaseddevelopment.com/</a>.
+</div>
+<div id="ref-vscodeGgitcred" class="csl-entry" role="listitem">
+Microsoft. 2026. <em>Sharing Git credentials with your container (<span>Visual Studio Code</span> documentation)</em>. <a href="https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials" class="uri">Https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script>
+/* A mikrotanulási elemek: interaktív kérdések, tanulói útvonal, tanulási napló.
+   Minden adat csak a böngészőben (localStorage) tárolódik, ha az elérhető. */
+(function () {
+  "use strict";
+  var tar = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* nem baj */ } }
+  };
+  var BETU = "abcdefgh";
+
+  function el(tag, osztaly, html) {
+    var e = document.createElement(tag);
+    if (osztaly) e.className = osztaly;
+    if (html !== undefined) e.innerHTML = html;
+    return e;
+  }
+
+  function kerdesDoboz(q, i, nev) {
+    var d = el("div", "kviz-kerdes");
+    var szoveg = q.kerdes || q.allitas || "";
+    var cim = q.tipus === "igaz" ? "Igaz vagy hamis? " + szoveg : szoveg;
+    if (q.tipus === "tobb") cim += " <em>(Több helyes válasz is lehet.)</em>";
+    d.appendChild(el("div", "kviz-szoveg", (i + 1) + ". " + cim));
+    var mezok = [];
+    if (q.tipus === "egy" || q.tipus === "tobb") {
+      q.valaszok.forEach(function (v, j) {
+        var l = el("label", "kviz-valasz");
+        var inp = document.createElement("input");
+        inp.type = q.tipus === "egy" ? "radio" : "checkbox";
+        inp.name = nev; inp.value = j;
+        l.appendChild(inp);
+        l.appendChild(el("span", "", BETU[j] + ") " + v));
+        d.appendChild(l); mezok.push(inp);
+      });
+    } else if (q.tipus === "igaz") {
+      ["igaz", "hamis"].forEach(function (v) {
+        var l = el("label", "kviz-valasz");
+        var inp = document.createElement("input");
+        inp.type = "radio"; inp.name = nev; inp.value = v;
+        l.appendChild(inp); l.appendChild(el("span", "", v));
+        d.appendChild(l); mezok.push(inp);
+      });
+    } else if (q.tipus === "par") {
+      var jobbok = q.parok.map(function (p) { return p[1]; }).slice().sort();
+      q.parok.forEach(function (p, j) {
+        var sor = el("div", "kviz-par");
+        sor.appendChild(el("span", "", p[0]));
+        var s = document.createElement("select");
+        s.appendChild(new Option("válassz…", ""));
+        jobbok.forEach(function (jb) { var o = new Option("", jb); o.innerHTML = jb; s.appendChild(o); });
+        sor.appendChild(s); d.appendChild(sor); mezok.push(s);
+      });
+    } else if (q.tipus === "szam") {
+      var inp = document.createElement("input");
+      inp.type = "text"; inp.inputMode = "decimal"; inp.size = 10;
+      d.appendChild(inp);
+      if (q.egyseg) d.appendChild(el("span", "", " " + q.egyseg));
+      mezok.push(inp);
+    }
+    var gomb = el("button", "kviz-gomb", "Ellenőrzöm");
+    gomb.type = "button";
+    var vissza = el("div", "kviz-visszajelzes");
+    vissza.setAttribute("aria-live", "polite");
+    d.appendChild(gomb); d.appendChild(vissza);
+    d._ertekel = function () {
+      var jo = false;
+      if (q.tipus === "egy") {
+        mezok.forEach(function (m) { if (m.checked && +m.value === q.helyes) jo = true; });
+      } else if (q.tipus === "tobb") {
+        var jel = mezok.filter(function (m) { return m.checked; }).map(function (m) { return +m.value; }).sort().join(",");
+        jo = jel === q.helyes.slice().sort().join(",");
+      } else if (q.tipus === "igaz") {
+        mezok.forEach(function (m) { if (m.checked && (m.value === "igaz") === q.helyes) jo = true; });
+      } else if (q.tipus === "par") {
+        jo = mezok.every(function (s, j) {
+          var t = document.createElement("div"); t.innerHTML = q.parok[j][1];
+          var u = document.createElement("div"); u.innerHTML = s.value;
+          return s.value !== "" && t.textContent === u.textContent;
+        });
+      } else if (q.tipus === "szam") {
+        var x = parseFloat(String(mezok[0].value).replace(",", ".").replace(/\s/g, ""));
+        var tur = q.tures || 0; if (q.relativ) tur = Math.abs(q.valasz) * tur / 100;
+        jo = !isNaN(x) && Math.abs(x - q.valasz) <= tur + 1e-9;
+      }
+      vissza.className = "kviz-visszajelzes " + (jo ? "jo" : "rossz");
+      vissza.innerHTML = (jo ? "<strong>Helyes.</strong> " : "<strong>Nem egészen.</strong> ") + (q.magyarazat || "");
+      return jo;
+    };
+    gomb.addEventListener("click", function () { d._ertekel(); if (d._utana) d._utana(); });
+    return d;
+  }
+
+  function kviz(doboz) {
+    var adat;
+    try { adat = JSON.parse(doboz.querySelector("script").textContent); } catch (e) { return; }
+    var mod = doboz.getAttribute("data-mod");
+    var extra = {};
+    try { extra = JSON.parse(doboz.getAttribute("data-extra") || "{}"); } catch (e) { extra = {}; }
+    var kerdesek = adat.map(function (q, i) {
+      var k = kerdesDoboz(q, i, doboz.id + "-" + i);
+      doboz.appendChild(k);
+      return k;
+    });
+    if (mod === "belepo" && extra.szakaszok) {
+      var gomb = el("button", "kviz-gomb", "Javaslat a válaszaim alapján");
+      gomb.type = "button";
+      var jav = el("div", "kviz-javaslat"); jav.style.display = "none";
+      gomb.addEventListener("click", function () {
+        var alapos = [], atfut = [];
+        kerdesek.forEach(function (k, i) {
+          var sz = extra.szakaszok[i]; if (!sz) return;
+          var link = '<a href="#' + sz.azon + '">' + sz.cim + "</a>";
+          (k._ertekel() ? atfut : alapos).push(link);
+        });
+        var h = "";
+        if (alapos.length) h += "<p><strong>Olvasd alaposan:</strong></p><ul><li>" + alapos.join("</li><li>") + "</li></ul>";
+        if (atfut.length) h += "<p><strong>Átfuthatod (de az „Ellenőrizd magad” kérdéseket ott is töltsd ki):</strong></p><ul><li>" + atfut.join("</li><li>") + "</li></ul>";
+        jav.innerHTML = h; jav.style.display = "block";
+        tar.set("mittudsz-" + doboz.id, JSON.stringify({ alapos: alapos.length, atfut: atfut.length }));
+      });
+      doboz.appendChild(gomb); doboz.appendChild(jav);
+    }
+  }
+
+  function utvonal(ol) {
+    var kulcs = ol.getAttribute("data-kulcs");
+    var allapot = {};
+    try { allapot = JSON.parse(tar.get(kulcs) || "{}"); } catch (e) { allapot = {}; }
+    var kijelzo = ol.parentNode.querySelector(".utvonal-allapot");
+    var dobozok = ol.querySelectorAll("input[type=checkbox]");
+    function frissit() {
+      var n = 0;
+      dobozok.forEach(function (c) {
+        c.closest("li").classList.toggle("kesz", c.checked);
+        if (c.checked) n++;
+      });
+      if (kijelzo) kijelzo.textContent = "Elvégezve: " + n + " / " + dobozok.length + " lépés";
+    }
+    dobozok.forEach(function (c) {
+      c.checked = !!allapot[c.getAttribute("data-lepes")];
+      c.addEventListener("change", function () {
+        allapot[c.getAttribute("data-lepes")] = c.checked;
+        tar.set(kulcs, JSON.stringify(allapot));
+        frissit();
+      });
+    });
+    frissit();
+  }
+
+  function naplo(d) {
+    var kulcs = d.getAttribute("data-kulcs");
+    var t = d.querySelector("textarea");
+    var all = d.querySelector(".naplo-allapot");
+    t.value = tar.get(kulcs) || "";
+    var idozito;
+    t.addEventListener("input", function () {
+      clearTimeout(idozito);
+      idozito = setTimeout(function () { tar.set(kulcs, t.value); if (all) all.textContent = "Mentve ebben a böngészőben."; }, 400);
+    });
+    d.querySelector(".naplo-letolt").addEventListener("click", function () {
+      var blob = new Blob([t.value], { type: "text/plain;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = kulcs + ".txt";
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+
+  /* A tartalomban minden olyan hivatkozás, amely elvinne az aktuális oldalról (más fejezet,
+     a másik kötet, külső forrás, irodalmi tétel), új lapon nyílik; az oldalon belüli ugrások
+     (ábra, szakasz, lábjegyzet, hivatkozott tétel) helyben maradnak. A navigációt nem érinti. */
+  function kotet(ut) {
+    var m = ut.match(/\/(kezikonyv|gyakorlat|oktatas)\//);
+    return m ? m[1] : null;
+  }
+
+  function uj_lapon() {
+    var tartalom = document.querySelector("main") || document.body;
+    tartalom.querySelectorAll("a[href]").forEach(function (a) {
+      var h = a.getAttribute("href");
+      if (!h || h.charAt(0) === "#" || /^(mailto|javascript):/i.test(h)) return;
+      var cel;
+      try { cel = new URL(h, location.href); } catch (e) { return; }
+      if (cel.origin === location.origin && cel.pathname === location.pathname) return;
+      // ugyanazon a köteten belül (kézikönyv, gyakorlati útmutató, órai anyagok) ugyanazon a lapon navigálunk
+      if (cel.origin === location.origin && kotet(cel.pathname) && kotet(cel.pathname) === kotet(location.pathname)) return;
+      a.setAttribute("target", "_blank");
+      var rel = (a.getAttribute("rel") || "").split(/\s+/);
+      if (rel.indexOf("noopener") < 0) rel.push("noopener");
+      a.setAttribute("rel", rel.join(" ").trim());
+    });
+  }
+
+  function indit() {
+    uj_lapon();
+    document.querySelectorAll(".kviz").forEach(kviz);
+    document.querySelectorAll("ol.utvonal").forEach(utvonal);
+    document.querySelectorAll(".naplo-mezo").forEach(naplo);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", indit);
+  else indit();
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kimásolva!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kimásolva!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/vibe-coding\/kezikonyv\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../fejezetek/05-modszertanok.html" class="pagination-link" aria-label="Szoftverfejlesztési módszertanok ágenssel">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5.</span>&nbsp; <span class="chapter-title">Szoftverfejlesztési módszertanok ágenssel</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../fejezetek/07-specifikacio.html" class="pagination-link" aria-label="Követelmény és specifikáció: amit az ágensnek tudnia kell">
+        <span class="nav-page-text"><span class="chapter-number">7.</span>&nbsp; <span class="chapter-title">Követelmény és specifikáció: amit az ágensnek tudnia kell</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2027 ifj. Abonyi János, dr. Abonyi János · Pannon Egyetem · CC BY-NC-SA 4.0</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/edit/main/kezikonyv/fejezetek/06-git.qmd" class="toc-action"><i class="bi bi-github"></i>Oldal szerkesztése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/issues/new" class="toc-action"><i class="bi empty"></i>Hiba vagy javaslat bejelentése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/blob/main/kezikonyv/fejezetek/06-git.qmd" class="toc-action"><i class="bi empty"></i>Forrás megtekintése</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/" target="_blank" rel="noopener">Gyakorlati útmutató</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="hu" xml:lang="hu"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Nyílt hozzáférésű kézikönyv az MI-ágensekkel támogatott szoftverfejlesztésről: vibe coding és fegyelmezett, specifikációvezérelt munka, git, tesztelés, CI/CD, frontend, backend, middleware, felhő és mobil, Claude Code-dal a teljes életcikluson át.">
+
+<title>8&nbsp; Tervezés és architektúra – A vibe codingtól az ágensalapú szoftverfejlesztésig</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../fejezetek/09-backend.html" rel="next">
+<link href="../fejezetek/07-specifikacio.html" rel="prev">
+<link href="../assets/logo/pe-favicon.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-98d0e266bb69816ff6718be1db9b040a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nincs találat",
+    "search-matching-documents-text": "találat",
+    "search-copy-link-title": "Keresési hivatkozás másolása",
+    "search-hide-matches-text": "További találatok elrejtése",
+    "search-more-match-text": "további találat ebben a fejezetben",
+    "search-more-matches-text": "további találat ebben a fejezetben",
+    "search-clear-button-title": "Törlés",
+    "search-text-placeholder": "Keresés a könyvben",
+    "search-detached-cancel-button-title": "Mégse",
+    "search-submit-button-title": "Keresés",
+    "search-label": "Keresés"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+
+<meta property="og:title" content="8&nbsp; Tervezés és architektúra – A vibe codingtól az ágensalapú szoftverfejlesztésig">
+<meta property="og:description" content="Nyílt hozzáférésű kézikönyv az MI-ágensekkel támogatott szoftverfejlesztésről: vibe coding és fegyelmezett, specifikációvezérelt munka, git, tesztelés, CI/CD, frontend, backend, middleware, felhő és mobil, Claude Code-dal a teljes életcikluson át.">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/abrak/gen/terkep-08.svg">
+<meta property="og:site_name" content="A vibe codingtól az ágensalapú szoftverfejlesztésig">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/vibe-coding/">
+    <span class="navbar-title">A vibe codingtól az ágensalapú szoftverfejlesztésig</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Navigáció ki/be" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Kézikönyv</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/"> 
+<span class="menu-text">Gyakorlati útmutató</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/vibe-coding/oktatas/"> 
+<span class="menu-text">Órai anyagok</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">Összes tankönyv</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/tree/main/kezikonyv/" title="Forráskód" class="quarto-navigation-tool px-1" aria-label="Forráskód"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Letöltés" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Letöltés"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../vibe-coding.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Letöltés PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../vibe-coding.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Letöltés ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+            <div id="quarto-search" class="" title="Keresés"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Oldalsáv ki/be" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../fejezetek/05-modszertanok.html">II. rész – Módszer és munkarend</a></li><li class="breadcrumb-item"><a href="../fejezetek/08-architektura.html"><span class="chapter-number">8.</span>&nbsp; <span class="chapter-title">Tervezés és architektúra</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/vibe-coding/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="Pannon Egyetem" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="Pannon Egyetem" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Előszó</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. rész – Alapok</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/01-vibe-coding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1.</span>&nbsp; <span class="chapter-title">Mi a vibe coding, és mikor nem elég?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/02-modell-prompt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2.</span>&nbsp; <span class="chapter-title">A nyelvi modell, a prompt és a kontextus</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/03-claude-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3.</span>&nbsp; <span class="chapter-title">A Claude Code felületei és a fejlesztői környezet</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/04-munkarend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4.</span>&nbsp; <span class="chapter-title">Rendszerezett munka ágenssel: útmutató, eljárások, védőkorlátok</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. rész – Módszer és munkarend</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/05-modszertanok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5.</span>&nbsp; <span class="chapter-title">Szoftverfejlesztési módszertanok ágenssel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/06-git.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6.</span>&nbsp; <span class="chapter-title">Verziókezelés és együttműködés gittel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/07-specifikacio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7.</span>&nbsp; <span class="chapter-title">Követelmény és specifikáció: amit az ágensnek tudnia kell</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/08-architektura.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">8.</span>&nbsp; <span class="chapter-title">Tervezés és architektúra</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. rész – Az alkalmazás rétegei</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/09-backend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9.</span>&nbsp; <span class="chapter-title">Backend: API, adatbázis, hitelesítés</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/10-frontend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10.</span>&nbsp; <span class="chapter-title">Frontend: felhasználói felület React-tel és TypeScripttel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/11-middleware.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11.</span>&nbsp; <span class="chapter-title">Middleware és integráció</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/12-mobil.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12.</span>&nbsp; <span class="chapter-title">Mobil: a progresszív webalkalmazástól a natív appig</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">IV. rész – Minőség és szállítás</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/13-teszteles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13.</span>&nbsp; <span class="chapter-title">Tesztelés ágenssel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/14-minoseg-biztonsag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14.</span>&nbsp; <span class="chapter-title">Kódminőség, kódátnézés és biztonság</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/15-cicd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15.</span>&nbsp; <span class="chapter-title">CI/CD és automatizálás</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/16-felho.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16.</span>&nbsp; <span class="chapter-title">Felhőbe telepítés és üzemeltetés</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">V. rész – Csapat és szervezet</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/17-halado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17.</span>&nbsp; <span class="chapter-title">Ágensmunka csapatban: több ágens, munkafolyamatok, terjesztés</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/18-felelos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18.</span>&nbsp; <span class="chapter-title">Felelős működtetés: szabályzat, szerepek, mérés</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../zarszo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Zárszó</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../irodalom.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Irodalom</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Függelékek</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/a-sablonok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A.</span>&nbsp; <span class="chapter-title">Sablonok</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/b-mintapromptok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B.</span>&nbsp; <span class="chapter-title">Mintapromptok</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/c-mintaprojekt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C.</span>&nbsp; <span class="chapter-title">A mintaprojekt: rendezvénynaptár</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/d-tanulasi-utak.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D.</span>&nbsp; <span class="chapter-title">Tanulási utak és a tanulási eredmények igazolása</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/e-szoszedet.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E.</span>&nbsp; <span class="chapter-title">Fogalomtár</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/f-ellenorzolistak.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F.</span>&nbsp; <span class="chapter-title">Ellenőrzőlisták</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/g-bevezetes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">G.</span>&nbsp; <span class="chapter-title">Bevezetés csapatban: gyakori kérdések és módszertani mankó</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Ezen az oldalon</h2>
+   
+  <ul>
+  <li><a href="#sec-arch-mi" id="toc-sec-arch-mi" class="nav-link active" data-scroll-target="#sec-arch-mi"><span class="header-section-number">8.1.</span> Mi az architektúra, és miért az ember dönt róla?</a></li>
+  <li><a href="#sec-arch-stilusok" id="toc-sec-arch-stilusok" class="nav-link" data-scroll-target="#sec-arch-stilusok"><span class="header-section-number">8.2.</span> Rétegek és architektúrastílusok</a>
+  <ul class="collapse">
+  <li><a href="#a-webes-alkalmazás-rétegei" id="toc-a-webes-alkalmazás-rétegei" class="nav-link" data-scroll-target="#a-webes-alkalmazás-rétegei"><span class="header-section-number">8.2.1.</span> A webes alkalmazás rétegei</a></li>
+  <li><a href="#architektúrastílusok" id="toc-architektúrastílusok" class="nav-link" data-scroll-target="#architektúrastílusok"><span class="header-section-number">8.2.2.</span> Architektúrastílusok</a></li>
+  </ul></li>
+  <li><a href="#sec-arch-szerzodes" id="toc-sec-arch-szerzodes" class="nav-link" data-scroll-target="#sec-arch-szerzodes"><span class="header-section-number">8.3.</span> Szerződés előbb: API és állapotgép</a>
+  <ul class="collapse">
+  <li><a href="#rest-és-http-röviden" id="toc-rest-és-http-röviden" class="nav-link" data-scroll-target="#rest-és-http-röviden"><span class="header-section-number">8.3.1.</span> REST és HTTP röviden</a></li>
+  <li><a href="#az-openapi-szerződés" id="toc-az-openapi-szerződés" class="nav-link" data-scroll-target="#az-openapi-szerződés"><span class="header-section-number">8.3.2.</span> Az OpenAPI-szerződés</a></li>
+  <li><a href="#állapotgép" id="toc-állapotgép" class="nav-link" data-scroll-target="#állapotgép"><span class="header-section-number">8.3.3.</span> Állapotgép</a></li>
+  </ul></li>
+  <li><a href="#sec-arch-adat" id="toc-sec-arch-adat" class="nav-link" data-scroll-target="#sec-arch-adat"><span class="header-section-number">8.4.</span> Adatmodell</a></li>
+  <li><a href="#sec-arch-dontes" id="toc-sec-arch-dontes" class="nav-link" data-scroll-target="#sec-arch-dontes"><span class="header-section-number">8.5.</span> Ábrázolás és döntések</a>
+  <ul class="collapse">
+  <li><a href="#a-c4-modell" id="toc-a-c4-modell" class="nav-link" data-scroll-target="#a-c4-modell"><span class="header-section-number">8.5.1.</span> A C4-modell</a></li>
+  <li><a href="#architekturális-döntésnapló-adr" id="toc-architekturális-döntésnapló-adr" class="nav-link" data-scroll-target="#architekturális-döntésnapló-adr"><span class="header-section-number">8.5.2.</span> Architekturális döntésnapló (ADR)</a></li>
+  </ul></li>
+  <li><a href="#sec-arch-terv" id="toc-sec-arch-terv" class="nav-link" data-scroll-target="#sec-arch-terv"><span class="header-section-number">8.6.</span> Terv ágenssel</a>
+  <ul class="collapse">
+  <li><a href="#a-munka-három-dokumentuma" id="toc-a-munka-három-dokumentuma" class="nav-link" data-scroll-target="#a-munka-három-dokumentuma"><span class="header-section-number">8.6.1.</span> A munka három dokumentuma</a></li>
+  <li><a href="#tervezés-plan-módban" id="toc-tervezés-plan-módban" class="nav-link" data-scroll-target="#tervezés-plan-módban"><span class="header-section-number">8.6.2.</span> Tervezés plan módban</a></li>
+  <li><a href="#a-terv-átnézése" id="toc-a-terv-átnézése" class="nav-link" data-scroll-target="#a-terv-átnézése"><span class="header-section-number">8.6.3.</span> A terv átnézése</a></li>
+  </ul></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/edit/main/kezikonyv/fejezetek/08-architektura.qmd" class="toc-action"><i class="bi bi-github"></i>Oldal szerkesztése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/issues/new" class="toc-action"><i class="bi empty"></i>Hiba vagy javaslat bejelentése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/blob/main/kezikonyv/fejezetek/08-architektura.qmd" class="toc-action"><i class="bi empty"></i>Forrás megtekintése</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../fejezetek/05-modszertanok.html">II. rész – Módszer és munkarend</a></li><li class="breadcrumb-item"><a href="../fejezetek/08-architektura.html"><span class="chapter-number">8.</span>&nbsp; <span class="chapter-title">Tervezés és architektúra</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-architektura" class="quarto-section-identifier"><span class="chapter-number">8.</span>&nbsp; <span class="chapter-title">Tervezés és architektúra</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><img src="../abrak/gen/terkep-08.svg" class="img-fluid" style="width:100.0%"></p>
+<div class="doboz doboz-nyito"><div class="doboz-cim">Egy eset a gyakorlatból</div><div class="doboz-tartalom">
+<p>Egy háromfős csapat – két oktató és egy doktorandusz – jóváhagyta egy egyetemi alkalmazás követelményeit. Valamelyikük beírja a kódolóágensnek: „Tervezd meg az architektúrát.” A válasz lenyűgöző: hét külön szolgáltatás, üzenetközvetítő, külön azonosítási szolgáltatás, minden változást eseményként tároló adatbázis, konténerfürt a felhőben – mindegyik mellett meggyőző indoklással.</p>
+<p>A terv minden pontja védhető, az egész mégis rossz: egy csapat, amely mellette oktat és kutat, ezt a rendszert soha nem tudná üzemeltetni. A második kérdés – „Mi a legegyszerűbb felépítés, amely minden követelményt teljesít, és amelyet három ember fenn tud tartani?” – már egészen más választ ad. A különbséget nem a modell tudása okozta, hanem az, hogy a második kérdés kimondta a korlátokat.</p>
+</div></div>
+<p>Az ágens bármilyen architektúrát szívesen megír, és mindegyiket meg is tudja indokolni. Éppen ezért az architekturális döntést nem bízhatjuk rá: az embernek kell ismernie a lehetőségeket, kimondania a korlátokat, és vállalnia a kompromisszumokat. Ez a fejezet a webes alkalmazások felépítését, az API-szerződést, az adatmodellt és a döntések dokumentálását tárgyalja, végül azt, hogyan készíttessünk tervet és feladatlistát az ágenssel úgy, hogy a döntés a miénk maradjon.</p>
+<div class="doboz doboz-cel"><div class="doboz-cim">Tanulási eredmények</div><div class="doboz-tartalom">
+<p>A fejezet végére képes leszel</p>
+<ul>
+<li>felismerni az architekturális döntést, és a korlátok kimondásával megindokolni, miért marad emberi döntés (<a href="#sec-arch-mi" class="quarto-xref"><span>8.1</span></a>. szakasz);</li>
+<li>leírni egy webes alkalmazás rétegeit, összehasonlítani a fő architektúrastílusokat, és kiválasztani a csapathoz és a feladathoz illőt (<a href="#sec-arch-stilusok" class="quarto-xref"><span>8.2</span></a>. szakasz);</li>
+<li>REST API-t tervezni OpenAPI-szerződéssel, és a specifikáció követelményeit végpontokra és állapotgépre leképezni (<a href="#sec-arch-szerzodes" class="quarto-xref"><span>8.3</span></a>. szakasz);</li>
+<li>a specifikációból relációs adatmodellt levezetni (<a href="#sec-arch-adat" class="quarto-xref"><span>8.4</span></a>. szakasz);</li>
+<li>C4-diagramokkal ábrázolni a rendszert, és architekturális döntésnaplót írni (<a href="#sec-arch-dontes" class="quarto-xref"><span>8.5</span></a>. szakasz);</li>
+<li>az ágenssel plan módban tervet és feladatlistát készíttetni, és azt kritikusan átnézni (<a href="#sec-arch-terv" class="quarto-xref"><span>8.6</span></a>. szakasz).</li>
+</ul>
+</div></div>
+<div class="doboz doboz-mittudsz"><div class="doboz-cim">Mit tudsz már?</div><div class="doboz-tartalom">
+<p>Néhány kérdés a fejezet szakaszaiból. A válaszaid alapján megmutatjuk, melyik szakaszt futhatod át, és melyikkel érdemes alaposan foglalkozni.</p>
+<div class="kviz" data-mod="belepo" id="kviz-08-1" data-extra="{&quot;szakaszok&quot;:[{&quot;azon&quot;:&quot;sec-arch-mi&quot;,&quot;cim&quot;:&quot;Mi az architektúra, és miért az ember dönt róla?&quot;,&quot;sorszam&quot;:1},{&quot;azon&quot;:&quot;sec-arch-stilusok&quot;,&quot;cim&quot;:&quot;Rétegek és architektúrastílusok&quot;,&quot;sorszam&quot;:2},{&quot;azon&quot;:&quot;sec-arch-szerzodes&quot;,&quot;cim&quot;:&quot;Szerződés előbb: API és állapotgép&quot;,&quot;sorszam&quot;:3},{&quot;azon&quot;:&quot;sec-arch-adat&quot;,&quot;cim&quot;:&quot;Adatmodell&quot;,&quot;sorszam&quot;:4},{&quot;azon&quot;:&quot;sec-arch-dontes&quot;,&quot;cim&quot;:&quot;Ábrázolás és döntések&quot;,&quot;sorszam&quot;:5},{&quot;azon&quot;:&quot;sec-arch-terv&quot;,&quot;cim&quot;:&quot;Terv ágenssel&quot;,&quot;sorszam&quot;:6}]}"><script type="application/json">[{"allitas":"Architekturális az a döntés, amelyet később drága megváltoztatni.","helyes":true,"id":"08-01","magyarazat":"Ilyen a rendszer felbontása, az adatbázis, a hitelesítés módja, a\nkliensekkel kötött szerződés és a telepítési modell.","szakasz":"sec-arch-mi","tipus":"igaz"},{"helyes":0,"id":"08-05","kerdes":"Hol a helye az üzleti szabálynak egy rétegzett webes alkalmazásban?","magyarazat":"Így a szabály egy helyen tesztelhető, és az ágens a következő\nmódosításnál sem kettőzi meg.","szakasz":"sec-arch-stilusok","tipus":"egy","valaszok":["a szolgáltatásrétegben","az útvonalkezelőben (API-réteg)","a böngészőben futó kliensben","az adatbázis-lekérdezés szövegében"]},{"helyes":0,"id":"08-09","kerdes":"Mit rögzít az API-szerződés?","magyarazat":"Ennek szabványos, gépileg olvasható leírási formája az OpenAPI.","szakasz":"sec-arch-szerzodes","tipus":"egy","valaszok":["milyen végpontok vannak, mit fogadnak és mit adnak vissza – a kliensek\nés a szerver közötti megállapodásként","a szerver forráskódjának felépítését és a modulok közötti hívásokat","az adatbázis tábláit, oszlopait és a köztük lévő kapcsolatokat","a felhasználói felület elrendezését, színeit és feliratait"]},{"helyes":0,"id":"08-15","kerdes":"Mi az adatmodell levezetésének kiindulópontja?","magyarazat":"A minőségi követelmények (napló, adatvédelem, időzóna) a szerkezetbe is\nbeépülnek.","szakasz":"sec-arch-adat","tipus":"egy","valaszok":["a specifikáció főnevei; a kapcsolatokat és a számosságot a követelmények\nadják","a felhasználói felület vázlatai; a táblák a képernyők mezőiből adódnak","egy korábbi, hasonló projekt adatbázisa, a mostani igényekre szabva","az ágens által javasolt alapértelmezett séma, utólagos átnézéssel"]},{"id":"08-19","kerdes":"Párosítsd a C4-modell szintjét a tartalmával!","magyarazat":"Simon Brown C4-modellje a jelöléstől és az eszköztől is független.","parok":[["rendszerkontextus","szereplők és külső rendszerek"],["konténer","futtatható egységek (alkalmazások, adatbázisok)"],["komponens","egy konténer belső építőelemei"],["kód","osztályok, függvények (ritkán rajzoljuk)"]],"szakasz":"sec-arch-dontes","tipus":"par"},{"helyes":0,"id":"08-23","kerdes":"Melyik dokumentum válaszol a „hogyan?” kérdésre, és ki hagyja jóvá?","magyarazat":"A SPEC.md a mit és miért, a PLAN.md a hogyan dokumentuma, a TASKS.md\npedig a kis, kipipálható lépéseket sorolja fel.","szakasz":"sec-arch-terv","tipus":"egy","valaszok":["a PLAN.md, a vezető fejlesztő (J2)","a SPEC.md, a termékgazda (J1)","a TASKS.md, az ágens","a CLAUDE.md, a csapat"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+<p><strong>Önálló tanuláshoz:</strong> <a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/08-architektura.html#sec-labor-08" target="_blank" rel="noopener">a fejezet tanulói útvonala a gyakorlati útmutatóban</a>, <a href="https://complexsystemsintelligence.github.io/vibe-coding/oktatas/oravazlat/08.html" target="_blank" rel="noopener">óravázlat</a>.</p>
+</div></div>
+<p>A fejezet hat lépésben halad. Először tisztázzuk, mit nevezünk architektúrának, és miért marad emberi döntés (<a href="#sec-arch-mi" class="quarto-xref"><span>8.1</span></a>. szakasz). Ezután a rétegeket és az architektúrastílusokat (<a href="#sec-arch-stilusok" class="quarto-xref"><span>8.2</span></a>. szakasz), majd a szerződést és az állapotgépet (<a href="#sec-arch-szerzodes" class="quarto-xref"><span>8.3</span></a>. szakasz), végül az adatmodellt (<a href="#sec-arch-adat" class="quarto-xref"><span>8.4</span></a>. szakasz) tárgyaljuk. Az ötödik szakasz az ábrázolásról és a döntések rögzítéséről szól (<a href="#sec-arch-dontes" class="quarto-xref"><span>8.5</span></a>. szakasz), a hatodik a terv és a feladatlista elkészítéséről az ágenssel (<a href="#sec-arch-terv" class="quarto-xref"><span>8.6</span></a>. szakasz). A rendezvénynaptár a szakaszok végén rövid esetként mutatja, mire jutottunk a mintaprojektben.</p>
+<section id="sec-arch-mi" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="sec-arch-mi"><span class="header-section-number">8.1.</span> Mi az architektúra, és miért az ember dönt róla?</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel felismerni az architekturális döntést, és a korlátok kimondásával megindokolni, miért marad emberi döntés.</p>
+</div></div>
+<p>Az ISO/IEC/IEEE 42010 szabvány az <strong>architektúrát</strong> egy rendszer alapvető fogalmaiként és tulajdonságaiként írja le, ahogyan azok a környezetében, az elemeiben, a kapcsolataiban, valamint a tervezés és a fejlődés elveiben megtestesülnek <span class="citation" data-cites="iso42010">(<a href="../irodalom.html#ref-iso42010" role="doc-biblioref">ISO/IEC/IEEE 2022</a>)</span>. A gyakorlatban egyszerűbb mérce is használható: <strong>architekturális az a döntés, amelyet később drága megváltoztatni.</strong> Ilyen a rendszer felbontása, az adatbázis, a hitelesítés módja, a kliensekkel kötött szerződés és a telepítési modell.</p>
+<p>Ezekben a döntésekben az ágens kiváló segítőtárs. Gyorsan felderíti a meglévő kódot, alternatívákat vázol, előnyöket és hátrányokat sorol, és megírja a döntés indoklásának tervezetét. Két dolgot azonban nem tud. Nem ismeri a csapat valós korlátait (létszám, tudás, üzemeltetési képesség, költségkeret), és nem viseli a döntés következményeit. A meggyőző indoklás ráadásul nem a jó döntés jele: a modell bármelyik lehetőség mellett meggyőzően tud érvelni.</p>
+<p>Ezért a munka megoszlása egyértelmű. A tervet az ágens javasolja, a vezető fejlesztő hagyja jóvá – ez a <a href="05-modszertanok.html" class="quarto-xref"><span>5</span></a>. fejezetben megismert J2 jóváhagyási pont –, az indoklás pedig írásban a tárolóba kerül (<a href="#sec-arch-dontes" class="quarto-xref"><span>8.5</span></a>. szakasz). A tervezési kérésben mindig mondjuk ki a korlátokat: a csapat méretét, a várható terhelést, az üzemeltetési képességet és a költségkeretet, és kérjük a <em>legegyszerűbb</em> megoldást, amely a specifikáció minden követelményét teljesíti.</p>
+<div class="doboz doboz-hiba"><div class="doboz-cim">A túltervezett architektúra</div><div class="doboz-tartalom">
+<p>Ha nem kérünk mást, az ágens a bevett „jó gyakorlatot” követi: sok kis szolgáltatás, üzenetsor, eseményalapú tárolás. Ezek valódi problémákra adott válaszok, de csak akkor érdemes bevezetni őket, amikor az a probléma, amelyet megoldanak, már valóban jelentkezik. Ha a válasz bonyolultabb, mint amit a csapat üzemeltetni tud, nem a választ kell elfogadni, hanem a kérdést pontosítani: korlátok, terhelés, „a legegyszerűbb megfelelő megoldás”.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-08-2"><script type="application/json">[{"helyes":0,"id":"08-02","kerdes":"Miért nem jele a jó architekturális döntésnek, hogy az ágens meggyőzően\nindokolja?","magyarazat":"A döntés az emberé; a korlátokat nekünk kell kimondanunk.","szakasz":"sec-arch-mi","tipus":"egy","valaszok":["mert a modell bármelyik lehetőség mellett meggyőzően tud érvelni, és nem\nismeri a csapat valós korlátait","mert az ágens csak akkor indokol meggyőzően, ha a választott megoldás\nhibás","mert a meggyőző indoklás mindig túltervezett architektúrát jelez","mert az indoklást a specifikáció már tartalmazza, így az ágens csak\nmegismétli"]},{"helyes":[0,1,2],"id":"08-03","kerdes":"Mit érdemes megadni egy tervezési kérésben, hogy elkerüljük a\ntúltervezést?","magyarazat":"Mellettük kérjük a legegyszerűbb megoldást, amely minden követelményt\nteljesít.","szakasz":"sec-arch-mi","tipus":"tobb","valaszok":["a csapat méretét","a várható terhelést","az üzemeltetési képességet és a költségkeretet","a ma legnépszerűbb keretrendszerek listáját"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Kérj architektúrát ugyanarra a specifikációra egyszer korlátok nélkül, egyszer a korlátok kimondásával, és hasonlítsd össze a két választ.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/08-architektura.html#sec-labor-08-1" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 1. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-arch-stilusok" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="sec-arch-stilusok"><span class="header-section-number">8.2.</span> Rétegek és architektúrastílusok</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel leírni egy webes alkalmazás rétegeit, összehasonlítani a fő architektúrastílusokat, és kiválasztani a csapathoz és a feladathoz illőt.</p>
+</div></div>
+<section id="a-webes-alkalmazás-rétegei" class="level3" data-number="8.2.1">
+<h3 data-number="8.2.1" class="anchored" data-anchor-id="a-webes-alkalmazás-rétegei"><span class="header-section-number">8.2.1.</span> A webes alkalmazás rétegei</h3>
+<p>Az 1. fejezetben egy kérés útján, köznyelven már végigjártuk, milyen részekből áll egy alkalmazás: felület, API, szerveroldal, adatbázis, integrációk, mobil és futtatási környezet (<a href="01-vibe-coding.html#sec-vibe-alkalmazas" class="quarto-xref"><span>1.5</span></a>. szakasz). Itt ugyanezt mérnöki szemmel nézzük: hol húzódnak a határok, ki kitől függhet, és melyik határon mit kell ellenőrizni.</p>
+<p>Egy mai webes alkalmazás jellemzően négy rétegből áll. A <strong>kliens</strong> (böngészőben futó egyoldalas alkalmazás, mobilalkalmazás, más oldalba beágyazott elem) adja a felhasználói felületet. Az <strong>API-réteg</strong> fogadja a kéréseket, ellenőrzi a hitelesítést és a bemenetet, és összeállítja a választ. Az <strong>üzleti logika</strong> (szolgáltatásréteg) valósítja meg a követelményeket: itt dől el, ki mit tehet, és milyen állapotváltás megengedett. Az <strong>adatelérés</strong> az adatbázissal és a külső szolgáltatásokkal tart kapcsolatot. A rétegek között szerződések vannak: a kliens és az API között a HTTP-alapú API-szerződés (<a href="#sec-arch-szerzodes" class="quarto-xref"><span>8.3</span></a>. szakasz), a szolgáltatásréteg és az adatelérés között a modellek és a lekérdezések felülete.</p>
+<p><strong>Réteg és telepítési egység.</strong> A réteg a kód felelősségi határa, nem feltétlenül külön futó program. Egy moduláris monolit egyetlen telepítési egység, és mégis szigorúan rétegezett; a felület és a szerveroldal viszont külön folyamatban, sőt külön gépen fut. A kettőt érdemes külön kezelni: a réteghatár a kód tagolásáról, a telepítési határ az üzemeltetésről szól.</p>
+<p><strong>A függés iránya.</strong> A rétegek csak egy irányba függhetnek egymástól: a felület az API-t hívja, az API a szolgáltatásréteget, az pedig az adatelérést – visszafelé soha. Az üzleti logika nem tud arról, melyik felület hívja, és az adatelérés sem az üzleti szabályokról. Ettől lesz a felső réteg cserélhető: ugyanazt a szolgáltatásréteget a webes felület, a mobilalkalmazás és egy MI-ágens is használhatja. Fowler a megjelenítés, az üzleti terület és az adatforrás szétválasztását alapvetőnek tartja, de figyelmeztet, hogy egy nagyobb rendszer felső szintű tagolása az üzleti területeket kövesse, a rétegek pedig ezeken belül jelenjenek meg <span class="citation" data-cites="fowler2015layering">(<a href="../irodalom.html#ref-fowler2015layering" role="doc-biblioref">Fowler 2015b</a>)</span> – ez a moduláris monolit szerkezete.</p>
+<p><strong>Bizalmi határ.</strong> A kliens és az API közötti határ egyben bizalmi határ: ami a kliensből érkezik, azt a felhasználó tetszése szerint átírhatja. Ezért a formai ellenőrzés, a hitelesítés és a jogosultság az API mögött történik, minden kérésnél, akkor is, ha a felület ugyanezt már ellenőrizte. A felületi ellenőrzés a felhasználó kényelmét szolgálja, a szerveroldali a rendszer védelmét.</p>
+<p><strong>A köztes réteg helye.</strong> A middleware két helyen jelenik meg ebben a képben (<a href="11-middleware.html" class="quarto-xref"><span>11</span></a>. fejezet). Szűkebb értelemben a kérés útjában, az API-réteg előtt: sebességkorlát, a más eredetű oldalak kéréseinek kezelése, kérésazonosító. Tágabb értelemben a szolgáltatásréteg mögött, az adateléréssel egy szinten: a külső szolgáltatások (levelezés, azonosítás, naptárprogramok) elérése egy-egy interfész mögött, hogy a tesztekben helyettesíthető legyen.</p>
+<p>A rétegek határa az ágenses munkában különösen fontos. Ha az üzleti szabály az API-rétegbe vagy az adatbázis-lekérdezésbe csúszik, nehéz tesztelni, és az ágens a következő módosításnál könnyen megkettőzi. Az ilyen határt ezért érdemes a projekt állandó szabályai közé (CLAUDE.md) is felvenni, például így: „az útvonalkezelőben nincs üzleti logika”.</p>
+<p>A <a href="#tbl-retegek-mi" class="quarto-xref"><span>8.1</span></a>. táblázat rétegenként összefoglalja, mi a réteg felelőssége, mire kell az ágenssel végzett munkában figyelni, milyen hibát követ el jellemzően az ágens, és mivel ellenőrizzük. A 9–12. fejezet ezeket rétegenként részletezi.</p>
+<div id="tbl-retegek-mi" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-retegek-mi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">8.1. táblázat.</span> Rétegek az ágenssel végzett munkában: felelősség, figyelmeztetés, tipikus hiba, ellenőrzés
+</figcaption>
+<div aria-describedby="tbl-retegek-mi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Réteg</th>
+<th style="text-align: left;">Felelőssége</th>
+<th style="text-align: left;">Mire figyelj az ágenssel?</th>
+<th style="text-align: left;">Tipikus ágenshiba</th>
+<th style="text-align: left;">Mivel ellenőrizd?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">felület (kliens)</td>
+<td style="text-align: left;">megjelenítés, bevitel, a felhasználó tájékoztatása</td>
+<td style="text-align: left;">a betöltési, üres és hibaállapotot és az akadálymentességet a kérésben add meg; a meglévő elemkészletből építsen</td>
+<td style="text-align: left;">csak a sikeres esetet rajzolja meg; a jogosultságot a gomb elrejtésével „oldja meg”</td>
+<td style="text-align: left;">felhasználói szemmel írt tesztek, automatikus akadálymentességi vizsgálat, képernyőkép a valódi szerverrel (<a href="10-frontend.html" class="quarto-xref"><span>10</span></a>. fejezet)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">API és szerződés</td>
+<td style="text-align: left;">a kérések fogadása, a bemenet és a hitelesítés ellenőrzése, a válasz formája</td>
+<td style="text-align: left;">a szerződés előbb készül és jóváhagyott; eltérni csak a szerződés módosításával lehet</td>
+<td style="text-align: left;">csendben átnevez egy mezőt vagy végpontot, vagy a kódból utólag igazítja a szerződést</td>
+<td style="text-align: left;">szerződésteszt, követelmény–végpont táblázat (<a href="#sec-arch-szerzodes" class="quarto-xref"><span>8.3</span></a>. szakasz)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">üzleti logika (szolgáltatásréteg)</td>
+<td style="text-align: left;">szabályok, jogosultság, állapotátmenetek</td>
+<td style="text-align: left;">a szabály egy helyen éljen; bukó tesztből indulj, és a tesztet ember hagyja jóvá</td>
+<td style="text-align: left;">az útvonalba vagy a lekérdezésbe írja a szabályt, és a következő módosításnál megkettőzi; a tesztet igazítja a kódhoz</td>
+<td style="text-align: left;">tesztvezérelt lépések, negatív jogosultsági tesztek (<a href="09-backend.html" class="quarto-xref"><span>9</span></a>. fejezet)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">adatelérés és adatbázis</td>
+<td style="text-align: left;">tartós tárolás, adatintegritás, a séma változtatása</td>
+<td style="text-align: left;">sémát csak visszafordítható, átnézett migráció változtathat; éles adathoz az ágens nem fér hozzá</td>
+<td style="text-align: left;">a modellt módosítja, de migrációt nem készít; a visszafordítást nem próbálja ki</td>
+<td style="text-align: left;">migrációs teszt oda-vissza, modell és migráció egyezésének ellenőrzése, valódi adatbázis a tesztekben</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">integrációk (köztes réteg)</td>
+<td style="text-align: left;">kapcsolat a külvilággal: levelezés, azonosítás, más rendszerek</td>
+<td style="text-align: left;">külső szolgáltatás kiesésére tervezz; titok soha a kódba vagy a promptba; az ismételt kérés ne kettőzzön</td>
+<td style="text-align: left;">a levelet a kérés közben, közvetlenül küldi; ésszerűnek látszó, de ki nem mondott alapértéket talál ki</td>
+<td style="text-align: left;">a külső szolgáltatás helyettesítése tesztben, kiesés kipróbálása, integrációs teszt a valódi indítási móddal (<a href="11-middleware.html" class="quarto-xref"><span>11</span></a>. fejezet)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">mobil kliens</td>
+<td style="text-align: left;">ugyanaz az API más eszközön, platformszabályok szerint</td>
+<td style="text-align: left;">a telepített változat dokumentációjából dolgozzon; hálózat nélküli működés és áruházi kiadás a specifikációban</td>
+<td style="text-align: left;">elavult könyvtárváltozatot vagy megszűnt API-t javasol magabiztosan</td>
+<td style="text-align: left;">tesztek emulátoron, kézi ellenőrzés valódi eszközön ellenőrzőlistával (<a href="12-mobil.html" class="quarto-xref"><span>12</span></a>. fejezet)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">futtatási környezet</td>
+<td style="text-align: left;">ahol a részek futnak: fejlesztői gép vagy konténer, éles szerver vagy felhő</td>
+<td style="text-align: left;">az ágens a fejlesztői környezetben dolgozik; éles rendszerhez és titokhoz ember nyúl</td>
+<td style="text-align: left;">fejlesztői beállítást hagy élesben; egy példányra méretezett megoldást több példányra is alkalmaz</td>
+<td style="text-align: left;">indításkor ellenőrzött beállítások, telepítési próba, megfigyelés (<a href="16-felho.html" class="quarto-xref"><span>16</span></a>. fejezet)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</section>
+<section id="architektúrastílusok" class="level3" data-number="8.2.2">
+<h3 data-number="8.2.2" class="anchored" data-anchor-id="architektúrastílusok"><span class="header-section-number">8.2.2.</span> Architektúrastílusok</h3>
+<div id="tbl-stilusok" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-stilusok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">8.2. táblázat.</span> Architektúrastílusok összevetése
+</figcaption>
+<div aria-describedby="tbl-stilusok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Stílus</th>
+<th style="text-align: left;">Lényege</th>
+<th style="text-align: left;">Előnye</th>
+<th style="text-align: left;">Ára</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Monolit</td>
+<td style="text-align: left;">egy telepítési egység, közös kódbázis</td>
+<td style="text-align: left;">egyszerű fejlesztés, tesztelés, telepítés</td>
+<td style="text-align: left;">nagy méretnél összefonódó kód</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Moduláris monolit</td>
+<td style="text-align: left;">egy telepítési egység, szigorú belső modulhatárokkal</td>
+<td style="text-align: left;">a monolit egyszerűsége, tiszta felelősségek</td>
+<td style="text-align: left;">a határokat fegyelemmel és ellenőrzéssel kell őrizni</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mikroszolgáltatások</td>
+<td style="text-align: left;">önállóan telepíthető szolgáltatások, saját adattal</td>
+<td style="text-align: left;">független skálázás és kiadás, csapatonkénti önállóság</td>
+<td style="text-align: left;">hálózati hívások, elosztott tranzakciók, nagy üzemeltetési teher</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Szerver nélküli függvények</td>
+<td style="text-align: left;">eseményre induló függvények felhős platformon</td>
+<td style="text-align: left;">nincs szerverüzemeltetés, használat szerinti díj</td>
+<td style="text-align: left;">szolgáltatóhoz kötöttség, nehezebb helyi tesztelés</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Martin Fowler gyakran idézett megfigyelése szerint a sikeres mikroszolgáltatás-alapú rendszerek többsége monolitként indult, és a monolitként kezdett, később szétbontott rendszerek ritkábban jutottak válságba, mint az eleve mikroszolgáltatásként tervezettek. Érvelésének lényege, hogy a jó szolgáltatáshatárokat akkor lehet meghúzni, amikor a terület már ismert <span class="citation" data-cites="fowler2015monolithfirst">(<a href="../irodalom.html#ref-fowler2015monolithfirst" role="doc-biblioref">Fowler 2015a</a>)</span>. Kis csapatnak és új területnek ezért a <strong>moduláris monolit</strong> a jó kiindulópont: egyetlen telepítési egység, amelynek belső moduljai csak egymás szolgáltatásrétegén keresztül kommunikálnak. Ha később valamelyik modult ki kell emelni, a modulhatár a természetes vágási pont.</p>
+<div class="doboz doboz-esetA"><div class="doboz-cim">Rendezvénynaptár: a választott stílus</div><div class="doboz-tartalom">
+<p>A mintaprojekt egyetlen FastAPI-alkalmazás (moduláris monolit) öt belső modullal (rendezvények, igények, jóváhagyás, közzététel, jogosultság), egy háttérfeladat-futtatóval és egy PostgreSQL-adatbázissal; a webes felület, a mobil és a honlapi beágyazott naptár ugyanazt az API-t használja (<a href="#fig-c4-kontener" class="quarto-xref"><span>8.1</span></a>. ábra). A döntés indoklása (<code>docs/adr/0001-modularis-monolit.md</code>) kimondja a korlátokat – két–négy fős, részben oktatási célú csapat, egyetlen üzleti terület, alacsony terhelés –, és indoklással elveti a mikroszolgáltatásokat és a kész háttérszolgáltatásra (BaaS) épülő megoldást.</p>
+</div></div>
+<div id="fig-c4-kontener" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-c4-kontener-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/c4-kontener.svg" class="img-fluid figure-img" style="width:96.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-c4-kontener-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">8.1. ábra.</span> A rendezvénynaptár C4-konténerdiagramja. A három kliens egyetlen API-t használ; a háttérfeladatok ugyanabból a kódbázisból futnak, az e-mail-küldést és az emlékeztetőket végzik.
+</figcaption>
+</figure>
+</div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-08-3"><script type="application/json">[{"id":"08-06","kerdes":"Párosítsd az architektúrastílust a fő árával!","magyarazat":"A választás a csapattól és a feladattól függ.","parok":[["monolit","nagy méretnél összefonódó kód"],["moduláris monolit","a modulhatárokat fegyelemmel és ellenőrzéssel kell őrizni"],["mikroszolgáltatások","hálózati hívások, elosztott tranzakciók, nagy üzemeltetési teher"],["szerver nélküli függvények","szolgáltatóhoz kötöttség, nehezebb helyi tesztelés"]],"szakasz":"sec-arch-stilusok","tipus":"par"},{"helyes":0,"id":"08-07","kerdes":"Miért jó kiindulópont egy kis csapatnak és új területnek a moduláris\nmonolit?","magyarazat":"Fowler érvelése szerint a jó szolgáltatáshatárokat akkor lehet meghúzni,\namikor a terület már ismert.","szakasz":"sec-arch-stilusok","tipus":"egy","valaszok":["megtartja a monolit egyszerűségét, a modulhatárok pedig később a\nszétbontás természetes vágási pontjai","mert a mikroszolgáltatásokat a mai keretrendszerek már nem támogatják","mert egyetlen telepítési egységnél nincs szükség adatbázis-migrációra","mert a szigorú modulhatárok miatt a modulokat nem kell külön tesztelni"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Rendeld hozzá a specifikáció követelményeit a választott stílus moduljaihoz és rétegeihez, és fogalmazd meg három mondatban a stílusválasztás indoklását.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/08-architektura.html#sec-labor-08-2" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 2. feladatára</a></p>
+</div></div>
+</section>
+</section>
+<section id="sec-arch-szerzodes" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="sec-arch-szerzodes"><span class="header-section-number">8.3.</span> Szerződés előbb: API és állapotgép</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel REST API-t tervezni OpenAPI-szerződéssel, és a specifikáció követelményeit végpontokra és állapotgépre leképezni.</p>
+</div></div>
+<section id="rest-és-http-röviden" class="level3" data-number="8.3.1">
+<h3 data-number="8.3.1" class="anchored" data-anchor-id="rest-és-http-röviden"><span class="header-section-number">8.3.1.</span> REST és HTTP röviden</h3>
+<p>A REST Roy Fielding 2000-es doktori értekezésében leírt architektúrastílus, amely erőforrásokra, egységes interfészre és állapotmentes kommunikációra épül <span class="citation" data-cites="fielding2000rest">(<a href="../irodalom.html#ref-fielding2000rest" role="doc-biblioref">Fielding 2000</a>)</span>. A gyakorlatban a HTTP szemantikáját használjuk ki <span class="citation" data-cites="rfc9110">(<a href="../irodalom.html#ref-rfc9110" role="doc-biblioref">Fielding és mtsai. 2022</a>)</span>: az erőforrásokat URL-ek azonosítják, ezek a <strong>végpontok</strong>; a <code>GET</code> olvas, a <code>POST</code> létrehoz vagy műveletet indít, a <code>PATCH</code> részlegesen módosít; az állapotkódok jelentése szabványos (201 létrehozva, 401 nincs bejelentkezve, 403 nincs jogosultság, 404 nem található, 409 ütközés az erőforrás állapotával, 422 érvénytelen adat). A hibákat egységes formában érdemes visszaadni; erre az RFC 9457 <em>Problem Details</em> formátuma szolgál <span class="citation" data-cites="rfc9457">(<a href="../irodalom.html#ref-rfc9457" role="doc-biblioref">Nottingham és mtsai. 2023</a>)</span>.</p>
+</section>
+<section id="az-openapi-szerződés" class="level3" data-number="8.3.2">
+<h3 data-number="8.3.2" class="anchored" data-anchor-id="az-openapi-szerződés"><span class="header-section-number">8.3.2.</span> Az OpenAPI-szerződés</h3>
+<p>Az <strong>API-szerződés</strong> a kliensek és a szerver közötti megállapodás arról, milyen végpontok vannak, mit fogadnak és mit adnak vissza. Ennek szabványos, gépileg olvasható leírási formája az <strong>OpenAPI</strong>. A 3.2-es változat 2025 szeptemberében jelent meg <span class="citation" data-cites="openapi32">(<a href="../irodalom.html#ref-openapi32" role="doc-biblioref">OpenAPI Initiative 2025</a>)</span>, legfrissebb javító kiadása a 2026. szeptemberi 3.2.1 <span class="citation" data-cites="openapi321">(<a href="../irodalom.html#ref-openapi321" role="doc-biblioref">OpenAPI Initiative 2026</a>)</span>; a mintaprojekt szerződése a 3.1.0-s változatot követi. <span class="allapot">Állapot: 2026. december</span></p>
+<p>Két munkamód terjedt el. <strong>Kód előbb:</strong> a keretrendszer (például a FastAPI) a kódból generálja a leírást. <strong>Szerződés előbb:</strong> a leírást kézzel szerkesztjük és hagyjuk jóvá, a megvalósítás ehhez igazodik. Ágenses munkában a „szerződés előbb” módszernek két előnye van. A webes felület és a mobilalkalmazás már a háttérrendszer elkészülte előtt fejleszthető, hamis (<em>mock</em>) szerverrel. Az ágens pedig nem alakíthatja át észrevétlenül a végpontokat, mert a szerződéstől való eltérés bukó tesztként jelenik meg.</p>
+<p>A specifikáció követelményeit táblázatban rendelhetjük hozzá a végpontokhoz. Ez a táblázat egyben a terv átnézésének egyik legjobb eszköze: ha egy követelménynek nincs végpontja, vagy egy végpontnak nincs követelménye, valami hiányzik vagy fölösleges. Indokolt kivétel is lehet – egy időzített emlékeztető például háttérfeladat, nem végpont –, de ezt ki kell mondani.</p>
+</section>
+<section id="állapotgép" class="level3" data-number="8.3.3">
+<h3 data-number="8.3.3" class="anchored" data-anchor-id="állapotgép"><span class="header-section-number">8.3.3.</span> Állapotgép</h3>
+<p>Ha egy objektum (rendelés, kérelem, rendezvény) munkafolyamaton megy át, a viselkedését <strong>állapotgépként</strong> írhatjuk le a legpontosabban: véges számú állapot és a közöttük megengedett átmenetek, mindegyik egy-egy művelethez kötve. Az állapotgép a specifikáció több követelményét egyetlen ábrába sűríti, és két tervezési döntést kényszerít ki. Az egyik, hogy minden átmenet egy helyen, egy táblázatban szerepel, és a kód ebből dönti el, mi megengedett. A másik, hogy a tiltott átmenet nem marad észrevétlen: a rendszer <code>409 Conflict</code> választ ad rá. Az állapotgép tesztelése egyszerű és teljes: minden állapot és minden művelet kombinációjára egy teszt.</p>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Követelmény–végpont leképezés és szerződés</div><div class="doboz-tartalom">
+<pre class="text"><code>A @specs/[azonosító]/SPEC.md alapján készítsd el a docs/api/openapi.yaml szerződést.
+Minden művelet leírásában szerepeljen, melyik REQ-azonosítót valósítja meg; a hibák
+RFC 9457 formában. Készíts követelmény–végpont táblázatot, és jelöld külön azokat a
+követelményeket, amelyekhez nem tartozik végpont, indoklással. Ahol a SPEC nem
+egyértelmű (például egy állapotátmenet megengedett-e), ne dönts: írd kérdésként.</code></pre>
+</div></div>
+<div class="doboz doboz-esetB"><div class="doboz-cim">Rendezvénynaptár: végpontok és állapotgép</div><div class="doboz-tartalom">
+<p>A mintaprojekt a szerződés előbb módszert választotta (<code>docs/adr/0004-szerzodes-elobb.md</code>); a <code>docs/api/openapi.yaml</code> minden műveletnél hivatkozik a specifikáció követelményére. A leképezés egy részlete a <a href="#tbl-vegpontok" class="quarto-xref"><span>8.3</span></a>. táblázatban látható. Az emlékeztető (REQ-026) háttérfeladat, a jóváhagyás utáni módosítás (REQ-028) pedig nyitott kérdésre vár – ezeknek indokoltan nincs végpontjuk.</p>
+<div id="tbl-vegpontok" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-vegpontok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">8.3. táblázat.</span> A SPEC 001 követelményeinek leképezése a szerződés végpontjaira
+</figcaption>
+<div aria-describedby="tbl-vegpontok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Végpont</th>
+<th style="text-align: left;">Művelet</th>
+<th style="text-align: left;">Követelmények</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>POST /api/rendezvenyek</code></td>
+<td style="text-align: left;">piszkozat létrehozása, ütközés figyelmeztetéssel</td>
+<td style="text-align: left;">REQ-001…005</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PATCH /api/rendezvenyek/{id}</code></td>
+<td style="text-align: left;">módosítás; beküldött állapotban csak megjegyzés</td>
+<td style="text-align: left;">REQ-022</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>POST …/{id}/bekuldes</code>, <code>…/visszavonas</code></td>
+<td style="text-align: left;">beküldés, visszavonás</td>
+<td style="text-align: left;">REQ-020…022</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>POST …/{id}/jovahagyas</code>, <code>…/visszakuldes</code></td>
+<td style="text-align: left;">döntés jogosultsággal, indoklással</td>
+<td style="text-align: left;">REQ-023…025</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>POST …/{id}/lemondas</code></td>
+<td style="text-align: left;">lemondás</td>
+<td style="text-align: left;">REQ-027</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>POST …/{id}/igenyek</code>, <code>…/mediaigenyek</code></td>
+<td style="text-align: left;">szervezési és médiaigény</td>
+<td style="text-align: left;">REQ-010, REQ-011</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>GET /api/mediaigenyek</code>, <code>POST /api/mediaigenyek/{id}/{művelet}</code></td>
+<td style="text-align: left;">kommunikációs feladatlista</td>
+<td style="text-align: left;">REQ-030, REQ-031</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>GET /api/public/events</code></td>
+<td style="text-align: left;">nyilvános lista személyes adat nélkül</td>
+<td style="text-align: left;">REQ-040…043, NFR-03</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>POST /api/egysegek/{id}/szerepkorok</code></td>
+<td style="text-align: left;">szerepkör-kiosztás</td>
+<td style="text-align: left;">REQ-051</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>A jóváhagyási folyamat állapotgépe (<a href="#fig-allapotgep" class="quarto-xref"><span>8.2</span></a>. ábra) a REQ-020…027 követelményeket sűríti egybe. Ha a szervező egy beküldött rendezvény időpontját próbálja módosítani, a válasz <code>409 Conflict</code>.</p>
+<div id="fig-allapotgep" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-allapotgep-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/allapotgep.svg" class="img-fluid figure-img" style="width:96.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-allapotgep-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">8.2. ábra.</span> A rendezvény állapotgépe. Minden átmenet tranzakcióban fut és naplóbejegyzést hagy; a tiltott átmenet 409-es választ ad.
+</figcaption>
+</figure>
+</div>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-08-4"><script type="application/json">[{"helyes":[0,1],"id":"08-10","kerdes":"Mik a „szerződés előbb” megközelítés előnyei ágenses munkában?","magyarazat":"A szerződés jóváhagyott dokumentum; a megvalósítás igazodik hozzá, nem\nfordítva.","szakasz":"sec-arch-szerzodes","tipus":"tobb","valaszok":["a kliensek a háttérrendszer előtt, hamis szerverrel is fejleszthetők","az ágens nem alakíthatja át észrevétlenül a végpontokat, mert az eltérés\nbukó szerződéstesztként jelenik meg","a szerződés megléte miatt a végpontokhoz nem kell külön tesztet írni","a szerződést az ágens jóváhagyás nélkül is a kódhoz igazíthatja"]},{"helyes":0,"id":"08-11","kerdes":"Melyik állapotkódot adja a rendszer, ha egy objektumon olyan műveletet\nkísérelnek meg, amelyet az aktuális állapota nem enged meg?","magyarazat":"A kérés formailag helyes, de ütközik az erőforrás állapotával; az\nállapotgép a tiltott átmenetet így jelzi.","szakasz":"sec-arch-szerzodes","tipus":"egy","valaszok":["409 Conflict","200 OK","404 Not Found","500 Internal Server Error"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Készíttesd el a specifikációból az OpenAPI-szerződést, ellenőrizd validátorral, és keresd meg, melyik követelménynek nincs végpontja – és indokolt-e ez.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/08-architektura.html#sec-labor-08-3" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 3. feladatára</a></p>
+</div></div>
+</section>
+</section>
+<section id="sec-arch-adat" class="level2" data-number="8.4">
+<h2 data-number="8.4" class="anchored" data-anchor-id="sec-arch-adat"><span class="header-section-number">8.4.</span> Adatmodell</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel a specifikációból relációs adatmodellt levezetni.</p>
+</div></div>
+<p>Az adatmodell kiindulópontja a specifikáció <strong>főnevei</strong>: ezekből lesznek az egyedek (táblák). A <strong>kapcsolatokat és a számosságot</strong> a követelmények adják: ha egy követelmény azt mondja, hogy „minden X-hez legalább egy Y tartozik”, az egy-a-többhöz kapcsolat, legalább egy elemmel. A <strong>minőségi követelmények</strong> a szerkezetbe is beépülnek: a nyomon követhetőség külön naplótáblát kíván, az adatvédelmi követelmény pedig azt, hogy a személyes adat olyan táblában legyen, amelyet a nyilvános felület nem olvas.</p>
+<p>Néhány modellezési döntés a specifikáció pontosságán múlik. Az időpontokat egyértelmű időzónával kell tárolni (PostgreSQL-ben <code>timestamptz</code> típussal), különben az időszámítás-váltás napján csúszik a megjelenítés; erre érdemes külön elfogadási kritériumot írni. A szerepkör sokszor nem a felhasználó tulajdonsága, hanem a felhasználó és egy szervezeti egység kapcsolata – ez kapcsolótáblát jelent. Az adatbázis szerkezetét pedig mindig verziózott, visszafordítható módosító lépéssel (migrációval) változtatjuk meg (<a href="09-backend.html" class="quarto-xref"><span>9</span></a>. fejezet).</p>
+<p>A szerkezeti megoldás többet ér a megjelenítéskor végzett szűrésnél. Ha egy adatot a nyilvános végpont nem is olvas, akkor egy későbbi, ágens által írt módosítás sem tudja véletlenül kiadni.</p>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Adatmodell a specifikációból</div><div class="doboz-tartalom">
+<pre class="text"><code>[plan mód] A @specs/[azonosító]/SPEC.md alapján vezess le relációs adatmodellt.
+Sorold fel a főneveket és a belőlük lett táblákat; minden kapcsolatnál és számosságnál
+nevezd meg azt a követelményt, amelyből következik. Jelöld, hol jelenik meg
+szerkezetileg az időzóna, a napló és az adatvédelem. Mermaid erDiagram formában add meg.
+Ahol a SPEC nem dönti el a kérdést, ne dönts: írd kérdésként. Ne módosíts semmit.</code></pre>
+</div></div>
+<div class="doboz doboz-esetC"><div class="doboz-cim">Rendezvénynaptár: az adatmodell</div><div class="doboz-tartalom">
+<p>A specifikáció főnevei – egység, felhasználó, szerepkör, rendezvény, felelős, szervezési igény, médiaigény, napló – lettek a táblák (<a href="#fig-er-modell" class="quarto-xref"><span>8.3</span></a>. ábra). A REQ-001 szerint minden rendezvénynek legalább egy felelőse van; a REQ-051 szerint a szerepkör a felhasználó és az egység kapcsolata; az NFR-05 miatt minden állapotváltás külön naplósorba kerül. Az időpontok <code>timestamptz</code> típusúak (REQ-004), és az időszámítás-váltás napjára külön elfogadási kritérium vonatkozik. A felelős neve és e-mail-címe a <code>felelos</code> táblában van, amelyet a nyilvános API nem olvas: így az NFR-03 adatvédelmi követelménye szerkezetileg teljesül.</p>
+<div id="fig-er-modell" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-er-modell-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/er-modell.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-er-modell-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">8.3. ábra.</span> A rendezvénynaptár adatmodellje. A szerepkör a felhasználó és az egység kapcsolótáblája; az állapotnapló minden átmenetet megőriz.
+</figcaption>
+</figure>
+</div>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-08-5"><script type="application/json">[{"helyes":0,"id":"08-16","kerdes":"Miért érdemes az időpontokat egyértelmű időzónával (például timestamptz\ntípussal) tárolni?","magyarazat":"Az időszámítás-váltás napjára érdemes külön elfogadási kritériumot írni.","szakasz":"sec-arch-adat","tipus":"egy","valaszok":["mert különben az időszámítás-váltás napján elcsúszik a tárolt és a\nmegjelenített idő","mert az időzónás típusú oszlopokon gyorsabbak a lekérdezések","mert a PostgreSQL más időponttípust nem ismer","mert az időzónás típus kevesebb tárhelyet foglal"]},{"helyes":0,"id":"08-17","kerdes":"Hogyan érdemes megakadályozni, hogy a személyes adat megjelenjen a\nnyilvános API-ban?","magyarazat":"A szerkezeti megoldás többet ér a megjelenítéskor végzett szűrésnél: egy\nkésőbbi módosítás sem tudja véletlenül kiadni az adatot.","szakasz":"sec-arch-adat","tipus":"egy","valaszok":["szerkezetileg: a személyes adat külön táblában van, amelyet a nyilvános\nvégpont nem olvas","a nyilvános API titkosítva adja ki az e-mail-címeket","a böngésző a megjelenítéskor elrejti a neveket és az e-mail-címeket","a felhasználási feltételekben megtiltjuk az adatok továbbadását"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Vezettesd le az adatmodellt a specifikációból úgy, hogy minden kapcsolat mellett ott legyen a követelmény, amelyből következik.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/08-architektura.html#sec-labor-08-4" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 4. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-arch-dontes" class="level2" data-number="8.5">
+<h2 data-number="8.5" class="anchored" data-anchor-id="sec-arch-dontes"><span class="header-section-number">8.5.</span> Ábrázolás és döntések</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel C4-diagramokkal ábrázolni a rendszert, és architekturális döntésnaplót írni.</p>
+</div></div>
+<section id="a-c4-modell" class="level3" data-number="8.5.1">
+<h3 data-number="8.5.1" class="anchored" data-anchor-id="a-c4-modell"><span class="header-section-number">8.5.1.</span> A C4-modell</h3>
+<p>Simon Brown <strong>C4-modellje</strong> a szoftverarchitektúrát egymásba ágyazott diagramokkal ábrázolja: rendszerkontextus, konténerek, komponensek és kód; ezek mellé kiegészítő diagramok (rendszertáj, dinamikus és telepítési nézet) is tartoznak, és a modell a jelöléstől és az eszköztől is független <span class="citation" data-cites="brown2026c4">(<a href="../irodalom.html#ref-brown2026c4" role="doc-biblioref">Brown 2026</a>)</span>. A rendszerkontextus a szereplőket és a külső rendszereket mutatja (ilyen volt a <a href="07-specifikacio.html#fig-rendezveny-kontextus" class="quarto-xref"><span>7.4</span></a>. ábra a <a href="07-specifikacio.html" class="quarto-xref"><span>7</span></a>. fejezetben). A konténerdiagram a futtatható egységeket (<a href="#fig-c4-kontener" class="quarto-xref"><span>8.1</span></a>. ábra), a komponensdiagram egy konténer belső felépítését. A kódszintet a legritkábban rajzoljuk, mert azt a kód maga mutatja meg.</p>
+<p>Ágenses munkában a diagramokat legjobb szövegként, verziókezelve tárolni. Erre a Mermaid- vagy a PlantUML-jelölés alkalmas, amelyet a GitHub és a VS Code is megjelenít. Így az ágens ugyanúgy olvassa és frissíti őket, mint a kódot, és a diagram változása is átnézhető a pull requestben.</p>
+</section>
+<section id="architekturális-döntésnapló-adr" class="level3" data-number="8.5.2">
+<h3 data-number="8.5.2" class="anchored" data-anchor-id="architekturális-döntésnapló-adr"><span class="header-section-number">8.5.2.</span> Architekturális döntésnapló (ADR)</h3>
+<p>Michael Nygard 2011-ben javasolta, hogy a jelentős architekturális döntéseket rövid, számozott szöveges fájlokban rögzítsük a kód mellett <span class="citation" data-cites="nygard2011adr">(<a href="../irodalom.html#ref-nygard2011adr" role="doc-biblioref">Nygard 2011</a>)</span>. Ezek az <strong>architekturális döntésnaplók</strong> (<em>architecture decision record</em>, <strong>ADR</strong>). Egy ADR négy részből áll: kontextus (milyen erők hatnak), döntés, állapot (javasolt, elfogadott, felváltva) és következmények. A könyv sablonja ezt két mezővel egészíti ki: a megfontolt alternatívákkal és az MI-közreműködés jelölésével (<a href="../fuggelek/a-sablonok.html#sec-sablon-adr" class="quarto-xref"><span>A.5</span></a>. szakasz). Az utóbbi rögzíti, hogy a tervezetet ágens készítette-e, és ki hagyta jóvá.</p>
+<p>Mikor kell ADR? Ha a változtatás architekturális hatású: új komponens, új technológia, az adatmodell vagy a szerződés lényeges változása. Az ADR akkor ér a legtöbbet, amikor hónapokkal később valaki – ember vagy ágens – meg akarja változtatni a döntést. Ilyenkor nem kell kitalálnia, miért olyan a rendszer, amilyen; ha pedig a feltételek megváltoztak, új ADR készül, amely a régit „felváltva” állapotba teszi.</p>
+<div class="doboz doboz-prompt"><div class="doboz-cim">ADR-tervezet</div><div class="doboz-tartalom">
+<pre class="text"><code>Írj ADR-tervezetet a @docs/templates/ADR.md sablon szerint arról, hogy [megoldás]-t
+választjuk [alternatíva] helyett. A kontextusba a valós korlátok kerüljenek a
+specifikációból és a kódbázisból, hivatkozással. Sorold fel a megfontolt alternatívákat
+előnyükkel és áraikkal. Az „MI-közreműködés” mezőt töltsd ki. Az állapot: javasolt.</code></pre>
+</div></div>
+<div class="doboz doboz-pelda"><div class="doboz-cim">Részlet egy döntésnaplóból: a rendezvénynaptár hitelesítése</div><div class="doboz-tartalom">
+<p><strong>Döntés.</strong> Azonosítás OpenID Connecttel, az egyetemi azonosítási szolgáltatón keresztül; a szerepkörök a saját adatbázisban, egységenként. Fejlesztéshez és teszteléshez helyi azonosítási mód (<code>AUTH_MODE=fejlesztoi</code>), amely élesben nem indítható.</p>
+<p><strong>Megfontolt alternatívák.</strong> Saját jelszókezelés (fölösleges teher egyetemi egyszeri bejelentkezés mellett); szerepkörök a címtár csoportjaiból (az egységenkénti szerepeket a címtár nem tartja nyilván).</p>
+<p><strong>Következmények.</strong> A jogosultsági logika a saját kódban tesztelhető. A fejlesztői mód veszélyes, ha élesbe kerül, ezért induláskor ellenőrzött tiltás és teszt védi.</p>
+<p><strong>MI-közreműködés.</strong> A tervezetet Claude Code készítette; a fejlesztői mód tiltásának igényét az átnézés vetette fel.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-08-6"><script type="application/json">[{"helyes":[0,1,2,3],"id":"08-20","kerdes":"Mit tartalmaz Nygard eredeti ADR-formája?","magyarazat":"Az MI-közreműködés mezőt a könyv sablonja teszi hozzá, a megfontolt\nalternatívákkal együtt.","szakasz":"sec-arch-dontes","tipus":"tobb","valaszok":["kontextus","döntés","állapot","következmények","az MI-közreműködés jelölése"]},{"allitas":"Ágenses munkában a diagramokat érdemes szövegként (például\nMermaid-jelöléssel) verziókezelni.","helyes":true,"id":"08-21","magyarazat":"Így az ágens ugyanúgy olvassa és frissíti őket, mint a kódot, és a\nváltozásuk is átnézhető.","szakasz":"sec-arch-dontes","tipus":"igaz"}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Rajzoltasd meg a rendszer kontextus- és konténerdiagramját Mermaid-jelöléssel, és írj két döntésnaplót a megfontolt alternatívákkal és az MI-közreműködés jelölésével.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/08-architektura.html#sec-labor-08-5" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 5. feladatára</a></p>
+</div></div>
+</section>
+</section>
+<section id="sec-arch-terv" class="level2" data-number="8.6">
+<h2 data-number="8.6" class="anchored" data-anchor-id="sec-arch-terv"><span class="header-section-number">8.6.</span> Terv ágenssel</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel az ágenssel plan módban tervet és feladatlistát készíttetni, és azt kritikusan átnézni.</p>
+</div></div>
+<section id="a-munka-három-dokumentuma" class="level3" data-number="8.6.1">
+<h3 data-number="8.6.1" class="anchored" data-anchor-id="a-munka-három-dokumentuma"><span class="header-section-number">8.6.1.</span> A munka három dokumentuma</h3>
+<p>A <a href="07-specifikacio.html" class="quarto-xref"><span>7</span></a>. fejezetben a specifikációt a <em>mit és miért</em> dokumentumaként ismertük meg. A tervezés a <em>hogyan</em> rögzítése: a jóváhagyott specifikációból indul, még a kód módosítása előtt. Ehhez két további dokumentum tartozik, mindkettő a funkció <code>specs/&lt;azonosító&gt;/</code> mappájában, verziókezelve (<a href="#tbl-dokumentumok" class="quarto-xref"><span>8.4</span></a>. táblázat, <a href="../fuggelek/a-sablonok.html#sec-sablon-plan" class="quarto-xref"><span>A.4</span></a>. szakasz).</p>
+<div id="tbl-dokumentumok" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-dokumentumok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">8.4. táblázat.</span> A munka három dokumentuma
+</figcaption>
+<div aria-describedby="tbl-dokumentumok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Dokumentum</th>
+<th style="text-align: left;">Mire válaszol?</th>
+<th style="text-align: left;">Tartalma</th>
+<th style="text-align: left;">Ki hagyja jóvá?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>SPEC.md</code> – specifikáció</td>
+<td style="text-align: left;">Mit és miért?</td>
+<td style="text-align: left;">cél, hatókör, nem-célok, azonosított követelmények, elfogadási kritériumok, nyitott kérdések, végponttól végpontig tartó ellenőrzés</td>
+<td style="text-align: left;">termékgazda (J1)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>PLAN.md</code> – terv</td>
+<td style="text-align: left;">Hogyan?</td>
+<td style="text-align: left;">megközelítés és elvetett alternatívák, érintett fájlok és interfészek, lépések, tesztstratégia, kockázatok, visszaállítás</td>
+<td style="text-align: left;">vezető fejlesztő (J2)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><code>TASKS.md</code> – feladatlista</td>
+<td style="text-align: left;">Milyen sorrendben, milyen kis lépésekben?</td>
+<td style="text-align: left;">kipipálható lépések, mindegyiknél követelmény-hivatkozás és tesztfájl</td>
+<td style="text-align: left;">a terv része</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>A <strong>PLAN.md</strong>-t mindig az ágens javasolja a kód felderítése után, és ember hagyja jóvá; a <strong>TASKS.md</strong> a terv lépésbontása. A terv legfontosabb tulajdonsága a <strong>lépésméret</strong>: minden lépés legfeljebb körülbelül egyórás, önállóan tesztelhető és commitolható legyen. A kis lépés teszi lehetővé, hogy minden lépés után működő, visszaállítható állapot legyen, és hogy az ember minden módosítást valóban át tudjon nézni.</p>
+<p>Mikor kell terv? A ráfordítás itt is a kockázattal arányos. Ha a módosítás egyetlen mondatban leírható (elírás javítása, egy naplósor, egy átnevezés), a terv kihagyható. Átlagos funkciónál (R1) rövid terv elég; kritikus változtatásnál (R2) részletes terv és döntésnapló kell. A dokumentumok életciklusát a <a href="#fig-spec-eletciklus" class="quarto-xref"><span>8.4</span></a>. ábra mutatja.</p>
+<div id="fig-spec-eletciklus" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-spec-eletciklus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/spec-eletciklus.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-spec-eletciklus-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">8.4. ábra.</span> A munka dokumentumainak életciklusa és a jóváhagyási pontok (J1–J4). A megvalósítás során felmerülő eltérés visszakerül a specifikációba, nem a kódban dől el.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="tervezés-plan-módban" class="level3" data-number="8.6.2">
+<h3 data-number="8.6.2" class="anchored" data-anchor-id="tervezés-plan-módban"><span class="header-section-number">8.6.2.</span> Tervezés plan módban</h3>
+<p>A tervezés a jóváhagyott specifikációból, <strong>új munkamenetben</strong> és <strong>plan módban</strong> indul, a 4. fejezet munkaciklusa szerint (<a href="03-claude-code.html#sec-cc-beallitasok" class="quarto-xref"><span>3.4</span></a>. és <a href="04-munkarend.html#sec-munkarend-2" class="quarto-xref"><span>4.2</span></a>. szakasz). A terv jóváhagyásáig az ágens a forrásfájlokat nem módosítja; a tervet a Ctrl+G-vel a megvalósítás előtt átírhatjuk. Nagyobb kódbázisnál a felderítést az Explore alágensre bízzuk (<a href="04-munkarend.html#sec-munkarend-5" class="quarto-xref"><span>4.5</span></a>. szakasz), és csak az összefoglalóját kapjuk vissza <span class="citation" data-cites="anthropic2026workflows">(<a href="../irodalom.html#ref-anthropic2026workflows" role="doc-biblioref">Anthropic 2026a</a>)</span>.</p>
+<p>A tervezés menete a <a href="#fig-terv-folyamat" class="quarto-xref"><span>8.5</span></a>. ábrán látható: felderítés, alternatívák, emberi választás, terv és feladatlista, független átnézés, jóváhagyás. A legfontosabb mondat a promptban az, hogy az ágens ne válasszon helyettünk, hanem mondja meg, milyen információ döntené el a kérdést. A könyv fejlesztői készletének <code>/plan-from-spec</code> parancsa ezt a menetet egyetlen parancsba foglalja.</p>
+<div id="fig-terv-folyamat" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-terv-folyamat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/terv-folyamat.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-terv-folyamat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">8.5. ábra.</span> A tervezés folyamata plan módban. Az ágens felderít, alternatívákat és tervet javasol; a választás és a jóváhagyás az emberé. Ha a független átnéző hiányzó lépést vagy hatókörön kívüli módosítást talál, a terv visszakerül az alternatívák szintjére.
+</figcaption>
+</figure>
+</div>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Architektúra-alternatívák a korlátokkal</div><div class="doboz-tartalom">
+<pre class="text"><code>[plan mód] Olvasd el a @specs/[azonosító]/SPEC.md fájlt. Vázolj két-három architektúrát
+a megvalósításra. Korlátok: [csapatméret, terhelés, üzemeltetési képesség, költségkeret,
+a csapat által ismert nyelvek]. Mindegyik változatnál: telepítési egységek, adattárolás,
+hitelesítés, a SPEC mely követelményeit teszi könnyűvé vagy nehézzé, üzemeltetési teher,
+visszafordíthatóság. Ne válassz helyettem; a végén mondd meg, milyen információ döntené
+el a kérdést. Ne módosíts semmit.</code></pre>
+</div></div>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Megvalósítási terv a specifikációból</div><div class="doboz-tartalom">
+<pre class="text"><code>[plan mód] A @specs/[azonosító]/SPEC.md és a választott architektúra alapján készíts
+tervet a specs/[azonosító]/PLAN.md fájlba a @docs/templates/PLAN.md sablon szerint:
+(1) érintett fájlok és interfészek; (2) lépések, mindegyik legfeljebb kb. egyórás,
+önállóan tesztelhető és commitolható; (3) tesztstratégia lépésenként; (4) kockázatok és
+visszaállítás; (5) mi marad ki és miért. A lépéseket a TASKS.md-be is írd ki,
+mindegyiknél REQ-hivatkozással és tesztfájllal. Ha architekturális döntést kell hozni,
+írj hozzá ADR-tervezetet. Ne módosíts kódot.</code></pre>
+</div></div>
+</section>
+<section id="a-terv-átnézése" class="level3" data-number="8.6.3">
+<h3 data-number="8.6.3" class="anchored" data-anchor-id="a-terv-átnézése"><span class="header-section-number">8.6.3.</span> A terv átnézése</h3>
+<p>A tervet is érdemes friss kontextusban átnézetni: egy olyan ágenspéldánnyal, amely csak a SPEC.md-t és a PLAN.md-t látja (<a href="07-specifikacio.html#sec-spec-agenssel" class="quarto-xref"><span>7.4</span></a>. szakasz). Az átnézés szempontjai a specifikáció átnézésének logikáját követik:</p>
+<ul>
+<li><strong>Lefedettség:</strong> minden követelményhez tartozik-e lépés és teszt, és minden lépés hivatkozik-e követelményre?</li>
+<li><strong>Lépésméret:</strong> minden lépés legfeljebb körülbelül egyórás, önállóan tesztelhető, és működő állapotban hagyja a rendszert?</li>
+<li><strong>Kockázat:</strong> meg vannak-e nevezve a kockázatos részek (jogosultság, adatbázis-migráció, időzóna), és van-e hozzájuk ellenintézkedés?</li>
+<li><strong>Visszaállítás:</strong> tudjuk-e, hogyan lehet visszalépni, ha egy lépés nem válik be?</li>
+<li><strong>Hatókör:</strong> nincs-e a tervben olyan lépés, amely a specifikáció nem-céljai közé tartozik, vagy indokolatlan új függőséget hoz?</li>
+</ul>
+<p>A végrehajtás felügyelete ugyanezekre a dokumentumokra épül. Minden lépés után kipipáljuk a TASKS.md-ben, a commit hivatkozik a követelményre, a pull requestben pedig követelmény–teszt táblázat szerepel. Ha végrehajtás közben kiderül, hogy a terv vagy a specifikáció nem tartható, nem az ágens dönt szó nélkül az eltérésről: a dokumentumot módosítjuk, verziókezelve, és a jóváhagyó újra ránéz.</p>
+<div class="doboz doboz-prompt"><div class="doboz-cim">A terv független átnézése</div><div class="doboz-tartalom">
+<pre class="text"><code>Egy alágenssel nézesd át a @specs/[azonosító]/PLAN.md és TASKS.md fájlt; az alágens
+csak ezeket és a @specs/[azonosító]/SPEC.md-t lássa. Ellenőrizze: minden követelményhez
+tartozik-e lépés és teszt; van-e egy óránál nagyobb, több dolgot egyszerre változtató
+vagy önállóan nem tesztelhető lépés; van-e hatókörön kívüli módosítás vagy indokolatlan
+új függőség; hol a legnagyobb technikai kockázat, és van-e visszaállítási terv.
+Csak a helyességet érintő hiányokat jelezze, stílusbeli javaslatot ne.</code></pre>
+</div></div>
+<div class="doboz doboz-hiba"><div class="doboz-cim">Technikai alapértéknek látszó üzleti szabály</div><div class="doboz-tartalom">
+<p>A tervben ez áll: „a nyilvános lista a következő 92 nap rendezvényeit mutatja”. Ez technikai alapérték, amelyről a vezető fejlesztő dönthet – feltéve, hogy annak is jelöljük. Ha nincs jelölve, az átnézésnél összekeveredik az üzleti szabályokkal, és később senki sem tudja, kinek kellett volna jóváhagynia. A tervben a technikai alapértékeket külön, „nem üzleti szabály” megjelöléssel érdemes felsorolni; ha egy érték mégis üzleti döntés, a helye a specifikáció nyitott kérdései között van.</p>
+</div></div>
+<div class="doboz doboz-esetD"><div class="doboz-cim">Rendezvénynaptár: a terv</div><div class="doboz-tartalom">
+<p>A mintaprojekt <code>specs/001-rendezvenyek/PLAN.md</code> fájlja moduláris monolitot, egy kis, táblázatos állapotgépet és cserélhető értesítési interfészt javasol, és egy-egy mondatban indokolja két alternatíva elvetését. A <code>TASKS.md</code> tizennyolc lépésre bontja a megvalósítást, mindegyiket követelmény-hivatkozással és tesztfájllal. Két döntést a terv kifejezetten technikai alapértékként jelöl (a nyilvános lista időablaka és oldalmérete). A REQ-026 emlékeztetője egy későbbi, háttérfeladatokról szóló lépésre vár, a REQ-028 pedig a K-05 nyitott kérdés eldöntéséig nem kerül a tervbe. A tervet a vezető fejlesztő hagyta jóvá (J2), és a megvalósítás új munkamenetben, a TASKS.md első lépésével indult.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-08-7"><script type="application/json">[{"helyes":0,"id":"08-24","kerdes":"Mi a legfontosabb kérés egy architektúra-alternatívákat kérő promptban?","magyarazat":"A döntés és a felelősség az emberé.","szakasz":"sec-arch-terv","tipus":"egy","valaszok":["ne válasszon helyettünk, hanem mondja meg, milyen információ döntené el\na kérdést","válassza ki a legkorszerűbb technológiát, és indokolja meg a döntését","az alternatívák helyett rögtön a legjobbnak ítélt változat kódját írja\nmeg","minden változatot a lehető legrészletesebb diagrammal mutasson be"]},{"helyes":[0,1,2,3],"id":"08-25","kerdes":"Mely szempontok szerint nézzük át a tervet és a feladatlistát?","magyarazat":"A szempontok a specifikáció átnézésének logikáját követik.","szakasz":"sec-arch-terv","tipus":"tobb","valaszok":["lefedettség: minden követelményhez tartozik lépés és teszt","lépésméret: legfeljebb kb. egyórás, önállóan tesztelhető lépések","kockázat és visszaállítás","hatókör: nincs nem-célt megvalósító lépés vagy indokolatlan új függőség","a dokumentumok egységes formázása és betűtípusa"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Készíttesd el a tervet és a feladatlistát a fejlesztői készlet <code>/plan-from-spec</code> parancsával, nézd át az öt szempont szerint, és jóváhagyás után tedd pull requestbe.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/08-architektura.html#sec-labor-08-6" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 6. feladatára</a></p>
+</div></div>
+<div class="doboz doboz-osszefoglalo"><div class="doboz-cim">Összefoglalás</div><div class="doboz-tartalom">
+<p><strong>A módszer lépésekben.</strong></p>
+<ol type="1">
+<li><strong>Mondd ki a korlátokat.</strong> Csapatméret, terhelés, üzemeltetési képesség, költségkeret; kérd a legegyszerűbb megfelelő megoldást.</li>
+<li><strong>Kérj alternatívákat, ne döntést.</strong> Plan módban két-három változat, a követelményekre gyakorolt hatással és a visszafordíthatósággal.</li>
+<li><strong>Válaszd meg a stílust.</strong> Kis csapatnak és ismeretlen területnek a moduláris monolit a jó kiindulópont; a szétbontás akkor jöhet, amikor a probléma már jelentkezik.</li>
+<li><strong>Rögzítsd a szerződést.</strong> OpenAPI-leírás a követelmények végpontokra képezésével; állapotgép a munkafolyamatokhoz; egységes hibaformátum.</li>
+<li><strong>Vezesd le az adatmodellt.</strong> A specifikáció főneveiből és kapcsolataiból; időzóna, adatvédelem, napló a szerkezetben.</li>
+<li><strong>Ábrázolj és dokumentálj.</strong> C4-kontextus és -konténer szövegként, verziókezelve; minden jelentős döntésről ADR, MI-közreműködés jelöléssel.</li>
+<li><strong>Írasd meg és nézd át a tervet.</strong> PLAN.md és TASKS.md kis lépésekkel; lefedettség, lépésméret, kockázat, visszaállítás, hatókör; jóváhagyás (J2) után új munkamenetben indul a megvalósítás.</li>
+</ol>
+</div></div>
+<div class="doboz doboz-ismetles"><div class="doboz-cim">Ismétlés a korábbi fejezetekből</div><div class="doboz-tartalom">
+<p>Kérdések a korábbi fejezetekből, amelyekre ez a fejezet épít. A rendszeres felidézés tartósabbá teszi a tudást.</p>
+<div class="kviz" data-mod="ismetles" id="kviz-08-8"><script type="application/json">[{"helyes":0,"id":"07-17","kerdes":"Mi a legsúlyosabb hiba egy ágenssel készült specifikációban?","magyarazat":"Minden szám, határidő, jogosultsági szabály és kivétel, amely nem az\nérintettektől jön, nyitott kérdés lesz felelőssel, vagy forrást kap.","szakasz":"sec-spec-agenssel","tipus":"egy","valaszok":["a forrás nélküli, kitalált üzleti szabály","a túl rövid célleírás","a táblázatok hiánya","az angol szakszavak használata"]},{"helyes":0,"id":"07-23","kerdes":"Mi a SPEC.md utolsó, végponttól végpontig tartó ellenőrzési szakaszának\nszerepe?","magyarazat":"Ha az ágens tudja, mit kell lefuttatnia, a saját munkáját is ellenőrizni\ntudja; ez teszi a „késznek látszik” helyébe a „kész” fogalmát.","szakasz":"sec-spec-dokumentum","tipus":"egy","valaszok":["végrehajtható lépésekkel megadja, miből derül ki, hogy a funkció kész","felsorolja a specifikáció szerzőit és jóváhagyóit","tartalmazza a megvalósítás teljes forráskódját","rögzíti a projekt költségvetését és határidejét"]},{"helyes":0,"id":"05-25","kerdes":"Mi a jóváhagyási pont a könyv keretmodelljében?","magyarazat":"Öt ilyen pont van (J1–J5); az ágens javasol és ellenőriz, de ezeken nem\ndönt.","szakasz":"sec-modszertanok-5","tipus":"egy","valaszok":["egy hely a munkafolyamatban, ahol egy megnevezett ember dönt arról, hogy\na munka továbbmehet-e","az a pont, ahol az ágens befejezi a munkát","egy automatikus teszt, amely zöldre vált","a projekt határideje"]},{"helyes":0,"id":"04-07","kerdes":"Mi a munkaciklus helyes sorrendje egy több fájlt érintő, bizonytalan\nfeladatnál?","magyarazat":"A megértés megelőzi a változtatást, és a „kész” állítás helyett\nfuttatható ellenőrzés a bizonyíték.","szakasz":"sec-munkarend-2","tipus":"egy","valaszok":["felderítés, terv, megvalósítás, ellenőrzés, rögzítés","megvalósítás, ellenőrzés, terv, felderítés, rögzítés","terv, rögzítés, felderítés, megvalósítás, ellenőrzés","felderítés, megvalósítás, rögzítés, terv, ellenőrzés"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-onell"><div class="doboz-cim">Önellenőrzés</div><div class="doboz-tartalom">
+<ol type="1">
+<li>Miért nem jele a jó döntésnek, hogy az ágens meggyőzően indokolja?</li>
+<li>Mi a moduláris monolit, és miért jó kiindulópont egy kis csapatnak?</li>
+<li>Milyen előnye van ágenses munkában a „szerződés előbb” megközelítésnek?</li>
+<li>Melyik HTTP-állapotkódot adja a rendszer, ha egy munkafolyamatban lévő objektumon olyan műveletet kísérelnek meg, amelyet az aktuális állapota nem enged meg? Miért éppen ezt?</li>
+<li>Mit rögzít egy ADR, és mit tesz hozzá a könyv sablonja Nygard eredeti formájához?</li>
+<li>Mi a különbség a SPEC.md, a PLAN.md és a TASKS.md szerepe között, és ki hagyja jóvá az elsőt és a másodikat?</li>
+</ol>
+<details class="megoldas"><summary>Megoldás</summary>
+<ol type="1">
+<li>A modell bármelyik lehetőség mellett meggyőzően tud érvelni, és nem ismeri a csapat valós korlátait; a döntés az emberé, a korlátok kimondásával.</li>
+<li>Egyetlen telepítési egység szigorú belső modulhatárokkal: megtartja a monolit egyszerűségét, a modulok pedig később a szétbontás természetes vágási pontjai <span class="citation" data-cites="fowler2015monolithfirst">(<a href="../irodalom.html#ref-fowler2015monolithfirst" role="doc-biblioref">Fowler 2015a</a>)</span>.</li>
+<li>A kliensek a háttérrendszer előtt is fejleszthetők, és az ágens nem alakíthatja át észrevétlenül a végpontokat: az eltérés bukó szerződéstesztként jelenik meg.</li>
+<li><code>409 Conflict</code>: a kérés formailag helyes, de ütközik az erőforrás aktuális állapotával; az állapotgép a tiltott átmenetet így jelzi.</li>
+<li>Kontextus, döntés, állapot, következmények <span class="citation" data-cites="nygard2011adr">(<a href="../irodalom.html#ref-nygard2011adr" role="doc-biblioref">Nygard 2011</a>)</span>; a könyv sablonja a megfontolt alternatívákkal és az MI-közreműködés jelölésével egészíti ki.</li>
+<li>A SPEC.md a mit és miért (termékgazda, J1), a PLAN.md a hogyan (vezető fejlesztő, J2), a TASKS.md a terv kis, kipipálható lépésekre bontása követelmény-hivatkozással és tesztfájllal.</li>
+</ol>
+</details>
+</div></div>
+<div class="doboz doboz-forras"><div class="doboz-cim">Továbbolvasás</div><div class="doboz-tartalom">
+<p>A C4-modell hivatalos leírása a c4model.com oldalon érhető el <span class="citation" data-cites="brown2026c4">(<a href="../irodalom.html#ref-brown2026c4" role="doc-biblioref">Brown 2026</a>)</span>; az architekturális döntésnaplók eredeti javaslata Nygard rövid írása <span class="citation" data-cites="nygard2011adr">(<a href="../irodalom.html#ref-nygard2011adr" role="doc-biblioref">Nygard 2011</a>)</span>. A REST alapjaihoz Fielding értekezése <span class="citation" data-cites="fielding2000rest">(<a href="../irodalom.html#ref-fielding2000rest" role="doc-biblioref">Fielding 2000</a>)</span>, a HTTP szemantikájához az RFC 9110 <span class="citation" data-cites="rfc9110">(<a href="../irodalom.html#ref-rfc9110" role="doc-biblioref">Fielding és mtsai. 2022</a>)</span>, a hibaformátumhoz az RFC 9457 <span class="citation" data-cites="rfc9457">(<a href="../irodalom.html#ref-rfc9457" role="doc-biblioref">Nottingham és mtsai. 2023</a>)</span>, az API-leíráshoz az OpenAPI 3.2 specifikáció <span class="citation" data-cites="openapi32 openapi321">(<a href="../irodalom.html#ref-openapi32" role="doc-biblioref">OpenAPI Initiative 2025</a>, <a href="../irodalom.html#ref-openapi321" role="doc-biblioref">2026</a>)</span> a mérvadó. A monolittal kezdés melletti érveket Fowler foglalja össze <span class="citation" data-cites="fowler2015monolithfirst">(<a href="../irodalom.html#ref-fowler2015monolithfirst" role="doc-biblioref">Fowler 2015a</a>)</span>, a rétegek szétválasztásáról és a függés irányáról ugyancsak ő ír röviden <span class="citation" data-cites="fowler2015layering">(<a href="../irodalom.html#ref-fowler2015layering" role="doc-biblioref">Fowler 2015b</a>)</span>. Az architektúraleírás fogalmait az ISO/IEC/IEEE 42010 szabvány rögzíti <span class="citation" data-cites="iso42010">(<a href="../irodalom.html#ref-iso42010" role="doc-biblioref">ISO/IEC/IEEE 2022</a>)</span>. A plan mód működését a Claude Code dokumentációja írja le <span class="citation" data-cites="anthropic2026permissions">(<a href="../irodalom.html#ref-anthropic2026permissions" role="doc-biblioref">Anthropic 2026b</a>)</span>.</p>
+</div></div>
+<div class="doboz doboz-labor"><div class="doboz-cim">Gyakorlat</div><div class="doboz-tartalom">
+<p>A <a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/08-architektura.html" target="_blank" rel="noopener">8. gyakorlatban</a> plan módban architektúra-alternatívákat kérünk a rendezvénynaptárhoz korlátokkal és korlátok nélkül, a követelményeket modulokhoz rendeljük, elkészítjük az OpenAPI-szerződést és az állapotgépet, levezetjük az adatmodellt, megírjuk a C4-diagramokat és két ADR-t, végül a <code>/plan-from-spec</code> paranccsal elkészítjük és átnézzük a PLAN.md-t és a TASKS.md-t.</p>
+</div></div>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-anthropic2026workflows" class="csl-entry" role="listitem">
+Anthropic. 2026a. <em>Common workflows – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/common-workflows" class="uri">Https://code.claude.com/docs/en/common-workflows</a>.
+</div>
+<div id="ref-anthropic2026permissions" class="csl-entry" role="listitem">
+Anthropic. 2026b. <em>Permission modes (<span>Claude Code</span> documentation)</em>. <a href="https://code.claude.com/docs/en/permission-modes" class="uri">Https://code.claude.com/docs/en/permission-modes</a>.
+</div>
+<div id="ref-brown2026c4" class="csl-entry" role="listitem">
+Brown, Simon. 2026. <em>The <span>C4</span> model for visualising software architecture</em>. <a href="https://c4model.com/" class="uri">Https://c4model.com/</a>.
+</div>
+<div id="ref-fielding2000rest" class="csl-entry" role="listitem">
+Fielding, Roy Thomas. 2000. <span>„Architectural Styles and the Design of Network-based Software Architectures”</span>. Phdthesis, University of California, Irvine.
+</div>
+<div id="ref-rfc9110" class="csl-entry" role="listitem">
+Fielding, Roy T., Mark Nottingham, és Julian Reschke. 2022. <em><span>HTTP</span> Semantics</em>. RFC 9110, IETF. <a href="https://doi.org/10.17487/RFC9110">https://doi.org/10.17487/RFC9110</a>.
+</div>
+<div id="ref-fowler2015monolithfirst" class="csl-entry" role="listitem">
+Fowler, Martin. 2015a. <em>MonolithFirst</em>. <a href="https://martinfowler.com/bliki/MonolithFirst.html" class="uri">Https://martinfowler.com/bliki/MonolithFirst.html</a>.
+</div>
+<div id="ref-fowler2015layering" class="csl-entry" role="listitem">
+Fowler, Martin. 2015b. <em>PresentationDomainDataLayering</em>. <a href="https://martinfowler.com/bliki/PresentationDomainDataLayering.html" class="uri">Https://martinfowler.com/bliki/PresentationDomainDataLayering.html</a>.
+</div>
+<div id="ref-iso42010" class="csl-entry" role="listitem">
+ISO/IEC/IEEE. 2022. <em><span>ISO/IEC/IEEE</span> 42010:2022 – Software, systems and enterprise – Architecture description</em>. Nemzetközi szabvány.
+</div>
+<div id="ref-rfc9457" class="csl-entry" role="listitem">
+Nottingham, Mark, Erik Wilde, és Sanjay Dalal. 2023. <em>Problem Details for <span>HTTP</span> <span>APIs</span></em>. RFC 9457, IETF. <a href="https://doi.org/10.17487/RFC9457">https://doi.org/10.17487/RFC9457</a>.
+</div>
+<div id="ref-nygard2011adr" class="csl-entry" role="listitem">
+Nygard, Michael. 2011. <em>Documenting Architecture Decisions</em>. Cognitect blog, <a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions" class="uri">https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions</a>.
+</div>
+<div id="ref-openapi32" class="csl-entry" role="listitem">
+OpenAPI Initiative. 2025. <em><span>OpenAPI</span> Specification v3.2.0</em>. <a href="https://spec.openapis.org/oas/v3.2.0.html" class="uri">Https://spec.openapis.org/oas/v3.2.0.html</a>.
+</div>
+<div id="ref-openapi321" class="csl-entry" role="listitem">
+OpenAPI Initiative. 2026. <em><span>OpenAPI</span> Specification v3.2.1</em>. <a href="https://spec.openapis.org/oas/v3.2.1.html" class="uri">Https://spec.openapis.org/oas/v3.2.1.html</a>.
+</div>
+</div>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script>
+/* A mikrotanulási elemek: interaktív kérdések, tanulói útvonal, tanulási napló.
+   Minden adat csak a böngészőben (localStorage) tárolódik, ha az elérhető. */
+(function () {
+  "use strict";
+  var tar = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* nem baj */ } }
+  };
+  var BETU = "abcdefgh";
+
+  function el(tag, osztaly, html) {
+    var e = document.createElement(tag);
+    if (osztaly) e.className = osztaly;
+    if (html !== undefined) e.innerHTML = html;
+    return e;
+  }
+
+  function kerdesDoboz(q, i, nev) {
+    var d = el("div", "kviz-kerdes");
+    var szoveg = q.kerdes || q.allitas || "";
+    var cim = q.tipus === "igaz" ? "Igaz vagy hamis? " + szoveg : szoveg;
+    if (q.tipus === "tobb") cim += " <em>(Több helyes válasz is lehet.)</em>";
+    d.appendChild(el("div", "kviz-szoveg", (i + 1) + ". " + cim));
+    var mezok = [];
+    if (q.tipus === "egy" || q.tipus === "tobb") {
+      q.valaszok.forEach(function (v, j) {
+        var l = el("label", "kviz-valasz");
+        var inp = document.createElement("input");
+        inp.type = q.tipus === "egy" ? "radio" : "checkbox";
+        inp.name = nev; inp.value = j;
+        l.appendChild(inp);
+        l.appendChild(el("span", "", BETU[j] + ") " + v));
+        d.appendChild(l); mezok.push(inp);
+      });
+    } else if (q.tipus === "igaz") {
+      ["igaz", "hamis"].forEach(function (v) {
+        var l = el("label", "kviz-valasz");
+        var inp = document.createElement("input");
+        inp.type = "radio"; inp.name = nev; inp.value = v;
+        l.appendChild(inp); l.appendChild(el("span", "", v));
+        d.appendChild(l); mezok.push(inp);
+      });
+    } else if (q.tipus === "par") {
+      var jobbok = q.parok.map(function (p) { return p[1]; }).slice().sort();
+      q.parok.forEach(function (p, j) {
+        var sor = el("div", "kviz-par");
+        sor.appendChild(el("span", "", p[0]));
+        var s = document.createElement("select");
+        s.appendChild(new Option("válassz…", ""));
+        jobbok.forEach(function (jb) { var o = new Option("", jb); o.innerHTML = jb; s.appendChild(o); });
+        sor.appendChild(s); d.appendChild(sor); mezok.push(s);
+      });
+    } else if (q.tipus === "szam") {
+      var inp = document.createElement("input");
+      inp.type = "text"; inp.inputMode = "decimal"; inp.size = 10;
+      d.appendChild(inp);
+      if (q.egyseg) d.appendChild(el("span", "", " " + q.egyseg));
+      mezok.push(inp);
+    }
+    var gomb = el("button", "kviz-gomb", "Ellenőrzöm");
+    gomb.type = "button";
+    var vissza = el("div", "kviz-visszajelzes");
+    vissza.setAttribute("aria-live", "polite");
+    d.appendChild(gomb); d.appendChild(vissza);
+    d._ertekel = function () {
+      var jo = false;
+      if (q.tipus === "egy") {
+        mezok.forEach(function (m) { if (m.checked && +m.value === q.helyes) jo = true; });
+      } else if (q.tipus === "tobb") {
+        var jel = mezok.filter(function (m) { return m.checked; }).map(function (m) { return +m.value; }).sort().join(",");
+        jo = jel === q.helyes.slice().sort().join(",");
+      } else if (q.tipus === "igaz") {
+        mezok.forEach(function (m) { if (m.checked && (m.value === "igaz") === q.helyes) jo = true; });
+      } else if (q.tipus === "par") {
+        jo = mezok.every(function (s, j) {
+          var t = document.createElement("div"); t.innerHTML = q.parok[j][1];
+          var u = document.createElement("div"); u.innerHTML = s.value;
+          return s.value !== "" && t.textContent === u.textContent;
+        });
+      } else if (q.tipus === "szam") {
+        var x = parseFloat(String(mezok[0].value).replace(",", ".").replace(/\s/g, ""));
+        var tur = q.tures || 0; if (q.relativ) tur = Math.abs(q.valasz) * tur / 100;
+        jo = !isNaN(x) && Math.abs(x - q.valasz) <= tur + 1e-9;
+      }
+      vissza.className = "kviz-visszajelzes " + (jo ? "jo" : "rossz");
+      vissza.innerHTML = (jo ? "<strong>Helyes.</strong> " : "<strong>Nem egészen.</strong> ") + (q.magyarazat || "");
+      return jo;
+    };
+    gomb.addEventListener("click", function () { d._ertekel(); if (d._utana) d._utana(); });
+    return d;
+  }
+
+  function kviz(doboz) {
+    var adat;
+    try { adat = JSON.parse(doboz.querySelector("script").textContent); } catch (e) { return; }
+    var mod = doboz.getAttribute("data-mod");
+    var extra = {};
+    try { extra = JSON.parse(doboz.getAttribute("data-extra") || "{}"); } catch (e) { extra = {}; }
+    var kerdesek = adat.map(function (q, i) {
+      var k = kerdesDoboz(q, i, doboz.id + "-" + i);
+      doboz.appendChild(k);
+      return k;
+    });
+    if (mod === "belepo" && extra.szakaszok) {
+      var gomb = el("button", "kviz-gomb", "Javaslat a válaszaim alapján");
+      gomb.type = "button";
+      var jav = el("div", "kviz-javaslat"); jav.style.display = "none";
+      gomb.addEventListener("click", function () {
+        var alapos = [], atfut = [];
+        kerdesek.forEach(function (k, i) {
+          var sz = extra.szakaszok[i]; if (!sz) return;
+          var link = '<a href="#' + sz.azon + '">' + sz.cim + "</a>";
+          (k._ertekel() ? atfut : alapos).push(link);
+        });
+        var h = "";
+        if (alapos.length) h += "<p><strong>Olvasd alaposan:</strong></p><ul><li>" + alapos.join("</li><li>") + "</li></ul>";
+        if (atfut.length) h += "<p><strong>Átfuthatod (de az „Ellenőrizd magad” kérdéseket ott is töltsd ki):</strong></p><ul><li>" + atfut.join("</li><li>") + "</li></ul>";
+        jav.innerHTML = h; jav.style.display = "block";
+        tar.set("mittudsz-" + doboz.id, JSON.stringify({ alapos: alapos.length, atfut: atfut.length }));
+      });
+      doboz.appendChild(gomb); doboz.appendChild(jav);
+    }
+  }
+
+  function utvonal(ol) {
+    var kulcs = ol.getAttribute("data-kulcs");
+    var allapot = {};
+    try { allapot = JSON.parse(tar.get(kulcs) || "{}"); } catch (e) { allapot = {}; }
+    var kijelzo = ol.parentNode.querySelector(".utvonal-allapot");
+    var dobozok = ol.querySelectorAll("input[type=checkbox]");
+    function frissit() {
+      var n = 0;
+      dobozok.forEach(function (c) {
+        c.closest("li").classList.toggle("kesz", c.checked);
+        if (c.checked) n++;
+      });
+      if (kijelzo) kijelzo.textContent = "Elvégezve: " + n + " / " + dobozok.length + " lépés";
+    }
+    dobozok.forEach(function (c) {
+      c.checked = !!allapot[c.getAttribute("data-lepes")];
+      c.addEventListener("change", function () {
+        allapot[c.getAttribute("data-lepes")] = c.checked;
+        tar.set(kulcs, JSON.stringify(allapot));
+        frissit();
+      });
+    });
+    frissit();
+  }
+
+  function naplo(d) {
+    var kulcs = d.getAttribute("data-kulcs");
+    var t = d.querySelector("textarea");
+    var all = d.querySelector(".naplo-allapot");
+    t.value = tar.get(kulcs) || "";
+    var idozito;
+    t.addEventListener("input", function () {
+      clearTimeout(idozito);
+      idozito = setTimeout(function () { tar.set(kulcs, t.value); if (all) all.textContent = "Mentve ebben a böngészőben."; }, 400);
+    });
+    d.querySelector(".naplo-letolt").addEventListener("click", function () {
+      var blob = new Blob([t.value], { type: "text/plain;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = kulcs + ".txt";
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+
+  /* A tartalomban minden olyan hivatkozás, amely elvinne az aktuális oldalról (más fejezet,
+     a másik kötet, külső forrás, irodalmi tétel), új lapon nyílik; az oldalon belüli ugrások
+     (ábra, szakasz, lábjegyzet, hivatkozott tétel) helyben maradnak. A navigációt nem érinti. */
+  function kotet(ut) {
+    var m = ut.match(/\/(kezikonyv|gyakorlat|oktatas)\//);
+    return m ? m[1] : null;
+  }
+
+  function uj_lapon() {
+    var tartalom = document.querySelector("main") || document.body;
+    tartalom.querySelectorAll("a[href]").forEach(function (a) {
+      var h = a.getAttribute("href");
+      if (!h || h.charAt(0) === "#" || /^(mailto|javascript):/i.test(h)) return;
+      var cel;
+      try { cel = new URL(h, location.href); } catch (e) { return; }
+      if (cel.origin === location.origin && cel.pathname === location.pathname) return;
+      // ugyanazon a köteten belül (kézikönyv, gyakorlati útmutató, órai anyagok) ugyanazon a lapon navigálunk
+      if (cel.origin === location.origin && kotet(cel.pathname) && kotet(cel.pathname) === kotet(location.pathname)) return;
+      a.setAttribute("target", "_blank");
+      var rel = (a.getAttribute("rel") || "").split(/\s+/);
+      if (rel.indexOf("noopener") < 0) rel.push("noopener");
+      a.setAttribute("rel", rel.join(" ").trim());
+    });
+  }
+
+  function indit() {
+    uj_lapon();
+    document.querySelectorAll(".kviz").forEach(kviz);
+    document.querySelectorAll("ol.utvonal").forEach(utvonal);
+    document.querySelectorAll(".naplo-mezo").forEach(naplo);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", indit);
+  else indit();
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kimásolva!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kimásolva!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/vibe-coding\/kezikonyv\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../fejezetek/07-specifikacio.html" class="pagination-link" aria-label="Követelmény és specifikáció: amit az ágensnek tudnia kell">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">7.</span>&nbsp; <span class="chapter-title">Követelmény és specifikáció: amit az ágensnek tudnia kell</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../fejezetek/09-backend.html" class="pagination-link" aria-label="Backend: API, adatbázis, hitelesítés">
+        <span class="nav-page-text"><span class="chapter-number">9.</span>&nbsp; <span class="chapter-title">Backend: API, adatbázis, hitelesítés</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2027 ifj. Abonyi János, dr. Abonyi János · Pannon Egyetem · CC BY-NC-SA 4.0</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/edit/main/kezikonyv/fejezetek/08-architektura.qmd" class="toc-action"><i class="bi bi-github"></i>Oldal szerkesztése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/issues/new" class="toc-action"><i class="bi empty"></i>Hiba vagy javaslat bejelentése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/blob/main/kezikonyv/fejezetek/08-architektura.qmd" class="toc-action"><i class="bi empty"></i>Forrás megtekintése</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/" target="_blank" rel="noopener">Gyakorlati útmutató</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

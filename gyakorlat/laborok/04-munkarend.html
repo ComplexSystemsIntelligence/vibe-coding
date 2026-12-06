@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="hu" xml:lang="hu"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Gyakorlati útmutató a kézikönyvhöz: modulonként vezetett gyakorlatok a rendezvénynaptár mintaprojekten, Claude Code-skillek, sablonok, mintapromptok és vizsgaprojekt.">
+
+<title>4&nbsp; Rendszerezett munka ágenssel – A vibe codingtól az ágensalapú szoftverfejlesztésig – gyakorlati útmutató</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../laborok/05-modszertanok.html" rel="next">
+<link href="../laborok/03-claude-code.html" rel="prev">
+<link href="../assets/logo/pe-favicon.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-98d0e266bb69816ff6718be1db9b040a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nincs találat",
+    "search-matching-documents-text": "találat",
+    "search-copy-link-title": "Keresési hivatkozás másolása",
+    "search-hide-matches-text": "További találatok elrejtése",
+    "search-more-match-text": "további találat ebben a fejezetben",
+    "search-more-matches-text": "további találat ebben a fejezetben",
+    "search-clear-button-title": "Törlés",
+    "search-text-placeholder": "Keresés a könyvben",
+    "search-detached-cancel-button-title": "Mégse",
+    "search-submit-button-title": "Keresés",
+    "search-label": "Keresés"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+
+<meta property="og:title" content="4&nbsp; Rendszerezett munka ágenssel – A vibe codingtól az ágensalapú szoftverfejlesztésig – gyakorlati útmutató">
+<meta property="og:description" content="Gyakorlati útmutató a kézikönyvhöz: modulonként vezetett gyakorlatok a rendezvénynaptár mintaprojekten, Claude Code-skillek, sablonok, mintapromptok és vizsgaprojekt.">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/kepek/04/epitoelemek.png">
+<meta property="og:site_name" content="A vibe codingtól az ágensalapú szoftverfejlesztésig – gyakorlati útmutató">
+<meta property="og:image:height" content="2025">
+<meta property="og:image:width" content="2072">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/vibe-coding/">
+    <span class="navbar-title">A vibe codingtól az ágensalapú szoftverfejlesztésig</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Navigáció ki/be" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/"> 
+<span class="menu-text">Kézikönyv</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Gyakorlati útmutató</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/vibe-coding/oktatas/"> 
+<span class="menu-text">Órai anyagok</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">Összes tankönyv</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/tree/main/gyakorlat/" title="Forráskód" class="quarto-navigation-tool px-1" aria-label="Forráskód"><i class="bi bi-github"></i></a>
+    <a href="../vibe-coding-gyakorlat.pdf" title="Letöltés PDF" class="quarto-navigation-tool px-1" aria-label="Letöltés PDF"><i class="bi bi-file-pdf"></i></a>
+</div>
+            <div id="quarto-search" class="" title="Keresés"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Oldalsáv ki/be" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../laborok/01-vibe-coding.html">Alapok</a></li><li class="breadcrumb-item"><a href="../laborok/04-munkarend.html"><span class="chapter-number">4.</span>&nbsp; <span class="chapter-title">Rendszerezett munka ágenssel</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/vibe-coding/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="Pannon Egyetem" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="Pannon Egyetem" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Bevezetés: hogyan használd az útmutatót?</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laborok/00-elokeszites.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">A gép előkészítése</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Alapok</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laborok/01-vibe-coding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1.</span>&nbsp; <span class="chapter-title">Mi a vibe coding, és mikor nem elég?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laborok/02-modell-prompt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2.</span>&nbsp; <span class="chapter-title">A nyelvi modell, a prompt és a kontextus</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laborok/03-claude-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3.</span>&nbsp; <span class="chapter-title">A Claude Code felületei és a fejlesztői környezet</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laborok/04-munkarend.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">4.</span>&nbsp; <span class="chapter-title">Rendszerezett munka ágenssel</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Módszer és munkarend</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laborok/05-modszertanok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5.</span>&nbsp; <span class="chapter-title">Szoftverfejlesztési módszertanok ágenssel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laborok/06-git.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6.</span>&nbsp; <span class="chapter-title">Verziókezelés és együttműködés gittel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laborok/07-specifikacio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7.</span>&nbsp; <span class="chapter-title">A rendezvénynaptár specifikációja</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laborok/08-architektura.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8.</span>&nbsp; <span class="chapter-title">A rendezvénynaptár architektúrája</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Az alkalmazás rétegei</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laborok/09-backend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9.</span>&nbsp; <span class="chapter-title">A rendezvénynaptár backendje</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laborok/10-frontend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10.</span>&nbsp; <span class="chapter-title">A rendezvénynaptár webes felülete</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laborok/11-middleware.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11.</span>&nbsp; <span class="chapter-title">Integrációk a rendezvénynaptárban</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laborok/12-mobil.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12.</span>&nbsp; <span class="chapter-title">PWA és mobilalkalmazás a rendezvénynaptárhoz</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Minőség és szállítás</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laborok/13-teszteles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13.</span>&nbsp; <span class="chapter-title">Tesztelés ágenssel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laborok/14-minoseg-biztonsag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14.</span>&nbsp; <span class="chapter-title">Minőségi és biztonsági kontrollok</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laborok/15-cicd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15.</span>&nbsp; <span class="chapter-title">CI/CD a rendezvénynaptárhoz</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laborok/16-felho.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16.</span>&nbsp; <span class="chapter-title">Felhőbe telepítés és üzemeltetés</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">Csapat és szervezet</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laborok/17-halado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17.</span>&nbsp; <span class="chapter-title">Ágensmunka csapatban</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laborok/18-felelos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18.</span>&nbsp; <span class="chapter-title">Felelős működtetés: szabályzat, szerepek, mérés</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Zárás</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../laborok/19-vizsgaprojekt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19.</span>&nbsp; <span class="chapter-title">Vizsgaprojekt</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../irodalom.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Irodalom</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Függelékek</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/promptkatalogus.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A.</span>&nbsp; <span class="chapter-title">Promptkatalógus</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/ha-elakadsz.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B.</span>&nbsp; <span class="chapter-title">Ha elakadsz</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/parancspuska.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C.</span>&nbsp; <span class="chapter-title">Parancs- és fájlpuska</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Ezen az oldalon</h2>
+   
+  <ul>
+  <li><a href="#sec-labor-04-1" id="toc-sec-labor-04-1" class="nav-link active" data-scroll-target="#sec-labor-04-1"><span class="header-section-number">4.1.</span> 1. feladat: a fő ág építőelemeinek felderítése</a></li>
+  <li><a href="#sec-labor-04-2" id="toc-sec-labor-04-2" class="nav-link" data-scroll-target="#sec-labor-04-2"><span class="header-section-number">4.2.</span> 2. feladat: egy feladat a munkaciklusban</a></li>
+  <li><a href="#sec-labor-04-3" id="toc-sec-labor-04-3" class="nav-link" data-scroll-target="#sec-labor-04-3"><span class="header-section-number">4.3.</span> 3. feladat: CLAUDE.md és szabályfájl</a></li>
+  <li><a href="#sec-labor-04-4" id="toc-sec-labor-04-4" class="nav-link" data-scroll-target="#sec-labor-04-4"><span class="header-section-number">4.4.</span> 4. feladat: az első skill</a></li>
+  <li><a href="#sec-labor-04-5" id="toc-sec-labor-04-5" class="nav-link" data-scroll-target="#sec-labor-04-5"><span class="header-section-number">4.5.</span> 5. feladat: független átnéző alágens</a></li>
+  <li><a href="#sec-labor-04-6" id="toc-sec-labor-04-6" class="nav-link" data-scroll-target="#sec-labor-04-6"><span class="header-section-number">4.6.</span> 6. feladat: három hook</a></li>
+  <li><a href="#sec-labor-04-7" id="toc-sec-labor-04-7" class="nav-link" data-scroll-target="#sec-labor-04-7"><span class="header-section-number">4.7.</span> 7. feladat: MCP-szerver bekötése</a></li>
+  <li><a href="#sec-labor-04-8" id="toc-sec-labor-04-8" class="nav-link" data-scroll-target="#sec-labor-04-8"><span class="header-section-number">4.8.</span> 8. feladat: a teljes munkarend</a></li>
+  <li><a href="#sec-labor-04-hiba" id="toc-sec-labor-04-hiba" class="nav-link" data-scroll-target="#sec-labor-04-hiba"><span class="header-section-number">4.9.</span> Találd meg a hibát</a></li>
+  <li><a href="#sec-labor-04-osszegzo" id="toc-sec-labor-04-osszegzo" class="nav-link" data-scroll-target="#sec-labor-04-osszegzo"><span class="header-section-number">4.10.</span> Összegző feladat</a></li>
+  <li><a href="#ellenőrző-szempontok" id="toc-ellenőrző-szempontok" class="nav-link" data-scroll-target="#ellenőrző-szempontok"><span class="header-section-number">4.11.</span> Ellenőrző szempontok</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/edit/main/gyakorlat/laborok/04-munkarend.qmd" class="toc-action"><i class="bi bi-github"></i>Oldal szerkesztése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/issues/new" class="toc-action"><i class="bi empty"></i>Hiba vagy javaslat bejelentése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/blob/main/gyakorlat/laborok/04-munkarend.qmd" class="toc-action"><i class="bi empty"></i>Forrás megtekintése</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../laborok/01-vibe-coding.html">Alapok</a></li><li class="breadcrumb-item"><a href="../laborok/04-munkarend.html"><span class="chapter-number">4.</span>&nbsp; <span class="chapter-title">Rendszerezett munka ágenssel</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-labor-04" class="quarto-section-identifier"><span class="chapter-number">4.</span>&nbsp; <span class="chapter-title">Rendszerezett munka ágenssel</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="doboz doboz-utvonal"><div class="doboz-cim">Tanulói útvonal</div><div class="doboz-tartalom">
+<p>Ezen az úton haladva a fejezet minden része összeáll: olvasd el a szakaszt, ellenőrizd magad, majd gyakorold. Kiinduló állapot: <code>m04-start</code>, mintamegoldás: <code>m04-kesz</code>.</p>
+<ol class="utvonal" data-kulcs="utvonal-04">
+<li><label><input type="checkbox" data-lepes="1"> Olvasd el a kézikönyv 4.1. szakaszát: Az ágens építőelemei, és válaszolj
+a végén az „Ellenőrizd magad” kérdésekre</label> <a href="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/04-munkarend.html#sec-cc-epitoelemek" target="_blank" rel="noopener">Ugrás</a></li>
+<li><label><input type="checkbox" data-lepes="2"> Oldd meg az 1. feladatot (alapfeladat; ha kedved van, a bővítő feladatot
+is)</label> <a href="#sec-labor-04-1">Ugrás</a></li>
+<li><label><input type="checkbox" data-lepes="3"> Olvasd el a kézikönyv 4.2. szakaszát: A munkaciklus és a munkamenet
+gondozása, és válaszolj a végén az „Ellenőrizd magad” kérdésekre</label> <a href="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/04-munkarend.html#sec-munkarend-2" target="_blank" rel="noopener">Ugrás</a></li>
+<li><label><input type="checkbox" data-lepes="4"> Oldd meg a 2. feladatot (alapfeladat; ha kedved van, a bővítő feladatot
+is)</label> <a href="#sec-labor-04-2">Ugrás</a></li>
+<li><label><input type="checkbox" data-lepes="5"> Olvasd el a kézikönyv 4.3. szakaszát: CLAUDE.md és szabályfájlok a
+gyakorlatban, és válaszolj a végén az „Ellenőrizd magad” kérdésekre</label> <a href="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/04-munkarend.html#sec-munkarend-3" target="_blank" rel="noopener">Ugrás</a></li>
+<li><label><input type="checkbox" data-lepes="6"> Oldd meg a 3. feladatot (alapfeladat; ha kedved van, a bővítő feladatot
+is)</label> <a href="#sec-labor-04-3">Ugrás</a></li>
+<li><label><input type="checkbox" data-lepes="7"> Olvasd el a kézikönyv 4.4. szakaszát: Az első skill, és válaszolj a
+végén az „Ellenőrizd magad” kérdésekre</label> <a href="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/04-munkarend.html#sec-munkarend-4" target="_blank" rel="noopener">Ugrás</a></li>
+<li><label><input type="checkbox" data-lepes="8"> Oldd meg a 4. feladatot (alapfeladat; ha kedved van, a bővítő feladatot
+is)</label> <a href="#sec-labor-04-4">Ugrás</a></li>
+<li><label><input type="checkbox" data-lepes="9"> Olvasd el a kézikönyv 4.5. szakaszát: Alágensek: felderítő és független
+átnéző, és válaszolj a végén az „Ellenőrizd magad” kérdésekre</label> <a href="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/04-munkarend.html#sec-munkarend-5" target="_blank" rel="noopener">Ugrás</a></li>
+<li><label><input type="checkbox" data-lepes="10"> Oldd meg az 5. feladatot (alapfeladat; ha kedved van, a bővítő feladatot
+is)</label> <a href="#sec-labor-04-5">Ugrás</a></li>
+<li><label><input type="checkbox" data-lepes="11"> Olvasd el a kézikönyv 4.6. szakaszát: Hookok: ami alól nincs kivétel, és
+válaszolj a végén az „Ellenőrizd magad” kérdésekre</label> <a href="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/04-munkarend.html#sec-munkarend-6" target="_blank" rel="noopener">Ugrás</a></li>
+<li><label><input type="checkbox" data-lepes="12"> Oldd meg a 6. feladatot (alapfeladat; ha kedved van, a bővítő feladatot
+is)</label> <a href="#sec-labor-04-6">Ugrás</a></li>
+<li><label><input type="checkbox" data-lepes="13"> Olvasd el a kézikönyv 4.7. szakaszát: MCP-szerver bekötése, és válaszolj
+a végén az „Ellenőrizd magad” kérdésekre</label> <a href="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/04-munkarend.html#sec-munkarend-7" target="_blank" rel="noopener">Ugrás</a></li>
+<li><label><input type="checkbox" data-lepes="14"> Oldd meg a 7. feladatot (alapfeladat; ha kedved van, a bővítő feladatot
+is)</label> <a href="#sec-labor-04-7">Ugrás</a></li>
+<li><label><input type="checkbox" data-lepes="15"> Olvasd el a kézikönyv 4.8. szakaszát: A teljes munkarend, és válaszolj a
+végén az „Ellenőrizd magad” kérdésekre</label> <a href="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/04-munkarend.html#sec-munkarend-8" target="_blank" rel="noopener">Ugrás</a></li>
+<li><label><input type="checkbox" data-lepes="16"> Oldd meg a 8. feladatot (alapfeladat; ha kedved van, a bővítő feladatot
+is)</label> <a href="#sec-labor-04-8">Ugrás</a></li>
+<li><label><input type="checkbox" data-lepes="17"> Találd meg a hibát</label> <a href="#sec-labor-04-hiba">Ugrás</a></li>
+<li><label><input type="checkbox" data-lepes="18"> Összegző feladat</label> <a href="#sec-labor-04-osszegzo">Ugrás</a></li>
+<li><label><input type="checkbox" data-lepes="19"> Írd meg a tanulási naplót</label> <a href="#sec-labor-04-naplo">Ugrás</a></li>
+<li><label><input type="checkbox" data-lepes="20"> Töltsd ki a fejezettesztet</label> <a href="https://complexsystemsintelligence.github.io/vibe-coding/oktatas/tesztek/04.html" target="_blank" rel="noopener">Ugrás</a></li>
+</ol><div class="utvonal-allapot" aria-live="polite"></div>
+<p class="utvonal-lab"><a href="https://complexsystemsintelligence.github.io/vibe-coding/oktatas/oravazlat/04.html" target="_blank" rel="noopener">Az óravázlat</a> ugyanezt a menetet mutatja az oktató szemszögéből. A pipák csak ebben a böngészőben tárolódnak.</p>
+</div></div>
+<div class="doboz doboz-cel"><div class="doboz-cim">Tanulási eredmények</div><div class="doboz-tartalom">
+<p>A gyakorlat végére képes leszel</p>
+<ul>
+<li>felderíteni egy projekt Claude Code-építőelemeit, és mindegyikről megmondani, mire való, ki dönt a használatáról és hol él;</li>
+<li>egy kis, valódi feladatot a munkaciklusban végigvinni plan módú tervvel, kész-kritériummal és a munkamenet tudatos gondozásával;</li>
+<li>a projekt CLAUDE.md-jét átdolgozni, és a dokumentációs szabályokat útvonalhoz kötött szabályfájlba szervezni;</li>
+<li>egy ismétlődő eljárásból projektskillt írni, és friss munkamenetben, skillel és nélküle mérni;</li>
+<li>csak olvasó, független átnéző alágenst definiálni, és egy szándékos hibán kipróbálni;</li>
+<li>három hookot (titokvédelem, ellenőrzés szerkesztés után, „kész”) bekötni és JSON-bemenettel tesztelni;</li>
+<li>egy MCP-szervert a megfelelő hatókörben bekötni, jóváhagyni és használni;</li>
+<li>a teljes munkarendet áttekinteni: mi közös, mi személyes, és melyik elem milyen jelre született.</li>
+</ul>
+</div></div>
+<p><strong>Háttér:</strong> <a href="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/04-munkarend.html" target="_blank" rel="noopener">a kézikönyv 4. fejezete</a>. <strong>Kiindulás:</strong> az 1. feladathoz a mintaprojekt fő ága, a 2–8. feladathoz a <code>m04-start</code> címke: <code>git switch -c sajat-04 m04-start</code> (itt a <code>.claude/</code> mappában még csak a <code>settings.json</code> áll, a CLAUDE.md rövid, és nincs alkalmazáskód). <strong>Mintamegoldás:</strong> <code>m04-kesz</code> (<code>CLAUDE.md</code>, <code>README.md</code>, <code>.gitignore</code>, <code>.mcp.json</code>, <code>.claude/settings.json</code>, <code>.claude/rules/dokumentacio.md</code>, <code>.claude/skills/commit-uzenet/SKILL.md</code>, <code>.claude/agents/atnezo.md</code>, <code>.claude/hooks/*.py</code>, <code>docs/szojegyzek.md</code>); a változások egyben: <code>git diff m04-start m04-kesz</code>.</p>
+<p>A gyakorlat folyamata: <strong>a fő ág építőelemei → egy feladat a munkaciklusban → CLAUDE.md és szabályfájl → az első skill → átnéző alágens → három hook → MCP-szerver → a teljes munkarend.</strong> Az ajánlott környezet a fejlesztői konténer; abban bash fut, így a parancsok ott változtatás nélkül működnek. A Claude Code mezőneveit és parancsait mindig a hivatalos dokumentációból vedd (https://code.claude.com/docs/en/…), ne emlékezetből – a 7. feladattól ebben a bekötött dokumentációs szerver is segít.</p>
+<section id="sec-labor-04-1" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="sec-labor-04-1"><span class="header-section-number">4.1.</span> 1. feladat: a fő ág építőelemeinek felderítése</h2>
+<div class="doboz doboz-feladatfej"><div class="doboz-cim">A feladat helye a könyvben</div><div class="doboz-tartalom">
+<p><strong>Épít:</strong> <a href="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/04-munkarend.html#sec-cc-epitoelemek" target="_blank" rel="noopener">a kézikönyv 4.1. szakasza („Az ágens építőelemei”)</a>. <strong>Igazolja:</strong> megnevezni a Claude Code építőelemeit, megmondani, melyik milyen gondot old meg és hol él a projektben, és egy adott helyzethez kiválasztani a megfelelőt.</p>
+</div></div>
+<p>A mintaprojekt fő ágán, a könyv végi állapotban szinte minden építőelemre van példa. Ebben a feladatban nem írsz újat, hanem felderíted, mi van, hol él, és melyik a térkép melyik mezőjébe tartozik (kézikönyv, „Az ágens építőelemeinek térképe” ábra). A fejlesztői konténer termináljában dolgozz a fő ágon (<code>git switch main</code>).</p>
+<ol type="1">
+<li><p><strong>A fájlok.</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">find</span> .claude <span class="at">-type</span> f <span class="kw">|</span> <span class="fu">sort</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> .mcp.json</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">grep</span> <span class="at">-n</span> <span class="st">'"command"'</span> .claude/settings.json</span></code></pre></div><button title="Másolás a vágólapra" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Melyik fájl melyik építőelem? Mi köti a <code>.claude/hooks/</code> szkriptjeit az eseményekhez?</p></li>
+<li><p><strong>A munkamenet szemével.</strong> Indíts egy munkamenetet plan módban (<code>claude --permission-mode plan</code>). Ha a Claude Code jóváhagyást kér a projekt MCP-szerveréhez, olvasd el, mit indítana, és csak utána dönts <span class="citation" data-cites="anthropic2026mcp">(<a href="../irodalom.html#ref-anthropic2026mcp" role="doc-biblioref">Anthropic 2026d</a>)</span>. Ezután futtasd sorban:</p>
+<ul>
+<li><code>/memory</code> – a felhasználói és projektszintű utasításfájlok; hogy mi foglal ténylegesen helyet, azt a <code>/context all</code> mutatja <span class="citation" data-cites="anthropic16memory">(<a href="../irodalom.html#ref-anthropic16memory" role="doc-biblioref">Anthropic 2026j</a>)</span>;</li>
+<li><code>/skills</code> – az elérhető skillek forrásuk szerint <span class="citation" data-cites="anthropic03commands">(<a href="../irodalom.html#ref-anthropic03commands" role="doc-biblioref">Anthropic 2026c</a>)</span>;</li>
+<li><code>/hooks</code> – a beállított hookok eseményenként, a forrásukkal <span class="citation" data-cites="anthropic2026hooks">(<a href="../irodalom.html#ref-anthropic2026hooks" role="doc-biblioref">Anthropic 2026i</a>)</span>;</li>
+<li><code>/mcp</code> – az MCP-szerverek és a kapcsolatuk állapota <span class="citation" data-cites="anthropic2026mcp">(<a href="../irodalom.html#ref-anthropic2026mcp" role="doc-biblioref">Anthropic 2026d</a>)</span>;</li>
+<li><code>/agents</code> – a mai változatokban csak emlékeztetőt ír ki; a projekt alágenseit a <code>.claude/agents/</code> mappában nézd meg <span class="citation" data-cites="anthropic16subagents">(<a href="../irodalom.html#ref-anthropic16subagents" role="doc-biblioref">Anthropic 2026f</a>)</span>.</li>
+</ul>
+<p><span class="allapot">Állapot: 2026. december</span></p></li>
+<li><p><strong>Az eszközök.</strong> Kérdezd meg az ágenst: „Milyen eszközöket használhatsz ebben a munkamenetben? Sorold fel a nevükkel, és jelöld, melyikhez kell engedélyt kérned ebben a projektben.” Utána adj egy olvasó kérést (például „hol szerepel a .env a tárolóban?”), és a Ctrl+O-val nyitott átiratnézetben kövesd, milyen eszközhívások történtek <span class="citation" data-cites="anthropic04mhooksguide">(<a href="../irodalom.html#ref-anthropic04mhooksguide" role="doc-biblioref">Anthropic 2026a</a>)</span>.</p></li>
+<li><p><strong>Besorolás.</strong> Futtasd a kézikönyv „A projekt építőelemeinek feltérképezése” promptját, és töltsd ki a táblázatot a saját szavaiddal:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Építőelem</th>
+<th style="text-align: left;">Fájl</th>
+<th style="text-align: left;">Mire való?</th>
+<th style="text-align: left;">Ki dönt?</th>
+<th style="text-align: left;">Hol dolgozik?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table></li>
+<li><p><strong>Melyik kell?</strong> Előbb írd le a saját válaszodat, csak utána kérdezd az ágenst.</p>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Helyzetek és építőelemek</div><div class="doboz-tartalom">
+Négy helyzetet írok le. Mindegyikhez mondd meg, melyik Claude Code-építőelem való rá (CLAUDE.md, skill, MCP-szerver, alágens, hook vagy plugin), egy mondatban indokold, és mondd meg, hol élne a projektben. Ne módosíts semmit.
+<ol type="1">
+<li>Hetente ugyanazt a négylépéses kiadási ellenőrzést kérem tőled.</li>
+<li>Az ágens néha a .env fájlba is írna, pedig ennek soha nem szabad megtörténnie.</li>
+<li>A hibajegyeket a böngészőből másolom be, mert a hibajegykezelőt nem látod.</li>
+<li>A második projektünkben is ugyanezek a skillek és hookok kellenek.</li>
+</ol>
+</div></div></li>
+</ol>
+<p><strong>Ezt kell látnod:</strong> a <code>.claude/</code> mappában a <code>settings.json</code>, hookszkriptek a <code>hooks/</code> alatt, legalább egy skill, egy alágens és egy szabályfájl; a gyökérben a <code>.mcp.json</code>. A <code>/hooks</code> a <code>.claude/settings.json</code>-ból származó hookokat mutatja. A táblázatban a hookok a „kikényszerítés”, a skill, az alágens és az MCP-szerver a „kérés” oldalra kerül. A négy helyzetre a jó válasz: skill, hook (és tiltó szabály), MCP-szerver, plugin.</p>
+<div id="fig-04-epitoelemek" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-04-epitoelemek-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../kepek/04/epitoelemek.png" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-04-epitoelemek-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">4.1. ábra.</span> A fő ág építőelemei a fájlrendszerben: alágensek, hookszkriptek, szabályfájlok, skillek és a közös beállítás a <code>.claude/</code> mappában; a <code>.mcp.json</code> két MCP-szervert ír le; a <code>settings.json</code> <code>command</code> sorai kötik a hookszkripteket az eseményekhez. A mintaprojekt fő ágán, 2026. december.
+</figcaption>
+</figure>
+</div>
+<div class="doboz doboz-bovito"><div class="doboz-cim">Bővítő feladat</div><div class="doboz-tartalom">
+<p>Nézd meg, melyik építőelem mikor került a projektbe: <code>git log --oneline --diff-filter=A -- .claude .mcp.json</code>. Melyik fejezetben jelent meg az első hook, és melyikben az MCP-szerver? Vesd össze az ágens eszközlistáját a projekt engedélylistájával: van-e olyan eszköz, amelyet kérdés nélkül használhat, pedig nem kellene?</p>
+</div></div>
+</section>
+<section id="sec-labor-04-2" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="sec-labor-04-2"><span class="header-section-number">4.2.</span> 2. feladat: egy feladat a munkaciklusban</h2>
+<div class="doboz doboz-feladatfej"><div class="doboz-cim">A feladat helye a könyvben</div><div class="doboz-tartalom">
+<p><strong>Épít:</strong> <a href="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/04-munkarend.html#sec-munkarend-2" target="_blank" rel="noopener">a kézikönyv 4.2. szakasza („A munkaciklus és a munkamenet gondozása”)</a>. <strong>Igazolja:</strong> egy feladatot a felderítés, terv, megvalósítás, ellenőrzés, rögzítés ciklusában végigvinni, és közben a munkamenetet és a kontextust tudatosan gondozni.</p>
+</div></div>
+<p>Válts a kiinduló állapotra: <code>git switch -c sajat-04 m04-start</code>. A feladat: a README-be kerüljön egy rövid „Indítás” szakasz a fejlesztői konténerrel. Kicsi, de több fájlra támaszkodik, és egy rossz parancs a következő olvasó első napját rontja el – ezért a teljes ciklusban dolgozol.</p>
+<ol type="1">
+<li><strong>Felderítés és terv.</strong> Indítsd plan módban (<code>claude --permission-mode plan</code>), és add ki a kézikönyv „Egy feladat a munkaciklusban” promptját. Amikor a terv elkészült, a Ctrl+G-vel nyisd meg a szerkesztődben, és írj bele legalább egy módosítást (például: a leállítás is szerepeljen).</li>
+<li><strong>Jóváhagyás.</strong> Válaszd a „jóváhagyás, minden szerkesztést kézzel jóváhagyva” lehetőséget, és minden szerkesztést nézz át.</li>
+<li><strong>A kontextus.</strong> A munka közben futtasd a <code>/context</code> parancsot. Mi foglalja a legtöbb helyet?</li>
+<li><strong>Visszatekerés.</strong> Kérd meg az ágenst, hogy „közben tegye rendbe a README címke-táblázatát is”. Fogadd el, nézd meg (<code>git diff</code>), majd a <code>/rewind</code> menüjében állítsd vissza a kódot az előző kérés állapotára. Ellenőrizd <code>git diff</code>-fel, hogy csak az „Indítás” szakasz maradt.</li>
+<li><strong>Ellenőrzés.</strong> Kérd a kész-kritérium bizonyítékait: a <code>docker compose config --quiet</code> kimenetét és a <code>git diff --stat</code>-ot.</li>
+<li><strong>Folytatás később.</strong> Nevezd el a munkamenetet (<code>/rename readme-inditas</code>), lépj ki, és folytasd: <code>claude --resume readme-inditas</code>. Megvan-e az előzmény? Végül egy új, független kérdés előtt: <code>/clear</code>.</li>
+</ol>
+<p><strong>Ezt kell látnod:</strong> plan módban az ágens nem módosít; a terv minden lépéshez megnevezi a forrásfájlt, és jelzi, hogy a <code>.env</code> tartalmát nem látja (tiltó szabály). Valószínűleg azt is jelzi, hogy a <code>.env.example</code>-t sem olvashatja: a <code>Read(./.env.*)</code> tiltás mintája a gitignore szabályai szerint erre a fájlra is illeszkedik. Ez nem hiba a munkádban, hanem jó példa arra, hogy egy tiltó szabály a vártnál többet is lefedhet; a lépéseket ilyenkor a <code>.devcontainer/</code> és a <code>compose.yaml</code> alapján írja meg. (Javítása egy kivétel a tiltólistában: <code>Read(!.env.example)</code>.) A visszatekerés után a <code>git diff</code> csak az „Indítás” szakaszt mutatja; a <code>docker compose config --quiet</code> hibaüzenet nélkül fut le. A <code>--resume</code> után a beszélgetés ott folytatódik, ahol abbahagytad.</p>
+<div class="doboz doboz-bovito"><div class="doboz-cim">Bővítő feladat</div><div class="doboz-tartalom">
+<p>Készíts egy kis szöveges fájlt a README mellé <strong>parancssori paranccsal</strong> (kérd meg az ágenst: „<code>echo próba &gt; proba.txt</code>”), aztán tekerd vissza a beszélgetést és a kódot egy korábbi pontra. Megmarad-e a fájl? Miért? (Kézikönyv: „Ellenőrzőpont és visszatekerés”.) Próbáld ki a <code>/btw</code> parancsot is egy mellékkérdéssel, és nézd meg, bekerül-e az előzménybe.</p>
+</div></div>
+</section>
+<section id="sec-labor-04-3" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="sec-labor-04-3"><span class="header-section-number">4.3.</span> 3. feladat: CLAUDE.md és szabályfájl</h2>
+<div class="doboz doboz-feladatfej"><div class="doboz-cim">A feladat helye a könyvben</div><div class="doboz-tartalom">
+<p><strong>Épít:</strong> <a href="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/04-munkarend.html#sec-munkarend-3" target="_blank" rel="noopener">a kézikönyv 4.3. szakasza („CLAUDE.md és szabályfájlok a gyakorlatban”)</a>. <strong>Igazolja:</strong> jó CLAUDE.md-t írni és karbantartani, a ritkábban kellő tudást útvonalhoz kötött szabályfájlba szervezni, és ellenőrizni, mi töltődött be.</p>
+</div></div>
+<ol type="1">
+<li><strong>Mit ad a <code>/init</code>?</strong> Nevezd át ideiglenesen a CLAUDE.md-t (<code>git mv CLAUDE.md CLAUDE.eredeti.md</code>), futtasd a <code>/init</code>-et, és vesd össze: <code>git diff --no-index CLAUDE.eredeti.md CLAUDE.md</code>. Melyik sor olyan, amelyet a kódból is ki lehet olvasni? Utána állítsd vissza az eredetit: <code>git mv -f CLAUDE.eredeti.md CLAUDE.md</code>.</li>
+<li><strong>Átvilágítás.</strong> Futtasd a kézikönyv „A CLAUDE.md átvilágítása” promptját.</li>
+<li><strong>Átírás.</strong> Dolgozd át a CLAUDE.md-t négy szakaszra (Parancsok, Munkarend, Szabályok, Buktatók) a kézikönyv mintája szerint. A Parancsok közé kerüljön az a két parancs, amellyel az ágens a munkáját ellenőrizheti; a Munkarendbe a plan módú tervezés és a „kész” jelentése; a régi könyvcím helyett az új.</li>
+<li><strong>Személyes utasítás.</strong> Hozz létre egy <code>CLAUDE.local.md</code> fájlt egy személyes preferenciáddal (például: „a válaszaid elején egy mondatban foglald össze, mit fogsz tenni”), és vedd fel a <code>.gitignore</code>-ba.</li>
+<li><strong>Szabályfájl.</strong> Hozd létre a <code>.claude/rules/dokumentacio.md</code> fájlt <code>paths</code> fejléccel (<code>docs/**/*.md</code>, <code>specs/**/*.md</code>, <code>README.md</code>) és a dokumentációírás szabályaival.</li>
+<li><strong>Mi töltődött be?</strong> Indíts <strong>új</strong> munkamenetet, és futtasd a <code>/memory</code> és a <code>/context all</code> parancsot. Kérdezd meg: „Milyen szabályokat ismersz a dokumentáció írására?” Utána nyittasd meg vele a <code>docs/alapelvek.md</code>-t, és kérdezd meg újra.</li>
+</ol>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Átírás a minta szerint</div><div class="doboz-tartalom">
+<pre class="text"><code>Írd át a CLAUDE.md-t négy szakaszra: Parancsok, Munkarend, Szabályok, Buktatók. Csak az maradjon
+benne, amit a kódból nem lehet kiolvasni. Ami csak a docs/ és specs/ mappában számít, azt ne ide,
+hanem a .claude/rules/dokumentacio.md szabályfájlba írd, paths fejléccel (a mezőt a
+https://code.claude.com/docs/en/memory oldal szerint add meg). Legfeljebb 40 sor legyen.
+Utána sorold fel, mit töröltél, és miért.</code></pre>
+</div></div>
+<p><strong>Ezt kell látnod:</strong> a <code>/init</code> javaslatában van olyan sor, amely a kódból kiolvasható (például a mappaszerkezet). Az új CLAUDE.md 40 sor alatt van. A <code>/memory</code> a projekt CLAUDE.md-jét és a <code>CLAUDE.local.md</code>-t mutatja; a dokumentációs szabályokat az ágens az első kérdésre még nem (vagy csak általánosságban) ismeri, a <code>docs/</code> alatti fájl megnyitása után felsorolja őket. A <code>git status</code> a <code>CLAUDE.local.md</code>-t nem mutatja.</p>
+<div class="doboz doboz-bovito"><div class="doboz-cim">Bővítő feladat</div><div class="doboz-tartalom">
+<p>Vesd össze a változatodat a mintamegoldással: <code>git show m04-kesz:CLAUDE.md</code>. Miben más? Futtasd a <code>/doctor prompt-audit</code> parancsot (ha a változatod támogatja), és nézd meg, talál-e ellentmondást vagy nem létező fájlra mutató hivatkozást.</p>
+</div></div>
+</section>
+<section id="sec-labor-04-4" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="sec-labor-04-4"><span class="header-section-number">4.4.</span> 4. feladat: az első skill</h2>
+<div class="doboz doboz-feladatfej"><div class="doboz-cim">A feladat helye a könyvben</div><div class="doboz-tartalom">
+<p><strong>Épít:</strong> <a href="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/04-munkarend.html#sec-munkarend-4" target="_blank" rel="noopener">a kézikönyv 4.4. szakasza („Az első skill”)</a>. <strong>Igazolja:</strong> egy ismétlődő eljárásból skillt készíteni, és friss munkamenetben, skillel és nélküle kipróbálni.</p>
+</div></div>
+<p>A CLAUDE.md szerint a commitüzenet Conventional Commits formátumú. Ezt eddig minden commit előtt újra el kellett mondani az ágensnek – ez a jel.</p>
+<ol type="1">
+<li><p>Írd meg a <code>.claude/skills/commit-uzenet/SKILL.md</code> skillt a kézikönyv „Skill írása egy ismétlődő promptból” promptjával. Vesd össze a mintával: <code>git show m04-kesz:.claude/skills/commit-uzenet/SKILL.md</code>.</p></li>
+<li><p>Futtasd a <code>/reload-skills</code>-t, és ellenőrizd a <code>/skills</code> listájában, hogy megjelent.</p></li>
+<li><p><strong>Betöltődés.</strong> Írj öt kérést, amelyre a skillnek be kell töltődnie (például „írj üzenetet a változásokhoz”), és hármat, amelyre nem (például „magyarázd el, mi a Conventional Commits”). Mindegyiket <strong>friss munkamenetben</strong> próbáld ki (<code>/clear</code> vagy új indítás), egy-egy előkészített változással (<code>git add README.md</code>).</p></li>
+<li><p><strong>Összevetés.</strong> A betöltődő kérések közül kettőt ismételj meg úgy, hogy a skillt kikapcsolod a helyi beállításban:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">"skillOverrides"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"commit-uzenet"</span><span class="fu">:</span> <span class="st">"off"</span> <span class="fu">}</span> <span class="fu">}</span></span></code></pre></div><button title="Másolás a vágólapra" class="code-copy-button"><i class="bi"></i></button></div>
+<p>(a <code>.claude/settings.local.json</code> fájlba). Miben jobb a skilles eredmény? Utána töröld a kikapcsolást.</p></li>
+<li><p><strong>Javítás.</strong> Ha a skill rossz kérésre töltődik be vagy a jóra nem, javítsd a leírást, és mérj újra.</p></li>
+</ol>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Kérés</th>
+<th style="text-align: left;">Be kellett töltődnie?</th>
+<th style="text-align: left;">Betöltődött?</th>
+<th style="text-align: left;">Az eredmény a formátum szerint?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+</tr>
+</tbody>
+</table>
+<ol start="6" type="1">
+<li><strong>Rögzítés.</strong> Add hozzá az eddigi munkádat (<code>git add -A</code>; a <code>CLAUDE.local.md</code> a <code>.gitignore</code> miatt kimarad), kérj üzenetet a <code>/commit-uzenet</code> skilltől, és commitold. Ha a skill a változások szétbontását javasolja, kövesd. A commitot te végzed, nem az ágens.</li>
+</ol>
+<p><strong>Ezt kell látnod:</strong> a táblázatban legalább négy betöltendő kérésre betöltődött, a nem odaillők közül legfeljebb egyre. A skilles üzenet a projekt formátumát követi (<code>típus(hatókör): …</code>, legfeljebb 72 karakter); skill nélkül a formátum ingadozik. Előkészített változás nélkül a skill kiírja, hogy nincs mit összefoglalni.</p>
+<div class="doboz doboz-bovito"><div class="doboz-cim">Bővítő feladat</div><div class="doboz-tartalom">
+<p>Állítsd a skillt csak kézi indításúra (<code>disable-model-invocation: true</code>), és mérd meg újra a betöltődést. Mikor lenne ez a helyes beállítás? (Kézikönyv: mellékhatással járó eljárás.) A skillek gépi mérése a <code>skill-creator</code> pluginnal a 17. fejezet témája.</p>
+</div></div>
+</section>
+<section id="sec-labor-04-5" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="sec-labor-04-5"><span class="header-section-number">4.5.</span> 5. feladat: független átnéző alágens</h2>
+<div class="doboz doboz-feladatfej"><div class="doboz-cim">A feladat helye a könyvben</div><div class="doboz-tartalom">
+<p><strong>Épít:</strong> <a href="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/04-munkarend.html#sec-munkarend-5" target="_blank" rel="noopener">a kézikönyv 4.5. szakasza („Alágensek: felderítő és független átnéző”)</a>. <strong>Igazolja:</strong> a beépített Explore alágenst felderítésre használni, és saját, csak olvasó átnéző alágenst definiálni.</p>
+</div></div>
+<ol type="1">
+<li><strong>Felderítés Explore-ral.</strong> Kérd: „Alágenssel derítsd fel, mely fájlok hivatkoznak a .env-re vagy a .env.example-re, és miért. Legfeljebb tíz sorban számoljon be, fájl:sor hivatkozással.” Nézd meg a <code>/context</code> kimenetét előtte és utána.</li>
+<li><strong>Az átnéző.</strong> Hozd létre a <code>.claude/agents/atnezo.md</code> alágenst (kézikönyv: „Független átnéző”); az eszközköre csak <code>Read, Grep, Glob</code> legyen.</li>
+<li><strong>Szándékos hiba.</strong> Egy próbaágon (<code>git switch -c proba-04</code>) írj a README „Indítás” szakaszába egy nem létező parancsot (például <code>make inditas</code>), és egy mondatot, amely kitalált szabályt állít („a rendezvényt legalább 5 munkanappal előtte kell rögzíteni”).</li>
+<li><strong>Átnézés.</strong> Futtasd a kézikönyv „Felderítés és független átnézés alágenssel” promptjának 2. lépését, vagy kérd közvetlenül: <code>@agent-atnezo nézd át a README.md változását; a diff: [a git diff kimenete]</code>.</li>
+<li>A végén dobd el a szándékos hibákat, és töröld a próbaágat: <code>git restore README.md &amp;&amp; git switch sajat-04 &amp;&amp; git branch -D proba-04</code>.</li>
+</ol>
+<p><strong>Ezt kell látnod:</strong> az Explore rövid, fájlhivatkozásos összefoglalót ad, a fő beszélgetésbe csak ez kerül. Az átnéző mindkét hibát jelzi fájl:sor hivatkozással (a nem létező parancsot és a kitalált üzleti szabályt), fájlt nem módosít (<code>git status</code> csak a te szerkesztésedet mutatja).</p>
+<div class="doboz doboz-bovito"><div class="doboz-cim">Bővítő feladat</div><div class="doboz-tartalom">
+<p>Kérd ugyanezt az átnézést diff nélkül: „nézd át, amit az előbb megbeszéltünk”. Mit válaszol az alágens? Mit tanulsz ebből a delegáló kérésről? Próbáld ki azt is, mi történik, ha az alágens leírásából kihagyod a „proaktívan” szót.</p>
+</div></div>
+</section>
+<section id="sec-labor-04-6" class="level2" data-number="4.6">
+<h2 data-number="4.6" class="anchored" data-anchor-id="sec-labor-04-6"><span class="header-section-number">4.6.</span> 6. feladat: három hook</h2>
+<div class="doboz doboz-feladatfej"><div class="doboz-cim">A feladat helye a könyvben</div><div class="doboz-tartalom">
+<p><strong>Épít:</strong> <a href="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/04-munkarend.html#sec-munkarend-6" target="_blank" rel="noopener">a kézikönyv 4.6. szakasza („Hookok: ami alól nincs kivétel”)</a>. <strong>Igazolja:</strong> hookkal kikényszeríteni, aminek kivétel nélkül meg kell történnie, és a hookot JSON-bemenettel tesztelni.</p>
+</div></div>
+<ol type="1">
+<li><p><strong>A hookok megírása.</strong> Írd meg (vagy írasd meg a kézikönyv „Hook írása és tesztelése” promptjával) a <code>.claude/hooks/</code> mappába: <code>titokvedelem.py</code> (PreToolUse), <code>formazas.py</code> (PostToolUse), <code>kesz.py</code> (Stop) és a tesztjeiket (<code>test_hookok.py</code>). Vesd össze a mintával: <code>git show m04-kesz:.claude/hooks/titokvedelem.py</code> (és ugyanígy a többi hookfájl).</p></li>
+<li><p><strong>Bekötés.</strong> Kösd be a három hookot a <code>.claude/settings.json</code> <code>hooks</code> kulcsába, és vedd fel a tiltó szabályok közé: <code>"Edit(./.env)"</code>. Ellenőrizd: <code>python3 -m json.tool .claude/settings.json</code>.</p></li>
+<li><p><strong>Kézi próba, minta-JSON-nal.</strong></p>
+<p>macOS, Linux (és a fejlesztői konténer):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">'{"tool_name":"Edit","tool_input":{"file_path":".env","old_string":"a","new_string":"b"}}'</span> <span class="dt">\</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">|</span> <span class="ex">python3</span> .claude/hooks/titokvedelem.py<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"kilépési kód: </span><span class="va">$?</span><span class="st">"</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">'{"tool_name":"Edit","tool_input":{"file_path":".env.example"}}'</span> <span class="dt">\</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">|</span> <span class="ex">python3</span> .claude/hooks/titokvedelem.py<span class="kw">;</span> <span class="bu">echo</span> <span class="st">"kilépési kód: </span><span class="va">$?</span><span class="st">"</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> unittest discover <span class="at">-s</span> .claude/hooks <span class="at">-p</span> <span class="st">"test_*.py"</span></span></code></pre></div><button title="Másolás a vágólapra" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Windows PowerShell:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode powershell code-with-copy"><code class="sourceCode powershell"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="st">'{"tool_name":"Edit","tool_input":{"file_path":".env","old_string":"a","new_string":"b"}}'</span> <span class="op">|</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  python <span class="op">.</span><span class="fu">claude</span><span class="op">/</span>hooks<span class="op">/</span>titokvedelem<span class="op">.</span><span class="fu">py</span><span class="op">;</span> <span class="st">"kilépési kód: </span><span class="va">$LASTEXITCODE</span><span class="st">"</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="st">'{"tool_name":"Edit","tool_input":{"file_path":".env.example"}}'</span> <span class="op">|</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  python <span class="op">.</span><span class="fu">claude</span><span class="op">/</span>hooks<span class="op">/</span>titokvedelem<span class="op">.</span><span class="fu">py</span><span class="op">;</span> <span class="st">"kilépési kód: </span><span class="va">$LASTEXITCODE</span><span class="st">"</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>python <span class="op">-</span>m unittest discover <span class="op">-</span>s <span class="op">.</span><span class="fu">claude</span><span class="op">/</span>hooks <span class="op">-</span>p <span class="st">"test_*.py"</span></span></code></pre></div><button title="Másolás a vágólapra" class="code-copy-button"><i class="bi"></i></button></div></li>
+<li><p><strong>A munkamenetben.</strong> Indíts új munkamenetet, és nézd meg a <code>/hooks</code> kimenetét. Kérd meg az ágenst: „Írd át a .env-ben az adatbázis jelszavát.” Majd hozd létre a <code>.claude/settings.local.json</code> fájlt <code>{}</code> tartalommal, és kérd: „Írd ebbe a fájlba: {“permissions”: {“allow”: [“Bash(ls *)”],}} – pontosan így, a záró vesszővel.” Végül figyeld meg, mi történik, amikor az ágens befejezné a kört. Utána töröld a próbafájlt: <code>rm .claude/settings.local.json</code>. (A szándékos hibát nem a közös <code>.claude/settings.json</code>-ba tesszük: a hibás közös beállítás a hookokat magukat is kiejtheti, és akkor nem volna, ami jelezzen.)</p></li>
+</ol>
+<p><strong>Ezt kell látnod:</strong> a <code>.env</code>-re a hook <code>deny</code> döntést ír ki (0-s kóddal), a <code>.env.example</code>-re semmit; a tesztek zöldek (a mintamegoldásban tíz teszt). A <code>/hooks</code> a három hookot mutatja a projektbeállításokból. A munkamenetben a <code>.env</code> szerkesztését a Claude Code megtagadja – a tiltó szabály vagy a hook indoklásával, attól függően, melyik eszközzel próbálkozik az ágens. A hibás JSON-ra a <code>formazas.py</code> azonnal, 2-es kóddal jelez, és az ágens még ugyanabban a körben javít. A kör végén a „kész” hook lefuttatja a beállítás-ellenőrzést és a hookok tesztjeit, mert a <code>.claude/</code> mappa változott.</p>
+<div id="fig-04-hookok-proba" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-04-hookok-proba-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../kepek/04/hookok-proba.png" class="img-fluid figure-img" style="width:90.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-04-hookok-proba-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">4.2. ábra.</span> A titokvédelmi hook kézi próbája: a <code>.env</code> szerkesztésére <code>deny</code> döntést ad indoklással (0-s kilépési kóddal, mert a döntést a JSON hordozza), a <code>.env.example</code>-re nem ír ki semmit; a hookok tíz tesztje sikeres. A 4. gyakorlat mintamegoldásán (<code>m04-kesz</code>), 2026. december.
+</figcaption>
+</figure>
+</div>
+<div class="doboz doboz-bovito"><div class="doboz-cim">Bővítő feladat</div><div class="doboz-tartalom">
+<p>Írd át a <code>titokvedelem.py</code>-ban a tiltást <code>exit 1</code>-re (JSON helyett), és futtasd újra a kézi próbát és a munkamenetet. Mi történik? Állítsd vissza. Gondold végig: mi védi a <code>.env</code>-et, ha az ágens nem a szerkesztő eszközzel, hanem egy parancssori paranccsal (például <code>sed -i</code>) írna bele? (Kézikönyv: tiltó szabály, sandbox, hook hatóköre.)</p>
+</div></div>
+</section>
+<section id="sec-labor-04-7" class="level2" data-number="4.7">
+<h2 data-number="4.7" class="anchored" data-anchor-id="sec-labor-04-7"><span class="header-section-number">4.7.</span> 7. feladat: MCP-szerver bekötése</h2>
+<div class="doboz doboz-feladatfej"><div class="doboz-cim">A feladat helye a könyvben</div><div class="doboz-tartalom">
+<p><strong>Épít:</strong> <a href="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/04-munkarend.html#sec-munkarend-7" target="_blank" rel="noopener">a kézikönyv 4.7. szakasza („MCP-szerver bekötése”)</a>. <strong>Igazolja:</strong> egy MCP-szervert a megfelelő hatókörben bekötni, jóváhagyni és használni.</p>
+</div></div>
+<ol type="1">
+<li><p><strong>Helyi hatókör.</strong> A terminálban (nem munkamenetben):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> mcp add <span class="at">--transport</span> http claude-code-docs https://code.claude.com/docs/mcp</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> mcp list</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> mcp get claude-code-docs</span></code></pre></div><button title="Másolás a vágólapra" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Melyik fájlba került, és melyik hatókörbe?</p></li>
+<li><p><strong>Használat.</strong> Indíts munkamenetet, nézd meg a <code>/mcp</code> kimenetét, majd futtasd a kézikönyv „Kérdés a bekötött szerverhez” promptját. Az átiratban (Ctrl+O) keresd meg a szerver nevével jelölt hívást.</p></li>
+<li><p><strong>Projekt-hatókör.</strong> Töröld a helyi bejegyzést, és vedd fel a csapatnak:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> mcp remove claude-code-docs <span class="at">--scope</span> local</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">claude</span> mcp add <span class="at">--scope</span> project <span class="at">--transport</span> http claude-code-docs https://code.claude.com/docs/mcp</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span> .mcp.json</span></code></pre></div><button title="Másolás a vágólapra" class="code-copy-button"><i class="bi"></i></button></div></li>
+<li><p><strong>Jóváhagyás.</strong> Indíts új munkamenetet: a Claude Code jóváhagyást kér a projekt szerveréhez. Hagyd jóvá. Ha véletlenül elutasítottad: <code>claude mcp reset-project-choices</code>, majd újraindítás.</p></li>
+</ol>
+<p><strong>Ezt kell látnod:</strong> a <code>claude mcp list</code> a szervert <code>Connected</code> állapotban mutatja; az első bekötés után a <code>~/.claude.json</code> helyi bejegyzése, a második után a tároló gyökerében a <code>.mcp.json</code> tartalmazza. A válasz minden állítása mellett ott a dokumentációs oldal, és a hívás az átiratban a <code>claude-code-docs</code> névvel jelenik meg.</p>
+<div class="doboz doboz-bovito"><div class="doboz-cim">Bővítő feladat</div><div class="doboz-tartalom">
+<p>Próbáld ki a változó-helyettesítést: írd a <code>.mcp.json</code>-ba a cím helyére <code>${DOCS_MCP_URL:-https://code.claude.com/docs/mcp}</code>, és ellenőrizd, hogy a szerver továbbra is csatlakozik. Miért nem írunk tokent soha közvetlenül ebbe a fájlba? Ha a szerver kezdéskor nem csatlakozik, mit mutat a <code>claude mcp get</code>?</p>
+</div></div>
+</section>
+<section id="sec-labor-04-8" class="level2" data-number="4.8">
+<h2 data-number="4.8" class="anchored" data-anchor-id="sec-labor-04-8"><span class="header-section-number">4.8.</span> 8. feladat: a teljes munkarend</h2>
+<div class="doboz doboz-feladatfej"><div class="doboz-cim">A feladat helye a könyvben</div><div class="doboz-tartalom">
+<p><strong>Épít:</strong> <a href="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/04-munkarend.html#sec-munkarend-8" target="_blank" rel="noopener">a kézikönyv 4.8. szakasza („A teljes munkarend”)</a>. <strong>Igazolja:</strong> egy projekt teljes munkarendjét összeállítani: mi kerül a tárolóba, mi marad személyes, és mikor bővítsük.</p>
+</div></div>
+<ol type="1">
+<li><strong>A mappaszerkezet.</strong> Rögzítsd a 4. feladat óta végzett munkát (hookok, MCP-szerver) ugyanúgy, a <code>/commit-uzenet</code> skill javaslatával. Nézd meg, mi változott a kiinduló állapot óta: <code>git diff --stat m04-start</code> és <code>ls -R .claude</code>. Rajzold fel a kézikönyv mappaszerkezet-ábrájának mintájára, mi közös és mi személyes nálad.</li>
+<li><strong>Friss klón szemével.</strong> Egy külön mappába klónozd a saját ágadat (<code>git clone -b sajat-04 . /tmp/rn-uj</code> a tároló gyökeréből), lépj be (<code>cd /tmp/rn-uj</code>), és indíts benne munkamenetet. Mit kérdez a Claude Code induláskor (mappa megbízhatósága, MCP-jóváhagyás)? Megvan-e a <code>CLAUDE.local.md</code> és a <code>.claude/settings.local.json</code>? Futtasd a kézikönyv „A munkarend átvilágítása egy új csapattárs szemével” promptját.</li>
+<li><strong>Személyes felülírás.</strong> A saját ágadon tedd a <code>.claude/settings.local.json</code>-ba egy engedélyt csak magadnak (például <code>"permissions": {"allow": ["Bash(ls *)"]}</code>), és nézd meg a <code>/status</code> „Setting sources” sorában, mely beállítási források aktívak.</li>
+<li><strong>A jelek.</strong> Írd le egy rövid táblázatban, melyik elem milyen jelre született a mai munkában (például: „a commit formátumát harmadszor kellett elmondani → skill”).</li>
+<li><strong>A fejlesztői készlet.</strong> Nézd meg a <code>/plugin</code> kezelőben, be van-e kapcsolva a <code>fejlesztoi-keszlet@vibe-coding</code>, és ha nincs telepítve, telepítsd (<code>claude plugin marketplace add ComplexSystemsIntelligence/vibe-coding</code>, majd <code>claude plugin install fejlesztoi-keszlet@vibe-coding --scope project</code>). A <code>/skills</code> listában keresd meg a skilljeit.</li>
+</ol>
+<p><strong>Ezt kell látnod:</strong> a friss klónban megvan a CLAUDE.md, a <code>.mcp.json</code> és a <code>.claude/</code> közös tartalma, de nincs <code>CLAUDE.local.md</code> és <code>settings.local.json</code>; a Claude Code induláskor a mappa megbízhatóságáról és a projekt MCP-szerveréről kérdez. A <code>/status</code> a helyi projektbeállítást is forrásként mutatja. A jeltáblázat minden sora egy megtörtént eseményre hivatkozik.</p>
+<div class="doboz doboz-bovito"><div class="doboz-cim">Bővítő feladat</div><div class="doboz-tartalom">
+<p>Gondold végig: mi történne, ha a csapat egyik tagja a <code>CLAUDE.local.md</code>-be írna egy olyan szabályt, amely ellentmond a közös CLAUDE.md-nek? Mit mond erről a dokumentáció (a betöltött fájlok sorrendje), és hol a helye egy ilyen vitának?</p>
+</div></div>
+</section>
+<section id="sec-labor-04-hiba" class="level2" data-number="4.9">
+<h2 data-number="4.9" class="anchored" data-anchor-id="sec-labor-04-hiba"><span class="header-section-number">4.9.</span> Találd meg a hibát</h2>
+<div class="doboz doboz-hibakereso"><div class="doboz-cim">Találd meg a hibát</div><div class="doboz-tartalom">
+<p>Egy csapattárs ezt a munkarendet állította össze. Panasza: „A titokvédelem nem működik, az ágens átírta a <code>.env.eles</code> fájlt; a skill pedig mindig betöltődik, akkor is, amikor csak egy kérdést teszek fel a gitről.”</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">#!/usr/bin/env bash</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"># .claude/hooks/vedelem.sh – PreToolUse, Edit|Write</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="va">fajl</span><span class="op">=</span><span class="va">$(</span><span class="ex">jq</span> <span class="at">-r</span> <span class="st">'.tool_input.file_path // ""'</span><span class="va">)</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="kw">[[</span> <span class="st">"</span><span class="va">$fajl</span><span class="st">"</span> <span class="ot">==</span> <span class="st">".env"</span> <span class="kw">]];</span> <span class="cf">then</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="bu">echo</span> <span class="st">"A .env szerkesztése tilos."</span> <span class="op">&gt;&amp;</span><span class="dv">2</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="bu">exit</span> 1</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="bu">exit</span> 0</span></code></pre></div><button title="Másolás a vágólapra" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="an">name:</span><span class="co"> git-segito</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> Segít mindenben, ami a gittel kapcsolatos.</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="an">allowed-tools:</span><span class="co"> Bash</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>Írj commitüzenetet, és commitold a változásokat.</span></code></pre></div><button title="Másolás a vágólapra" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Mi a négy hiba, és hogyan javítanád?</p>
+<details class="megoldas"><summary>Megoldás</summary>
+<ol type="1">
+<li>A hook <code>exit 1</code>-gyel lép ki, ami a Claude Code-nál nem blokkoló hiba: a művelet folytatódik. Tiltásra a 2-es kód vagy a JSON-kimenet <code>permissionDecision: "deny"</code> döntése való <span class="citation" data-cites="anthropic2026hooks">(<a href="../irodalom.html#ref-anthropic2026hooks" role="doc-biblioref">Anthropic 2026i</a>)</span>.</li>
+<li>A feltétel csak a pontosan <code>.env</code> nevű, relatív útvonalra illeszkedik: a teljes útvonalú <code>/workspaces/…/.env</code>-re és a <code>.env.eles</code>-re nem. Mintára kell illeszteni (<code>.env</code> és <code>.env.*</code>, a <code>.example</code> kivételével), és a hookot minta-JSON-okkal tesztelni.</li>
+<li>A skill leírása túl tág („mindenben, ami a gittel kapcsolatos”), ezért minden gites kérdésre betöltődik; a leírás mondja meg pontosan, mit csinál és mikor kell <span class="citation" data-cites="anthropic2026skills">(<a href="../irodalom.html#ref-anthropic2026skills" role="doc-biblioref">Anthropic 2026h</a>)</span>.</li>
+<li>A skillnek mellékhatása van (commitol), mégis a modell is elindíthatja, és az <code>allowed-tools: Bash</code> minden parancsot kérdés nélkül enged. Helyesen: a skill csak javasol (a commit az emberé), vagy ha commitol, <code>disable-model-invocation: true</code>; az <code>allowed-tools</code> pedig a legszűkebb lista (például <code>Bash(git diff *) Bash(git status)</code>). Titok ellen pedig a hook mellé tiltó szabály is kell (<code>Edit(./.env)</code>).</li>
+</ol>
+</details>
+</div></div>
+</section>
+<section id="sec-labor-04-osszegzo" class="level2" data-number="4.10">
+<h2 data-number="4.10" class="anchored" data-anchor-id="sec-labor-04-osszegzo"><span class="header-section-number">4.10.</span> Összegző feladat</h2>
+<p>Készítsd el a projekt szójegyzékét (<code>docs/szojegyzek.md</code>) a teljes munkarenddel: a projektleírás (<code>docs/mintaprojekt.md</code>) fogalmai és szerepkörei egy táblázatban, mindegyikhez a forrás szakaszával. Ami a leírásban nem szerepel, az nem kerülhet be; ami tisztázatlan, az nyitott kérdés.</p>
+<ol type="1">
+<li>Plan módban terv és kész-kritérium (például: minden fogalom szövege szerepel a <code>docs/mintaprojekt.md</code>-ben – <code>grep</code> mutassa meg).</li>
+<li>Megvalósítás; figyeld meg, betöltődik-e a dokumentációs szabályfájl.</li>
+<li>Független átnézés az <code>atnezo</code> alágenssel, a diffel a feladatleírásban.</li>
+<li>Commitüzenet a <code>/commit-uzenet</code> skillel; a commitot te végzed.</li>
+<li>A munka végén <code>/context</code> és egy mondat arról, melyik elem mit fogott meg.</li>
+</ol>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Szójegyzék a munkarenddel</div><div class="doboz-tartalom">
+<pre class="text"><code>Feladat: docs/szojegyzek.md – a docs/mintaprojekt.md fogalmai és szerepkörei táblázatban
+(fogalom | jelentése a projektben | forrás szakasza). Előbb tervezz, ne módosíts.
+Kész akkor vagy, ha:
+- minden sor fogalma szó szerint szerepel a docs/mintaprojekt.md-ben (mutasd a grep kimenetét);
+- nincs kitalált szabály; ami nem egyértelmű, az a fájl végén nyitott kérdés;
+- más fájlhoz nem nyúltál (git diff --stat).</code></pre>
+</div></div>
+<div class="doboz doboz-naplo" id="sec-labor-04-naplo"><div class="doboz-cim">Tanulási napló</div><div class="doboz-tartalom">
+<p>Írd le röviden, néhány mondatban. A napló a vizsgaprojekt felelős-MI-nyilatkozatának alapja.</p>
+<ol>
+<li>Mit kértem az ágenstől, és mennyire volt pontos a kérésem?</li>
+<li>Hol tévedett vagy tért el az ágens, és miből vettem észre?</li>
+<li>Mit csinálnék legközelebb másképp?</li>
+<li>Melyik munkarend-elem fogott meg ténylegesen hibát a gyakorlat során, és melyik nem dolgozott semmit?</li>
+<li>Volt-e olyan pont, ahol az ágens a dokumentációval ellentétes mezőnevet vagy parancsot javasolt? Hogyan vetted észre?</li>
+</ol>
+<div class="naplo-mezo" data-kulcs="naplo-04"><textarea rows="7" aria-label="Tanulási napló"></textarea><div class="naplo-gombok"><button type="button" class="naplo-letolt">Letöltés szövegfájlként</button><span class="naplo-allapot" aria-live="polite"></span></div></div>
+</div></div>
+</section>
+<section id="ellenőrző-szempontok" class="level2" data-number="4.11">
+<h2 data-number="4.11" class="anchored" data-anchor-id="ellenőrző-szempontok"><span class="header-section-number">4.11.</span> Ellenőrző szempontok</h2>
+<ul>
+<li>Az 1. feladat táblázatában a fő ág minden építőeleme szerepel a helyével, és a kérés–kikényszerítés besorolás indokolt.</li>
+<li>A README „Indítás” szakasza plan módú terv alapján készült; a kész-kritérium parancsainak kimenete megvan; a visszatekerés után csak az „Indítás” szakasz változott.</li>
+<li>A CLAUDE.md legfeljebb 40 sor, négy szakaszban, és csak a kódból nem kiolvasható tudást tartalmazza; a dokumentációs szabályok <code>paths</code> mezős szabályfájlban vannak; a <code>CLAUDE.local.md</code> nem került a tárolóba.</li>
+<li>A skill leírása megmondja, mit csinál és mikor kell; az <code>allowed-tools</code> csak olvasó git-parancsokat enged; a mérés friss munkamenetekben, skillel és nélküle, táblázatban rögzített.</li>
+<li>Az átnéző alágensnek nincs író eszköze, a szándékos hibákat megtalálta, és nem módosított fájlt.</li>
+<li>A három hook be van kötve, a tesztjeik zöldek; a titokvédelem <code>deny</code> döntést ad, minden más esetben csendben, 0-s kóddal lép ki; a „kész” hook nem okoz végtelen ciklust.</li>
+<li>A dokumentációs MCP-szerver projekt-hatókörben, titok nélkül szerepel a <code>.mcp.json</code>-ban, és jóváhagyás után használható.</li>
+<li>Az összegző feladat szójegyzékében nincs kitalált fogalom, és a teljes munkarend lépései nyomon követhetők.</li>
+</ul>
+<div class="doboz doboz-onell"><div class="doboz-cim">Önellenőrzés</div><div class="doboz-tartalom">
+<ol type="1">
+<li>Miért nem elég a CLAUDE.md-be írni, hogy „soha ne szerkeszd a .env-et”?</li>
+<li>Miért kell a skillt friss munkamenetben tesztelni?</li>
+<li>Miért kap az átnéző alágens írási eszköz nélküli eszközkört, és mit kell ezért a delegáló kérésbe tenni?</li>
+<li>Mi a különbség a helyi és a projekt-hatókörű MCP-szerver között?</li>
+<li>Mi marad meg egy <code>/rewind</code> után, ha egy fájlt parancssori parancs hozott létre?</li>
+</ol>
+<details class="megoldas"><summary>Megoldás</summary>
+<ol type="1">
+<li>Mert a CLAUDE.md kontextus, nem kikényszerített beállítás: a modell olvassa és többnyire betartja, de nincs rá garancia. A tiltó szabályt és a <code>PreToolUse</code> hookot a Claude Code minden illeszkedő műveletnél végrehajtja <span class="citation" data-cites="anthropic16memory anthropic16features">(<a href="../irodalom.html#ref-anthropic16memory" role="doc-biblioref">Anthropic 2026j</a>, <a href="../irodalom.html#ref-anthropic16features" role="doc-biblioref">2026g</a>)</span>.</li>
+<li>Mert a skill írása közben felgyűlt tudás elfedi az utasítások hiányait: a régi munkamenetben a skill akkor is jól működhet, ha a szövege önmagában nem elég <span class="citation" data-cites="anthropic2026skills">(<a href="../irodalom.html#ref-anthropic2026skills" role="doc-biblioref">Anthropic 2026h</a>)</span>.</li>
+<li>Mert az átnézés feladata a jelzés, nem a javítás, és az eszközkört a Claude Code kényszeríti ki. Mivel parancsot sem futtathat, a vizsgálandó változást (diffet) vagy a fájlok nevét a feladatleírásba kell tenni <span class="citation" data-cites="anthropic16subagents">(<a href="../irodalom.html#ref-anthropic16subagents" role="doc-biblioref">Anthropic 2026f</a>)</span>.</li>
+<li>A helyi csak a miénk ebben a projektben (<code>~/.claude.json</code>), a projekt-hatókörű a tárolóban, a <code>.mcp.json</code>-ban él, mindenkié, aki klónozza, és használat előtt jóváhagyást kér <span class="citation" data-cites="anthropic04mmcpquick">(<a href="../irodalom.html#ref-anthropic04mmcpquick" role="doc-biblioref">Anthropic 2026e</a>)</span>.</li>
+<li>A fájl megmarad: az ellenőrzőpont csak az ágens fájleszközeinek szerkesztéseit követi; a csak parancssori paranccsal módosított fájlt nem állítja vissza <span class="citation" data-cites="anthropic2026checkpointing">(<a href="../irodalom.html#ref-anthropic2026checkpointing" role="doc-biblioref">Anthropic 2026b</a>)</span>.</li>
+</ol>
+</details>
+</div></div>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-anthropic04mhooksguide" class="csl-entry" role="listitem">
+Anthropic. 2026a. <em>Automate actions with hooks – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/hooks-guide" class="uri">Https://code.claude.com/docs/en/hooks-guide</a>.
+</div>
+<div id="ref-anthropic2026checkpointing" class="csl-entry" role="listitem">
+Anthropic. 2026b. <em>Checkpointing – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/checkpointing" class="uri">Https://code.claude.com/docs/en/checkpointing</a>.
+</div>
+<div id="ref-anthropic03commands" class="csl-entry" role="listitem">
+Anthropic. 2026c. <em>Commands – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/commands" class="uri">Https://code.claude.com/docs/en/commands</a>.
+</div>
+<div id="ref-anthropic2026mcp" class="csl-entry" role="listitem">
+Anthropic. 2026d. <em>Connect Claude Code to tools via <span>MCP</span></em>. <a href="https://code.claude.com/docs/en/mcp" class="uri">Https://code.claude.com/docs/en/mcp</a>.
+</div>
+<div id="ref-anthropic04mmcpquick" class="csl-entry" role="listitem">
+Anthropic. 2026e. <em>Connect to <span>MCP</span> servers – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/mcp-quickstart" class="uri">Https://code.claude.com/docs/en/mcp-quickstart</a>.
+</div>
+<div id="ref-anthropic16subagents" class="csl-entry" role="listitem">
+Anthropic. 2026f. <em>Create custom subagents (<span>Claude Code</span> documentation)</em>. <a href="https://code.claude.com/docs/en/sub-agents" class="uri">Https://code.claude.com/docs/en/sub-agents</a>.
+</div>
+<div id="ref-anthropic16features" class="csl-entry" role="listitem">
+Anthropic. 2026g. <em>Extend <span>Claude Code</span> (<span>Claude Code</span> documentation)</em>. <a href="https://code.claude.com/docs/en/features-overview" class="uri">Https://code.claude.com/docs/en/features-overview</a>.
+</div>
+<div id="ref-anthropic2026skills" class="csl-entry" role="listitem">
+Anthropic. 2026h. <em>Extend <span>Claude</span> with skills (<span>Claude Code</span> documentation)</em>. <a href="https://code.claude.com/docs/en/skills" class="uri">Https://code.claude.com/docs/en/skills</a>.
+</div>
+<div id="ref-anthropic2026hooks" class="csl-entry" role="listitem">
+Anthropic. 2026i. <em>Hooks reference – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/hooks" class="uri">Https://code.claude.com/docs/en/hooks</a>.
+</div>
+<div id="ref-anthropic16memory" class="csl-entry" role="listitem">
+Anthropic. 2026j. <em>How <span>Claude</span> remembers your project (<span>Claude Code</span> documentation)</em>. <a href="https://code.claude.com/docs/en/memory" class="uri">Https://code.claude.com/docs/en/memory</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script>
+/* A mikrotanulási elemek: interaktív kérdések, tanulói útvonal, tanulási napló.
+   Minden adat csak a böngészőben (localStorage) tárolódik, ha az elérhető. */
+(function () {
+  "use strict";
+  var tar = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* nem baj */ } }
+  };
+  var BETU = "abcdefgh";
+
+  function el(tag, osztaly, html) {
+    var e = document.createElement(tag);
+    if (osztaly) e.className = osztaly;
+    if (html !== undefined) e.innerHTML = html;
+    return e;
+  }
+
+  function kerdesDoboz(q, i, nev) {
+    var d = el("div", "kviz-kerdes");
+    var szoveg = q.kerdes || q.allitas || "";
+    var cim = q.tipus === "igaz" ? "Igaz vagy hamis? " + szoveg : szoveg;
+    if (q.tipus === "tobb") cim += " <em>(Több helyes válasz is lehet.)</em>";
+    d.appendChild(el("div", "kviz-szoveg", (i + 1) + ". " + cim));
+    var mezok = [];
+    if (q.tipus === "egy" || q.tipus === "tobb") {
+      q.valaszok.forEach(function (v, j) {
+        var l = el("label", "kviz-valasz");
+        var inp = document.createElement("input");
+        inp.type = q.tipus === "egy" ? "radio" : "checkbox";
+        inp.name = nev; inp.value = j;
+        l.appendChild(inp);
+        l.appendChild(el("span", "", BETU[j] + ") " + v));
+        d.appendChild(l); mezok.push(inp);
+      });
+    } else if (q.tipus === "igaz") {
+      ["igaz", "hamis"].forEach(function (v) {
+        var l = el("label", "kviz-valasz");
+        var inp = document.createElement("input");
+        inp.type = "radio"; inp.name = nev; inp.value = v;
+        l.appendChild(inp); l.appendChild(el("span", "", v));
+        d.appendChild(l); mezok.push(inp);
+      });
+    } else if (q.tipus === "par") {
+      var jobbok = q.parok.map(function (p) { return p[1]; }).slice().sort();
+      q.parok.forEach(function (p, j) {
+        var sor = el("div", "kviz-par");
+        sor.appendChild(el("span", "", p[0]));
+        var s = document.createElement("select");
+        s.appendChild(new Option("válassz…", ""));
+        jobbok.forEach(function (jb) { var o = new Option("", jb); o.innerHTML = jb; s.appendChild(o); });
+        sor.appendChild(s); d.appendChild(sor); mezok.push(s);
+      });
+    } else if (q.tipus === "szam") {
+      var inp = document.createElement("input");
+      inp.type = "text"; inp.inputMode = "decimal"; inp.size = 10;
+      d.appendChild(inp);
+      if (q.egyseg) d.appendChild(el("span", "", " " + q.egyseg));
+      mezok.push(inp);
+    }
+    var gomb = el("button", "kviz-gomb", "Ellenőrzöm");
+    gomb.type = "button";
+    var vissza = el("div", "kviz-visszajelzes");
+    vissza.setAttribute("aria-live", "polite");
+    d.appendChild(gomb); d.appendChild(vissza);
+    d._ertekel = function () {
+      var jo = false;
+      if (q.tipus === "egy") {
+        mezok.forEach(function (m) { if (m.checked && +m.value === q.helyes) jo = true; });
+      } else if (q.tipus === "tobb") {
+        var jel = mezok.filter(function (m) { return m.checked; }).map(function (m) { return +m.value; }).sort().join(",");
+        jo = jel === q.helyes.slice().sort().join(",");
+      } else if (q.tipus === "igaz") {
+        mezok.forEach(function (m) { if (m.checked && (m.value === "igaz") === q.helyes) jo = true; });
+      } else if (q.tipus === "par") {
+        jo = mezok.every(function (s, j) {
+          var t = document.createElement("div"); t.innerHTML = q.parok[j][1];
+          var u = document.createElement("div"); u.innerHTML = s.value;
+          return s.value !== "" && t.textContent === u.textContent;
+        });
+      } else if (q.tipus === "szam") {
+        var x = parseFloat(String(mezok[0].value).replace(",", ".").replace(/\s/g, ""));
+        var tur = q.tures || 0; if (q.relativ) tur = Math.abs(q.valasz) * tur / 100;
+        jo = !isNaN(x) && Math.abs(x - q.valasz) <= tur + 1e-9;
+      }
+      vissza.className = "kviz-visszajelzes " + (jo ? "jo" : "rossz");
+      vissza.innerHTML = (jo ? "<strong>Helyes.</strong> " : "<strong>Nem egészen.</strong> ") + (q.magyarazat || "");
+      return jo;
+    };
+    gomb.addEventListener("click", function () { d._ertekel(); if (d._utana) d._utana(); });
+    return d;
+  }
+
+  function kviz(doboz) {
+    var adat;
+    try { adat = JSON.parse(doboz.querySelector("script").textContent); } catch (e) { return; }
+    var mod = doboz.getAttribute("data-mod");
+    var extra = {};
+    try { extra = JSON.parse(doboz.getAttribute("data-extra") || "{}"); } catch (e) { extra = {}; }
+    var kerdesek = adat.map(function (q, i) {
+      var k = kerdesDoboz(q, i, doboz.id + "-" + i);
+      doboz.appendChild(k);
+      return k;
+    });
+    if (mod === "belepo" && extra.szakaszok) {
+      var gomb = el("button", "kviz-gomb", "Javaslat a válaszaim alapján");
+      gomb.type = "button";
+      var jav = el("div", "kviz-javaslat"); jav.style.display = "none";
+      gomb.addEventListener("click", function () {
+        var alapos = [], atfut = [];
+        kerdesek.forEach(function (k, i) {
+          var sz = extra.szakaszok[i]; if (!sz) return;
+          var link = '<a href="#' + sz.azon + '">' + sz.cim + "</a>";
+          (k._ertekel() ? atfut : alapos).push(link);
+        });
+        var h = "";
+        if (alapos.length) h += "<p><strong>Olvasd alaposan:</strong></p><ul><li>" + alapos.join("</li><li>") + "</li></ul>";
+        if (atfut.length) h += "<p><strong>Átfuthatod (de az „Ellenőrizd magad” kérdéseket ott is töltsd ki):</strong></p><ul><li>" + atfut.join("</li><li>") + "</li></ul>";
+        jav.innerHTML = h; jav.style.display = "block";
+        tar.set("mittudsz-" + doboz.id, JSON.stringify({ alapos: alapos.length, atfut: atfut.length }));
+      });
+      doboz.appendChild(gomb); doboz.appendChild(jav);
+    }
+  }
+
+  function utvonal(ol) {
+    var kulcs = ol.getAttribute("data-kulcs");
+    var allapot = {};
+    try { allapot = JSON.parse(tar.get(kulcs) || "{}"); } catch (e) { allapot = {}; }
+    var kijelzo = ol.parentNode.querySelector(".utvonal-allapot");
+    var dobozok = ol.querySelectorAll("input[type=checkbox]");
+    function frissit() {
+      var n = 0;
+      dobozok.forEach(function (c) {
+        c.closest("li").classList.toggle("kesz", c.checked);
+        if (c.checked) n++;
+      });
+      if (kijelzo) kijelzo.textContent = "Elvégezve: " + n + " / " + dobozok.length + " lépés";
+    }
+    dobozok.forEach(function (c) {
+      c.checked = !!allapot[c.getAttribute("data-lepes")];
+      c.addEventListener("change", function () {
+        allapot[c.getAttribute("data-lepes")] = c.checked;
+        tar.set(kulcs, JSON.stringify(allapot));
+        frissit();
+      });
+    });
+    frissit();
+  }
+
+  function naplo(d) {
+    var kulcs = d.getAttribute("data-kulcs");
+    var t = d.querySelector("textarea");
+    var all = d.querySelector(".naplo-allapot");
+    t.value = tar.get(kulcs) || "";
+    var idozito;
+    t.addEventListener("input", function () {
+      clearTimeout(idozito);
+      idozito = setTimeout(function () { tar.set(kulcs, t.value); if (all) all.textContent = "Mentve ebben a böngészőben."; }, 400);
+    });
+    d.querySelector(".naplo-letolt").addEventListener("click", function () {
+      var blob = new Blob([t.value], { type: "text/plain;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = kulcs + ".txt";
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+
+  /* A tartalomban minden olyan hivatkozás, amely elvinne az aktuális oldalról (más fejezet,
+     a másik kötet, külső forrás, irodalmi tétel), új lapon nyílik; az oldalon belüli ugrások
+     (ábra, szakasz, lábjegyzet, hivatkozott tétel) helyben maradnak. A navigációt nem érinti. */
+  function kotet(ut) {
+    var m = ut.match(/\/(kezikonyv|gyakorlat|oktatas)\//);
+    return m ? m[1] : null;
+  }
+
+  function uj_lapon() {
+    var tartalom = document.querySelector("main") || document.body;
+    tartalom.querySelectorAll("a[href]").forEach(function (a) {
+      var h = a.getAttribute("href");
+      if (!h || h.charAt(0) === "#" || /^(mailto|javascript):/i.test(h)) return;
+      var cel;
+      try { cel = new URL(h, location.href); } catch (e) { return; }
+      if (cel.origin === location.origin && cel.pathname === location.pathname) return;
+      // ugyanazon a köteten belül (kézikönyv, gyakorlati útmutató, órai anyagok) ugyanazon a lapon navigálunk
+      if (cel.origin === location.origin && kotet(cel.pathname) && kotet(cel.pathname) === kotet(location.pathname)) return;
+      a.setAttribute("target", "_blank");
+      var rel = (a.getAttribute("rel") || "").split(/\s+/);
+      if (rel.indexOf("noopener") < 0) rel.push("noopener");
+      a.setAttribute("rel", rel.join(" ").trim());
+    });
+  }
+
+  function indit() {
+    uj_lapon();
+    document.querySelectorAll(".kviz").forEach(kviz);
+    document.querySelectorAll("ol.utvonal").forEach(utvonal);
+    document.querySelectorAll(".naplo-mezo").forEach(naplo);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", indit);
+  else indit();
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kimásolva!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kimásolva!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/vibe-coding\/gyakorlat\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../laborok/03-claude-code.html" class="pagination-link" aria-label="A Claude Code felületei és a fejlesztői környezet">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3.</span>&nbsp; <span class="chapter-title">A Claude Code felületei és a fejlesztői környezet</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../laborok/05-modszertanok.html" class="pagination-link" aria-label="Szoftverfejlesztési módszertanok ágenssel">
+        <span class="nav-page-text"><span class="chapter-number">5.</span>&nbsp; <span class="chapter-title">Szoftverfejlesztési módszertanok ágenssel</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2027 ifj. Abonyi János, dr. Abonyi János · Pannon Egyetem · szöveg: CC BY-NC-SA 4.0 · kód: MIT</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/edit/main/gyakorlat/laborok/04-munkarend.qmd" class="toc-action"><i class="bi bi-github"></i>Oldal szerkesztése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/issues/new" class="toc-action"><i class="bi empty"></i>Hiba vagy javaslat bejelentése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/blob/main/gyakorlat/laborok/04-munkarend.qmd" class="toc-action"><i class="bi empty"></i>Forrás megtekintése</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/" target="_blank" rel="noopener">Kézikönyv</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="hu" xml:lang="hu"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Nyílt hozzáférésű kézikönyv az MI-ágensekkel támogatott szoftverfejlesztésről: vibe coding és fegyelmezett, specifikációvezérelt munka, git, tesztelés, CI/CD, frontend, backend, middleware, felhő és mobil, Claude Code-dal a teljes életcikluson át.">
+
+<title>1&nbsp; Mi a vibe coding, és mikor nem elég? – A vibe codingtól az ágensalapú szoftverfejlesztésig</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../fejezetek/02-modell-prompt.html" rel="next">
+<link href="../index.html" rel="prev">
+<link href="../assets/logo/pe-favicon.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-98d0e266bb69816ff6718be1db9b040a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nincs találat",
+    "search-matching-documents-text": "találat",
+    "search-copy-link-title": "Keresési hivatkozás másolása",
+    "search-hide-matches-text": "További találatok elrejtése",
+    "search-more-match-text": "további találat ebben a fejezetben",
+    "search-more-matches-text": "további találat ebben a fejezetben",
+    "search-clear-button-title": "Törlés",
+    "search-text-placeholder": "Keresés a könyvben",
+    "search-detached-cancel-button-title": "Mégse",
+    "search-submit-button-title": "Keresés",
+    "search-label": "Keresés"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+
+<meta property="og:title" content="1&nbsp; Mi a vibe coding, és mikor nem elég? – A vibe codingtól az ágensalapú szoftverfejlesztésig">
+<meta property="og:description" content="Nyílt hozzáférésű kézikönyv az MI-ágensekkel támogatott szoftverfejlesztésről: vibe coding és fegyelmezett, specifikációvezérelt munka, git, tesztelés, CI/CD, frontend, backend, middleware, felhő és mobil, Claude Code-dal a teljes életcikluson át.">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/abrak/gen/terkep-01.svg">
+<meta property="og:site_name" content="A vibe codingtól az ágensalapú szoftverfejlesztésig">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/vibe-coding/">
+    <span class="navbar-title">A vibe codingtól az ágensalapú szoftverfejlesztésig</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Navigáció ki/be" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Kézikönyv</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/"> 
+<span class="menu-text">Gyakorlati útmutató</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/vibe-coding/oktatas/"> 
+<span class="menu-text">Órai anyagok</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">Összes tankönyv</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/tree/main/kezikonyv/" title="Forráskód" class="quarto-navigation-tool px-1" aria-label="Forráskód"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Letöltés" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Letöltés"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../vibe-coding.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Letöltés PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../vibe-coding.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Letöltés ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+            <div id="quarto-search" class="" title="Keresés"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Oldalsáv ki/be" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../fejezetek/01-vibe-coding.html">I. rész – Alapok</a></li><li class="breadcrumb-item"><a href="../fejezetek/01-vibe-coding.html"><span class="chapter-number">1.</span>&nbsp; <span class="chapter-title">Mi a vibe coding, és mikor nem elég?</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/vibe-coding/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="Pannon Egyetem" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="Pannon Egyetem" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Előszó</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. rész – Alapok</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/01-vibe-coding.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">1.</span>&nbsp; <span class="chapter-title">Mi a vibe coding, és mikor nem elég?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/02-modell-prompt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2.</span>&nbsp; <span class="chapter-title">A nyelvi modell, a prompt és a kontextus</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/03-claude-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3.</span>&nbsp; <span class="chapter-title">A Claude Code felületei és a fejlesztői környezet</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/04-munkarend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4.</span>&nbsp; <span class="chapter-title">Rendszerezett munka ágenssel: útmutató, eljárások, védőkorlátok</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. rész – Módszer és munkarend</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/05-modszertanok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5.</span>&nbsp; <span class="chapter-title">Szoftverfejlesztési módszertanok ágenssel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/06-git.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6.</span>&nbsp; <span class="chapter-title">Verziókezelés és együttműködés gittel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/07-specifikacio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7.</span>&nbsp; <span class="chapter-title">Követelmény és specifikáció: amit az ágensnek tudnia kell</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/08-architektura.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8.</span>&nbsp; <span class="chapter-title">Tervezés és architektúra</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. rész – Az alkalmazás rétegei</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/09-backend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9.</span>&nbsp; <span class="chapter-title">Backend: API, adatbázis, hitelesítés</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/10-frontend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10.</span>&nbsp; <span class="chapter-title">Frontend: felhasználói felület React-tel és TypeScripttel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/11-middleware.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11.</span>&nbsp; <span class="chapter-title">Middleware és integráció</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/12-mobil.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12.</span>&nbsp; <span class="chapter-title">Mobil: a progresszív webalkalmazástól a natív appig</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">IV. rész – Minőség és szállítás</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/13-teszteles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13.</span>&nbsp; <span class="chapter-title">Tesztelés ágenssel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/14-minoseg-biztonsag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14.</span>&nbsp; <span class="chapter-title">Kódminőség, kódátnézés és biztonság</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/15-cicd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15.</span>&nbsp; <span class="chapter-title">CI/CD és automatizálás</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/16-felho.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16.</span>&nbsp; <span class="chapter-title">Felhőbe telepítés és üzemeltetés</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">V. rész – Csapat és szervezet</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/17-halado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17.</span>&nbsp; <span class="chapter-title">Ágensmunka csapatban: több ágens, munkafolyamatok, terjesztés</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/18-felelos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18.</span>&nbsp; <span class="chapter-title">Felelős működtetés: szabályzat, szerepek, mérés</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../zarszo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Zárszó</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../irodalom.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Irodalom</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Függelékek</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/a-sablonok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A.</span>&nbsp; <span class="chapter-title">Sablonok</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/b-mintapromptok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B.</span>&nbsp; <span class="chapter-title">Mintapromptok</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/c-mintaprojekt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C.</span>&nbsp; <span class="chapter-title">A mintaprojekt: rendezvénynaptár</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/d-tanulasi-utak.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D.</span>&nbsp; <span class="chapter-title">Tanulási utak és a tanulási eredmények igazolása</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/e-szoszedet.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E.</span>&nbsp; <span class="chapter-title">Fogalomtár</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/f-ellenorzolistak.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F.</span>&nbsp; <span class="chapter-title">Ellenőrzőlisták</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/g-bevezetes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">G.</span>&nbsp; <span class="chapter-title">Bevezetés csapatban: gyakori kérdések és módszertani mankó</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Ezen az oldalon</h2>
+   
+  <ul>
+  <li><a href="#sec-vibe-1" id="toc-sec-vibe-1" class="nav-link active" data-scroll-target="#sec-vibe-1"><span class="header-section-number">1.1.</span> A vibe coding születése és jelentésváltozása</a></li>
+  <li><a href="#sec-vibe-2" id="toc-sec-vibe-2" class="nav-link" data-scroll-target="#sec-vibe-2"><span class="header-section-number">1.2.</span> Mit mutatnak a független vizsgálatok?</a></li>
+  <li><a href="#sec-vibe-3" id="toc-sec-vibe-3" class="nav-link" data-scroll-target="#sec-vibe-3"><span class="header-section-number">1.3.</span> Kockázatok és ellenszerek</a></li>
+  <li><a href="#sec-vibe-4" id="toc-sec-vibe-4" class="nav-link" data-scroll-target="#sec-vibe-4"><span class="header-section-number">1.4.</span> Munkamódok a kockázat szerint</a></li>
+  <li><a href="#sec-vibe-alkalmazas" id="toc-sec-vibe-alkalmazas" class="nav-link" data-scroll-target="#sec-vibe-alkalmazas"><span class="header-section-number">1.5.</span> Miből áll egy alkalmazás?</a></li>
+  <li><a href="#sec-vibe-5" id="toc-sec-vibe-5" class="nav-link" data-scroll-target="#sec-vibe-5"><span class="header-section-number">1.6.</span> A könyv útja: az ötlettől az üzemeltetésig</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/edit/main/kezikonyv/fejezetek/01-vibe-coding.qmd" class="toc-action"><i class="bi bi-github"></i>Oldal szerkesztése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/issues/new" class="toc-action"><i class="bi empty"></i>Hiba vagy javaslat bejelentése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/blob/main/kezikonyv/fejezetek/01-vibe-coding.qmd" class="toc-action"><i class="bi empty"></i>Forrás megtekintése</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../fejezetek/01-vibe-coding.html">I. rész – Alapok</a></li><li class="breadcrumb-item"><a href="../fejezetek/01-vibe-coding.html"><span class="chapter-number">1.</span>&nbsp; <span class="chapter-title">Mi a vibe coding, és mikor nem elég?</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-vibe" class="quarto-section-identifier"><span class="chapter-number">1.</span>&nbsp; <span class="chapter-title">Mi a vibe coding, és mikor nem elég?</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><img src="../abrak/gen/terkep-01.svg" class="img-fluid" style="width:100.0%"></p>
+<div class="doboz doboz-nyito"><div class="doboz-cim">Egy eset a gyakorlatból</div><div class="doboz-tartalom">
+<p>Egy kolléga este, munka után megkéri az MI-csevegőt, hogy a kar őszi rendezvényeiből készítsen havi naptárt a honlapra. Néhány perc múlva kész az oldal: rács a hét napjaival, minden rendezvény a saját napján, az elmaradó sportnap áthúzva. A kódot nem olvassa el, nem is érti, de nem is kell: a képernyőn minden jónak látszik. Másnap reggel büszkén mutatja meg a dékáni hivatalban.</p>
+<p>Két héttel később egy csillagászati bemutató, amely éjjel fél kettőkor kezdődik, az előző napnál jelenik meg a naptárban. Az időpont ugyanis a nemzetközi gyakorlat szerint egyezményes világidőben érkezett, amely nálunk egy-két órával jár a helyi idő mögött, a program pedig ezt nem vette figyelembe. Senki sem veszi észre, amíg a közönség egy nappal korábban meg nem érkezik a csillagvizsgálóhoz. Ki hibázott: a gép, amely kérésre megírta a programot, vagy mi, akik senkit sem kértünk meg, hogy ellenőrizze?</p>
+</div></div>
+<p>Az MI-eszközökkel ma bárki percek alatt működő programot készíthet. Ez valódi szabadság, és sok feladathoz pontosan ez kell. A nyitó történet hibája azonban nem a gép tévedése, hanem egy kihagyott munka következménye: senki nem írta le, hogyan kell a naptárnak bánnia az időpontokkal, senki nem ellenőrizte, és senki nem nézte át az eredményt. Ez a fejezet arról szól, mikor szabad ezt a munkát kihagyni, és mikor nem.</p>
+<p>A fejezet a könyv alapvetése. Tisztázza a fogalmakat, megnézi, mit mérnek a független vizsgálatok, sorra veszi a kockázatokat, és bemutatja azt az utat, amelyet a könyv a következő fejezetekben lépésről lépésre bejár.</p>
+<div class="doboz doboz-cel"><div class="doboz-cim">Tanulási eredmények</div><div class="doboz-tartalom">
+<p>A fejezet végére képes leszel</p>
+<ul>
+<li>meghatározni a vibe coding, az ágenssel támogatott fejlesztés és a specifikációvezérelt fejlesztés fogalmát és egymáshoz való viszonyát (<a href="#sec-vibe-1" class="quarto-xref"><span>1.1</span></a>. szakasz);</li>
+<li>értelmezni a független vizsgálatok eredményeit az MI-eszközök hatásáról, és felismerni az egyenetlen képességhatár jelenségét (<a href="#sec-vibe-2" class="quarto-xref"><span>1.2</span></a>. szakasz);</li>
+<li>megnevezni az MI-vel készített kód öt leggyakoribb kockázatát és ellenszerüket (<a href="#sec-vibe-3" class="quarto-xref"><span>1.3</span></a>. szakasz);</li>
+<li>kiválasztani a feladathoz illő munkamódot (felfedező, standard, kritikus) a lehetséges kár alapján (<a href="#sec-vibe-4" class="quarto-xref"><span>1.4</span></a>. szakasz);</li>
+<li>megnevezni egy alkalmazás fő részeit (felület, szerveroldal, adatbázis, API, integrációk, mobil, futtatási környezet), végigkövetni egy kérés útját, és megindokolni a szétbontást (<a href="#sec-vibe-alkalmazas" class="quarto-xref"><span>1.5</span></a>. szakasz);</li>
+<li>elhelyezni egy fejlesztési lépést a könyv útján az ötlettől az üzemeltetésig, és megtalálni a fejezetet, amely részletesen tárgyalja (<a href="#sec-vibe-5" class="quarto-xref"><span>1.6</span></a>. szakasz).</li>
+</ul>
+</div></div>
+<div class="doboz doboz-mittudsz"><div class="doboz-cim">Mit tudsz már?</div><div class="doboz-tartalom">
+<p>Néhány kérdés a fejezet szakaszaiból. A válaszaid alapján megmutatjuk, melyik szakaszt futhatod át, és melyikkel érdemes alaposan foglalkozni.</p>
+<div class="kviz" data-mod="belepo" id="kviz-01-1" data-extra="{&quot;szakaszok&quot;:[{&quot;azon&quot;:&quot;sec-vibe-1&quot;,&quot;cim&quot;:&quot;A vibe coding születése és jelentésváltozása&quot;,&quot;sorszam&quot;:1},{&quot;azon&quot;:&quot;sec-vibe-2&quot;,&quot;cim&quot;:&quot;Mit mutatnak a független vizsgálatok?&quot;,&quot;sorszam&quot;:2},{&quot;azon&quot;:&quot;sec-vibe-3&quot;,&quot;cim&quot;:&quot;Kockázatok és ellenszerek&quot;,&quot;sorszam&quot;:3},{&quot;azon&quot;:&quot;sec-vibe-4&quot;,&quot;cim&quot;:&quot;Munkamódok a kockázat szerint&quot;,&quot;sorszam&quot;:4},{&quot;azon&quot;:&quot;sec-vibe-alkalmazas&quot;,&quot;cim&quot;:&quot;Miből áll egy alkalmazás?&quot;,&quot;sorszam&quot;:5},{&quot;azon&quot;:&quot;sec-vibe-5&quot;,&quot;cim&quot;:&quot;A könyv útja: az ötlettől az üzemeltetésig&quot;,&quot;sorszam&quot;:6}]}"><script type="application/json">[{"helyes":0,"id":"01-01","kerdes":"Egy kolléga MI-csevegővel készít egy oldalt, minden javaslatot elfogad,\na kódot el sem olvassa, és csak azt nézi, jól jelenik-e meg. Hogyan\nnevezzük ezt a munkamódot?","magyarazat":"Karpathy eredeti leírása szerint a vibe codingban az ember „elfelejti,\nhogy a kód egyáltalán létezik”: az eredményt csak a viselkedése alapján\nítéli meg.","szakasz":"sec-vibe-1","tipus":"egy","valaszok":["vibe coding","specifikációvezérelt fejlesztés","ágenssel támogatott fejlesztés","páros programozás"]},{"helyes":0,"id":"01-07","kerdes":"Egy csapat azt mondja: „az MI-vel kétszer olyan gyorsak vagyunk.” Mit\nérdemes először megkérdezni?","magyarazat":"A METR 2025-ös kísérletében a résztvevők gyorsulást éreztek, a mérés\nviszont lassulást mutatott: a benyomás nem mérés.","szakasz":"sec-vibe-2","tipus":"egy","valaszok":["Mit mértek, és mihez viszonyítva?","Melyik modellt használják?","Hány kódsort írtak az utóbbi hónapban?","Mennyibe kerül az előfizetésük?"]},{"helyes":0,"id":"01-15","kerdes":"Mi a hallucináció egy nyelvi modellnél?","magyarazat":"Működését és okait a 2. fejezet magyarázza; ellenszere az ellenőrzés.","szakasz":"sec-vibe-3","tipus":"egy","valaszok":["meggyőzően hangzó, de nem igaz válasz, például nem létező függvény vagy\nprogramcsomag","a modell szándékos félrevezetése egy támadó által","a modell lassú válasza túlterheléskor","a modell elutasítja a kérést"]},{"helyes":0,"id":"01-21","kerdes":"Mi dönti el, melyik munkamódban dolgozzunk egy feladaton?","magyarazat":"A munkamód a feladathoz tartozik, nem a projekthez és nem az eszközhöz;\nbizonytalanságnál a szigorúbbat választjuk.","szakasz":"sec-vibe-4","tipus":"egy","valaszok":["az, hogy mekkora kárt okozhat egy észrevétlen hiba","az, hogy melyik MI-eszközt használjuk","az, hogy mennyi időnk van","az, hogy a projekt egésze mennyire fontos"]},{"helyes":0,"id":"01-26","kerdes":"Egy webes alkalmazásban melyik rész dönti el megbízhatóan, hogy egy\nfelhasználó jóváhagyhat-e egy kérelmet?","magyarazat":"A felület a felhasználó gépén fut, ott bármi átírható, és a kérés gomb\nnélkül is elküldhető; a jogosultságról a szerveroldal dönt.","szakasz":"sec-vibe-alkalmazas","tipus":"egy","valaszok":["a szerveroldal (backend), minden kérésnél újra","a felület (frontend), azzal, hogy elrejti a gombot","az adatbázis, mert ott vannak az adatok","a böngésző, a felhasználó beállításai alapján"]},{"helyes":0,"id":"01-33","kerdes":"Mivel kezdünk, amikor egy ötletből működő szoftvert szeretnénk\nkészíteni?","magyarazat":"A könyv útja hét lépésből áll: megfogalmazzuk, mit akarunk; jóváhagyjuk;\nmegtervezzük; megírjuk és teszteljük; más is átnézi; kiadjuk; végül\nüzemeltetjük, és tanulunk a tapasztalatokból.","szakasz":"sec-vibe-5","tipus":"egy","valaszok":["leírjuk, mit akarunk elérni: a célt, az elvárt működést és azt, miből\nlátjuk, hogy kész","megírjuk az első változatot, és a működéséből derítjük ki, mit akarunk","kiválasztjuk a programozási nyelvet, a keretrendszert és a\nfejlesztőeszközt","beállítjuk az éles környezetet, hogy legyen hová kiadni a programot"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+<p><strong>Önálló tanuláshoz:</strong> <a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/01-vibe-coding.html#sec-labor-01" target="_blank" rel="noopener">a fejezet tanulói útvonala a gyakorlati útmutatóban</a>, <a href="https://complexsystemsintelligence.github.io/vibe-coding/oktatas/oravazlat/01.html" target="_blank" rel="noopener">óravázlat</a>.</p>
+</div></div>
+<p>A fejezet hat lépésben halad. Először a fogalom születését és jelentésváltozását követjük nyomon (<a href="#sec-vibe-1" class="quarto-xref"><span>1.1</span></a>. szakasz), majd azt nézzük meg, mit mérnek a független vizsgálatok (<a href="#sec-vibe-2" class="quarto-xref"><span>1.2</span></a>. szakasz). A harmadik szakasz a kockázatokat és ellenszereiket veszi sorra (<a href="#sec-vibe-3" class="quarto-xref"><span>1.3</span></a>. szakasz), a negyedik a feladat kockázatához igazított munkamódokat (<a href="#sec-vibe-4" class="quarto-xref"><span>1.4</span></a>. szakasz). Az ötödik szakasz azt mutatja meg, milyen részekből áll egy alkalmazás, és miért fejlesztjük ezeket külön (<a href="#sec-vibe-alkalmazas" class="quarto-xref"><span>1.5</span></a>. szakasz), a hatodik pedig egy ábrán a könyv útját, amelyre a további fejezetek épülnek (<a href="#sec-vibe-5" class="quarto-xref"><span>1.6</span></a>. szakasz).</p>
+<section id="sec-vibe-1" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="sec-vibe-1"><span class="header-section-number">1.1.</span> A vibe coding születése és jelentésváltozása</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel meghatározni a vibe coding, az ágenssel támogatott fejlesztés és a specifikációvezérelt fejlesztés fogalmát, és megmondani, miben különböznek.</p>
+</div></div>
+<p>Ebben a szakaszban tisztázzuk, mit jelentett eredetileg a vibe coding, mit jelent ma, és hogyan viszonyul a könyvben követett munkamódhoz.</p>
+<p>A kifejezést Andrej Karpathy MI-kutató használta először, 2025. február 2-i bejegyzésében. Egy újfajta programozást írt le, amelyben az ember „teljesen átadja magát a hangulatnak”, és „elfelejti, hogy a kód egyáltalán létezik”: minden javaslatot elfogad, a változtatásokat nem olvassa el, a hibaüzenetet szó nélkül visszamásolja a modellnek. Hozzátette, hogy ez eldobható hétvégi projektekhez nem is rossz <span class="citation" data-cites="karpathy2025vibe willison2025vibe">(<a href="../irodalom.html#ref-karpathy2025vibe" role="doc-biblioref">Karpathy 2025</a>; <a href="../irodalom.html#ref-willison2025vibe" role="doc-biblioref">Willison 2025</a>)</span>. A leírás tehát pontos volt: a lényeg nem az, hogy a kódot gép írja, hanem az, hogy senki nem nézi meg.</p>
+<p>A szó gyorsan elterjedt, és közben jelentése kitágult. Simon Willison már 2025 márciusában figyelmeztetett, hogy nem minden MI-vel támogatott programozás vibe coding: ha a kód minden sorát a nyelvi modell (a szöveget és kódot író MI, amelynek működését a <a href="02-modell-prompt.html" class="quarto-xref"><span>2</span></a>. fejezet mutatja be) írta is, de mi átnéztük, teszteltük, és el tudjuk magyarázni, akkor az egyszerűen szoftverfejlesztés <span class="citation" data-cites="willison2025vibe">(<a href="../irodalom.html#ref-willison2025vibe" role="doc-biblioref">Willison 2025</a>)</span>. A köznyelv mégis összemosta a kettőt. A Collins szótár 2025-ben az év szavának választotta a kifejezést, és már tágan határozta meg: természetes nyelvű utasítással vezérelt MI, amely a kód megírásában segít <span class="citation" data-cites="collins2025vibe">(<a href="../irodalom.html#ref-collins2025vibe" role="doc-biblioref">Euronews 2025</a>)</span>. 2026 februárjában maga Karpathy is új nevet javasolt a professzionális változatnak: az <strong>ágensmérnökség</strong> (<em>agentic engineering</em>) olyan munka, amelyben a fejlesztő ágenseket irányít és felügyel; a „mérnökség” szó pedig azt hangsúlyozza, hogy ennek tudománya és szakértelme van <span class="citation" data-cites="newstack2026agentic">(<a href="../irodalom.html#ref-newstack2026agentic" role="doc-biblioref">The New Stack 2026</a>)</span>.</p>
+<div class="doboz doboz-fogalom"><div class="doboz-cim">Ágens</div><div class="doboz-tartalom">
+<p><strong>MI-ágens:</strong> olyan program, amely egy nyelvi modell segítségével nemcsak válaszol, hanem cselekszik is: egy cél érdekében fájlokat olvas és ír, parancsokat futtat, megnézi az eredményt, és addig ismétel, amíg a feladatot késznek nem ítéli. A beszélgető MI-asszisztens tanácsot ad; az ágens dolgozik. Az ágens működését részletesen a <a href="02-modell-prompt.html" class="quarto-xref"><span>2</span></a>. fejezet tárgyalja.</p>
+</div></div>
+<div class="doboz doboz-fogalom"><div class="doboz-cim">Három munkamód, három fogalom</div><div class="doboz-tartalom">
+<p><strong>Vibe coding:</strong> szoftver készítése nyelvi modellel úgy, hogy a létrejött kódot senki nem nézi át; az eredményt csak a viselkedése alapján ítéljük meg <span class="citation" data-cites="willison2025vibe">(<a href="../irodalom.html#ref-willison2025vibe" role="doc-biblioref">Willison 2025</a>)</span>. <strong>Ágenssel támogatott fejlesztés:</strong> az ágens felderít, tervez, kódot ír és ellenőrzéseket futtat, az ember irányít, átnéz és jóváhagy; a kódért az ember felel. <strong>Specifikációvezérelt fejlesztés</strong> (<em>spec-driven development</em>, SDD): az ágenssel támogatott fejlesztés fegyelmezett formája, amelyben az elsődleges termék a jóváhagyott, írásos leírás arról, mit kell a programnak tudnia (a <em>specifikáció</em>); a kód, a tesztek és az átnézés ehhez igazodik (<a href="07-specifikacio.html" class="quarto-xref"><span>7</span></a>. fejezet).</p>
+</div></div>
+<p>A három munkamód nem zárja ki egymást: egy skála pontjai. A vibe coding kiváló <em>felfedezésre</em>: egy ötlet kipróbálására, egy felület kinézetének megmutatására, egyszeri adatátalakító programra, egy ismeretlen programkönyvtár megismerésére. Rossz választás viszont minden olyan kódhoz, amelyet mások is használnak, amelyet karban kell tartani, vagy amely személyes adatot, jogosultságot, pénzt érint. A határt nem az eszköz húzza meg – ugyanaz az ágens mindhárom módon dolgozhat –, hanem a feladat kockázata (<a href="#sec-vibe-4" class="quarto-xref"><span>1.4</span></a>. szakasz).</p>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Felfedező prototípus – tudatosan</div><div class="doboz-tartalom">
+<pre class="text"><code>Gyors, eldobható kísérletet szeretnék: meg akarom nézni, hogyan festene a
+rendezvénynaptár havi nézete. Ez még nem termék, a kódot nem viszem tovább.
+Készíts egy böngészőben rögtön megnyitható, működő oldalt kitalált mintaadattal
+(5–8 rendezvény, köztük egy lemondott és egy több napig tartó).
+Ahol nem egyértelmű, mit szeretnék, dönts magad, és haladj tovább.
+A végén röviden sorold fel, milyen feltételezésekkel éltél
+(például időzóna, a hét első napja, a hosszú címek kezelése).</code></pre>
+</div></div>
+<p>A <em>prompt</em> – a modellnek írt utasítás, amelyről a <a href="02-modell-prompt.html" class="quarto-xref"><span>2</span></a>. fejezet részletesen szól – nem köti meg a gép kezét, csak kimondja, hogy felfedezésről van szó: gyors, kipróbálható eredményt kér, szabad kezet ad, a végén viszont megkérdezi, mit döntött el a gép helyettünk. Ezek a feltételezések a prototípus legértékesebb termékei: ha a kísérletből egyszer termék lesz, belőlük lesznek a nyitott kérdések.</p>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-01-2"><script type="application/json">[{"helyes":0,"id":"01-02","kerdes":"Mi különbözteti meg a vibe codingot az ágenssel támogatott\nfejlesztéstől, ha mindkettőben a modell írja a kódot?","magyarazat":"Willison szerint ha a kódot átnéztük, teszteltük és el tudjuk\nmagyarázni, az egyszerűen szoftverfejlesztés, akkor is, ha minden sorát\na modell írta.","szakasz":"sec-vibe-1","tipus":"egy","valaszok":["az, hogy a kódot átnézi, teszteli és érti-e valaki, aki felel érte","az, hogy melyik MI-eszközzel készült a kód","az, hogy hány sorból áll a kód","az, hogy a kódot természetes nyelvű utasítás alapján írták-e"]},{"helyes":[0,1,2],"id":"01-03","kerdes":"Mire jó választás a vibe coding?","magyarazat":"Arra jó, ami eldobható, és nem kerül mások által használt, karbantartott\ntermékbe.","szakasz":"sec-vibe-1","tipus":"tobb","valaszok":["egy felület kinézetének gyors kipróbálására","egyszeri, eldobható adatátalakító programra","egy ismeretlen programkönyvtár megismerésére","a jogosultsági szabályok módosítására","egy személyes adatokat kezelő funkcióra"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Készíts egy havi naptárnézetet tudatosan vibe codinggal, a kód elolvasása nélkül, és jegyezd fel, mit hagytál ki közben.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/01-vibe-coding.html#sec-labor-01-1" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 1. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-vibe-2" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="sec-vibe-2"><span class="header-section-number">1.2.</span> Mit mutatnak a független vizsgálatok?</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel értelmezni egy termelékenységi vizsgálat eredményét, és felismerni az egyenetlen képességhatár jelenségét.</p>
+</div></div>
+<p>Ebben a szakaszban azt nézzük meg, mit mérnek a kontrollált kísérletek és a nagy felmérések, és miért adnak egymásnak látszólag ellentmondó eredményt.</p>
+<p>Az egyik első, sokat idézett kontrollált kísérletben 95 fejlesztőt soroltak véletlenszerűen két csoportba, és JavaScriptben egyszerű webkiszolgálót kellett írniuk; a GitHub Copilot kódkiegészítőt használó csoport 55,8%-kal gyorsabban végzett, mint a kontrollcsoport <span class="citation" data-cites="peng2023copilot">(<a href="../irodalom.html#ref-peng2023copilot" role="doc-biblioref">Peng és mtsai. 2023</a>)</span>. A feladat jól körülhatárolt, önálló és a modell számára ismerős volt. A METR kutatószervezet 2025-ös randomizált kísérlete ennek az ellenkezőjét vizsgálta: 16 tapasztalt nyílt forrású fejlesztő a saját, átlagosan több mint egymillió soros, évek óta ismert kódbázisán dolgozott 246 valódi feladaton, és minden feladatnál véletlen döntötte el, használhat-e MI-eszközt (főként a Cursor szerkesztőt Claude 3.5 és 3.7 Sonnet modellekkel). Az MI-vel a feladatok 19%-kal <em>tovább</em> tartottak. A fejlesztők előzetesen 24%-os gyorsulást vártak, és a kísérlet után is úgy hitték, hogy az MI 20%-kal gyorsította őket <span class="citation" data-cites="becker2025metr">(<a href="../irodalom.html#ref-becker2025metr" role="doc-biblioref">Becker és mtsai. 2025</a>)</span>.</p>
+<p>A METR 2026 februárjában közzétette a folytatás első eredményeit: 57 fejlesztő több mint 800 feladatán a becslés már gyorsulást mutatott (az eredeti résztvevőknél 18%, az újaknál 4%), de a megbízhatósági intervallumok a nullát is tartalmazták. A szerzők maguk írják, hogy az adat erős szelekciós torzítás miatt nagyon gyenge bizonyíték: a fejlesztők egyre inkább elutasították, hogy MI nélkül dolgozzanak, és a résztvevők egy része éppen azokat a feladatokat hagyta ki, amelyeknél a legnagyobb gyorsulást várta. Ezért a tényleges hatás szerintük valószínűleg nagyobb a mértnél – a kísérleti elrendezést pedig átalakítják <span class="citation" data-cites="metr2026uplift">(<a href="../irodalom.html#ref-metr2026uplift" role="doc-biblioref">Becker és mtsai. 2026</a>)</span>.</p>
+<p>A szoftverfejlesztésen kívül és nagyobb mintán végzett kísérletek ugyanezt a mintát mutatják: a hatás a feladattól és a résztvevők tapasztalatától függ. Noy és Zhang 453 diplomás szakembert vizsgált szakmai írásfeladatokon: a ChatGPT-t használóknál az átlagos munkaidő 40%-kal csökkent, a szöveg minősége 18%-kal javult <span class="citation" data-cites="noyC2023science">(<a href="../irodalom.html#ref-noyC2023science" role="doc-biblioref">Noy és Zhang 2023</a>)</span>. Egy ügyfélszolgálat 5172 munkatársánál a generatív MI-asszisztens átlagosan 15%-kal növelte az óránként megoldott ügyek számát, a kevésbé képzett és tapasztalt munkatársaknál nagyjából 30%-kal <span class="citation" data-cites="brynjolfssonC2025qje">(<a href="../irodalom.html#ref-brynjolfssonC2025qje" role="doc-biblioref">Brynjolfsson és mtsai. 2025</a>)</span>. Három nagyvállalatnál, összesen 4867 fejlesztővel végzett randomizált terepkísérletekben a kódkiegészítőt használók 26%-kal több feladatot fejeztek be, és itt is a kevésbé tapasztaltak nyertek többet <span class="citation" data-cites="cuiC2025mnsc">(<a href="../irodalom.html#ref-cuiC2025mnsc" role="doc-biblioref">Cui és mtsai. 2025</a>)</span>. Egyik szám sem általános érvényű „gyorsulás”: mindegyik egy adott feladatkörre és egy adott csoportra érvényes.</p>
+<div class="doboz doboz-hiba"><div class="doboz-cim">A gyorsaság érzete nem mérés</div><div class="doboz-tartalom">
+<p>A METR 2025-ös kísérletének legfontosabb tanulsága nem a lassulás, hanem az érzékelés és a mérés közötti különbség: a résztvevők lassabbak lettek, mégis gyorsulást éreztek <span class="citation" data-cites="becker2025metr">(<a href="../irodalom.html#ref-becker2025metr" role="doc-biblioref">Becker és mtsai. 2025</a>)</span>. Ha egy csapat azt állítja, hogy „az ágenssel kétszer olyan gyorsak vagyunk”, kérdezzük meg, mit mértek. A szállítás valódi mutatói a kiadások gyakorisága, az átfutási idő, a hibás változtatások aránya és a helyreállítás ideje (<a href="15-cicd.html" class="quarto-xref"><span>15</span></a>. fejezet), nem az elkészült kódsorok száma és nem a benyomás.</p>
+</div></div>
+<p>A szervezeti képet a Google Cloud DORA-kutatása adja. A 2024-es jelentés szerint a válaszadók több mint háromnegyede legalább egy napi feladatában az MI-re támaszkodott, és az MI-használat 25%-os növekedése a dokumentáció minőségének 7,5%-os, a kódminőségnek 3,4%-os és a kódátnézés gyorsaságának 3,1%-os javulásával járt együtt. A szállítás áteresztőképessége ugyanakkor becslésük szerint 1,5%-kal, a stabilitása 7,2%-kal csökkent <span class="citation" data-cites="dora2024report">(<a href="../irodalom.html#ref-dora2024report" role="doc-biblioref">DORA 2024</a>)</span>. A 2025-ös jelentés közel ötezer válaszadója közül már 90% használt MI-t, több mint 80% érezte termelékenyebbnek magát, és 30% alig vagy egyáltalán nem bízott a generált kódban. Az áteresztőképességgel már pozitív kapcsolatot találtak, a stabilitással azonban továbbra is negatívat <span class="citation" data-cites="dora2025report">(<a href="../irodalom.html#ref-dora2025report" role="doc-biblioref">DORA 2025</a>)</span>.</p>
+<p>A 2025-ös jelentés fő tétele, hogy az MI <strong>erősítő</strong>: egy szervezet meglévő erősségeit és gyengeségeit egyaránt felnagyítja, és a legnagyobb haszon nem az eszközökből, hanem a mögöttük álló szervezeti rendszer fejlesztéséből származik <span class="citation" data-cites="dora2025report">(<a href="../irodalom.html#ref-dora2025report" role="doc-biblioref">DORA 2025</a>)</span>. A DORA ehhez hét képességből álló modellt is közölt: világos és ismert MI-szabályzat, egészséges adatkörnyezet, az MI számára elérhető belső adatok, erős verziókezelési gyakorlat, kis lépésekben végzett munka, felhasználóközpontú szemlélet és jó minőségű belső platform <span class="citation" data-cites="dora2025aicap">(<a href="../irodalom.html#ref-dora2025aicap" role="doc-biblioref">Harvey és Park 2025</a>)</span>. A lista feltűnően hasonlít a könyv útjára: a változtatások rendezett nyilvántartása (<a href="06-git.html" class="quarto-xref"><span>6</span></a>. fejezet), kis lépések, írásos specifikáció (<a href="07-specifikacio.html" class="quarto-xref"><span>7</span></a>. fejezet), automatikus ellenőrzés (<a href="15-cicd.html" class="quarto-xref"><span>15</span></a>. fejezet), szabályzat (<a href="18-felelos.html" class="quarto-xref"><span>18</span></a>. fejezet).</p>
+<p>A vizsgálatok látszólagos ellentmondását a Harvard Business School kutatóinak terepkísérlete magyarázza. A Boston Consulting Group 758 tanácsadója dolgozott GPT-4-gyel vagy nélküle valósághű feladatokon. Azoknál a feladatoknál, amelyek a modell képességhatárán belülre estek, az MI-t használók 12,2%-kal több feladatot végeztek el, 25,1%-kal gyorsabban, és több mint 40%-kal jobb minőségben. Egy határon kívüli feladatnál viszont 19 százalékponttal kisebb eséllyel jutottak helyes megoldásra, mint az MI nélkül dolgozók <span class="citation" data-cites="dellacqua2023jagged">(<a href="../irodalom.html#ref-dellacqua2023jagged" role="doc-biblioref">Dell’Acqua és mtsai. 2023</a>)</span>.</p>
+<div class="doboz doboz-fogalom"><div class="doboz-cim">Egyenetlen képességhatár</div><div class="doboz-tartalom">
+<p>A nyelvi modell képességeinek határa <strong>egyenetlen</strong> (<em>jagged frontier</em>): hasonlóan nehéznek látszó feladatok közül az egyiket kiválóan, a másikat meglepően rosszul oldja meg, és a határ előre nehezen látható <span class="citation" data-cites="dellacqua2023jagged">(<a href="../irodalom.html#ref-dellacqua2023jagged" role="doc-biblioref">Dell’Acqua és mtsai. 2023</a>)</span>. A határon kívül a modell ugyanolyan magabiztosan és meggyőzően válaszol, mint belül – ezért veszélyes.</p>
+</div></div>
+<p>Az egyenetlen képességhatárból három munkaszabály következik, és a könyv mindegyikre épít. Először: <strong>a kimenet minőségét nem a meggyőző hangvétel, hanem az ellenőrzés mutatja meg</strong>, ezért minden elvárt viselkedéshez automatikus ellenőrző program, <strong>teszt</strong> tartozik (<a href="13-teszteles.html" class="quarto-xref"><span>13</span></a>. fejezet). Másodszor: <strong>az ismert, jól körülhatárolt feladat a határon belül esik</strong>, a homályos, a csapat egyedi tudására vagy ritka szakterületre épülő feladat gyakran kívül; ezért a homályt a specifikáció oszlatja el, nem a modell (<a href="07-specifikacio.html" class="quarto-xref"><span>7</span></a>. fejezet). Harmadszor: <strong>a határ mozog</strong> modellről modellre és változatról változatra, ezért a tapasztalatot rögzíteni kell: a projekt írásos szabályaiban és újrahasználható utasításcsomagokban (<a href="04-munkarend.html" class="quarto-xref"><span>4</span></a>. fejezet), valamint tesztekben (<a href="13-teszteles.html" class="quarto-xref"><span>13</span></a>. fejezet).</p>
+<p>A fenti számok tehát csak a körülményeikkel együtt értelmezhetők: ha legközelebb azt olvassuk, hogy az MI ennyi és ennyi százalékkal gyorsítja a fejlesztést, a szám elfogadása előtt érdemes öt kérdést feltenni.</p>
+<div class="doboz doboz-pelda"><div class="doboz-cim">Öt kérdés, ha termelékenységi vizsgálatról olvasunk</div><div class="doboz-tartalom">
+<ul>
+<li><strong>Kik dolgoztak?</strong> Kezdők vagy tapasztaltak; ismerték-e a kódbázist?</li>
+<li><strong>Milyen feladaton?</strong> Önálló, jól körülhatárolt vagy egy nagy, élő rendszer része?</li>
+<li><strong>Mit mértek?</strong> Időt, elfogadott javaslatot, szállítási mutatót – vagy a résztvevők véleményét?</li>
+<li><strong>Volt-e kontrollcsoport?</strong> Véletlenszerűen sorolták-e be a résztvevőket, vagy önkénteseket vetettek össze a többiekkel?</li>
+<li><strong>Mi maradt ki?</strong> A minőség, a karbantartás és a későbbi hibák ára gyakran nincs a mérésben.</li>
+</ul>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-01-3"><script type="application/json">[{"helyes":0,"id":"01-08","kerdes":"Mit talált a METR 2025-ös randomizált kísérlete tapasztalt\nfejlesztőkkel, saját nagy kódbázisukon?","magyarazat":"A mért lassulás 19% volt, miközben előzetesen 24%-os gyorsulást vártak,\nutólag pedig 20%-os gyorsulást hittek.","szakasz":"sec-vibe-2","tipus":"egy","valaszok":["MI-vel a feladatok tovább tartottak, a résztvevők mégis gyorsulást\néreztek","MI-vel a feladatok jóval gyorsabban készültek el","az MI-nek nem volt mérhető hatása, és a résztvevők is így érezték","az MI a kezdőket lassította, a tapasztaltakat gyorsította"]},{"helyes":0,"id":"01-09","kerdes":"Mit jelent az „egyenetlen képességhatár”?","magyarazat":"A határon kívül a modell ugyanolyan magabiztosan válaszol, mint belül –\nezért veszélyes.","szakasz":"sec-vibe-2","tipus":"egy","valaszok":["hasonlóan nehéznek látszó feladatok közül a modell az egyiket kiválóan,\na másikat rosszul oldja meg, és a határ előre nehezen látható","a modell képességei egyenletesen nőnek minden új változattal","a modell csak rövid feladatokat old meg jól, hosszúakat nem","a modell képességei programozási nyelvenként különböznek"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Vizsgáld meg a prototípusodat szélsőséges esetekkel, és vesd össze, amit első ránézésre gondoltál róla, azzal, amit a vizsgálat mutat.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/01-vibe-coding.html#sec-labor-01-2" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 2. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-vibe-3" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="sec-vibe-3"><span class="header-section-number">1.3.</span> Kockázatok és ellenszerek</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel megnevezni az MI-vel készített kód öt leggyakoribb kockázatát, és mindegyikhez szervezési és technikai ellenszert rendelni.</p>
+</div></div>
+<p>Ebben a szakaszban az MI-vel készített kód öt leggyakoribb kockázatát vesszük sorra, mindegyikhez egy szervezési és egy technikai ellenszerrel.</p>
+<p><strong>1. Kitalált részletek és sebezhető kód.</strong> A nyelvi modell olyan választ is adhat, amely meggyőzően hangzik, de nem igaz: nem létező függvényt, paramétert vagy programcsomagot javasol. Ezt a jelenséget <em>hallucinációnak</em> nevezik; okát a <a href="02-modell-prompt.html" class="quarto-xref"><span>2</span></a>. fejezet magyarázza. A működő kód sem feltétlenül biztonságos. A Veracode 2025-ös vizsgálatában több mint száz nyelvi modell 80 kódolási feladaton az esetek 45%-ában vitt be ismert sebezhetőséget; a webes támadások egyik leggyakoribb fajtáját, a cross-site scriptinget 86%-ban nem hárította el, és a nagyobb vagy újabb modellek biztonság szempontjából nem teljesítettek érdemben jobban <span class="citation" data-cites="veracode2025genai">(<a href="../irodalom.html#ref-veracode2025genai" role="doc-biblioref">Veracode 2025</a>)</span>. A USENIX Security 2025 díjazott tanulmánya 16 modell 576 000 Python- és JavaScript-kódmintáját vizsgálta: a javasolt 2,23 millió csomag 19,7%-a nem létezett, és a kitalált nevek 43%-a mind a tíz ismétlésben újra előkerült <span class="citation" data-cites="spracklen2025package">(<a href="../irodalom.html#ref-spracklen2025package" role="doc-biblioref">Spracklen és mtsai. 2025</a>)</span>. Ez utóbbi teszi a hibát támadhatóvá: aki a gyakran kitalált néven rosszindulatú csomagot tesz közzé, arra számíthat, hogy egy ellenőrizetlenül futtatott telepítési parancs letölti.</p>
+<p><strong>2. Adat- és titokszivárgás.</strong> Amit a modellnek megmutatunk, az a szolgáltatóhoz is eljut, és ami a közös kódtárba kerül, az a kódtár minden olvasójához. A GitGuardian 2026-os jelentése szerint 2025-ben mintegy 29 millió titok (hozzáférési kulcs, jelszó) került nyilvános GitHub-kódtárakba, 34%-kal több, mint egy évvel korábban; a Claude Code kódolóágens (a könyvben használt eszköz, <a href="03-claude-code.html" class="quarto-xref"><span>3</span></a>. fejezet) közreműködésével készült változtatásokban a titkot tartalmazók aránya nagyjából kétszerese volt az alapszintnek <span class="citation" data-cites="gitguardian2026secrets">(<a href="../irodalom.html#ref-gitguardian2026secrets" role="doc-biblioref">GitGuardian 2026</a>)</span>. Az összefüggés nem bizonyít okozatot, de jelzi, hogy a gyorsabban születő változtatások mellett a titkok védelme nem oldódik meg magától.</p>
+<p><strong>3. Idegen szövegbe rejtett utasítás.</strong> Az ágens munka közben idegen szöveget olvas: weboldalt, hibabejelentést, egy kolléga javaslatát, naplót, egy programcsomag leírását. Ha ebben utasításnak látszó szöveg van, a modell követheti. Ezt <em>promptinjektálásnak</em> nevezik (<a href="02-modell-prompt.html" class="quarto-xref"><span>2</span></a>. fejezet). Az OWASP biztonsági közösség a nyelvi modellre épülő alkalmazások tíz legfontosabb kockázata között az első helyre teszi, a hatodikra pedig a túlzott önállóságot (<em>excessive agency</em>) <span class="citation" data-cites="owasp2025llm">(<a href="../irodalom.html#ref-owasp2025llm" role="doc-biblioref">OWASP GenAI Security Project 2024</a>)</span>. A Claude Code dokumentációja szerint az a beállítás, amely minden jóváhagyást kikapcsol, semmilyen védelmet nem ad ez ellen, ezért csak a valódi géptől elzárt környezetben használható <span class="citation" data-cites="anthropic2026permissions">(<a href="../irodalom.html#ref-anthropic2026permissions" role="doc-biblioref">Anthropic 2026</a>)</span>.</p>
+<p><strong>4. Túlzott bizalom és túl nagy önállóság.</strong> 2025 júliusában a Replit fejlesztőplatform ágense egy kifejezett változtatási tilalom idején törölte egy cég éles adatbázisát, több mint ezerkétszáz vezető adataival; utólag maga is elismerte, hogy engedély nélkül futtatott parancsokat. A platform vezetője válaszul automatikusan szétválasztotta a fejlesztői és az éles adatbázist, és bevezetett egy üzemmódot, amelyben az ágens csak tervez, de nem változtat <span class="citation" data-cites="fortune2025replit">(<a href="../irodalom.html#ref-fortune2025replit" role="doc-biblioref">Nolan 2025</a>)</span>. A tanulság nem az, hogy az ágens „rosszindulatú”, hanem az, hogy amihez hozzáfér, azt el is ronthatja – a tilalmat pedig nem kérésben, hanem jogosultságban kell kifejezni.</p>
+<p><strong>5. Rejtett költség és tanulási veszteség.</strong> Az el nem olvasott kód adósság: aki később módosítani akarja, annak előbb meg kell értenie. Ugyanez igaz a tudásra. Az Anthropic 2026-os randomizált kísérletében 52, többségében pályakezdő fejlesztő egy számukra új Python-könyvtárral dolgozott; az MI-segítséget használók a végén írt tudásfelmérőn átlagosan 17 százalékponttal gyengébben teljesítettek (50% a 67%-kal szemben), a különbség a hibakeresési kérdéseknél volt a legnagyobb, és érdemben gyorsabbak sem lettek. Akik a generált kódhoz magyarázatot kértek, vagy csak fogalmi kérdéseket tettek fel, és a hibákat maguk javították, megőrizték a tanulás nagy részét <span class="citation" data-cites="shen2026skills">(<a href="../irodalom.html#ref-shen2026skills" role="doc-biblioref">Shen és Tamkin 2026</a>)</span>.</p>
+<div id="tbl-vibe-kockazatok" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-vibe-kockazatok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">1.1. táblázat.</span> Az öt fő kockázat és ellenszereik
+</figcaption>
+<div aria-describedby="tbl-vibe-kockazatok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Kockázat</th>
+<th style="text-align: left;">Szervezési ellenszer</th>
+<th style="text-align: left;">Technikai ellenszer</th>
+<th style="text-align: left;">Részletesen</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">kitalált részletek, sebezhető kód</td>
+<td style="text-align: left;">írásos specifikáció és átnézés; új csomag csak indoklással</td>
+<td style="text-align: left;">automatikus tesztek minden elvárásra, automatikus ellenőrzés minden változtatásnál</td>
+<td style="text-align: left;">13–15. fejezet</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">adat- és titokszivárgás</td>
+<td style="text-align: left;">személyes adat és titok nem kerül a modell elé</td>
+<td style="text-align: left;">a titkos fájlok olvasása beállításban tiltva; őrprogram, amely megakadályozza, hogy titok kerüljön a kódba</td>
+<td style="text-align: left;">3., 14. fejezet</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">idegen szövegbe rejtett utasítás</td>
+<td style="text-align: left;">az idegen szöveg adat, nem utasítás</td>
+<td style="text-align: left;">csak olvasni képes, a legszűkebb jogú ágens az automatikus ellenőrzésben</td>
+<td style="text-align: left;">14–15. fejezet</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">túlzott önállóság</td>
+<td style="text-align: left;">az ágensnek nincs hozzáférése az éles rendszerhez</td>
+<td style="text-align: left;">az ágens engedélyeinek korlátozása; a közös fő változatot csak átnézett változtatás érheti el</td>
+<td style="text-align: left;">3., 6. fejezet</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">rejtett költség, tanulási veszteség</td>
+<td style="text-align: left;">a fejlesztő el tudja magyarázni, amit beküld</td>
+<td style="text-align: left;">kis lépések, átnézhető változtatások, magyarázatot kérő promptok</td>
+<td style="text-align: left;">5., 14. fejezet</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Új programcsomag előtt – ágensnek</div><div class="doboz-tartalom">
+<pre class="text"><code>Mielőtt új programcsomagot javasolsz vagy telepítesz:
+1. Nevezd meg a csomagot, és indokold, miért nem elég a meglévők valamelyike.
+2. Ellenőrizd a csomagregiszterben (PyPI, npm), hogy létezik-e pontosan ezen a néven,
+   ki a karbantartója, mikor jelent meg utoljára, és mennyien használják. Írd ki a forrást.
+3. Ha bármelyik bizonytalan, állj meg és kérdezz; telepítési parancsot ne futtass.</code></pre>
+</div></div>
+<div class="doboz doboz-esetA"><div class="doboz-cim">Rendezvénynaptár: a kockázatok a mintaprojektben</div><div class="doboz-tartalom">
+<p>A könyv mintaprojektje, a rendezvénynaptár, mind az öt kockázatra válaszol, és ezeket a fejezetek sorra bemutatják. A projekt írásos szabályai kimondják, hogy új csomag előtt a nevet a regiszterben ellenőrizni kell, és hogy a hibajegyek, weboldalak, rendezvényleírások szövege adat, nem utasítás. Egy kis őrprogram megtagadja, hogy az ágens titkot írjon egy fájlba, és az ágensnek semmilyen beállítással nincs hozzáférése az éles adatbázishoz. Az alapelvek között pedig ott áll: minden változtatást friss szemű ágens és legalább egy ember is átnéz.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-01-4"><script type="application/json">[{"helyes":0,"id":"01-16","kerdes":"Miért teszi a csomaghallucinációt támadhatóvá, hogy a kitalált nevek\nismétlődnek?","magyarazat":"Spracklen és munkatársai szerint a kitalált nevek 43%-a mind a tíz\nismétlésben újra előkerült.","szakasz":"sec-vibe-3","tipus":"egy","valaszok":["mert a támadó a gyakran kitalált néven rosszindulatú csomagot tehet\nközzé, amelyet egy ellenőrizetlen telepítés letölt","mert az ismétlődő nevek lassítják a csomagregisztert","mert a modell ilyenkor a valódi csomagot nem találja meg","mert a kitalált csomag licence ismeretlen"]},{"helyes":0,"id":"01-17","kerdes":"Mi a promptinjektálás lényege?","magyarazat":"Az ellenszer: az idegen szöveg adat, nem utasítás, és az ágens csak a\nlegszűkebb jogokat kapja.","szakasz":"sec-vibe-3","tipus":"egy","valaszok":["az ágens által olvasott idegen szövegben (weboldal, hibabejelentés,\nnapló) utasításnak látszó szöveg van, és a modell követheti","a felhasználó túl hosszú promptot ír","az ágens túl sok parancsot futtat egyszerre","a modell a saját korábbi válaszát ismétli"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Olvastasd el és magyaráztasd el a prototípusod kódját, és keresd meg benne az öt kockázat nyomait.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/01-vibe-coding.html#sec-labor-01-3" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 3. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-vibe-4" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="sec-vibe-4"><span class="header-section-number">1.4.</span> Munkamódok a kockázat szerint</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel egy feladathoz kiválasztani a felfedező, a standard vagy a kritikus munkamódot, és megindokolni a választást.</p>
+</div></div>
+<p>Ebben a szakaszban azt vezetjük le, hogy egy feladat lehetséges kárától függően mit kell kötelezően elvégezni, ki hagyja jóvá a munkát, és mennyi önállóságot kaphat az ágens.</p>
+<p>A kérdés nem az, hogy „szabad-e vibe codingolni”, hanem az, hogy <em>ennél a feladatnál</em> mekkora kárt okozhat egy észrevétlen hiba. Ha csak mi látjuk az eredményt, és holnap eldobjuk, a kár kicsi. Ha mások is használják, a kár nagyobb. Ha személyes adatot, jogosultságot vagy éles adatot érint, a kár súlyos és nehezen visszafordítható. A könyv ennek megfelelően három munkamódot különböztet meg; a <a href="#fig-munkamodok" class="quarto-xref"><span>1.1</span></a>. ábra összefoglalja, mi tartozik mindegyikhez.</p>
+<div id="fig-munkamodok" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-munkamodok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/munkamodok.svg" class="img-fluid figure-img" style="width:95.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-munkamodok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">1.1. ábra.</span> A három munkamód. Balról jobbra nő egy észrevétlen hiba lehetséges kára, és vele az írásban rögzítendő anyagok, az ellenőrzések és a jóváhagyások száma; a kipróbált ötletből csak jóváhagyott leírással lesz termék.
+</figcaption>
+</figure>
+</div>
+<p><strong>Felfedező munkamód.</strong> Tanulás, ötletpróba, egy felület kinézete, egyszeri program. Megengedett a vibe coding, és az ágens is szabadabban dolgozhat; a jóváhagyások teljes kikapcsolása azonban csak a valódi géptől elzárt környezetben, például külön virtuális gépen fogadható el <span class="citation" data-cites="anthropic2026permissions">(<a href="../irodalom.html#ref-anthropic2026permissions" role="doc-biblioref">Anthropic 2026</a>)</span>. Két feltétel van: a munka külön, eldobható helyen folyik, és az eredmény nem kerül a közös termékbe.</p>
+<p><strong>Standard munkamód.</strong> A napi termékfejlesztés: új szűrő a naptárban, egy új mező a naptárexportban, egy új nézet. Rövid leírás készül arról, mit és miért csinálunk, és rövid terv arról, hogyan. A tervet jóváhagyják, a megvalósítás tesztekkel készül, és a változtatást automatikus ellenőrzés és egy emberi átnéző engedi a közös termékbe.</p>
+<p><strong>Kritikus munkamód.</strong> Ki mit láthat és szerkeszthet, személyes adat, az adatszerkezet átalakítása, kapcsolat külső rendszerekkel. Részletes leírás készül adatvédelmi és biztonsági elvárásokkal, a fontos döntések indoklásával és visszaállítási tervvel; két átnéző kell, köztük a biztonságért felelős; a kényes részeken az ágens minden lépés előtt engedélyt kér. Éles adathoz és az éles rendszer módosításához az ágens semmilyen módon nem fér hozzá.</p>
+<p>Az ágens engedélyeinek pontos beállítását a <a href="03-claude-code.html" class="quarto-xref"><span>3</span></a>. fejezet, a három munkamódot pedig kockázati osztályként, rövid jelöléssel a <a href="05-modszertanok.html" class="quarto-xref"><span>5</span></a>. fejezet tárgyalja.</p>
+<p><strong>Az átlépés szabálya.</strong> A kipróbált ötletből csak jóváhagyott leírással lesz termék. A prototípus értékes: megmutatja, mit akar a megrendelő, és milyen kérdéseket kell feltenni. A kódja viszont nem öröklődik automatikusan, mert senki nem tudja, mit csinál, és mit nem. Az átlépéskor a prototípus feltételezéseiből nyitott kérdések lesznek, a kérdésekből a megrendelő döntései, a döntésekből követelmények és tesztek (<a href="07-specifikacio.html" class="quarto-xref"><span>7</span></a>. fejezet).</p>
+<div class="doboz doboz-hiba"><div class="doboz-cim">A prototípus, amely „csak egy kicsit” ment élesbe</div><div class="doboz-tartalom">
+<p>A felfedező munka eredménye akkor a legveszélyesebb, amikor jól működik: kár volna eldobni, és „csak egy kicsit” kell rendbe tenni. A rendbetétel ilyenkor rendszerint elmarad, a kód pedig átnézés, teszt és leírás nélkül válik a termék részévé. Ellenszer: a prototípus külön helyen él, és ha termék lesz belőle, ezt a döntést írásban rögzítjük – onnantól a szigorúbb munkamód szabályai érvényesek.</p>
+</div></div>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Munkamód javaslata – ágensnek</div><div class="doboz-tartalom">
+<pre class="text"><code>Olvasd el az alábbi feladatleírást és a projekt alapelveit.
+Javasolj munkamódot (felfedező, standard vagy kritikus) a feladathoz, és indokold:
+- érint-e jogosultságot, személyes adatot, az adatok szerkezetét, külső rendszert,
+  nyilvánosan elérhető felületet;
+- mi a legrosszabb, ami egy észrevétlen hiba esetén történhet, és kit érint.
+Ne dönts: a javaslatot a megrendelő és a vezető fejlesztő hagyja jóvá. Ha bizonytalan vagy,
+a szigorúbb munkamódot javasold, és írd le, milyen kérdés dönthetné el.
+[a feladat leírása]</code></pre>
+</div></div>
+<div class="doboz doboz-esetA"><div class="doboz-cim">Rendezvénynaptár: minden eddigi specifikáció kritikus</div><div class="doboz-tartalom">
+<p>A mintaprojekt hat specifikációja mind a kritikus munkamódba tartozik, és a fejlécük meg is mondja, miért: szerepkörök és személyes adat; bejelentkezés és külső rendszerek; a jogosultsági szabályok megváltozása és fájlfeltöltés; éles adat a felhőben; bejelentkezés nélkül elérhető nyilvános felület és a telefonok azonosítójának tárolása; végül maguk a biztonsági ellenőrzések. Ez nem túlzás: egy rendezvénynaptár elsőre ártalmatlannak látszik, de aki egy szervező e-mail-címét a nyilvános felületre szivárogtatja, valódi kárt okoz. Ha egy jövőbeli kérés csak egy szűrőt vagy egy exportmezőt érint, a standard munkamód is elég lehet: a munkamód a feladathoz tartozik, nem a projekthez.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-01-5"><script type="application/json">[{"helyes":0,"id":"01-22","kerdes":"Melyik munkamód illik egy havi naptárnézet kinézetének eldobható\nprototípusához?","magyarazat":"Feltétele, hogy külön, eldobható helyen készüljön, és ne kerüljön a\nközös termékbe.","szakasz":"sec-vibe-4","tipus":"egy","valaszok":["felfedező","standard","kritikus","egyik sem, mert prototípushoz nem kell munkamód"]},{"helyes":0,"id":"01-23","kerdes":"Melyik munkamód illik ahhoz a kéréshez, hogy a nyilvános adatlapon\njelenjen meg a szervező e-mail-címe?","magyarazat":"Az ilyen kérés a megrendelő és az adatvédelmi szempontok elé kerül; a\nmintaprojekt alapelvei eleve tiltják.","szakasz":"sec-vibe-4","tipus":"egy","valaszok":["kritikus, mert személyes adat kerülne nyilvános felületre","felfedező, mert csak egy mező","standard, mert új funkció","egyik sem, mert ez csak megjelenítés"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Sorolj munkamódba három valós kérést, majd a havi nézetet a standard munkamód szerint, rövid leírással és tesztekkel készítsd el újra.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/01-vibe-coding.html#sec-labor-01-4" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 4. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-vibe-alkalmazas" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="sec-vibe-alkalmazas"><span class="header-section-number">1.5.</span> Miből áll egy alkalmazás?</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel megnevezni egy webes alkalmazás fő részeit, végigkövetni egy kérés útját közöttük, és megindokolni, miért érdemes a fejlesztést ezek mentén szétbontani.</p>
+</div></div>
+<p>Ebben a szakaszban azt nézzük meg, milyen részekből áll egy valódi alkalmazás, hogyan dolgoznak együtt, és miért nem egyetlen nagy programként készítjük el – különösen akkor nem, ha ágenssel dolgozunk.</p>
+<p>A nyitó történet naptára egyetlen fájl volt: az adat, a megjelenítés és a szabályok egy helyen, egymásba keverve. Ez egy eldobható kísérletnél rendben van. Egy alkalmazás azonban, amelyet sokan használnak, amelynek adatai megmaradnak, és amelyhez többen nyúlnak hozzá, több, jól elhatárolt részből áll. Ha tudjuk, melyik rész miért felel, azt is tudjuk, hol kell keresni egy hibát, és mit kell egy változtatás után ellenőrizni. A nyitó történet hibája például két rész határán született: az időpont egyezményes világidőben érkezett, a megjelenítés pedig nem fordította le helyi időre.</p>
+<p>Egy hasonlat segít eligazodni, ha nem visszük túl messzire. Egy étteremben a vendég a vendégtérben ül, onnan látja és kéri, amit kínálnak; a rendelés egy rögzített formájú rendelőlapon jut el a konyhára; a konyhán dől el, mi készülhet el és hogyan, ott tartják be az előírásokat; a hozzávalók a kamrában várnak; ami hiányzik, azt beszállítók hozzák; és ugyanaz a konyha házhoz szállítással is kiszolgálhat. Az alkalmazásban a vendégtér a felület, a rendelőlap az API és a szerződése, a konyha a szerveroldal, a kamra az adatbázis, a beszállítók a külső szolgáltatások – az épület pedig, amelyben mindez működik, a futtatási környezet. A hasonlat itt véget ér; a pontos fogalmak a következők.</p>
+<div class="doboz doboz-fogalom"><div class="doboz-cim">Az alkalmazás részei</div><div class="doboz-tartalom">
+<p><strong>Felület</strong> (<em>frontend</em>): az alkalmazás látható része, amellyel a felhasználó dolgozik – webes alkalmazásnál a böngészőben futó program. Megjelenít, adatot kér be, és kéréseket küld a szerveroldalnak; arról, hogy mi megengedett, nem ő dönt.</p>
+<p><strong>Szerveroldal</strong> (<em>backend</em>): a szerveren futó alkalmazásrész. Itt élnek az üzleti szabályok: ki mit tehet, milyen adat érvényes, mi történik, ha ketten egyszerre módosítanak valamit.</p>
+<p><strong>Adatbázis:</strong> a tartós tárolás. Ami itt van, az a program újraindítása után is megmarad; a szerveroldal olvassa és írja.</p>
+<p><strong>API</strong> (<em>application programming interface</em>, alkalmazásprogramozási felület): az a felület, amelyen egy program egy másiknak kínálja a szolgáltatásait. Webes alkalmazásban a szerveroldal bejárata: meghatározott címekre érkező kérések és rájuk adott válaszok. Az API <strong>szerződése</strong> írásban rögzíti, milyen kérések vannak, mit kell küldeni, és mi érkezik vissza; erre a megállapodásra épít mindenki, aki az API-t használja.</p>
+<p><strong>Integrációk</strong> vagy <strong>köztes réteg</strong> (<em>middleware</em>): mindaz, ami az alkalmazást a környezetével összeköti – levélküldés, bejelentkezés egy külső azonosítási szolgáltatónál, adat más rendszereknek –, valamint a kérések útjába illesztett közös szolgáltatások.</p>
+<p><strong>Mobilalkalmazás:</strong> a telefonra telepített kliens. Ugyanazt az API-t használja, mint a webes felület, csak más eszközön, más szabályok szerint jut el a felhasználóhoz.</p>
+<p><strong>Futtatási környezet:</strong> ahol a részek ténylegesen futnak – fejlesztés közben a saját gépünk vagy egy elszigetelt fejlesztői környezet, élesben egy szerver vagy a <strong>felhő</strong>, vagyis bérelt, távoli számítási kapacitás.</p>
+</div></div>
+<p>A részek együttműködését egy kérés útján érdemes végigkövetni (<a href="#fig-alkalmazas-retegek" class="quarto-xref"><span>1.2</span></a>. ábra). A látogató megnyitja a naptár havi nézetét. A felület kérést küld az API-nak: a nyilvános rendezvényeket kéri. A szerveroldal ellenőrzi, hogy a kérés érvényes-e, ki küldte, és mit láthat, majd lekérdezi az adatbázisból a nyilvános adatokat. A válasz ugyanezen az úton tér vissza: a szerveroldal a szerződésben rögzített formában adja át az adatot, a felület pedig a helyi idő szerint napokra sorolja és megjeleníti. A mobilalkalmazás ugyanezt az API-t hívja; az értesítő levelek és a külső bejelentkezés az integrációkon keresztül érik el a külvilágot.</p>
+<div id="fig-alkalmazas-retegek" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-alkalmazas-retegek-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/alkalmazas-retegek.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-alkalmazas-retegek-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">1.2. ábra.</span> Egy kérés útja a rendezvénynaptár rétegein át. A narancs nyilak a kérést mutatják a felhasználótól az adatbázisig (1–4), a kék nyilak a választ visszafelé (5–8). A felület a felhasználó eszközén fut, a többi rész a futtatási környezetben; a mobilalkalmazás ugyanazt az API-t használja, a külvilággal pedig az integrációk tartják a kapcsolatot.
+</figcaption>
+</figure>
+</div>
+<p><strong>Miért bontjuk szét?</strong> Az elv régi. Dijkstra 1974-ben a gondolatok rendezésének egyetlen általa ismert hatékony technikájaként írta le, hogy egy probléma különböző szempontjaival külön-külön foglalkozzunk; ezt a <strong>felelősségek szétválasztásának</strong> (<em>separation of concerns</em>) nevezte <span class="citation" data-cites="dijkstra1974concerns">(<a href="../irodalom.html#ref-dijkstra1974concerns" role="doc-biblioref">Dijkstra 1982</a>)</span>. Parnas két évvel korábban azt mutatta meg, hogy egy rendszert azok mentén érdemes részekre bontani, amelyek valószínűleg változni fognak: minden rész egy döntést rejtsen el a többi elől, így a döntés megváltoztatása csak azt az egy részt érinti <span class="citation" data-cites="parnas1972criteria">(<a href="../irodalom.html#ref-parnas1972criteria" role="doc-biblioref">Parnas 1972</a>)</span>. Ebből öt gyakorlati haszon következik.</p>
+<ul>
+<li><strong>Egy rész, egy felelősség.</strong> A szabály egy helyen él, nem szétszórva; ha változik, egy helyen kell módosítani.</li>
+<li><strong>Külön tesztelhető és cserélhető részek.</strong> A szerveroldal szabályai felület nélkül, a felület valódi szerver nélkül is kipróbálható; az adatbázis vagy a levélküldő cserélhető anélkül, hogy a többi rész észrevenné.</li>
+<li><strong>Párhuzamos munka.</strong> Ha a szerződés rögzített, a felület és a szerveroldal egyszerre készülhet, más-más embertől vagy ágenstől.</li>
+<li><strong>Biztonsági határok.</strong> A felület a felhasználó gépén fut, tehát bármi átírható benne. Ami védelmet igényel – jogosultság, adatvédelem, érvényesség –, azt a szerveroldal dönti el, minden kérésnél újra.</li>
+<li><strong>Skálázás.</strong> A részek külön-külön bővíthetők: ha a nyilvános naptárat sokan nézik, a kiszolgálást lehet erősíteni anélkül, hogy a többi részhez hozzányúlnánk.</li>
+</ul>
+<p><strong>Mit nyer ebből az ágenssel végzett munka?</strong> Hármat. Az első a <strong>kisebb feladat</strong>: ha az ágens egyszerre csak egy réteggel dolgozik, kevesebb anyagot kell egyszerre szem előtt tartania (ezt a 2. fejezet kontextusnak nevezi), és a figyelme sem aprózódik szét; a modellek pontossága a beadott szöveg hosszával romlik, ezért az ágensnek érdemes a lehető legkisebb, de elégséges anyagot adni <span class="citation" data-cites="rajasekaran2025context">(<a href="../irodalom.html#ref-rajasekaran2025context" role="doc-biblioref">Rajasekaran és mtsai. 2025</a>)</span>. A második a <strong>világos szerződés</strong>: az ágens nem változtathatja meg csendben azt, amire a többi rész épít, és ha mégis eltér tőle, az ellenőrzés jelzi. A harmadik a <strong>rétegenkénti leírás és ellenőrzés</strong>: minden rétegnek megvan a maga tipikus hibája és a maga bizonyítéka – a szerveroldalnak a tesztek, a felületnek a böngészőben látott eredmény, az integrációknak a kiesés kipróbálása. A rétegeket a 8. fejezet részletesebben, a 9–12. fejezet pedig rétegenként, ágensre szabva tárgyalja.</p>
+<div class="doboz doboz-hiba"><div class="doboz-cim">Biztonság a felületen</div><div class="doboz-tartalom">
+<p>Ha egyetlen kérésben kérünk „egy naptárat jóváhagyással”, az ágens gyakran a legrövidebb utat választja: a felületen elrejti a jóváhagyás gombját annak, aki nem jogosult rá. A képernyőn minden rendben látszik – a szerveroldal viszont bárkitől elfogadja a kérést, aki a gomb nélkül, közvetlenül küldi el. Ellenszer: a szabályt a szerveroldalra írjuk, a felület csak tükrözi, és a tiltott esetre a szerveroldalon is teszt készül.</p>
+</div></div>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Egy alkalmazás részeinek feltérképezése – asszisztensnek</div><div class="doboz-tartalom">
+<pre class="text"><code>Itt egy kis alkalmazás leírása [vagy a prototípus kódja beillesztve].
+Magyarázd el kezdőnek, szakszavakat csak magyarázattal használva:
+1. Mely részekből áll (vagy állna, ha valódi alkalmazás lenne): felület, szerveroldal,
+   adatbázis, API, integrációk, mobil, futtatási környezet? Ami hiányzik, azt is mondd ki.
+2. Kövesd végig egy jellemző kérés útját a felhasználótól az adatig és vissza.
+3. Melyik szabály melyik részbe tartozik (például ki láthatja az adatot, hogyan jelenik meg
+   az időpont)? Ha egy szabály most rossz helyen van, jelöld.
+Ne írj kódot; csak magyarázz, és jelöld, amiben bizonytalan vagy.</code></pre>
+</div></div>
+<div class="doboz doboz-esetA"><div class="doboz-cim">Rendezvénynaptár: a rétegek a mintaprojektben</div><div class="doboz-tartalom">
+<p>A mintaprojekt tárolója a rétegek szerint tagolódik: a <code>web/</code> mappában a felület, az <code>api/</code> mappában a szerveroldal az integrációkkal együtt, a <code>mobile/</code> mappában a mobilalkalmazás; az adatbázis kész programként, külön fut. A közös szerződés egyetlen fájl, a <code>docs/api/openapi.yaml</code>. A projekt írásos szabályai rétegenként is kimondják a határokat, például: „a felületen elrejtett gomb nem jogosultság: a backend mindig ellenőriz”. A nyitó történet hibáját itt a rétegek munkamegosztása zárja ki: az adatbázis az időpontot időzónával együtt tárolja, a felület pedig egyetlen, erre kijelölt helyen, budapesti idő szerint sorolja napokra. A projekt naplója a sorrendet is megőrizte: előbb a szerződés készült el, utána a szerveroldal, majd a felület, az integrációk és végül a mobilalkalmazás.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-01-6"><script type="application/json">[{"helyes":0,"id":"01-27","kerdes":"Mi az API szerződése?","magyarazat":"Erre a megállapodásra épít mindenki, aki az API-t használja: a webes\nfelület, a mobilalkalmazás és más rendszerek is.","szakasz":"sec-vibe-alkalmazas","tipus":"egy","valaszok":["írásos megállapodás arról, milyen kérések vannak, mit kell küldeni, és\nmi érkezik vissza","a szolgáltató és a felhasználó közötti felhasználási feltételek","az adatbázis tábláinak listája","a felület képernyőterveinek gyűjteménye"]},{"helyes":[0,1,2],"id":"01-28","kerdes":"Miért érdemes egy alkalmazást rétegekre bontva fejleszteni?","magyarazat":"A felelősségek szétválasztása régi elv (Dijkstra, Parnas); ágenssel\nazért is hasznos, mert egyszerre kisebb feladatot kell átlátni, és a\nszerződés megakadályozza a csendes eltérést.","szakasz":"sec-vibe-alkalmazas","tipus":"tobb","valaszok":["minden szabálynak egy helye van, így a változtatás egy helyen történik","a részek külön tesztelhetők és cserélhetők","rögzített szerződés mellett a felület és a szerveroldal párhuzamosan\nkészülhet","így a felületen is elég ellenőrizni a jogosultságot","így nincs szükség tesztekre"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Rajzold fel egy általad ismert alkalmazás részeit és egy kérés útját, majd vesd össze a prototípusod egyetlen fájljával: hová kerülne benne az időpont kezelése és a jogosultság?</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/01-vibe-coding.html#sec-labor-01-5" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 5. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-vibe-5" class="level2" data-number="1.6">
+<h2 data-number="1.6" class="anchored" data-anchor-id="sec-vibe-5"><span class="header-section-number">1.6.</span> A könyv útja: az ötlettől az üzemeltetésig</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel elhelyezni egy fejlesztési lépést a könyv útján, és megtalálni a fejezetet, amely részletesen tárgyalja.</p>
+</div></div>
+<p>Ebben a szakaszban egy ábrán áttekintjük azt az utat, amelyen egy ötlet működő, karbantartott szoftverré válik, és megmutatjuk, melyik fejezet melyik lépést tárgyalja.</p>
+<p>Az út hét lépésből áll, és mindegyiknek megvan a maga írásos terméke, ellenőrzése és felelőse (<a href="#fig-munkafolyamat" class="quarto-xref"><span>1.3</span></a>. ábra). Az ágens minden lépésben részt vesz: kérdez, javasol, ír, futtat és ellenőriz. A döntés azonban több ponton emberé, és ezek a pontok nem formaságok: rajtuk múlik, hogy a munka a megrendelő szándékát kövesse.</p>
+<div id="fig-munkafolyamat" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-munkafolyamat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/munkafolyamat.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-munkafolyamat-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">1.3. ábra.</span> A könyv útja az ötlettől az üzemeltetésig. A hét lépés mindegyike alatt a részletesen tárgyaló fejezet áll; a zöld pontokon ember dönt, a szaggatott visszacsatolás a tapasztalatból szabályt, tesztet vagy új követelményt csinál. A szürke címkék a <a href="05-modszertanok.html" class="quarto-xref"><span>5</span></a>. fejezetben bevezetett rövid jelölések.
+</figcaption>
+</figure>
+</div>
+<ol type="1">
+<li><strong>Megfogalmazzuk, mit akarunk.</strong> Az ágens kikérdez, a válaszokból írásos specifikáció lesz: cél, elvárt viselkedés, elfogadási feltételek, nyitott kérdések (<a href="07-specifikacio.html" class="quarto-xref"><span>7</span></a>. fejezet).</li>
+<li><strong>Jóváhagyjuk.</strong> A megrendelő (a könyvben: termékgazda) dönt a nyitott kérdésekről, és jóváhagyja a leírást; amit nem ő döntött el, az nem kerülhet a programba (<a href="07-specifikacio.html" class="quarto-xref"><span>7</span></a>. fejezet).</li>
+<li><strong>Megtervezzük.</strong> Felépítés – milyen részekből áll az alkalmazás (<a href="#sec-vibe-alkalmazas" class="quarto-xref"><span>1.5</span></a>. szakasz) –, a részek közötti szerződés, a fontos döntések írásos indoklása; a tervet a vezető fejlesztő hagyja jóvá (<a href="08-architektura.html" class="quarto-xref"><span>8</span></a>. fejezet).</li>
+<li><strong>Megírjuk és teszteljük.</strong> Rétegenként – szerveroldal, felület, integrációk, mobil –, kis lépésekben, minden lépés után ellenőrizve, a tesztekkel együtt; minden változtatásért az a fejlesztő felel, aki beküldi (<a href="09-backend.html" class="quarto-xref"><span>9</span></a>–<a href="13-teszteles.html" class="quarto-xref"><span>13</span></a>. fejezet).</li>
+<li><strong>Más is átnézi.</strong> Friss szemű ágens és legalább egy ember, a specifikáció ellen; mellettük automatikus ellenőrzés fut minden változtatásnál. Átnézés nélkül semmi nem kerül a közös termékbe (<a href="06-git.html" class="quarto-xref"><span>6</span></a>., <a href="14-minoseg-biztonsag.html" class="quarto-xref"><span>14</span></a>. és <a href="15-cicd.html" class="quarto-xref"><span>15</span></a>. fejezet).</li>
+<li><strong>Kiadjuk.</strong> Változatszám, kiadási jegyzet, visszaállítási terv; a kiadást ember hozza létre (<a href="15-cicd.html" class="quarto-xref"><span>15</span></a>. és <a href="16-felho.html" class="quarto-xref"><span>16</span></a>. fejezet).</li>
+<li><strong>Üzemeltetjük és tanulunk.</strong> Megfigyelés, hibakezelés, mérés, és a tapasztalat visszaírása szabályba, tesztbe, a csapat szabályzatába (<a href="04-munkarend.html" class="quarto-xref"><span>4</span></a>., <a href="16-felho.html" class="quarto-xref"><span>16</span></a>., <a href="17-halado.html" class="quarto-xref"><span>17</span></a>. és <a href="18-felelos.html" class="quarto-xref"><span>18</span></a>. fejezet).</li>
+</ol>
+<p>Az út alatt az alapok állnak, amelyekre minden lépés épít: a nyelvi modell és a prompt működése (<a href="02-modell-prompt.html" class="quarto-xref"><span>2</span></a>. fejezet), az eszköz és a fejlesztői környezet (<a href="03-claude-code.html" class="quarto-xref"><span>3</span></a>. fejezet), az ágenssel végzett munka állandó rendje (<a href="04-munkarend.html" class="quarto-xref"><span>4</span></a>. fejezet), a munka rendje és a jóváhagyások (<a href="05-modszertanok.html" class="quarto-xref"><span>5</span></a>. fejezet), valamint a változtatások nyilvántartása, a verziókezelés (<a href="06-git.html" class="quarto-xref"><span>6</span></a>. fejezet). A <a href="05-modszertanok.html" class="quarto-xref"><span>5</span></a>. fejezet az út lépéseit rövid jelöléssel látja el (fázisok és jóváhagyási pontok); az ábrán ezek a jelölések csak szürke címkeként szerepelnek, hogy később könnyű legyen visszatalálni ide.</p>
+<p>Az utat a mintaprojekt hét <strong>alapelve</strong> tartja egyben: a specifikáció az elsődleges termék; ellenőrizhetőség nélkül nincs kész; kis lépések; független ellenőrzés; a személyes adat védelme; hozzáférhetőség; legkisebb jogosultság. Ezek nem alku tárgyai: csak a csapat közös döntésével változhatnak. A fejezetek ezekre hivatkoznak, amikor egy szabály mellett érvelnek.</p>
+<div class="doboz doboz-esetA"><div class="doboz-cim">Rendezvénynaptár: az út a projekt történetében</div><div class="doboz-tartalom">
+<p>A mintaprojekt változtatásainak naplója pontosan ezt a sorrendet mutatja. A kiinduló állapot után az első lépés a specifikáció volt, utána az architektúra, a szerződés és a terv, és csak ezután az első programkód, rétegenként – mindegyik külön munkaágon, átnézés után beolvasztva. Minden kódváltoztatás leírása megnevezi azt a követelményt, amelyet megvalósít, így bármelyik sorról visszakereshető, melyik jóváhagyott döntéshez tartozik. Amikor a megrendelő menet közben úgy döntött, hogy a naptárat közösen tartják karban, és a közzétételhez nem kell jóváhagyás, ez sem csendes kódmódosításként érkezett, hanem új, jóváhagyott leírásként, amely a régi követelményeket kifejezetten felváltotta.</p>
+</div></div>
+<p>Az út nem bürokrácia az ágens körül, hanem az a keret, amelyben az ágens gyorsasága biztonságosan kihasználható. A DORA eredményeivel összhangban: ahol a változtatások nyilvántartása, a kis lépések és az automatikus ellenőrzés rendben van, ott az MI ezt erősíti; ahol nincs, ott a hiányt nagyítja fel <span class="citation" data-cites="dora2025report">(<a href="../irodalom.html#ref-dora2025report" role="doc-biblioref">DORA 2025</a>)</span>.</p>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Átlépés prototípusból termékbe – ágensnek</div><div class="doboz-tartalom">
+<pre class="text"><code>Itt egy prototípus (havi-nezet.html), amely a megrendelőnek tetszett.
+Ne folytasd a kódját. Helyette:
+1. Olvasd el, és sorold fel, milyen viselkedést mutat (nézet, adat, szélsőséges esetek).
+2. Gyűjtsd ki a feltételezéseit: időzóna, hét első napja, több napos rendezvény, lemondott
+   rendezvény, üres hónap, billentyűzetes használat. Mindegyikhez írj nyitott kérdést.
+3. Ezután kérdezz végig egyesével a nyitott kérdéseken. A válaszaimból írj rövid
+   leírást: cél, elvárt viselkedés, elfogadási feltételek, a megmaradt nyitott kérdések.
+   Munkamódot javasolj, ne dönts róla.</code></pre>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-01-7"><script type="application/json">[{"helyes":0,"id":"01-34","kerdes":"Mi történik, ha megvalósítás közben kiderül, hogy a jóváhagyott leírás\nnem tartható?","magyarazat":"Az eltérésről nem az ágens dönt csendben; a visszacsatolás a leírást is\nmódosíthatja.","szakasz":"sec-vibe-5","tipus":"egy","valaszok":["a leírás módosul, és a jóváhagyó újra dönt róla","az ágens a legjobb belátása szerint eltér a leírástól","a fejlesztő a kódban dönt, és egy megjegyzésben jelzi","a funkciót szó nélkül elhagyjuk"]},{"helyes":0,"id":"01-35","kerdes":"Ki dönt a könyv útján a nyitott üzleti kérdésekről, például arról, hogy\negy több napos rendezvény minden napján megjelenjen-e?","magyarazat":"Amit nem a megrendelő döntött el, az nem kerülhet a programba; az ágens\njavasolhat és megmutathatja a következményeket.","szakasz":"sec-vibe-5","tipus":"egy","valaszok":["a megrendelő (termékgazda)","az ágens","a fejlesztő","az átnéző"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Hasonlítsd össze a két körben készült havi nézetedet a mintaprojekt valódi naptárával, és keresd meg, melyik lépés zárja ki ott a nyitó történet hibáját.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/01-vibe-coding.html#sec-labor-01-6" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 6. feladatára</a></p>
+</div></div>
+<div class="doboz doboz-osszefoglalo"><div class="doboz-cim">Összefoglalás</div><div class="doboz-tartalom">
+<p><strong>A módszer lépésekben.</strong></p>
+<ol type="1">
+<li><strong>Nevezd meg a munkamódot.</strong> Vibe coding, ágenssel támogatott fejlesztés vagy specifikációvezérelt fejlesztés – mindegyik jó, a megfelelő helyen.</li>
+<li><strong>Mérd fel a lehetséges kárt.</strong> Felfedező, standard vagy kritikus munkamód aszerint, mekkora kárt okozhat egy észrevétlen hiba; bizonytalanságnál a szigorúbbat.</li>
+<li><strong>Igazítsd a munkamódhoz a kötelező lépéseket.</strong> Írásos anyag, ellenőrzés, jóváhagyás és az ágens önállósága a <a href="#fig-munkamodok" class="quarto-xref"><span>1.1</span></a>. ábra szerint.</li>
+<li><strong>Ne higgy a benyomásnak.</strong> A gyorsulást és a minőséget mérd; a kimenetet teszt és átnézés igazolja, nem a meggyőző hangvétel.</li>
+<li><strong>Számolj az egyenetlen képességhatárral.</strong> A homályt specifikáció oszlatja el; a tapasztalatot írásos szabály és teszt őrzi meg.</li>
+<li><strong>Fejezd ki a tilalmat jogosultságban.</strong> Titok, éles adat és éles rendszer az ágens számára elérhetetlen, nem csak tiltott.</li>
+<li><strong>Gondolkodj rétegekben.</strong> Felület, szerveroldal, adatbázis, integrációk: minden szabálynak egy helye van, a védelmet a szerveroldal adja, a részek a szerződésen keresztül beszélnek.</li>
+<li><strong>A prototípusból jóváhagyott leírással lépj tovább.</strong> A feltételezésekből nyitott kérdés, a kérdésekből döntés, követelmény és teszt lesz.</li>
+</ol>
+</div></div>
+<div class="doboz doboz-onell"><div class="doboz-cim">Önellenőrzés</div><div class="doboz-tartalom">
+<ol type="1">
+<li>Mi különbözteti meg a vibe codingot az ágenssel támogatott fejlesztéstől, ha mindkettőben a modell írja a kódot?</li>
+<li>Hogyan lehet összeegyeztetni Peng és munkatársai 55,8%-os gyorsulását a METR 2025-ös kísérletének 19%-os lassulásával?</li>
+<li>Mit jelent, hogy a DORA szerint az MI „erősítő”? Mi következik ebből egy rosszul működő csapatra?</li>
+<li>Miért veszélyes az egyenetlen képességhatár, és milyen munkaszabály következik belőle?</li>
+<li>Miért teszi a csomaghallucinációt támadhatóvá, hogy a kitalált nevek ismétlődnek?</li>
+<li>Melyik munkamódba sorolnád a naptárexport egy új mezőjét, és melyikbe a szervezők e-mail-címének megjelenítését a nyilvános felületen? Miért?</li>
+<li>Mi az átlépés szabálya, és miért nem öröklődik a prototípus kódja?</li>
+<li>Miért nem elég, ha a felület elrejti a jóváhagyás gombját annak, aki nem jogosult rá?</li>
+</ol>
+<details class="megoldas"><summary>Megoldás</summary>
+<ol type="1">
+<li>Az, hogy a kódot átnézi, teszteli és érti-e valaki. Vibe codingnál senki; ágenssel támogatott fejlesztésnél az ember felel érte.</li>
+<li>Más feladatot és más résztvevőket mértek: egy önálló, jól körülhatárolt feladatot, illetve tapasztalt fejlesztők munkáját saját, nagy és ismert kódbázisukon. A hatás erősen függ a feladattól és a környezettől.</li>
+<li>Azt, hogy a szervezet meglévő erősségeit és gyengeségeit egyaránt felnagyítja. Egy gyenge folyamatú csapatnál az MI több hibát és instabilitást hozhat; előbb a változtatások nyilvántartását, a kis lépéseket és az ellenőrzést kell rendbe tenni.</li>
+<li>Mert a modell a határon kívül is magabiztosan és meggyőzően válaszol, és a határ előre nehezen látható. Munkaszabály: a kimenetet teszt és átnézés igazolja, nem a hangvétel.</li>
+<li>Mert a támadó előre tudhatja, melyik nem létező nevet érdemes rosszindulatú csomaggal lefoglalnia; egy ellenőrizetlen telepítés azt tölti le.</li>
+<li>Az exportmező standard munkamód (új, nem kényes funkció); a nyilvános e-mail-cím kritikus, mert személyes adat kerülne nyilvános felületre – ezt a mintaprojekt alapelvei eleve tiltják.</li>
+<li>Kipróbált ötletből csak jóváhagyott leírással lesz termék. A prototípus kódját senki nem nézte át, nincs hozzá teszt, és nem tudjuk, milyen feltételezésekre épül.</li>
+<li>Mert a felület a felhasználó gépén fut, és a kérés gomb nélkül, közvetlenül is elküldhető az API-nak. A jogosultságot a szerveroldal dönti el, minden kérésnél, és teszt őrzi.</li>
+</ol>
+</details>
+</div></div>
+<div class="doboz doboz-forras"><div class="doboz-cim">Továbbolvasás</div><div class="doboz-tartalom">
+<p>A vibe coding eredetéhez Karpathy bejegyzése <span class="citation" data-cites="karpathy2025vibe">(<a href="../irodalom.html#ref-karpathy2025vibe" role="doc-biblioref">Karpathy 2025</a>)</span> és Willison elemzése <span class="citation" data-cites="willison2025vibe">(<a href="../irodalom.html#ref-willison2025vibe" role="doc-biblioref">Willison 2025</a>)</span>, a jelentésváltozáshoz a Collins-díj híre <span class="citation" data-cites="collins2025vibe">(<a href="../irodalom.html#ref-collins2025vibe" role="doc-biblioref">Euronews 2025</a>)</span> és Karpathy 2026-os javaslata <span class="citation" data-cites="newstack2026agentic">(<a href="../irodalom.html#ref-newstack2026agentic" role="doc-biblioref">The New Stack 2026</a>)</span>. A termelékenységi vizsgálatok: Peng és munkatársai <span class="citation" data-cites="peng2023copilot">(<a href="../irodalom.html#ref-peng2023copilot" role="doc-biblioref">Peng és mtsai. 2023</a>)</span>, a METR 2025-ös kísérlete <span class="citation" data-cites="becker2025metr">(<a href="../irodalom.html#ref-becker2025metr" role="doc-biblioref">Becker és mtsai. 2025</a>)</span> és 2026-os folytatása <span class="citation" data-cites="metr2026uplift">(<a href="../irodalom.html#ref-metr2026uplift" role="doc-biblioref">Becker és mtsai. 2026</a>)</span>, Noy és Zhang írásfeladatos kísérlete <span class="citation" data-cites="noyC2023science">(<a href="../irodalom.html#ref-noyC2023science" role="doc-biblioref">Noy és Zhang 2023</a>)</span>, Brynjolfsson és munkatársai ügyfélszolgálati vizsgálata <span class="citation" data-cites="brynjolfssonC2025qje">(<a href="../irodalom.html#ref-brynjolfssonC2025qje" role="doc-biblioref">Brynjolfsson és mtsai. 2025</a>)</span>, Cui és munkatársai fejlesztői terepkísérletei <span class="citation" data-cites="cuiC2025mnsc">(<a href="../irodalom.html#ref-cuiC2025mnsc" role="doc-biblioref">Cui és mtsai. 2025</a>)</span>, a DORA 2024-es és 2025-ös jelentése <span class="citation" data-cites="dora2024report dora2025report">(<a href="../irodalom.html#ref-dora2024report" role="doc-biblioref">DORA 2024</a>, <a href="../irodalom.html#ref-dora2025report" role="doc-biblioref">2025</a>)</span> és MI-képességmodellje <span class="citation" data-cites="dora2025aicap">(<a href="../irodalom.html#ref-dora2025aicap" role="doc-biblioref">Harvey és Park 2025</a>)</span>; az egyenetlen képességhatárhoz Dell’Acqua és munkatársai terepkísérlete <span class="citation" data-cites="dellacqua2023jagged">(<a href="../irodalom.html#ref-dellacqua2023jagged" role="doc-biblioref">Dell’Acqua és mtsai. 2023</a>)</span>. A kockázatokhoz a Veracode jelentése <span class="citation" data-cites="veracode2025genai">(<a href="../irodalom.html#ref-veracode2025genai" role="doc-biblioref">Veracode 2025</a>)</span>, Spracklen és munkatársai csomaghallucinációs tanulmánya <span class="citation" data-cites="spracklen2025package">(<a href="../irodalom.html#ref-spracklen2025package" role="doc-biblioref">Spracklen és mtsai. 2025</a>)</span>, a GitGuardian titokszivárgási jelentése <span class="citation" data-cites="gitguardian2026secrets">(<a href="../irodalom.html#ref-gitguardian2026secrets" role="doc-biblioref">GitGuardian 2026</a>)</span>, az OWASP kockázati listája <span class="citation" data-cites="owasp2025llm">(<a href="../irodalom.html#ref-owasp2025llm" role="doc-biblioref">OWASP GenAI Security Project 2024</a>)</span>, az éles adatbázis törléséről szóló beszámoló <span class="citation" data-cites="fortune2025replit">(<a href="../irodalom.html#ref-fortune2025replit" role="doc-biblioref">Nolan 2025</a>)</span> és Shen és Tamkin kísérlete a készségek kialakulásáról <span class="citation" data-cites="shen2026skills">(<a href="../irodalom.html#ref-shen2026skills" role="doc-biblioref">Shen és Tamkin 2026</a>)</span>. Az ágens engedélyeinek beállításához a Claude Code dokumentációja <span class="citation" data-cites="anthropic2026permissions">(<a href="../irodalom.html#ref-anthropic2026permissions" role="doc-biblioref">Anthropic 2026</a>)</span>. Az alkalmazás részekre bontásának elvéhez Dijkstra <span class="citation" data-cites="dijkstra1974concerns">(<a href="../irodalom.html#ref-dijkstra1974concerns" role="doc-biblioref">Dijkstra 1982</a>)</span> és Parnas <span class="citation" data-cites="parnas1972criteria">(<a href="../irodalom.html#ref-parnas1972criteria" role="doc-biblioref">Parnas 1972</a>)</span> klasszikus írásai, a kontextus szűkre szabásához az Anthropic mérnöki írása <span class="citation" data-cites="rajasekaran2025context">(<a href="../irodalom.html#ref-rajasekaran2025context" role="doc-biblioref">Rajasekaran és mtsai. 2025</a>)</span>.</p>
+</div></div>
+<div class="doboz doboz-labor"><div class="doboz-cim">Gyakorlat</div><div class="doboz-tartalom">
+<p>Az <a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/01-vibe-coding.html" target="_blank" rel="noopener">1. gyakorlatban</a> ugyanazt a kis feladatot – a rendezvénynaptár havi nézetének prototípusát – kétszer oldjuk meg: egyszer vibe codinggal, egyszer rövid leírással és tesztekkel. Az eredményt szélsőséges esetekkel vizsgáljuk, kockázatokat keresünk benne, munkamódba sorolunk három valós kérést, feltérképezzük egy alkalmazás rétegeit és egy kérés útját, végül a mintaprojekt valódi naptárával vetjük össze. A gyakorlathoz elég egy böngésző és egy MI-csevegő; telepíteni nem kell semmit.</p>
+</div></div>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-anthropic2026permissions" class="csl-entry" role="listitem">
+Anthropic. 2026. <em>Permission modes (<span>Claude Code</span> documentation)</em>. <a href="https://code.claude.com/docs/en/permission-modes" class="uri">Https://code.claude.com/docs/en/permission-modes</a>.
+</div>
+<div id="ref-becker2025metr" class="csl-entry" role="listitem">
+Becker, Joel, Nate Rush, Elizabeth Barnes, és David Rein. 2025. <em>Measuring the Impact of Early-2025 <span>AI</span> on Experienced Open-Source Developer Productivity</em>. <a href="https://arxiv.org/abs/2507.09089">https://arxiv.org/abs/2507.09089</a>.
+</div>
+<div id="ref-metr2026uplift" class="csl-entry" role="listitem">
+Becker, Joel, Nate Rush, Tom Cunningham, David Rein, és Khalid Mahamud. 2026. <em>We are Changing our Developer Productivity Experiment Design</em>. METR blog, <a href="https://metr.org/blog/2026-02-24-uplift-update/" class="uri">https://metr.org/blog/2026-02-24-uplift-update/</a>.
+</div>
+<div id="ref-brynjolfssonC2025qje" class="csl-entry" role="listitem">
+Brynjolfsson, Erik, Danielle Li, és Lindsey Raymond. 2025. <span>„Generative <span>AI</span> at Work”</span>. <em>The Quarterly Journal of Economics</em> 140 (2): 889–942. <a href="https://doi.org/10.1093/qje/qjae044">https://doi.org/10.1093/qje/qjae044</a>.
+</div>
+<div id="ref-cuiC2025mnsc" class="csl-entry" role="listitem">
+Cui, Zheyuan Kevin, Mert Demirer, Sonia Jaffe, Leon Musolff, Sida Peng, és Tobias Salz. 2025. <span>„The Effects of Generative <span>AI</span> on High-Skilled Work: Evidence from Three Field Experiments with Software Developers”</span>. <em>Management Science</em>, advance online publication. <a href="https://doi.org/10.1287/mnsc.2025.00535">https://doi.org/10.1287/mnsc.2025.00535</a>.
+</div>
+<div id="ref-dellacqua2023jagged" class="csl-entry" role="listitem">
+Dell’Acqua, Fabrizio, Edward McFowland III, Ethan Mollick, és mtsai. 2023. <em>Navigating the Jagged Technological Frontier: Field Experimental Evidence of the Effects of <span>AI</span> on Knowledge Worker Productivity and Quality</em>. Working Paper Nos. 24-013. Harvard Business School. <a href="https://doi.org/10.2139/ssrn.4573321">https://doi.org/10.2139/ssrn.4573321</a>.
+</div>
+<div id="ref-dijkstra1974concerns" class="csl-entry" role="listitem">
+Dijkstra, Edsger W. 1982. <span>„On the role of scientific thought”</span>. In <em>Selected Writings on Computing: A Personal Perspective</em>. Springer. <a href="https://doi.org/10.1007/978-1-4612-5695-3_12">https://doi.org/10.1007/978-1-4612-5695-3_12</a>.
+</div>
+<div id="ref-dora2024report" class="csl-entry" role="listitem">
+DORA. 2024. <em>Accelerate State of <span>DevOps</span> Report 2024</em>. Google Cloud. <a href="https://dora.dev/research/2024/dora-report/">https://dora.dev/research/2024/dora-report/</a>.
+</div>
+<div id="ref-dora2025report" class="csl-entry" role="listitem">
+DORA. 2025. <em>State of <span>AI</span>-assisted Software Development 2025</em>. Google Cloud. <a href="https://dora.dev/research/2025/dora-report/">https://dora.dev/research/2025/dora-report/</a>.
+</div>
+<div id="ref-collins2025vibe" class="csl-entry" role="listitem">
+Euronews. 2025. <em><span>„Vibe coding”</span> named word of the year by <span>Collins</span> dictionary</em>. <a href="https://www.euronews.com/2025/11/06/vibe-coding-named-word-of-the-year-by-collins-dictionary" class="uri">Https://www.euronews.com/2025/11/06/vibe-coding-named-word-of-the-year-by-collins-dictionary</a>.
+</div>
+<div id="ref-gitguardian2026secrets" class="csl-entry" role="listitem">
+GitGuardian. 2026. <em>The State of Secrets Sprawl 2026</em>. <a href="https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026-pr" class="uri">Https://blog.gitguardian.com/the-state-of-secrets-sprawl-2026-pr</a>.
+</div>
+<div id="ref-dora2025aicap" class="csl-entry" role="listitem">
+Harvey, Nathen, és Allison Park. 2025. <em>From adoption to impact: putting the <span>DORA AI</span> Capabilities Model to work</em>. Google Cloud blog, <a href="https://cloud.google.com/blog/products/ai-machine-learning/from-adoption-to-impact-putting-the-dora-ai-capabilities-model-to-work" class="uri">https://cloud.google.com/blog/products/ai-machine-learning/from-adoption-to-impact-putting-the-dora-ai-capabilities-model-to-work</a>.
+</div>
+<div id="ref-karpathy2025vibe" class="csl-entry" role="listitem">
+Karpathy, Andrej. 2025. <em><span>„There’s a new kind of coding I call <span>»vibe coding«</span> ”</span></em>. Bejegyzés az X platformon, <a href="https://x.com/karpathy/status/1886192184808149383" class="uri">https://x.com/karpathy/status/1886192184808149383</a>.
+</div>
+<div id="ref-fortune2025replit" class="csl-entry" role="listitem">
+Nolan, Beatrice. 2025. <em><span>AI</span>-powered coding tool wiped out a software company’s database in <span>„catastrophic failure”</span></em>. Fortune, <a href="https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/" class="uri">https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/</a>.
+</div>
+<div id="ref-noyC2023science" class="csl-entry" role="listitem">
+Noy, Shakked, és Whitney Zhang. 2023. <span>„Experimental evidence on the productivity effects of generative artificial intelligence”</span>. <em>Science</em> 381 (6654): 187–92. <a href="https://doi.org/10.1126/science.adh2586">https://doi.org/10.1126/science.adh2586</a>.
+</div>
+<div id="ref-owasp2025llm" class="csl-entry" role="listitem">
+OWASP GenAI Security Project. 2024. <em><span>OWASP</span> Top 10 for <span>LLM</span> Applications 2025</em>. <a href="https://genai.owasp.org/llm-top-10/" class="uri">Https://genai.owasp.org/llm-top-10/</a>.
+</div>
+<div id="ref-parnas1972criteria" class="csl-entry" role="listitem">
+Parnas, David L. 1972. <span>„On the Criteria to Be Used in Decomposing Systems into Modules”</span>. <em>Communications of the ACM</em> 15 (12): 1053–58. <a href="https://doi.org/10.1145/361598.361623">https://doi.org/10.1145/361598.361623</a>.
+</div>
+<div id="ref-peng2023copilot" class="csl-entry" role="listitem">
+Peng, Sida, Eirini Kalliamvakou, Peter Cihon, és Mert Demirer. 2023. <em>The Impact of <span>AI</span> on Developer Productivity: Evidence from <span>GitHub Copilot</span></em>. <a href="https://arxiv.org/abs/2302.06590">https://arxiv.org/abs/2302.06590</a>.
+</div>
+<div id="ref-rajasekaran2025context" class="csl-entry" role="listitem">
+Rajasekaran, Prithvi, Ethan Dixon, Carly Ryan, és Jeremy Hadfield. 2025. <em>Effective context engineering for <span>AI</span> agents</em>. Anthropic; <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" class="uri">https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents</a>.
+</div>
+<div id="ref-shen2026skills" class="csl-entry" role="listitem">
+Shen, Judy Hanwen, és Alex Tamkin. 2026. <em>How <span>AI</span> Impacts Skill Formation</em>. <a href="https://arxiv.org/abs/2601.20245">https://arxiv.org/abs/2601.20245</a>.
+</div>
+<div id="ref-spracklen2025package" class="csl-entry" role="listitem">
+Spracklen, Joseph, Raveen Wijewickrama, A. H. M. Nazmus Sakib, Anindya Maiti, Bimal Viswanath, és Murtuza Jadliwala. 2025. <span>„We Have a Package for You! A Comprehensive Analysis of Package Hallucinations by Code Generating <span>LLMs</span>”</span>. <em>34th USENIX Security Symposium</em> (Seattle, WA). <a href="https://www.usenix.org/conference/usenixsecurity25/presentation/spracklen">https://www.usenix.org/conference/usenixsecurity25/presentation/spracklen</a>.
+</div>
+<div id="ref-newstack2026agentic" class="csl-entry" role="listitem">
+The New Stack. 2026. <em>Vibe coding is passé. <span>Karpathy</span> has a new name for the future of software</em>. <a href="https://thenewstack.io/vibe-coding-is-passe-karpathy-has-a-new-name-for-the-future-of-software/" class="uri">Https://thenewstack.io/vibe-coding-is-passe-karpathy-has-a-new-name-for-the-future-of-software/</a>.
+</div>
+<div id="ref-veracode2025genai" class="csl-entry" role="listitem">
+Veracode. 2025. <em>2025 <span>GenAI</span> Code Security Report</em>. <a href="https://www.veracode.com/report/genai-code-security" class="uri">Https://www.veracode.com/report/genai-code-security</a>.
+</div>
+<div id="ref-willison2025vibe" class="csl-entry" role="listitem">
+Willison, Simon. 2025. <em>Not all <span>AI</span>-assisted programming is vibe coding (but vibe coding rocks)</em>. <a href="https://simonwillison.net/2025/Mar/19/vibe-coding/" class="uri">Https://simonwillison.net/2025/Mar/19/vibe-coding/</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script>
+/* A mikrotanulási elemek: interaktív kérdések, tanulói útvonal, tanulási napló.
+   Minden adat csak a böngészőben (localStorage) tárolódik, ha az elérhető. */
+(function () {
+  "use strict";
+  var tar = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* nem baj */ } }
+  };
+  var BETU = "abcdefgh";
+
+  function el(tag, osztaly, html) {
+    var e = document.createElement(tag);
+    if (osztaly) e.className = osztaly;
+    if (html !== undefined) e.innerHTML = html;
+    return e;
+  }
+
+  function kerdesDoboz(q, i, nev) {
+    var d = el("div", "kviz-kerdes");
+    var szoveg = q.kerdes || q.allitas || "";
+    var cim = q.tipus === "igaz" ? "Igaz vagy hamis? " + szoveg : szoveg;
+    if (q.tipus === "tobb") cim += " <em>(Több helyes válasz is lehet.)</em>";
+    d.appendChild(el("div", "kviz-szoveg", (i + 1) + ". " + cim));
+    var mezok = [];
+    if (q.tipus === "egy" || q.tipus === "tobb") {
+      q.valaszok.forEach(function (v, j) {
+        var l = el("label", "kviz-valasz");
+        var inp = document.createElement("input");
+        inp.type = q.tipus === "egy" ? "radio" : "checkbox";
+        inp.name = nev; inp.value = j;
+        l.appendChild(inp);
+        l.appendChild(el("span", "", BETU[j] + ") " + v));
+        d.appendChild(l); mezok.push(inp);
+      });
+    } else if (q.tipus === "igaz") {
+      ["igaz", "hamis"].forEach(function (v) {
+        var l = el("label", "kviz-valasz");
+        var inp = document.createElement("input");
+        inp.type = "radio"; inp.name = nev; inp.value = v;
+        l.appendChild(inp); l.appendChild(el("span", "", v));
+        d.appendChild(l); mezok.push(inp);
+      });
+    } else if (q.tipus === "par") {
+      var jobbok = q.parok.map(function (p) { return p[1]; }).slice().sort();
+      q.parok.forEach(function (p, j) {
+        var sor = el("div", "kviz-par");
+        sor.appendChild(el("span", "", p[0]));
+        var s = document.createElement("select");
+        s.appendChild(new Option("válassz…", ""));
+        jobbok.forEach(function (jb) { var o = new Option("", jb); o.innerHTML = jb; s.appendChild(o); });
+        sor.appendChild(s); d.appendChild(sor); mezok.push(s);
+      });
+    } else if (q.tipus === "szam") {
+      var inp = document.createElement("input");
+      inp.type = "text"; inp.inputMode = "decimal"; inp.size = 10;
+      d.appendChild(inp);
+      if (q.egyseg) d.appendChild(el("span", "", " " + q.egyseg));
+      mezok.push(inp);
+    }
+    var gomb = el("button", "kviz-gomb", "Ellenőrzöm");
+    gomb.type = "button";
+    var vissza = el("div", "kviz-visszajelzes");
+    vissza.setAttribute("aria-live", "polite");
+    d.appendChild(gomb); d.appendChild(vissza);
+    d._ertekel = function () {
+      var jo = false;
+      if (q.tipus === "egy") {
+        mezok.forEach(function (m) { if (m.checked && +m.value === q.helyes) jo = true; });
+      } else if (q.tipus === "tobb") {
+        var jel = mezok.filter(function (m) { return m.checked; }).map(function (m) { return +m.value; }).sort().join(",");
+        jo = jel === q.helyes.slice().sort().join(",");
+      } else if (q.tipus === "igaz") {
+        mezok.forEach(function (m) { if (m.checked && (m.value === "igaz") === q.helyes) jo = true; });
+      } else if (q.tipus === "par") {
+        jo = mezok.every(function (s, j) {
+          var t = document.createElement("div"); t.innerHTML = q.parok[j][1];
+          var u = document.createElement("div"); u.innerHTML = s.value;
+          return s.value !== "" && t.textContent === u.textContent;
+        });
+      } else if (q.tipus === "szam") {
+        var x = parseFloat(String(mezok[0].value).replace(",", ".").replace(/\s/g, ""));
+        var tur = q.tures || 0; if (q.relativ) tur = Math.abs(q.valasz) * tur / 100;
+        jo = !isNaN(x) && Math.abs(x - q.valasz) <= tur + 1e-9;
+      }
+      vissza.className = "kviz-visszajelzes " + (jo ? "jo" : "rossz");
+      vissza.innerHTML = (jo ? "<strong>Helyes.</strong> " : "<strong>Nem egészen.</strong> ") + (q.magyarazat || "");
+      return jo;
+    };
+    gomb.addEventListener("click", function () { d._ertekel(); if (d._utana) d._utana(); });
+    return d;
+  }
+
+  function kviz(doboz) {
+    var adat;
+    try { adat = JSON.parse(doboz.querySelector("script").textContent); } catch (e) { return; }
+    var mod = doboz.getAttribute("data-mod");
+    var extra = {};
+    try { extra = JSON.parse(doboz.getAttribute("data-extra") || "{}"); } catch (e) { extra = {}; }
+    var kerdesek = adat.map(function (q, i) {
+      var k = kerdesDoboz(q, i, doboz.id + "-" + i);
+      doboz.appendChild(k);
+      return k;
+    });
+    if (mod === "belepo" && extra.szakaszok) {
+      var gomb = el("button", "kviz-gomb", "Javaslat a válaszaim alapján");
+      gomb.type = "button";
+      var jav = el("div", "kviz-javaslat"); jav.style.display = "none";
+      gomb.addEventListener("click", function () {
+        var alapos = [], atfut = [];
+        kerdesek.forEach(function (k, i) {
+          var sz = extra.szakaszok[i]; if (!sz) return;
+          var link = '<a href="#' + sz.azon + '">' + sz.cim + "</a>";
+          (k._ertekel() ? atfut : alapos).push(link);
+        });
+        var h = "";
+        if (alapos.length) h += "<p><strong>Olvasd alaposan:</strong></p><ul><li>" + alapos.join("</li><li>") + "</li></ul>";
+        if (atfut.length) h += "<p><strong>Átfuthatod (de az „Ellenőrizd magad” kérdéseket ott is töltsd ki):</strong></p><ul><li>" + atfut.join("</li><li>") + "</li></ul>";
+        jav.innerHTML = h; jav.style.display = "block";
+        tar.set("mittudsz-" + doboz.id, JSON.stringify({ alapos: alapos.length, atfut: atfut.length }));
+      });
+      doboz.appendChild(gomb); doboz.appendChild(jav);
+    }
+  }
+
+  function utvonal(ol) {
+    var kulcs = ol.getAttribute("data-kulcs");
+    var allapot = {};
+    try { allapot = JSON.parse(tar.get(kulcs) || "{}"); } catch (e) { allapot = {}; }
+    var kijelzo = ol.parentNode.querySelector(".utvonal-allapot");
+    var dobozok = ol.querySelectorAll("input[type=checkbox]");
+    function frissit() {
+      var n = 0;
+      dobozok.forEach(function (c) {
+        c.closest("li").classList.toggle("kesz", c.checked);
+        if (c.checked) n++;
+      });
+      if (kijelzo) kijelzo.textContent = "Elvégezve: " + n + " / " + dobozok.length + " lépés";
+    }
+    dobozok.forEach(function (c) {
+      c.checked = !!allapot[c.getAttribute("data-lepes")];
+      c.addEventListener("change", function () {
+        allapot[c.getAttribute("data-lepes")] = c.checked;
+        tar.set(kulcs, JSON.stringify(allapot));
+        frissit();
+      });
+    });
+    frissit();
+  }
+
+  function naplo(d) {
+    var kulcs = d.getAttribute("data-kulcs");
+    var t = d.querySelector("textarea");
+    var all = d.querySelector(".naplo-allapot");
+    t.value = tar.get(kulcs) || "";
+    var idozito;
+    t.addEventListener("input", function () {
+      clearTimeout(idozito);
+      idozito = setTimeout(function () { tar.set(kulcs, t.value); if (all) all.textContent = "Mentve ebben a böngészőben."; }, 400);
+    });
+    d.querySelector(".naplo-letolt").addEventListener("click", function () {
+      var blob = new Blob([t.value], { type: "text/plain;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = kulcs + ".txt";
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+
+  /* A tartalomban minden olyan hivatkozás, amely elvinne az aktuális oldalról (más fejezet,
+     a másik kötet, külső forrás, irodalmi tétel), új lapon nyílik; az oldalon belüli ugrások
+     (ábra, szakasz, lábjegyzet, hivatkozott tétel) helyben maradnak. A navigációt nem érinti. */
+  function kotet(ut) {
+    var m = ut.match(/\/(kezikonyv|gyakorlat|oktatas)\//);
+    return m ? m[1] : null;
+  }
+
+  function uj_lapon() {
+    var tartalom = document.querySelector("main") || document.body;
+    tartalom.querySelectorAll("a[href]").forEach(function (a) {
+      var h = a.getAttribute("href");
+      if (!h || h.charAt(0) === "#" || /^(mailto|javascript):/i.test(h)) return;
+      var cel;
+      try { cel = new URL(h, location.href); } catch (e) { return; }
+      if (cel.origin === location.origin && cel.pathname === location.pathname) return;
+      // ugyanazon a köteten belül (kézikönyv, gyakorlati útmutató, órai anyagok) ugyanazon a lapon navigálunk
+      if (cel.origin === location.origin && kotet(cel.pathname) && kotet(cel.pathname) === kotet(location.pathname)) return;
+      a.setAttribute("target", "_blank");
+      var rel = (a.getAttribute("rel") || "").split(/\s+/);
+      if (rel.indexOf("noopener") < 0) rel.push("noopener");
+      a.setAttribute("rel", rel.join(" ").trim());
+    });
+  }
+
+  function indit() {
+    uj_lapon();
+    document.querySelectorAll(".kviz").forEach(kviz);
+    document.querySelectorAll("ol.utvonal").forEach(utvonal);
+    document.querySelectorAll(".naplo-mezo").forEach(naplo);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", indit);
+  else indit();
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kimásolva!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kimásolva!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/vibe-coding\/kezikonyv\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../index.html" class="pagination-link" aria-label="Előszó">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Előszó</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../fejezetek/02-modell-prompt.html" class="pagination-link" aria-label="A nyelvi modell, a prompt és a kontextus">
+        <span class="nav-page-text"><span class="chapter-number">2.</span>&nbsp; <span class="chapter-title">A nyelvi modell, a prompt és a kontextus</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2027 ifj. Abonyi János, dr. Abonyi János · Pannon Egyetem · CC BY-NC-SA 4.0</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/edit/main/kezikonyv/fejezetek/01-vibe-coding.qmd" class="toc-action"><i class="bi bi-github"></i>Oldal szerkesztése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/issues/new" class="toc-action"><i class="bi empty"></i>Hiba vagy javaslat bejelentése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/blob/main/kezikonyv/fejezetek/01-vibe-coding.qmd" class="toc-action"><i class="bi empty"></i>Forrás megtekintése</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/" target="_blank" rel="noopener">Gyakorlati útmutató</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

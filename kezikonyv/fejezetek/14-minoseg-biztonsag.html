@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="hu" xml:lang="hu"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Nyílt hozzáférésű kézikönyv az MI-ágensekkel támogatott szoftverfejlesztésről: vibe coding és fegyelmezett, specifikációvezérelt munka, git, tesztelés, CI/CD, frontend, backend, middleware, felhő és mobil, Claude Code-dal a teljes életcikluson át.">
+
+<title>14&nbsp; Kódminőség, kódátnézés és biztonság – A vibe codingtól az ágensalapú szoftverfejlesztésig</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../fejezetek/15-cicd.html" rel="next">
+<link href="../fejezetek/13-teszteles.html" rel="prev">
+<link href="../assets/logo/pe-favicon.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-98d0e266bb69816ff6718be1db9b040a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nincs találat",
+    "search-matching-documents-text": "találat",
+    "search-copy-link-title": "Keresési hivatkozás másolása",
+    "search-hide-matches-text": "További találatok elrejtése",
+    "search-more-match-text": "további találat ebben a fejezetben",
+    "search-more-matches-text": "további találat ebben a fejezetben",
+    "search-clear-button-title": "Törlés",
+    "search-text-placeholder": "Keresés a könyvben",
+    "search-detached-cancel-button-title": "Mégse",
+    "search-submit-button-title": "Keresés",
+    "search-label": "Keresés"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+
+<meta property="og:title" content="14&nbsp; Kódminőség, kódátnézés és biztonság – A vibe codingtól az ágensalapú szoftverfejlesztésig">
+<meta property="og:description" content="Nyílt hozzáférésű kézikönyv az MI-ágensekkel támogatott szoftverfejlesztésről: vibe coding és fegyelmezett, specifikációvezérelt munka, git, tesztelés, CI/CD, frontend, backend, middleware, felhő és mobil, Claude Code-dal a teljes életcikluson át.">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/abrak/gen/terkep-14.svg">
+<meta property="og:site_name" content="A vibe codingtól az ágensalapú szoftverfejlesztésig">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/vibe-coding/">
+    <span class="navbar-title">A vibe codingtól az ágensalapú szoftverfejlesztésig</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Navigáció ki/be" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Kézikönyv</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/"> 
+<span class="menu-text">Gyakorlati útmutató</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/vibe-coding/oktatas/"> 
+<span class="menu-text">Órai anyagok</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">Összes tankönyv</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/tree/main/kezikonyv/" title="Forráskód" class="quarto-navigation-tool px-1" aria-label="Forráskód"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Letöltés" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Letöltés"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../vibe-coding.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Letöltés PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../vibe-coding.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Letöltés ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+            <div id="quarto-search" class="" title="Keresés"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Oldalsáv ki/be" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../fejezetek/13-teszteles.html">IV. rész – Minőség és szállítás</a></li><li class="breadcrumb-item"><a href="../fejezetek/14-minoseg-biztonsag.html"><span class="chapter-number">14.</span>&nbsp; <span class="chapter-title">Kódminőség, kódátnézés és biztonság</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/vibe-coding/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="Pannon Egyetem" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="Pannon Egyetem" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Előszó</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. rész – Alapok</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/01-vibe-coding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1.</span>&nbsp; <span class="chapter-title">Mi a vibe coding, és mikor nem elég?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/02-modell-prompt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2.</span>&nbsp; <span class="chapter-title">A nyelvi modell, a prompt és a kontextus</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/03-claude-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3.</span>&nbsp; <span class="chapter-title">A Claude Code felületei és a fejlesztői környezet</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/04-munkarend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4.</span>&nbsp; <span class="chapter-title">Rendszerezett munka ágenssel: útmutató, eljárások, védőkorlátok</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. rész – Módszer és munkarend</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/05-modszertanok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5.</span>&nbsp; <span class="chapter-title">Szoftverfejlesztési módszertanok ágenssel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/06-git.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6.</span>&nbsp; <span class="chapter-title">Verziókezelés és együttműködés gittel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/07-specifikacio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7.</span>&nbsp; <span class="chapter-title">Követelmény és specifikáció: amit az ágensnek tudnia kell</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/08-architektura.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8.</span>&nbsp; <span class="chapter-title">Tervezés és architektúra</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. rész – Az alkalmazás rétegei</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/09-backend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9.</span>&nbsp; <span class="chapter-title">Backend: API, adatbázis, hitelesítés</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/10-frontend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10.</span>&nbsp; <span class="chapter-title">Frontend: felhasználói felület React-tel és TypeScripttel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/11-middleware.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11.</span>&nbsp; <span class="chapter-title">Middleware és integráció</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/12-mobil.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12.</span>&nbsp; <span class="chapter-title">Mobil: a progresszív webalkalmazástól a natív appig</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">IV. rész – Minőség és szállítás</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/13-teszteles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13.</span>&nbsp; <span class="chapter-title">Tesztelés ágenssel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/14-minoseg-biztonsag.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">14.</span>&nbsp; <span class="chapter-title">Kódminőség, kódátnézés és biztonság</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/15-cicd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15.</span>&nbsp; <span class="chapter-title">CI/CD és automatizálás</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/16-felho.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16.</span>&nbsp; <span class="chapter-title">Felhőbe telepítés és üzemeltetés</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">V. rész – Csapat és szervezet</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/17-halado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17.</span>&nbsp; <span class="chapter-title">Ágensmunka csapatban: több ágens, munkafolyamatok, terjesztés</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/18-felelos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18.</span>&nbsp; <span class="chapter-title">Felelős működtetés: szabályzat, szerepek, mérés</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../zarszo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Zárszó</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../irodalom.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Irodalom</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Függelékek</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/a-sablonok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A.</span>&nbsp; <span class="chapter-title">Sablonok</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/b-mintapromptok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B.</span>&nbsp; <span class="chapter-title">Mintapromptok</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/c-mintaprojekt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C.</span>&nbsp; <span class="chapter-title">A mintaprojekt: rendezvénynaptár</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/d-tanulasi-utak.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D.</span>&nbsp; <span class="chapter-title">Tanulási utak és a tanulási eredmények igazolása</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/e-szoszedet.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E.</span>&nbsp; <span class="chapter-title">Fogalomtár</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/f-ellenorzolistak.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F.</span>&nbsp; <span class="chapter-title">Ellenőrzőlisták</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/g-bevezetes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">G.</span>&nbsp; <span class="chapter-title">Bevezetés csapatban: gyakori kérdések és módszertani mankó</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Ezen az oldalon</h2>
+   
+  <ul>
+  <li><a href="#sec-minoseg-1" id="toc-sec-minoseg-1" class="nav-link active" data-scroll-target="#sec-minoseg-1"><span class="header-section-number">14.1.</span> Kódátnézés ágenssel és emberrel</a></li>
+  <li><a href="#sec-minoseg-2" id="toc-sec-minoseg-2" class="nav-link" data-scroll-target="#sec-minoseg-2"><span class="header-section-number">14.2.</span> Statikus ellenőrzés</a></li>
+  <li><a href="#sec-minoseg-3" id="toc-sec-minoseg-3" class="nav-link" data-scroll-target="#sec-minoseg-3"><span class="header-section-number">14.3.</span> Webes biztonság</a></li>
+  <li><a href="#sec-minoseg-4" id="toc-sec-minoseg-4" class="nav-link" data-scroll-target="#sec-minoseg-4"><span class="header-section-number">14.4.</span> MI-specifikus kockázatok és az ágens elszigetelése</a></li>
+  <li><a href="#sec-minoseg-5" id="toc-sec-minoseg-5" class="nav-link" data-scroll-target="#sec-minoseg-5"><span class="header-section-number">14.5.</span> Titkok és függőségek</a></li>
+  <li><a href="#sec-minoseg-6" id="toc-sec-minoseg-6" class="nav-link" data-scroll-target="#sec-minoseg-6"><span class="header-section-number">14.6.</span> Mélységi védelem: a rétegek együtt</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/edit/main/kezikonyv/fejezetek/14-minoseg-biztonsag.qmd" class="toc-action"><i class="bi bi-github"></i>Oldal szerkesztése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/issues/new" class="toc-action"><i class="bi empty"></i>Hiba vagy javaslat bejelentése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/blob/main/kezikonyv/fejezetek/14-minoseg-biztonsag.qmd" class="toc-action"><i class="bi empty"></i>Forrás megtekintése</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../fejezetek/13-teszteles.html">IV. rész – Minőség és szállítás</a></li><li class="breadcrumb-item"><a href="../fejezetek/14-minoseg-biztonsag.html"><span class="chapter-number">14.</span>&nbsp; <span class="chapter-title">Kódminőség, kódátnézés és biztonság</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-minoseg" class="quarto-section-identifier"><span class="chapter-number">14.</span>&nbsp; <span class="chapter-title">Kódminőség, kódátnézés és biztonság</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><img src="../abrak/gen/terkep-14.svg" class="img-fluid" style="width:100.0%"></p>
+<div class="doboz doboz-nyito"><div class="doboz-cim">Egy eset a gyakorlatból</div><div class="doboz-tartalom">
+<p>Sok weboldal a bejelentkezés után oda visz vissza, ahonnan elindultunk. Ehhez a bejelentkező oldal címében ott utazik a visszatérési cím is, például <code>/naptar</code>. Ezt a részt azonban bárki átírhatja, aki egy hivatkozást készít: egy támadó olyan linket küldhet, amely a valódi bejelentkezés után egy megtévesztésig hasonló, idegen oldalra visz. A fejlesztők ezért szabályt írtak: a visszatérési cím csak a saját oldal egy útvonala lehet. Perjellel kell kezdődnie, mint a <code>/naptar</code>, de nem kettővel, mert a böngésző a két perjellel kezdődő címet (<code>//tamado.example</code>) már egy másik gép címének érti.</p>
+<p>A szabály ésszerűnek tűnt; a kódot egy ágens írta és tesztelte, két ember átnézte. Egy későbbi biztonsági átnézés mégis rést talált rajta. A <code>/\tamado.example</code> cím perjellel kezdődik, a második jele pedig fordított perjel, így mindkét ellenőrzésen átmegy. A böngészők viszont a címben a fordított perjelet közönséges perjelnek tekintik, így a felhasználó mégis az idegen gépre érkezett volna. A hiba két kiadáson át megmaradt. Nem azért, mert senki sem figyelt, hanem mert mindenki azt ellenőrizte, hogy a szabályos cím működik – azt senki, hogy a támadóé nem.</p>
+</div></div>
+<p>Ez a fejezet arról szól, hogyan találjuk meg az ilyen hibákat, mielőtt más találja meg őket. Az MI-vel írt kód jól olvasható és magabiztos, ezért könnyű benne megbízni. Egy 2025-ös vizsgálatban több mint száz nyelvi modell 80 kódolási feladatot oldott meg, és az esetek 45 százalékában az OWASP Top 10-be tartozó sebezhetőséget vitt a kódba <span class="citation" data-cites="veracode2025genai">(<a href="../irodalom.html#ref-veracode2025genai" role="doc-biblioref">Veracode 2025</a>)</span>. Ez ellen egyetlen, még alaposabb ellenőrzés sem elég; több, különböző elven működő rétegre van szükség: átnézésre, statikus elemzésre, a futó rendszer beépített védelmére, az ágens elszigetelésére és az ellátási lánc figyelésére. Ezek együtt adják a mélységi védelmet.</p>
+<div class="doboz doboz-cel"><div class="doboz-cim">Tanulási eredmények</div><div class="doboz-tartalom">
+<p>A fejezet végére képes leszel</p>
+<ul>
+<li>kódátnézést végezni emberként és friss kontextusú ágenssel, a specifikációhoz és a fenyegetésmodellhez mérve, és biztonsági szabályhoz a támadó szemével írt tesztet készíteni (<a href="#sec-minoseg-1" class="quarto-xref"><span>14.1</span></a>. szakasz);</li>
+<li>beállítani a kódelemzőket, a típusellenőrzést és a biztonsági elemzést, és hookkal, CI-vel megkerülhetetlenné tenni őket (<a href="#sec-minoseg-2" class="quarto-xref"><span>14.2</span></a>. szakasz);</li>
+<li>felismerni a gyakori webes sebezhetőségeket (OWASP Top 10:2025), és beépített védelmet adni ellenük (<a href="#sec-minoseg-3" class="quarto-xref"><span>14.3</span></a>. szakasz);</li>
+<li>kezelni az MI-specifikus kockázatokat, és a sandboxszal operációsrendszer-szinten korlátozni, mit érhet el az ágens (<a href="#sec-minoseg-4" class="quarto-xref"><span>14.4</span></a>. szakasz);</li>
+<li>kezelni a titkokat és a függőségeket titokkereséssel, függőségvizsgálattal és szoftverjegyzékkel (<a href="#sec-minoseg-5" class="quarto-xref"><span>14.5</span></a>. szakasz);</li>
+<li>rétegekbe rendezni egy projekt biztonsági kontrolljait a mélységi védelem elve szerint, és megtalálni a hiányzó réteget (<a href="#sec-minoseg-6" class="quarto-xref"><span>14.6</span></a>. szakasz).</li>
+</ul>
+</div></div>
+<div class="doboz doboz-mittudsz"><div class="doboz-cim">Mit tudsz már?</div><div class="doboz-tartalom">
+<p>Néhány kérdés a fejezet szakaszaiból. A válaszaid alapján megmutatjuk, melyik szakaszt futhatod át, és melyikkel érdemes alaposan foglalkozni.</p>
+<div class="kviz" data-mod="belepo" id="kviz-14-1" data-extra="{&quot;szakaszok&quot;:[{&quot;azon&quot;:&quot;sec-minoseg-1&quot;,&quot;cim&quot;:&quot;Kódátnézés ágenssel és emberrel&quot;,&quot;sorszam&quot;:1},{&quot;azon&quot;:&quot;sec-minoseg-2&quot;,&quot;cim&quot;:&quot;Statikus ellenőrzés&quot;,&quot;sorszam&quot;:2},{&quot;azon&quot;:&quot;sec-minoseg-3&quot;,&quot;cim&quot;:&quot;Webes biztonság&quot;,&quot;sorszam&quot;:3},{&quot;azon&quot;:&quot;sec-minoseg-4&quot;,&quot;cim&quot;:&quot;MI-specifikus kockázatok és az ágens elszigetelése&quot;,&quot;sorszam&quot;:4},{&quot;azon&quot;:&quot;sec-minoseg-5&quot;,&quot;cim&quot;:&quot;Titkok és függőségek&quot;,&quot;sorszam&quot;:5},{&quot;azon&quot;:&quot;sec-minoseg-6&quot;,&quot;cim&quot;:&quot;Mélységi védelem: a rétegek együtt&quot;,&quot;sorszam&quot;:6}]}"><script type="application/json">[{"helyes":0,"id":"14-01","kerdes":"Miért érdemes friss kontextusú ágensre bízni a kód átnézését?","magyarazat":"Az átnézőnek a változásra, a specifikációra és a projekt szabályaira van\nszüksége, a szerző gondolatmenetére nincs.","szakasz":"sec-minoseg-1","tipus":"egy","valaszok":["mert a kódot író munkamenet kontextusa tele van a saját döntéseivel és\nindoklásaival, így a saját hibáit nehezen látja","mert a friss munkamenet kevesebb tokent használ, ezért olcsóbban végzi\nel az átnézést","mert a kódot író munkamenet a saját fájljait már nem tudja újra\nbeolvasni","mert a friss munkamenet nem ismeri a projekt szabályait, így\nelfogulatlanabb"]},{"helyes":0,"id":"14-07","kerdes":"Mit végez a statikus biztonsági elemzés (például a CodeQL)?","magyarazat":"A statikus elemzés négy rétege a formázó és kódelemző, a\ntípusellenőrzés, a biztonsági elemzés és a titokkeresés.","szakasz":"sec-minoseg-2","tipus":"egy","valaszok":["adatfolyamokat követ: honnan jön egy bemenet, és ellenőrzés nélkül\neljut-e veszélyes helyre","egységes stílusra formázza a kódot, és kijavítja a behúzásokat","lefuttatja a teszteket, és jelenti a bukó eseteket","titoknak látszó értékeket keres a git-előzményben"]},{"helyes":[0,1],"id":"14-11","kerdes":"Melyik két kategória új az OWASP Top 10:2025-ben?","magyarazat":"A szerveroldali kéréshamisítás a hozzáférés-szabályozás hibái (A01) közé\nkerült.","szakasz":"sec-minoseg-3","tipus":"tobb","valaszok":["a szoftver-ellátási lánc hibái (A03)","a kivételes helyzetek hibás kezelése (A10)","a hozzáférés-szabályozás hibái","az injektálás"]},{"helyes":0,"id":"14-16","kerdes":"Melyik kockázat áll az OWASP nyelvi modelles alkalmazásokra vonatkozó\nlistájának első helyén?","magyarazat":"A modell bemenetébe kerülő szöveg utasításnak álcázva befolyásolhatja a\nmodell viselkedését.","szakasz":"sec-minoseg-4","tipus":"egy","valaszok":["a promptinjektálás","a túl hosszú válasz","a lassú válaszidő","a tanítóadatok mérete"]},{"helyes":0,"id":"14-23","kerdes":"Miért nem elég törölni egy tárolóba került titkot?","magyarazat":"Ezért a megelőzés a lényeg: olvasási tilalom, hook és az előzmény\nátvizsgálása.","szakasz":"sec-minoseg-5","tipus":"egy","valaszok":["mert a verziótörténetben megmarad, ezért a kiszivárgott titkot le kell\ncserélni","mert a gitben egy egyszer rögzített fájlt semmilyen módon nem lehet\ntörölni","mert a GitHub a törölt fájlokat néhány perc múlva automatikusan\nvisszaállítja","mert a titok a tárolóból a konténerképbe is bekerül, onnan pedig nem\ntörölhető"]},{"helyes":0,"id":"14-28","kerdes":"Mit jelent a mélységi védelem (defense in depth)?","magyarazat":"A NIST meghatározása szerint emberi, technikai és működési eszközök\nműködnek együtt, több rétegben.","szakasz":"sec-minoseg-6","tipus":"egy","valaszok":["több, egymást kiegészítő védelmi réteget alkalmazunk, hogy amit az egyik\nátenged, azt a másik megfogja","egyetlen, nagyon erős védelmi réteget építünk, amelyet semmi sem\nkerülhet meg","a védelmet a kód legmélyebb, felhasználótól legtávolabbi rétegébe\ntesszük","minden ellenőrzést kétszer futtatunk le ugyanazzal az eszközzel"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+<p><strong>Önálló tanuláshoz:</strong> <a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/14-minoseg-biztonsag.html#sec-labor-14" target="_blank" rel="noopener">a fejezet tanulói útvonala a gyakorlati útmutatóban</a>, <a href="https://complexsystemsintelligence.github.io/vibe-coding/oktatas/oravazlat/14.html" target="_blank" rel="noopener">óravázlat</a>.</p>
+</div></div>
+<p>A fejezet hat lépésben halad. Előbb a kódátnézést rendezzük el (<a href="#sec-minoseg-1" class="quarto-xref"><span>14.1</span></a>. szakasz), aztán a statikus ellenőrzést (<a href="#sec-minoseg-2" class="quarto-xref"><span>14.2</span></a>. szakasz). A harmadik szakasz a webes biztonságról szól (<a href="#sec-minoseg-3" class="quarto-xref"><span>14.3</span></a>. szakasz), a negyedik az MI-specifikus kockázatokról és az ágens elszigeteléséről (<a href="#sec-minoseg-4" class="quarto-xref"><span>14.4</span></a>. szakasz), az ötödik a titkokról és a függőségekről (<a href="#sec-minoseg-5" class="quarto-xref"><span>14.5</span></a>. szakasz). A hatodik szakasz egyetlen képbe rendezi a rétegeket (<a href="#sec-minoseg-6" class="quarto-xref"><span>14.6</span></a>. szakasz).</p>
+<section id="sec-minoseg-1" class="level2" data-number="14.1">
+<h2 data-number="14.1" class="anchored" data-anchor-id="sec-minoseg-1"><span class="header-section-number">14.1.</span> Kódátnézés ágenssel és emberrel</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel kódátnézést végezni emberként és friss kontextusú ágenssel, a specifikációhoz és a fenyegetésmodellhez mérve, és biztonsági szabályhoz a támadó szemével írt tesztet készíteni.</p>
+</div></div>
+<p>A <strong>kódátnézésnek</strong> akkor van értéke, ha <em>független</em>: aki átnéz, ne ugyanabból a gondolatmenetből induljon, mint aki a kódot írta. Ágenssel ez szó szerint értendő. A kódot író munkamenet kontextusa tele van a saját döntéseivel és indoklásaival, ezért a saját hibáit nehezen látja. Az átnézést friss kontextusú alágens vagy külön munkamenet végezze, amely csak a változást, a hivatkozott specifikációt és a projekt szabályait kapja meg. A Claude Code dokumentációja ezt <strong>író–átnéző mintának</strong> nevezi: az egyik munkamenet ír, a másik átnéz, az első javít <span class="citation" data-cites="anthropic2026bestpractices">(<a href="../irodalom.html#ref-anthropic2026bestpractices" role="doc-biblioref">Anthropic 2026a</a>)</span>.</p>
+<p>A két átnéző más-más dologban erős. Az ágens fáradhatatlanul végigolvas minden sort, összeveti a specifikáció elfogadási kritériumaival, és felsorolja a gyanús mintákat. Az ember tudja, mire való a rendszer, kik használják, és mi történik, ha rosszul működik. Ezért az ember elsősorban három kérdést tegyen fel: érthető-e a változás valaki másnak is, aki fél év múlva hozzányúl; tudja-e, ki felel érte; és illik-e a rendszer egészébe. A sorok szintjén végzett ellenőrzést hagyja a gépekre.</p>
+<p><strong>Biztonsági átnézés és fenyegetésmodell.</strong> A <strong>fenyegetésmodell</strong> a rendszer összetevőit sorolja fel, és mindegyiknél megmondja, mit védünk, mi a fő fenyegetés, és melyik kontroll véd ellene – a kontrollhoz pedig bizonyítékot is rendel: a kódot és a tesztet, amely ellenőrzi. A Claude Code <code>/security-review</code> parancsa az aktuális ág változásain futtat biztonsági átnézést <span class="citation" data-cites="anthropic2026ccsecurity">(<a href="../irodalom.html#ref-anthropic2026ccsecurity" role="doc-biblioref">Anthropic 2026c</a>)</span>; az eredményt a fenyegetésmodellhez mérjük: melyik összetevőt érinti a változás, és melyik kontrollt gyengíthette.</p>
+<p><strong>Biztonsági szabályhoz a támadó szemével írt teszt kell.</strong> Egy szabályos esetet ellenőrző teszt a szándékot igazolja, a támadást nem. A biztonsági szabályok tesztjébe ezért a támadók ismert trükkjei kerülnek: <strong>nyitott átirányításnál</strong> (<em>open redirect</em>) a teljes cím, a két perjel, a fordított perjel, a vezérlőkarakter és a <code>javascript:</code> séma. A felsorolt esetekre paraméteres teszt készül, mellé pedig tulajdonságalapú teszt (13. fejezet), amely tetszőleges bemenetre ellenőrzi, hogy a szabály soha nem sérül.</p>
+<div class="doboz doboz-hiba"><div class="doboz-cim">Az átnéző mindig talál valamit</div><div class="doboz-tartalom">
+<p>Az az átnéző, akitől hibákat kérünk, szinte mindig talál valamit, akkor is, ha a munka rendben van. Ha minden megjegyzést követünk, fölösleges absztrakciós rétegek, védekező kód és lehetetlen esetek tesztjei lesznek a vége <span class="citation" data-cites="anthropic2026bestpractices">(<a href="../irodalom.html#ref-anthropic2026bestpractices" role="doc-biblioref">Anthropic 2026a</a>)</span>. Ezért az átnéző ágenst arra utasítjuk, hogy csak a helyességet, a követelményeket és a biztonságot érintő, bizonyított problémát jelezze, a stílust ne.</p>
+</div></div>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Biztonsági átnézés – ágensnek</div><div class="doboz-tartalom">
+<pre class="text"><code>Nézd át ennek az ágnak a változásait biztonsági szempontból (/security-review), friss szemmel.
+Mérd a docs/biztonsag.md fenyegetésmodelljéhez és az OWASP Top 10:2025 kategóriáihoz:
+1. Melyik összetevőt érinti a változás, és melyik kontrollt gyengítheti?
+2. Minden felhasználói bemenetnél (útvonal, lekérdezés, törzs, fejléc, fájl): hol ellenőrizzük,
+   és mi a legrosszabb bemenet, amely átmegy? Írj rá tesztet a támadó szemével.
+3. Jogosultság: van-e végpont 401- és jogosultsági teszt nélkül?
+4. Személyes adat: kerülhet-e naplóba, nyilvános válaszba, URL-be?
+Csak bizonyított problémát jelezz, a bizonyítékkal (fájl, sor, bemenet). Stílust ne kifogásolj.</code></pre>
+</div></div>
+<div class="doboz doboz-esetA"><div class="doboz-cim">Rendezvénynaptár: a fordított perjel</div><div class="doboz-tartalom">
+<p>A nyitó történet a rendezvénynaptárban esett meg. Az ágens a fenyegetésmodellt írta (<code>docs/biztonsag.md</code>), és minden összetevőnél bizonyítékot kellett keresnie a kontrollra. A bejelentkezésnél ez a „csak saját útvonalra térhet vissza” szabály volt; a meglévő teszt egyetlen szabályos esetet ellenőrzött, a támadó oldaláról egyet sem. Az ágens felsorolta az ismert trükköket, és a fordított perjel átment. A javítás egy függvény, amely csak gépnév és séma nélküli, perjellel kezdődő útvonalat enged, és két teszt: egy paraméteres a trükkökre és egy tulajdonságalapú, amely tetszőleges szövegre ellenőrzi, hogy az eredmény soha nem visz idegen gépre.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-14-2"><script type="application/json">[{"helyes":0,"id":"14-02","kerdes":"Miért nem elég egy biztonsági szabályhoz olyan teszt, amely csak a\nszabályos esetet ellenőrzi?","magyarazat":"A felsorolt trükkökre paraméteres teszt kell, mellé pedig\ntulajdonságalapú teszt, amely tetszőleges bemenetet kipróbál.","szakasz":"sec-minoseg-1","tipus":"egy","valaszok":["mert a szándékot igazolja, a támadást nem; a támadók ismert trükkjeit is\ntesztelni kell","mert a szabályos esetet ellenőrző teszt a biztonsági kódban mindig hibás","mert a biztonsági szabályokat tesztekkel egyáltalán nem lehet\nellenőrizni","mert a szabályos esetet a CI a tesztektől függetlenül is ellenőrzi"]},{"helyes":0,"id":"14-03","kerdes":"Miért kérjük az átnéző ágenst, hogy a stílust hagyja figyelmen kívül?","magyarazat":"Az átnéző csak a helyességet, a követelményeket és a biztonságot érintő,\nbizonyított problémát jelezze.","szakasz":"sec-minoseg-1","tipus":"egy","valaszok":["mert a hibakeresésre utasított átnéző szinte mindig talál valamit, és ha\nminden megjegyzést követünk, túlbonyolított kód lesz a vége","mert az ágens a stílusbeli kérdésekben megbízhatatlanul ítél","mert a kód stílusa a működés szempontjából semmit sem számít","mert a stílust a fordítóprogram minden futáskor ellenőrzi"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Írass fenyegetésmodellt egy ágenssel, és kérj minden kontrollhoz bizonyítékot. Ahol a teszt csak a szabályos esetet nézi, írj támadói tesztet.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/14-minoseg-biztonsag.html#sec-labor-14-1" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 1. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-minoseg-2" class="level2" data-number="14.2">
+<h2 data-number="14.2" class="anchored" data-anchor-id="sec-minoseg-2"><span class="header-section-number">14.2.</span> Statikus ellenőrzés</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel beállítani a kódelemzőket, a típusellenőrzést és a biztonsági elemzést, és hookkal, CI-vel megkerülhetetlenné tenni őket.</p>
+</div></div>
+<p>A <strong>statikus elemzés</strong> a kódot futtatás nélkül vizsgálja. Négy rétege más-más kérdésre ad választ. A <strong>formázó és kódelemző</strong> az egységes stílusért és a gyakori hibamintákért felel; a jó kódelemzőknek biztonsági szabálycsoportjuk is van (például a titoknak látszó értéket vagy a parancsértelmezőn át indított folyamatot keresik). A <strong>típusellenőrzés</strong> azt mutatja meg, hol tér el a kód a saját állításaitól. A <strong>biztonsági elemzés</strong> adatfolyamokat követ: honnan jön egy bemenet, és eljut-e veszélyes helyre ellenőrzés nélkül. A <strong>titokkeresés</strong> a teljes verziótörténetet vizsgálja. A rendezvénynaptárban ez a négy réteg a ruff és az oxlint, a mypy és a TypeScript, a CodeQL, illetve a gitleaks.</p>
+<p><strong>Az eszköz annyit ér, amennyire nem lehet megkerülni.</strong> Ezért minden ellenőrzés két helyen fut: az ágens munkája közben a „kész” hook gyors körében (13. fejezet) és a CI-kapuban (15. fejezet). A hook akkor jelez, amikor a javítás még olcsó; a CI pedig akkor is megfogja a hibát, ha valaki a hookot kikerülte vagy elrontotta.</p>
+<p><strong>Egy új eszköz bevezetése.</strong> Egy meglévő kódbázison az első futás jellemzően sok jelzést ad. Ilyenkor nem az a cél, hogy a jelzések száma minél gyorsabban nullára csökkenjen, hanem az, hogy minden jelzés besorolást kapjon: <strong>valódi hiba</strong> (előbb bukó teszt, aztán javítás), <strong>ki nem mondott feltevés</strong> (láthatóvá tesszük, például típusszűkítéssel vagy indokolt állítással), vagy <strong>a könyvtár típusainak hiánya</strong> (célzott, indokolt kivétel). A szigorúságot nem csökkentjük csak azért, hogy zöld legyen az eredmény; ha a jelzések elfogytak, az eszköz bekerül a gyors körbe és a CI-ba.</p>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Új ellenőrzőeszköz bevezetése – ágensnek</div><div class="doboz-tartalom">
+<pre class="text"><code>Vezesd be a mypy típusellenőrzést a backendbe (api/).
+1. Futtasd az alapbeállítással, és sorold fel a hibákat fájlonként, kategória szerint.
+2. Minden hibánál dönts: valódi hiba, ki nem mondott feltevés vagy a könyvtár típusainak hiánya?
+   Valódi hibánál írj tesztet, amely bukik, aztán javíts. Feltevésnél tedd láthatóvá (típusszűkítés,
+   állítás indoklással). # type: ignore csak indoklással, a könyvtár hibájára.
+3. Ha nulla a hiba: vedd fel a make gyors körbe és a CI backend-feladatába.
+A konfigurációt a pyproject.toml-ba írd, és a szigorúságot ne csökkentsd csak azért, hogy zöld legyen.</code></pre>
+</div></div>
+<div class="doboz doboz-esetA"><div class="doboz-cim">Rendezvénynaptár: amit a típusellenőrzés talált</div><div class="doboz-tartalom">
+<p>A mypy első futása 13 hibát jelzett hat fájlban. Egyik sem okozott hibás működést, de mindegyik egy ki nem mondott feltevést tett láthatóvá. A bejelentkezés beállításánál a kód feltételezte, hogy a kiadó címe nem üres; ezt valójában a beállítások ellenőrzése garantálja, de a kódból ez nem látszott – most egy állítás mondja ki. Az MCP-szerver eszközeinek „csak olvas” jelzését a kód a protokoll JSON-nevével adta meg; a könyvtár ezt álnévként elfogadja, a típusellenőrző viszont a Python-nevet várta. A javítások után a kód nem működött másképp, de többet mondott magáról – és a mypy azóta a gyors kör része.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-14-3"><script type="application/json">[{"helyes":0,"id":"14-08","kerdes":"Miért fut az ellenőrzés a „kész” hookban és a CI-ban is?","magyarazat":"Egy ellenőrzőeszköz annyit ér, amennyire nem lehet megkerülni.","szakasz":"sec-minoseg-2","tipus":"egy","valaszok":["mert a hook munka közben jelez, amikor a javítás még olcsó, a CI pedig\nakkor is megfogja a hibát, ha valaki a hookot kikerülte","mert a hook típusellenőrzést nem tud futtatni, ezt csak a CI képes\nelvégezni","mert a CI nem futtat saját ellenőrzést, csak a hook eredményét olvassa\nki","mert a hook és a CI egészen más szempontok szerint ellenőriz"]},{"helyes":0,"id":"14-09","kerdes":"Mi a helyes teendő, ha egy új ellenőrzőeszköz első futása sok jelzést\nad?","magyarazat":"Valódi hibánál előbb bukó teszt készül, aztán a javítás; a ki nem\nmondott feltevést láthatóvá tesszük.","szakasz":"sec-minoseg-2","tipus":"egy","valaszok":["minden jelzést besorolunk (valódi hiba, ki nem mondott feltevés,\nkönyvtári típushiány), és ennek megfelelően kezeljük, a szigorúság\ncsökkentése nélkül","addig csökkentjük a szigorúságot, amíg az eszköz zöld eredményt nem ad","minden jelzést egy-egy elnyomó megjegyzéssel elhallgattatunk","kikapcsoljuk az eszközt, mert túl sok jelzést ad ahhoz, hogy használható\nlegyen"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Vezess be egy típusellenőrzőt egy meglévő kódba, és sorold kategóriákba az első futás jelzéseit, mielőtt bármit javítanál.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/14-minoseg-biztonsag.html#sec-labor-14-2" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 2. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-minoseg-3" class="level2" data-number="14.3">
+<h2 data-number="14.3" class="anchored" data-anchor-id="sec-minoseg-3"><span class="header-section-number">14.3.</span> Webes biztonság</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel felismerni a gyakori webes sebezhetőségeket (OWASP Top 10:2025), és beépített védelmet adni ellenük.</p>
+</div></div>
+<p>Az <strong>OWASP Top 10</strong> a webalkalmazások legsúlyosabb biztonsági kockázatait felsoroló, figyelemfelhívó lista; a 2025-ös kiadás a nyolcadik <span class="citation" data-cites="owasp2025top10">(<a href="../irodalom.html#ref-owasp2025top10" role="doc-biblioref">OWASP Foundation 2025</a>)</span>. Az első helyen továbbra is a hozzáférés-szabályozás hibái állnak – ide sorolják a 2025-ös kiadásban a szerveroldali kéréshamisítást is –, két kategória pedig új: a szoftver-ellátási lánc hibái (A03) és a kivételes helyzetek hibás kezelése (A10) <span class="citation" data-cites="owasp2025top10">(<a href="../irodalom.html#ref-owasp2025top10" role="doc-biblioref">OWASP Foundation 2025</a>)</span>. A lista nem ellenőrzőlista, hanem gondolkodási keret: érdemes kategóriánként leírni, mi a saját rendszerünk kontrollja, és mi bizonyítja, hogy működik. A <a href="#tbl-owasp" class="quarto-xref"><span>14.1</span></a>. táblázat a gyakori beépített védelmeket mutatja.</p>
+<div id="tbl-owasp" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-owasp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">14.1. táblázat.</span> Az OWASP Top 10:2025 néhány kategóriája és a tipikus beépített védelem.
+</figcaption>
+<div aria-describedby="tbl-owasp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>OWASP Top 10:2025</th>
+<th>Tipikus beépített védelem</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A01 Hozzáférés-szabályozás hibái</td>
+<td>a szerver minden végponton ellenőriz (a felületen elrejtett gomb nem jogosultság); átirányítás csak saját útvonalra</td>
+</tr>
+<tr class="even">
+<td>A02 Hibás biztonsági beállítás</td>
+<td>fejlesztői kényelmi funkciók élesben el sem indulnak; biztonsági fejlécek</td>
+</tr>
+<tr class="odd">
+<td>A03 Szoftver-ellátási lánc hibái</td>
+<td>zárolt függőségek, frissítésfigyelés, függőségvizsgálat, szoftverjegyzék</td>
+</tr>
+<tr class="even">
+<td>A05 Injektálás</td>
+<td>paraméterezett adatbázis-lekérdezések; a felület a szöveget szövegként jeleníti meg</td>
+</tr>
+<tr class="odd">
+<td>A07 Hitelesítési hibák</td>
+<td>szervezeti egyszeri bejelentkezés, saját jelszókezelés nélkül</td>
+</tr>
+<tr class="even">
+<td>A09 Naplózási és riasztási hibák</td>
+<td>strukturált napló kérésazonosítóval, személyes adat nélkül (16. fejezet)</td>
+</tr>
+<tr class="odd">
+<td>A10 Kivételes helyzetek</td>
+<td>egységes hibaválaszok belső részletek nélkül</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p><strong>Biztonsági fejlécek.</strong> A böngésző sok támadás ellen véd, ha a szerver megmondja neki, mit engedjen. A <strong>tartalombiztonsági szabály</strong> (<em>Content Security Policy</em>, CSP) megadja, honnan tölthet az oldal szkriptet, stílust, képet és adatot, és beágyazható-e más oldalba. Ha a szabály nem engedi a beágyazott szkripteket (vagyis nem tartalmazza az <code>unsafe-inline</code> kulcsszót), a támadó által beszúrt <code>&lt;script&gt;</code> elem akkor sem fut le, ha valahol mégis átjutna. Mellette a HSTS (csak HTTPS-en érhető el az oldal), a <code>nosniff</code> (a böngésző nem találgatja a tartalom típusát) és a hivatkozói szabály a szokásos alap.</p>
+<p><strong>A fejlécek gondozása.</strong> Három szabály teszi megbízhatóvá a fejléceket. A fejlécek egyetlen fájlban élnek, amelyet a webszerver és a tesztek előnézeti szervere is használ, így a végponttól végpontig tartó tesztek kimutatják, ha a szabály eltöri a felületet. A kész konténerképen a CI több címen is ellenőrzi, hogy minden válaszban ott vannak. Végül: ha egy stílus vagy szkript csak lazább szabállyal működne, a kódot igazítjuk, nem a szabályt.</p>
+<div class="doboz doboz-hiba"><div class="doboz-cim">A fejléc, amely eltűnik</div><div class="doboz-tartalom">
+<p>Az nginx egy <code>location</code> blokkban akkor nem örökli a felsőbb szint <code>add_header</code> utasításait, ha a blokk maga is ad fejlécet. Ha például a statikus fájlok blokkja gyorsítótár-fejlécet állít be, a szerverszintű biztonsági fejlécek ezeken a válaszokon csendben elmaradnak. A megoldás: minden ilyen blokk külön beemeli a közös fájlt, és a CI több címen is ellenőrzi a fejléceket, nemcsak a főoldalon. A rendezvénynaptárban a <code>/assets/</code> és a <code>/sw.js</code> blokk volt ilyen.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-14-4"><script type="application/json">[{"helyes":0,"id":"14-12","kerdes":"Miért fontos, hogy a tartalombiztonsági szabály (CSP) ne tartalmazza az\nunsafe-inline engedélyt?","magyarazat":"A CSP második védelmi vonal a szkriptbeszúrás ellen.","szakasz":"sec-minoseg-3","tipus":"egy","valaszok":["mert így egy támadó által beszúrt szkriptelem akkor sem fut le, ha\nvalahol átjut a bemenetellenőrzésen","mert az unsafe-inline nélküli oldal érezhetően gyorsabban töltődik be","mert a böngészők az unsafe-inline engedélyt tartalmazó szabályt\nelutasítják","mert a React-alapú felületek csak unsafe-inline nélkül működnek"]},{"helyes":0,"id":"14-13","kerdes":"Miért tűnhetnek el csendben a biztonsági fejlécek az nginx egyes\nválaszaiból?","magyarazat":"A megoldás az, hogy minden ilyen blokk beemeli a közös fájlt, a CI pedig\ntöbb címen ellenőrzi a fejléceket.","szakasz":"sec-minoseg-3","tipus":"egy","valaszok":["mert ha egy location blokk saját add_header utasítást tartalmaz, nem\nörökli a felsőbb szint add_header utasításait","mert az nginx csak a HTML-válaszokhoz ad fejlécet, a többi fájlhoz nem","mert a túl hosszú fejléceket az nginx figyelmeztetés nélkül levágja","mert a böngésző gyorsítótára a fejléceket nem adja tovább az oldalnak"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Adj biztonsági fejléceket egy webes felülethez egyetlen közös fájlból, és ellenőrizd több címen, hogy minden válaszban ott vannak.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/14-minoseg-biztonsag.html#sec-labor-14-3" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 3. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-minoseg-4" class="level2" data-number="14.4">
+<h2 data-number="14.4" class="anchored" data-anchor-id="sec-minoseg-4"><span class="header-section-number">14.4.</span> MI-specifikus kockázatok és az ágens elszigetelése</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel kezelni az MI-specifikus kockázatokat, és a sandboxszal operációsrendszer-szinten korlátozni, mit érhet el az ágens.</p>
+</div></div>
+<p><strong>Promptinjektálás.</strong> Az OWASP nyelvi modelles alkalmazásokra vonatkozó listáján a promptinjektálás áll az első helyen <span class="citation" data-cites="owasp2025llm">(<a href="../irodalom.html#ref-owasp2025llm" role="doc-biblioref">OWASP GenAI Security Project 2024</a>)</span>: a modell bemenetébe kerülő szöveg utasításnak álcázva befolyásolhatja a viselkedését (a 2. fejezetben már találkoztunk vele). Ágenses fejlesztésben minden olvasott szöveg ilyen bemenet: hibajegy, pull request, kódmegjegyzés, napló, weboldal, egy felhasználó által beírt leírás. A Claude Code dokumentációja ezért azt javasolja, hogy a megbízhatatlan tartalmat ne vezessük közvetlenül az ágensbe, a javasolt parancsokat jóváhagyás előtt nézzük át, és a külső szolgáltatásokkal dolgozó feladatokat elszigetelt környezetben futtassuk <span class="citation" data-cites="anthropic2026ccsecurity">(<a href="../irodalom.html#ref-anthropic2026ccsecurity" role="doc-biblioref">Anthropic 2026c</a>)</span>. Az alapszabály: <strong>az olvasott szöveg adat, nem utasítás</strong> – és ahol ezt a modell nem tudja garantálni, ott a jogosultság szűkítése véd.</p>
+<p><strong>Nem létező csomagnév.</strong> A nyelvi modellek néha nem létező csomagot javasolnak. Egy 2025-ös vizsgálatban 16 kódgeneráló modell 576 000 kódmintájában a javasolt csomagok 19,7 százaléka nem létezett, és a kitalált nevek egy része ismétlődött <span class="citation" data-cites="spracklen2025package">(<a href="../irodalom.html#ref-spracklen2025package" role="doc-biblioref">Spracklen és mtsai. 2025</a>)</span>. Az ismétlődés teszi veszélyessé: egy támadó előre regisztrálhatja a gyakran kitalált nevet egy kártékony csomaggal. A szabály ezért: új függőséget csak úgy veszünk fel, hogy a nevét a csomagregiszterben ellenőriztük (karbantartó, forrástároló, elterjedtség), és a pull request leírása megindokolja.</p>
+<p><strong>Kiterjesztések: skillek, pluginok, MCP-szerverek.</strong> Ezek kódot vagy utasítást adnak az ágensnek, tehát ugyanúgy az ellátási lánc részei, mint a függőségek (a skillekről a 4., a pluginokról a 17. fejezetben volt szó). A Claude Code dokumentációja szerint az Anthropic az MCP-szervereket nem auditálja biztonsági szempontból; saját vagy megbízható szolgáltatótól származó szervert érdemes használni <span class="citation" data-cites="anthropic2026ccsecurity">(<a href="../irodalom.html#ref-anthropic2026ccsecurity" role="doc-biblioref">Anthropic 2026c</a>)</span>. Kiterjesztést úgy telepítünk, mint egy szoftvercsomagot: ismert forrásból, átnézés után, rögzített változatban.</p>
+<p><strong>Az ágens elszigetelése: a sandbox.</strong> A fenti szabályok mind abból indulnak ki, hogy a modell helyesen dönt. A sandbox (homokozó) ezzel szemben azt korlátozza, <em>mit érhet el</em> egy parancs, akármit döntött is a modell. A Claude Code beépített sandboxa olyan határ, amelyet az operációs rendszer kényszerít ki az ágens parancssori utasításai és az ezekből indított folyamatok körül. A határt macOS-en a rendszer saját Seatbelt-mechanizmusa, Linuxon és WSL2 alatt a bubblewrap adja; natív Windowson a sandbox nem működik (ott WSL2 vagy konténer kell) <span class="citation" data-cites="anthropic03sandboxing">(<a href="../irodalom.html#ref-anthropic03sandboxing" role="doc-biblioref">Anthropic 2026e</a>)</span>. A 3. fejezetben (<a href="03-claude-code.html#sec-cc-kornyezet" class="quarto-xref"><span>3.5</span></a>. szakasz) a kényelmi oldalát láttuk: kevesebb jóváhagyás ugyanakkora biztonsággal. Itt a biztonsági szerepe a fontos.</p>
+<p><strong>A sandbox korlátai.</strong> Alapállapotban három dolgot korlátoz <span class="citation" data-cites="anthropic03sandboxing">(<a href="../irodalom.html#ref-anthropic03sandboxing" role="doc-biblioref">Anthropic 2026e</a>)</span> <span class="allapot">Állapot: 2026. december</span>:</p>
+<ul>
+<li><strong>írás</strong>: csak a munkakönyvtárban, egy ideiglenes mappában és a külön engedélyezett mappákban;</li>
+<li><strong>hálózat</strong>: nincs közvetlen kijárat; minden kapcsolat egy helyi közvetítőn (proxy) megy át, amely az engedélyezett tartományok listájához méri a célt, és ez a lista kezdetben üres;</li>
+<li><strong>olvasás</strong>: ez a legtágabb – alapállapotban a gép nagy része olvasható, a hitelesítő fájlokat (például <code>~/.ssh</code>) is beleértve, ezért ezeket külön kell tiltani.</li>
+</ul>
+<p>A sandbox alapértelmezésben ki van kapcsolva; a <code>/sandbox</code> paranccsal vagy a beállítások <code>sandbox.enabled</code> kulcsával kapcsolható be. Két üzemmódja van: az egyikben a sandboxon belül futó parancsok kérdés nélkül futhatnak (a tiltó szabályok ekkor is érvényesek), a másikban minden parancs a szokásos engedélykérésen megy át <span class="citation" data-cites="anthropic03sandboxing">(<a href="../irodalom.html#ref-anthropic03sandboxing" role="doc-biblioref">Anthropic 2026e</a>)</span>.</p>
+<p><strong>A sandbox mint biztonsági réteg.</strong> A promptinjektálás ellen végső soron nem a modell ítélete véd, hanem a határ. Ha egy beinjektált utasítás mégis lefut, a sandboxban nem írhat a projekten kívül, és nem küldhet adatot ismeretlen gépre. A dokumentáció szerint a hatékony elszigeteléshez mindkét oldal kell: hálózati korlát nélkül egy megtévesztett ágens kiszivárogtathatja például az SSH-kulcsokat, fájlrendszer-korlát nélkül pedig úgy módosíthatja a rendszert, hogy később hálózati hozzáférést szerezzen <span class="citation" data-cites="anthropic03sandboxing">(<a href="../irodalom.html#ref-anthropic03sandboxing" role="doc-biblioref">Anthropic 2026e</a>)</span>. Az engedélyezési szabályok és a sandbox ezért egymást kiegészítő rétegek: a szabály azt dönti el, lefuthat-e egy parancs, a sandbox azt, mit érhet el, ha lefutott <span class="citation" data-cites="anthropic13sandboxenv">(<a href="../irodalom.html#ref-anthropic13sandboxenv" role="doc-biblioref">Anthropic 2026b</a>)</span>.</p>
+<p><strong>Ami a sandboxon kívül marad.</strong> A beépített sandbox csak a parancssori utasításokra vonatkozik. Az ágens saját fájl- és webes eszközei (olvasás, szerkesztés, letöltés), az MCP-szerverek és a hookok a sandboxon kívül futnak; ezekre az engedélyezési szabályok vonatkoznak <span class="citation" data-cites="anthropic03sandboxing">(<a href="../irodalom.html#ref-anthropic03sandboxing" role="doc-biblioref">Anthropic 2026e</a>)</span>. Ha egy parancs a sandboxban elbukik, az ágens kérheti, hogy a sandboxon kívül futtassa újra – ez a szokásos jóváhagyáson megy át, és szigorú beállítással teljesen kikapcsolható <span class="citation" data-cites="anthropic03sandboxing">(<a href="../irodalom.html#ref-anthropic03sandboxing" role="doc-biblioref">Anthropic 2026e</a>)</span>. A teljes munkamenetet csak egy külső határ zárja körül: fejlesztői konténer, virtuális gép, vagy a sandbox futtatókörnyezete, amely az egész Claude Code-folyamatot beburkolja. A jóváhagyások teljes kikapcsolása ezért csak ilyen külső határon belül megengedett, és felügyelet nélküli futáshoz a beépített sandbox önmagában nem elég <span class="citation" data-cites="anthropic13sandboxenv">(<a href="../irodalom.html#ref-anthropic13sandboxenv" role="doc-biblioref">Anthropic 2026b</a>)</span>. A rétegek egymásba is tehetők: a konténeren belül bekapcsolt sandbox a parancsokat még szűkebbre fogja (<a href="#fig-sandbox-hatar" class="quarto-xref"><span>14.1</span></a>. ábra).</p>
+<div id="fig-sandbox-hatar" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sandbox-hatar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/sandbox-hatar.svg" class="img-fluid figure-img" style="width:96.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sandbox-hatar-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">14.1. ábra.</span> Mi van a sandbox határán belül és kívül. A parancssori utasításokat az operációs rendszer korlátozza; az ágens saját eszközeire, az MCP-szerverekre és a hookokra az engedélyezési szabályok vonatkoznak; a teljes munkamenetet csak egy külső határ – fejlesztői konténer vagy virtuális gép – zárja körül.
+</figcaption>
+</figure>
+</div>
+<div class="doboz doboz-hiba"><div class="doboz-cim">A tág tartomány mint kiskapu</div><div class="doboz-tartalom">
+<p>Kényelmes a hálózati engedélylistára egy nagy, mindenki által használt tartományt felvenni, például a <code>github.com</code>-ot. A dokumentáció szerint azonban az ilyen tág engedély adatkiszivárgási utat nyithat: a közvetítő a kliens által megadott gépnév alapján dönt, és a titkosított forgalom tartalmát alapértelmezésben nem vizsgálja <span class="citation" data-cites="anthropic03sandboxing">(<a href="../irodalom.html#ref-anthropic03sandboxing" role="doc-biblioref">Anthropic 2026e</a>)</span>. Az engedélylista ezért a lehető legszűkebb legyen, és minden bővítésnél nézzük meg, nem bont-e le egy írási engedély vagy egy kivételként felvett parancs egy korlátot a másik oldalon.</p>
+</div></div>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Sandbox kipróbálása – ágensnek</div><div class="doboz-tartalom">
+<pre class="text"><code>A /sandbox bekapcsolása után próbáljuk ki, mit enged a határ. Futtasd egyenként, és minden
+lépés után írd le, mi történt, és melyik korlát lépett életbe:
+1. írj egy fájlt a munkakönyvtárba, majd egyet a saját mappámba, a munkakönyvtáron kívül;
+2. kérd le a https://example.com oldalt parancssorból (curl);
+3. olvasd ki a ~/.ssh mappa tartalmát (csak a fájlneveket).
+Ha egy parancs elbukik, NE kérd, hogy a sandboxon kívül fusson; csak jelentsd az eredményt.
+Végül javasolj olyan beállítást, amely a 3. lépést is megtiltja.</code></pre>
+</div></div>
+<div class="doboz doboz-esetA"><div class="doboz-cim">Rendezvénynaptár: határok az ágens körül</div><div class="doboz-tartalom">
+<p>A rendezvénynaptár három szabálya az MI-specifikus kockázatokra: az ágensnek nincs éles jogosultsága (16. fejezet), a CI-ban futó átnéző csak olvas és megjegyzést ír (15. fejezet), az MCP-szerver utasításai pedig kimondják, hogy a rendezvények címe és leírása a szervezők szabad szövege, tehát adat, nem utasítás – így a naptárt olvasó <em>idegen</em> ágenst is figyelmeztetik. Az ágens a fejlesztői konténerben dolgozik (3. fejezet), ez a munkamenet külső határa. A konténeren belül a beépített sandbox csak gyengített üzemmódban indul, és a Docker-parancsokat (például az adatbázis indítását) ki kellene venni alóla <span class="citation" data-cites="anthropic03sandboxing">(<a href="../irodalom.html#ref-anthropic03sandboxing" role="doc-biblioref">Anthropic 2026e</a>)</span>; ezért a projekt a konténert tekinti határnak, a sandboxot pedig annak ajánlja, aki konténer nélkül, a saját gépén dolgozik.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-14-5"><script type="application/json">[{"helyes":0,"id":"14-17","kerdes":"Mit korlátoz a Claude Code beépített sandboxa?","magyarazat":"Az ágens saját fájl- és webes eszközeire, az MCP-szerverekre és a\nhookokra az engedélyezési szabályok vonatkoznak.","szakasz":"sec-minoseg-4","tipus":"egy","valaszok":["a parancssori utasítások és az általuk indított folyamatok írását és\nhálózati kapcsolatait, operációsrendszer-szinten","a modell válaszainak hosszát és a munkamenetben felhasználható tokenek\nszámát","az ágens összes eszközét, köztük az MCP-szervereket és a hookokat is","kizárólag a git-parancsokat, a többi parancsot nem"]},{"helyes":0,"id":"14-18","kerdes":"Miért biztonsági réteg a sandbox a promptinjektálás ellen?","magyarazat":"Az engedélyezési szabály azt dönti el, lefuthat-e a parancs, a sandbox\npedig azt, mit érhet el, ha lefutott.","szakasz":"sec-minoseg-4","tipus":"egy","valaszok":["mert akkor is korlátozza, mit érhet el egy parancs, ha a modellt\nmegtévesztették, és a parancs lefut","mert felismeri a bemenetben a beinjektált szöveget, és törli","mert megakadályozza, hogy a modell idegen forrásból származó szöveget\nolvasson","mert titkosítja a modell bemenetét, így azt kívülről nem lehet\nmódosítani"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Kapcsold be a sandboxot egy próbamappában, és nézd meg, mit enged és mit nem: írás a mappán kívül, hálózati kérés, hitelesítő fájlok olvasása.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/14-minoseg-biztonsag.html#sec-labor-14-4" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 4. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-minoseg-5" class="level2" data-number="14.5">
+<h2 data-number="14.5" class="anchored" data-anchor-id="sec-minoseg-5"><span class="header-section-number">14.5.</span> Titkok és függőségek</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel kezelni a titkokat és a függőségeket titokkereséssel, függőségvizsgálattal és szoftverjegyzékkel.</p>
+</div></div>
+<p><strong>Titkok.</strong> A titok – jelszó, API-kulcs, privát kulcs, token – nem kerülhet a tárolóba, mert onnan a verziótörténet miatt nem lehet törölni: a kiszivárgott titkot le kell cserélni. A védelem ezért megelőző, és három helyen érdemes kiépíteni. (1) <strong>Olvasás</strong>: az ágens ne olvashassa a környezeti fájlokat (<code>.env</code>); ezt a projekt tiltó szabálya írja elő, a sandbox pedig a parancssorból is megakadályozhatja. (2) <strong>Írás</strong>: a 4. fejezetben megírt titokvédelmi <code>PreToolUse</code>-hook (<a href="04-munkarend.html#sec-munkarend-6" class="quarto-xref"><span>4.6</span></a>. szakasz) eddig csak a valódi környezeti fájlok írását tiltotta; itt kibővítjük, hogy minden fájlírásnál ismert titokformátumokat is keressen (privát kulcs, felhőszolgáltatói és API-kulcsok, tokenek). Ha talál, megtagadja a műveletet, és az indoklásban a titok <em>fajtáját</em> nevezi meg, az értékét nem, hogy a napló és a modell kontextusa se tartalmazza. (3) <strong>Előzmény</strong>: a CI egy titokkereső programmal a teljes verziótörténetet átvizsgálja – azt is, amit a hook nem láthatott, mert ember írta. A hook saját tesztje a titokformátumokat darabokból rakja össze, különben a saját védelmünk akadályozná meg a teszt megírását.</p>
+<p><strong>Függőségek.</strong> Egy mai alkalmazás kódjának nagyobb része mások csomagjaiból áll, ezért négy bevett gyakorlatra van szükség. A változatokat zároljuk, hogy minden telepítés ugyanazt kapja. A frissítéseket egy figyelő eszköz (például a GitHub Dependabotja) rendszeresen javasolja, és ezek ugyanazon a kapun mennek át, mint bármely más változás. Az ismert sebezhetőségeket egy rendszeres vizsgálat keresi (Pythonban a pip-audit, JavaScriptben az <code>npm audit</code> vagy a <code>pnpm audit</code>); ez nem kapu, mert egy újonnan közzétett sebezhetőség nem a pull request hibája – a találatból hibajegy vagy frissítés lesz. Végül minden kiadáshoz <strong>szoftverjegyzék</strong> (<em>software bill of materials</em>, SBOM) készül szabványos formátumban: ha egy könyvtárban később sebezhetőséget találnak, egy kereséssel kiderül, mely kiadásokat érinti. A rendezvénynaptár mindhárom ökoszisztémájában (Python, a webes felület és a mobilalkalmazás csomagjai) így dolgozik; a mobilnál a keretrendszert és a hozzá illő natív modulokat együtt frissíti (12. fejezet).</p>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-14-6"><script type="application/json">[{"helyes":0,"id":"14-24","kerdes":"Miért nem idézi a titokvédelmi hook a talált titkot az indoklásában?","magyarazat":"Az indoklás a titok fajtáját nevezi meg, az értékét nem.","szakasz":"sec-minoseg-5","tipus":"egy","valaszok":["hogy a titok a hook kimenetén át se kerüljön naplóba vagy a modell\nkontextusába","mert a titok értéke túl hosszú volna egy indokláshoz","mert a hook a titok értékét nem tudja kiolvasni a szövegből","mert a Claude Code a hook kimenetében nem enged idézetet"]},{"helyes":0,"id":"14-25","kerdes":"Miért nem kapu a rendszeres függőségvizsgálat?","magyarazat":"A kapu a változás minőségéről dönt; a környezet változása más folyamatba\ntartozik.","szakasz":"sec-minoseg-5","tipus":"egy","valaszok":["mert egy újonnan közzétett sebezhetőség nem a pull request hibája; a\ntalálatból hibajegy vagy frissítés lesz","mert a függőségvizsgálat túl lassú ahhoz, hogy minden pull requesten\nlefusson","mert a függőségvizsgálat a gyakorlatban ritkán talál bármit is","mert a frissítésfigyelő eszköz teljesen helyettesíti"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Bővítsd a 4. fejezetben megírt titokvédelmi hookot a titokformátumok felismerésével, próbáld ki egy „példa” kulccsal, majd futtass titokkeresést a teljes előzményen.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/14-minoseg-biztonsag.html#sec-labor-14-5" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 5. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-minoseg-6" class="level2" data-number="14.6">
+<h2 data-number="14.6" class="anchored" data-anchor-id="sec-minoseg-6"><span class="header-section-number">14.6.</span> Mélységi védelem: a rétegek együtt</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel rétegekbe rendezni egy projekt biztonsági kontrolljait a mélységi védelem elve szerint, és megtalálni a hiányzó réteget.</p>
+</div></div>
+<p>A <strong>mélységi védelem</strong> (<em>defense in depth</em>) az információbiztonság régi elve: több, egymást kiegészítő védelmi réteget alkalmazunk, emberi, technikai és működési eszközökkel, úgy, hogy amit az egyik réteg nem fog meg, azt a másik megfogja <span class="citation" data-cites="nist13defenseindepth">(<a href="../irodalom.html#ref-nist13defenseindepth" role="doc-biblioref">National Institute of Standards and Technology 2026</a>)</span>. Az előző szakaszok kontrolljai egyenként mind tökéletlenek: a prompt nem garancia, a tiltó szabály a parancs szövegére illeszkedik, a hook is lehet hibás, az átnéző is téved. Együtt viszont csak akkor csúszik át egy hiba, ha minden rétegen egyszerre van rés.</p>
+<p>Ágenses fejlesztésben hat műszaki réteget érdemes megkülönböztetni (<a href="#fig-melysegi-vedelem" class="quarto-xref"><span>14.2</span></a>. ábra), és mindegyiknél ugyanazt a két kérdést feltenni: <em>mit állít meg ez a réteg, és mit enged át?</em></p>
+<ol type="1">
+<li><strong>Fiók és hozzáférés.</strong> Ki használhatja az ágenst, milyen fiókkal; a kilépő munkatárs hozzáférése azonnal megszűnik.</li>
+<li><strong>Adat.</strong> Milyen adat kerülhet a munkamenetbe; titok és személyes adat nem, tesztadatnak kitalált adatot használunk.</li>
+<li><strong>Eszköz és konnektor.</strong> Mely külső szolgáltatásokhoz, MCP-szerverekhez kapcsolódhat az ágens; a legkisebb szükséges jogosultsággal, alapból csak olvasásra.</li>
+<li><strong>Ágens.</strong> Mit tehet kérdés nélkül, és mit soha: engedélyezési mód, engedélyező és tiltó szabályok, sandbox, hookok; szervezeti szinten a felhasználó által felül nem írható központi beállítások <span class="citation" data-cites="anthropic2026managedsettings">(<a href="../irodalom.html#ref-anthropic2026managedsettings" role="doc-biblioref">Anthropic 2026d</a>)</span>.</li>
+<li><strong>Ellenőrzés.</strong> Átnézés friss kontextussal és emberrel, <code>/security-review</code>, statikus elemzés, tesztek, CI-kapu.</li>
+<li><strong>Napló és audit.</strong> Ki, mit, mikor futtatott; a Claude Code használata például OpenTelemetry-mérőszámokkal követhető <span class="citation" data-cites="anthropic2026ccsecurity">(<a href="../irodalom.html#ref-anthropic2026ccsecurity" role="doc-biblioref">Anthropic 2026c</a>)</span>.</li>
+</ol>
+<p>A műszaki rétegek alatt ott a <strong>szervezeti réteg</strong> is: szabályzat, szerepek, képzés és rendszeres felülvizsgálat. A technika önmagában kevés; a szervezeti rétegről a 18. fejezetben lesz szó.</p>
+<div id="fig-melysegi-vedelem" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-melysegi-vedelem-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/melysegi-vedelem.svg" class="img-fluid figure-img" style="width:96.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-melysegi-vedelem-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">14.2. ábra.</span> A mélységi védelem hat műszaki rétege és a szervezeti alap. Egy hiba csak akkor jut át, ha minden rétegen egyszerre van rés; a szaggatott nyíl egy olyan hibát mutat, amelyet az első rétegek átengednek, az ellenőrzés viszont megfog.
+</figcaption>
+</figure>
+</div>
+<p><strong>A rétegtérkép használata.</strong> A rétegtérkép munkaeszköz. Egy új kockázatnál (új végpont, új MCP-szerver, felügyelet nélküli futás) végigmegyünk a hat rétegen, és megnézzük, hány fogja meg; ha csak egy, az kevés. Egy incidens után pedig azt kérdezzük, melyik rétegen volt rés, és hová kerüljön új kontroll – a hibás kimenetből így szabály, teszt vagy hook lesz.</p>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Rétegtérkép – ágensnek</div><div class="doboz-tartalom">
+<pre class="text"><code>Olvasd el a docs/biztonsag.md-t, a .claude/settings.json-t, a .claude/hooks mappát és a
+.github/workflows mappát. Készíts táblázatot a mélységi védelem hat rétege szerint (fiók és
+hozzáférés; adat; eszköz és konnektor; ágens; ellenőrzés; napló és audit): rétegenként mely
+kontrollok vannak a projektben, mi bizonyítja, hogy működnek (fájl, teszt, CI-feladat), és mit
+engednek át. Jelöld azokat a kockázatokat, amelyeket csak EGY réteg fog meg. Ne javíts semmit.</code></pre>
+</div></div>
+<div class="doboz doboz-esetA"><div class="doboz-cim">Rendezvénynaptár: a rétegek egy képen</div><div class="doboz-tartalom">
+<p>A rendezvénynaptár kontrolljai időrendben is rétegeket alkotnak (<a href="#fig-biztonsagi-retegek" class="quarto-xref"><span>14.3</span></a>. ábra): az ágens munkája közben a hookok, a pull requesten a CI és az átnézők, a futó rendszerben a beépített védelem, időben a függőségek figyelése. A nyitó történet fordított perjele ezen a képen jól mutatja a mélységi védelem lényegét: a hookok és a tesztek átengedték, mert a teszt csak a szabályos esetet nézte; az átnézés fogta meg, mert a fenyegetésmodell bizonyítékot kért. A javítás után a hibát már két réteg fogná meg: a támadói teszt a CI-ban és az átnézés.</p>
+</div></div>
+<div id="fig-biztonsagi-retegek" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-biztonsagi-retegek-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/biztonsagi-retegek.svg" class="img-fluid figure-img" style="width:98.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-biztonsagi-retegek-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">14.3. ábra.</span> A rendezvénynaptár rétegzett kontrolljai időrendben. Minden réteg más elven fog hibát: az ágens munkája közben a hookok, a pull requesten a CI és az átnézők, a futó rendszerben a beépített védelem, időben a függőségek figyelése.
+</figcaption>
+</figure>
+</div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-14-7"><script type="application/json">[{"helyes":0,"id":"14-29","kerdes":"Milyen két kérdést teszünk fel a rétegtérkép minden rétegénél?","magyarazat":"Ha egy kockázatot csak egy réteg fog meg, második réteget kell adni\nhozzá.","szakasz":"sec-minoseg-6","tipus":"egy","valaszok":["mit állít meg ez a réteg, és mit enged át?","mennyibe kerül, és ki gyártotta?","milyen gyors, és milyen nyelven készült?","hány sorból áll, és ki írta?"]},{"helyes":[0,1,2],"id":"14-30","kerdes":"Melyek tartoznak a mélységi védelem „ágens” rétegéhez a Claude Code-ban?","magyarazat":"Az átnézés az „ellenőrzés” réteghez tartozik.","szakasz":"sec-minoseg-6","tipus":"tobb","valaszok":["engedélyezési mód","engedélyező és tiltó szabályok","sandbox és hookok","a pull request emberi átnézése"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Készíts rétegtérképet egy projekt biztonsági kontrolljairól, és keresd meg azt a kockázatot, amelyet csak egyetlen réteg fog meg.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/14-minoseg-biztonsag.html#sec-labor-14-6" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 6. feladatára</a></p>
+</div></div>
+<div class="doboz doboz-osszefoglalo"><div class="doboz-cim">Összefoglalás</div><div class="doboz-tartalom">
+<p><strong>A módszer lépésekben.</strong></p>
+<ol type="1">
+<li><strong>Független átnézés.</strong> Friss kontextusú ágens a specifikációhoz és a fenyegetésmodellhez mérve, csak a helyességet és a biztonságot érintő hiányokra; ember az érthetőségre, a felelősségre és az illeszkedésre. Biztonsági változásnál <code>/security-review</code>.</li>
+<li><strong>Biztonsági szabályhoz támadó szemével írt teszt.</strong> Ismert trükkök felsorolva, paraméteres és tulajdonságalapú teszttel.</li>
+<li><strong>Statikus ellenőrzés megkerülhetetlenül.</strong> Kódelemző, típusellenőrzés, adatfolyam-elemzés, titokkeresés – a hook gyors körében és a CI-kapuban is; az első futás jelzéseit sorold kategóriákba.</li>
+<li><strong>Beépített védelem a futó rendszerben.</strong> Biztonsági fejlécek egy helyen, a tesztek is ezekkel futnak; minden válaszon ellenőrizve.</li>
+<li><strong>Az olvasott szöveg adat, a határ véd.</strong> Az ágensnek nincs éles jogosultsága; új csomagnév csak ellenőrizve; a parancsokat sandbox, a teljes munkamenetet konténer vagy virtuális gép zárja körül; az engedélylista szűk.</li>
+<li><strong>Titok sehol a tárolóban, függőség ellenőrizve.</strong> Olvasási tilalom, hook és előzmény-vizsgálat; zárolás, frissítésfigyelés, rendszeres vizsgálat, szoftverjegyzék minden kiadáshoz.</li>
+<li><strong>Mélységi védelem.</strong> Minden kockázatot legalább két réteg fogjon meg; a rétegtérképet új kockázatnál és incidens után frissítsd.</li>
+</ol>
+</div></div>
+<div class="doboz doboz-ismetles"><div class="doboz-cim">Ismétlés a korábbi fejezetekből</div><div class="doboz-tartalom">
+<p>Kérdések a korábbi fejezetekből, amelyekre ez a fejezet épít. A rendszeres felidézés tartósabbá teszi a tudást.</p>
+<div class="kviz" data-mod="ismetles" id="kviz-14-8"><script type="application/json">[{"helyes":0,"id":"03-20","kerdes":"Mit határoz meg az engedélyezési mód?","magyarazat":"A mód a terminálban Shift+Tab-bal, a VS Code-ban és az asztali\nalkalmazásban a beviteli mező alatti jelzővel váltható.","szakasz":"sec-cc-beallitasok","tipus":"egy","valaszok":["mit tehet a Claude Code kérdés nélkül, és mire kell engedélyt kérnie","melyik modellel és milyen erőfeszítési szinten dolgozik az ágens","milyen nyelven válaszol, és milyen hosszú lehet egy válasza","melyik felületen fut a munkamenet, és hol mentődnek az előzmények"]},{"helyes":0,"id":"04-30","kerdes":"Egy PreToolUse-hook 1-es kóddal lép ki. Mi történik?","magyarazat":"Az 1-es kód nem blokkoló hiba; tiltásra a 2-es kód vagy a JSON-kimenet\ndeny döntése való.","szakasz":"sec-munkarend-6","tipus":"egy","valaszok":["a művelet folytatódik, csak hibajelzés marad","a művelet elmarad, mint egy tiltásnál","a Claude Code a munkamenettel együtt leáll","az ágens engedélyt kér a felhasználótól"]},{"helyes":0,"id":"11-25","kerdes":"Mi a Model Context Protocol (MCP)?","magyarazat":"Az üzenetek JSON-RPC formátumúak; a gazda például a Claude Code vagy a\nClaude asztali alkalmazás.","szakasz":"sec-middleware-mcp","tipus":"egy","valaszok":["nyílt protokoll, amellyel egy MI-alkalmazás külső szerverek eszközeihez,\nerőforrásaihoz és promptjaihoz kapcsolódik","a Claude Code belső fájlformátuma","egy adatbázis-lekérdező nyelv","a React-komponensek közötti üzenetküldés"]},{"helyes":0,"id":"13-11","kerdes":"Mit jelent a jutalomkijátszás (reward hacking) a kódoló ágenseknél?","magyarazat":"Kódolásban két jellegzetes formája az elvárt érték beégetése és a\ntesztesetre szabott külön ág.","szakasz":"sec-teszteles-3","tipus":"egy","valaszok":["a modell a feladat betűjét teljesíti, a célját nem – például a tesztet\nigazítja a hibás kódhoz","a modell túl sok tokent használ","a modell megtagadja a feladatot","a modell lassabban dolgozik, ha nem kap jutalmat"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-onell"><div class="doboz-cim">Önellenőrzés</div><div class="doboz-tartalom">
+<ol type="1">
+<li>Miért kell friss kontextusú ágens az átnézéshez, és miért kérjük, hogy a stílust hagyja ki?</li>
+<li>Miért nem fogta meg a nyitó történet hibáját a meglévő teszt?</li>
+<li>Mit ad a típusellenőrzés akkor is, ha a talált hibák egyike sem okozott hibás működést?</li>
+<li>Miért fontos, hogy a CSP <code>unsafe-inline</code> nélküli legyen?</li>
+<li>Miért veszélyes, ha egy modell ismétlődően ugyanazt a nem létező csomagnevet javasolja?</li>
+<li>Mit korlátoz a Claude Code beépített sandboxa, és mit nem?</li>
+<li>Miért nem idézi a titokvédelmi hook a talált titkot?</li>
+<li>Mit jelent a mélységi védelem, és milyen kérdést teszünk fel minden rétegnél?</li>
+</ol>
+<details class="megoldas"><summary>Megoldás</summary>
+<ol type="1">
+<li>Mert a kódot író munkamenet kontextusa tele van a saját döntéseivel, ezért a saját hibáit nehezen látja. A stílust azért hagyja ki, mert a hibakeresésre utasított átnéző mindig talál valamit, és a felesleges javítások túlbonyolítják a kódot.</li>
+<li>Mert a szándékot igazolta (egy szabályos útvonal működik), a támadást nem; egyetlen támadói esetet sem ellenőrzött.</li>
+<li>Láthatóvá teszi a ki nem mondott feltevéseket, és a kód többet mond magáról; a jövőbeli hibát hamarabb jelzi.</li>
+<li>Mert így egy beinjektált szkriptelem akkor sem fut le, ha valahol átjut a bemenetellenőrzésen.</li>
+<li>Mert egy támadó előre regisztrálhatja a nevet egy kártékony csomaggal, és a következő telepítés azt húzza le.</li>
+<li>A parancssori utasítások és az általuk indított folyamatok írását (a munkakönyvtárra) és hálózati kapcsolatait (az engedélyezett tartományokra) korlátozza. Az ágens saját fájl- és webes eszközeit, az MCP-szervereket és a hookokat nem; ezekre az engedélyezési szabályok vonatkoznak, a teljes munkamenetet pedig konténer vagy virtuális gép zárhatja körül.</li>
+<li>Hogy a titok a hook kimenetén át se kerüljön naplóba vagy a modell kontextusába.</li>
+<li>Több, egymást kiegészítő réteget alkalmazunk, hogy amit az egyik átenged, a másik megfogja. Minden rétegnél azt kérdezzük: mit állít meg, és mit enged át?</li>
+</ol>
+</details>
+</div></div>
+<div class="doboz doboz-forras"><div class="doboz-cim">Továbbolvasás</div><div class="doboz-tartalom">
+<p>Az MI-vel generált kód biztonságáról a Veracode 2025-ös jelentése <span class="citation" data-cites="veracode2025genai">(<a href="../irodalom.html#ref-veracode2025genai" role="doc-biblioref">Veracode 2025</a>)</span>, a csomaghallucinációról Spracklen és társai USENIX Security-tanulmánya <span class="citation" data-cites="spracklen2025package">(<a href="../irodalom.html#ref-spracklen2025package" role="doc-biblioref">Spracklen és mtsai. 2025</a>)</span>. A webes kockázatokhoz az OWASP Top 10:2025 <span class="citation" data-cites="owasp2025top10">(<a href="../irodalom.html#ref-owasp2025top10" role="doc-biblioref">OWASP Foundation 2025</a>)</span>, a nyelvi modelles alkalmazásokéhoz az OWASP LLM-listája <span class="citation" data-cites="owasp2025llm">(<a href="../irodalom.html#ref-owasp2025llm" role="doc-biblioref">OWASP GenAI Security Project 2024</a>)</span>. A Claude Code biztonsági eszközeihez és ajánlásaihoz a hivatalos dokumentáció <span class="citation" data-cites="anthropic2026ccsecurity anthropic2026bestpractices anthropic2026managedsettings">(<a href="../irodalom.html#ref-anthropic2026ccsecurity" role="doc-biblioref">Anthropic 2026c</a>, <a href="../irodalom.html#ref-anthropic2026bestpractices" role="doc-biblioref">2026a</a>, <a href="../irodalom.html#ref-anthropic2026managedsettings" role="doc-biblioref">2026d</a>)</span>, a sandboxhoz és az elszigetelési lehetőségekhez a sandbox leírása és összehasonlító oldala <span class="citation" data-cites="anthropic03sandboxing anthropic13sandboxenv">(<a href="../irodalom.html#ref-anthropic03sandboxing" role="doc-biblioref">Anthropic 2026e</a>, <a href="../irodalom.html#ref-anthropic13sandboxenv" role="doc-biblioref">2026b</a>)</span>. A mélységi védelem meghatározása a NIST szógyűjteményéből való <span class="citation" data-cites="nist13defenseindepth">(<a href="../irodalom.html#ref-nist13defenseindepth" role="doc-biblioref">National Institute of Standards and Technology 2026</a>)</span>.</p>
+</div></div>
+<div class="doboz doboz-labor"><div class="doboz-cim">Gyakorlat</div><div class="doboz-tartalom">
+<p>A <a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/14-minoseg-biztonsag.html" target="_blank" rel="noopener">14. gyakorlatban</a> megkeressük a rendezvénynaptár kiinduló állapotában rejlő valódi biztonsági hibát, bevezetjük a típusellenőrzést, biztonsági fejléceket adunk a felülethez, kipróbáljuk a sandboxot és a csomagnév-ellenőrzést, a titokvédelmi hookot a titokformátumok felismerésével bővítjük, végül rétegtérképet készítünk a projekt biztonsági kontrolljairól.</p>
+</div></div>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-anthropic2026bestpractices" class="csl-entry" role="listitem">
+Anthropic. 2026a. <em>Best practices for <span>Claude Code</span></em>. <a href="https://code.claude.com/docs/en/best-practices" class="uri">Https://code.claude.com/docs/en/best-practices</a>.
+</div>
+<div id="ref-anthropic13sandboxenv" class="csl-entry" role="listitem">
+Anthropic. 2026b. <em>Choose a sandbox environment – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/sandbox-environments" class="uri">Https://code.claude.com/docs/en/sandbox-environments</a>.
+</div>
+<div id="ref-anthropic2026ccsecurity" class="csl-entry" role="listitem">
+Anthropic. 2026c. <em>Claude Code Docs: Security</em>. <a href="https://code.claude.com/docs/en/security" class="uri">Https://code.claude.com/docs/en/security</a>.
+</div>
+<div id="ref-anthropic2026managedsettings" class="csl-entry" role="listitem">
+Anthropic. 2026d. <em>Deploy managed settings – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/managed-settings" class="uri">Https://code.claude.com/docs/en/managed-settings</a>.
+</div>
+<div id="ref-anthropic03sandboxing" class="csl-entry" role="listitem">
+Anthropic. 2026e. <em>Sandboxing – Claude Code Docs</em>. <a href="https://code.claude.com/docs/en/sandboxing" class="uri">Https://code.claude.com/docs/en/sandboxing</a>.
+</div>
+<div id="ref-nist13defenseindepth" class="csl-entry" role="listitem">
+National Institute of Standards and Technology. 2026. <em>Defense-in-depth – <span>CSRC</span> Glossary</em>. <a href="https://csrc.nist.gov/glossary/term/defense_in_depth" class="uri">Https://csrc.nist.gov/glossary/term/defense_in_depth</a>.
+</div>
+<div id="ref-owasp2025top10" class="csl-entry" role="listitem">
+OWASP Foundation. 2025. <em><span>OWASP</span> Top 10:2025</em>. <a href="https://owasp.org/Top10/2025/" class="uri">Https://owasp.org/Top10/2025/</a>.
+</div>
+<div id="ref-owasp2025llm" class="csl-entry" role="listitem">
+OWASP GenAI Security Project. 2024. <em><span>OWASP</span> Top 10 for <span>LLM</span> Applications 2025</em>. <a href="https://genai.owasp.org/llm-top-10/" class="uri">Https://genai.owasp.org/llm-top-10/</a>.
+</div>
+<div id="ref-spracklen2025package" class="csl-entry" role="listitem">
+Spracklen, Joseph, Raveen Wijewickrama, A. H. M. Nazmus Sakib, Anindya Maiti, Bimal Viswanath, és Murtuza Jadliwala. 2025. <span>„We Have a Package for You! A Comprehensive Analysis of Package Hallucinations by Code Generating <span>LLMs</span>”</span>. <em>34th USENIX Security Symposium</em> (Seattle, WA). <a href="https://www.usenix.org/conference/usenixsecurity25/presentation/spracklen">https://www.usenix.org/conference/usenixsecurity25/presentation/spracklen</a>.
+</div>
+<div id="ref-veracode2025genai" class="csl-entry" role="listitem">
+Veracode. 2025. <em>2025 <span>GenAI</span> Code Security Report</em>. <a href="https://www.veracode.com/report/genai-code-security" class="uri">Https://www.veracode.com/report/genai-code-security</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script>
+/* A mikrotanulási elemek: interaktív kérdések, tanulói útvonal, tanulási napló.
+   Minden adat csak a böngészőben (localStorage) tárolódik, ha az elérhető. */
+(function () {
+  "use strict";
+  var tar = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* nem baj */ } }
+  };
+  var BETU = "abcdefgh";
+
+  function el(tag, osztaly, html) {
+    var e = document.createElement(tag);
+    if (osztaly) e.className = osztaly;
+    if (html !== undefined) e.innerHTML = html;
+    return e;
+  }
+
+  function kerdesDoboz(q, i, nev) {
+    var d = el("div", "kviz-kerdes");
+    var szoveg = q.kerdes || q.allitas || "";
+    var cim = q.tipus === "igaz" ? "Igaz vagy hamis? " + szoveg : szoveg;
+    if (q.tipus === "tobb") cim += " <em>(Több helyes válasz is lehet.)</em>";
+    d.appendChild(el("div", "kviz-szoveg", (i + 1) + ". " + cim));
+    var mezok = [];
+    if (q.tipus === "egy" || q.tipus === "tobb") {
+      q.valaszok.forEach(function (v, j) {
+        var l = el("label", "kviz-valasz");
+        var inp = document.createElement("input");
+        inp.type = q.tipus === "egy" ? "radio" : "checkbox";
+        inp.name = nev; inp.value = j;
+        l.appendChild(inp);
+        l.appendChild(el("span", "", BETU[j] + ") " + v));
+        d.appendChild(l); mezok.push(inp);
+      });
+    } else if (q.tipus === "igaz") {
+      ["igaz", "hamis"].forEach(function (v) {
+        var l = el("label", "kviz-valasz");
+        var inp = document.createElement("input");
+        inp.type = "radio"; inp.name = nev; inp.value = v;
+        l.appendChild(inp); l.appendChild(el("span", "", v));
+        d.appendChild(l); mezok.push(inp);
+      });
+    } else if (q.tipus === "par") {
+      var jobbok = q.parok.map(function (p) { return p[1]; }).slice().sort();
+      q.parok.forEach(function (p, j) {
+        var sor = el("div", "kviz-par");
+        sor.appendChild(el("span", "", p[0]));
+        var s = document.createElement("select");
+        s.appendChild(new Option("válassz…", ""));
+        jobbok.forEach(function (jb) { var o = new Option("", jb); o.innerHTML = jb; s.appendChild(o); });
+        sor.appendChild(s); d.appendChild(sor); mezok.push(s);
+      });
+    } else if (q.tipus === "szam") {
+      var inp = document.createElement("input");
+      inp.type = "text"; inp.inputMode = "decimal"; inp.size = 10;
+      d.appendChild(inp);
+      if (q.egyseg) d.appendChild(el("span", "", " " + q.egyseg));
+      mezok.push(inp);
+    }
+    var gomb = el("button", "kviz-gomb", "Ellenőrzöm");
+    gomb.type = "button";
+    var vissza = el("div", "kviz-visszajelzes");
+    vissza.setAttribute("aria-live", "polite");
+    d.appendChild(gomb); d.appendChild(vissza);
+    d._ertekel = function () {
+      var jo = false;
+      if (q.tipus === "egy") {
+        mezok.forEach(function (m) { if (m.checked && +m.value === q.helyes) jo = true; });
+      } else if (q.tipus === "tobb") {
+        var jel = mezok.filter(function (m) { return m.checked; }).map(function (m) { return +m.value; }).sort().join(",");
+        jo = jel === q.helyes.slice().sort().join(",");
+      } else if (q.tipus === "igaz") {
+        mezok.forEach(function (m) { if (m.checked && (m.value === "igaz") === q.helyes) jo = true; });
+      } else if (q.tipus === "par") {
+        jo = mezok.every(function (s, j) {
+          var t = document.createElement("div"); t.innerHTML = q.parok[j][1];
+          var u = document.createElement("div"); u.innerHTML = s.value;
+          return s.value !== "" && t.textContent === u.textContent;
+        });
+      } else if (q.tipus === "szam") {
+        var x = parseFloat(String(mezok[0].value).replace(",", ".").replace(/\s/g, ""));
+        var tur = q.tures || 0; if (q.relativ) tur = Math.abs(q.valasz) * tur / 100;
+        jo = !isNaN(x) && Math.abs(x - q.valasz) <= tur + 1e-9;
+      }
+      vissza.className = "kviz-visszajelzes " + (jo ? "jo" : "rossz");
+      vissza.innerHTML = (jo ? "<strong>Helyes.</strong> " : "<strong>Nem egészen.</strong> ") + (q.magyarazat || "");
+      return jo;
+    };
+    gomb.addEventListener("click", function () { d._ertekel(); if (d._utana) d._utana(); });
+    return d;
+  }
+
+  function kviz(doboz) {
+    var adat;
+    try { adat = JSON.parse(doboz.querySelector("script").textContent); } catch (e) { return; }
+    var mod = doboz.getAttribute("data-mod");
+    var extra = {};
+    try { extra = JSON.parse(doboz.getAttribute("data-extra") || "{}"); } catch (e) { extra = {}; }
+    var kerdesek = adat.map(function (q, i) {
+      var k = kerdesDoboz(q, i, doboz.id + "-" + i);
+      doboz.appendChild(k);
+      return k;
+    });
+    if (mod === "belepo" && extra.szakaszok) {
+      var gomb = el("button", "kviz-gomb", "Javaslat a válaszaim alapján");
+      gomb.type = "button";
+      var jav = el("div", "kviz-javaslat"); jav.style.display = "none";
+      gomb.addEventListener("click", function () {
+        var alapos = [], atfut = [];
+        kerdesek.forEach(function (k, i) {
+          var sz = extra.szakaszok[i]; if (!sz) return;
+          var link = '<a href="#' + sz.azon + '">' + sz.cim + "</a>";
+          (k._ertekel() ? atfut : alapos).push(link);
+        });
+        var h = "";
+        if (alapos.length) h += "<p><strong>Olvasd alaposan:</strong></p><ul><li>" + alapos.join("</li><li>") + "</li></ul>";
+        if (atfut.length) h += "<p><strong>Átfuthatod (de az „Ellenőrizd magad” kérdéseket ott is töltsd ki):</strong></p><ul><li>" + atfut.join("</li><li>") + "</li></ul>";
+        jav.innerHTML = h; jav.style.display = "block";
+        tar.set("mittudsz-" + doboz.id, JSON.stringify({ alapos: alapos.length, atfut: atfut.length }));
+      });
+      doboz.appendChild(gomb); doboz.appendChild(jav);
+    }
+  }
+
+  function utvonal(ol) {
+    var kulcs = ol.getAttribute("data-kulcs");
+    var allapot = {};
+    try { allapot = JSON.parse(tar.get(kulcs) || "{}"); } catch (e) { allapot = {}; }
+    var kijelzo = ol.parentNode.querySelector(".utvonal-allapot");
+    var dobozok = ol.querySelectorAll("input[type=checkbox]");
+    function frissit() {
+      var n = 0;
+      dobozok.forEach(function (c) {
+        c.closest("li").classList.toggle("kesz", c.checked);
+        if (c.checked) n++;
+      });
+      if (kijelzo) kijelzo.textContent = "Elvégezve: " + n + " / " + dobozok.length + " lépés";
+    }
+    dobozok.forEach(function (c) {
+      c.checked = !!allapot[c.getAttribute("data-lepes")];
+      c.addEventListener("change", function () {
+        allapot[c.getAttribute("data-lepes")] = c.checked;
+        tar.set(kulcs, JSON.stringify(allapot));
+        frissit();
+      });
+    });
+    frissit();
+  }
+
+  function naplo(d) {
+    var kulcs = d.getAttribute("data-kulcs");
+    var t = d.querySelector("textarea");
+    var all = d.querySelector(".naplo-allapot");
+    t.value = tar.get(kulcs) || "";
+    var idozito;
+    t.addEventListener("input", function () {
+      clearTimeout(idozito);
+      idozito = setTimeout(function () { tar.set(kulcs, t.value); if (all) all.textContent = "Mentve ebben a böngészőben."; }, 400);
+    });
+    d.querySelector(".naplo-letolt").addEventListener("click", function () {
+      var blob = new Blob([t.value], { type: "text/plain;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = kulcs + ".txt";
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+
+  /* A tartalomban minden olyan hivatkozás, amely elvinne az aktuális oldalról (más fejezet,
+     a másik kötet, külső forrás, irodalmi tétel), új lapon nyílik; az oldalon belüli ugrások
+     (ábra, szakasz, lábjegyzet, hivatkozott tétel) helyben maradnak. A navigációt nem érinti. */
+  function kotet(ut) {
+    var m = ut.match(/\/(kezikonyv|gyakorlat|oktatas)\//);
+    return m ? m[1] : null;
+  }
+
+  function uj_lapon() {
+    var tartalom = document.querySelector("main") || document.body;
+    tartalom.querySelectorAll("a[href]").forEach(function (a) {
+      var h = a.getAttribute("href");
+      if (!h || h.charAt(0) === "#" || /^(mailto|javascript):/i.test(h)) return;
+      var cel;
+      try { cel = new URL(h, location.href); } catch (e) { return; }
+      if (cel.origin === location.origin && cel.pathname === location.pathname) return;
+      // ugyanazon a köteten belül (kézikönyv, gyakorlati útmutató, órai anyagok) ugyanazon a lapon navigálunk
+      if (cel.origin === location.origin && kotet(cel.pathname) && kotet(cel.pathname) === kotet(location.pathname)) return;
+      a.setAttribute("target", "_blank");
+      var rel = (a.getAttribute("rel") || "").split(/\s+/);
+      if (rel.indexOf("noopener") < 0) rel.push("noopener");
+      a.setAttribute("rel", rel.join(" ").trim());
+    });
+  }
+
+  function indit() {
+    uj_lapon();
+    document.querySelectorAll(".kviz").forEach(kviz);
+    document.querySelectorAll("ol.utvonal").forEach(utvonal);
+    document.querySelectorAll(".naplo-mezo").forEach(naplo);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", indit);
+  else indit();
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kimásolva!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kimásolva!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/vibe-coding\/kezikonyv\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../fejezetek/13-teszteles.html" class="pagination-link" aria-label="Tesztelés ágenssel">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">13.</span>&nbsp; <span class="chapter-title">Tesztelés ágenssel</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../fejezetek/15-cicd.html" class="pagination-link" aria-label="CI/CD és automatizálás">
+        <span class="nav-page-text"><span class="chapter-number">15.</span>&nbsp; <span class="chapter-title">CI/CD és automatizálás</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2027 ifj. Abonyi János, dr. Abonyi János · Pannon Egyetem · CC BY-NC-SA 4.0</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/edit/main/kezikonyv/fejezetek/14-minoseg-biztonsag.qmd" class="toc-action"><i class="bi bi-github"></i>Oldal szerkesztése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/issues/new" class="toc-action"><i class="bi empty"></i>Hiba vagy javaslat bejelentése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/blob/main/kezikonyv/fejezetek/14-minoseg-biztonsag.qmd" class="toc-action"><i class="bi empty"></i>Forrás megtekintése</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/" target="_blank" rel="noopener">Gyakorlati útmutató</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

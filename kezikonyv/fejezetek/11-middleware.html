@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="hu" xml:lang="hu"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Nyílt hozzáférésű kézikönyv az MI-ágensekkel támogatott szoftverfejlesztésről: vibe coding és fegyelmezett, specifikációvezérelt munka, git, tesztelés, CI/CD, frontend, backend, middleware, felhő és mobil, Claude Code-dal a teljes életcikluson át.">
+
+<title>11&nbsp; Middleware és integráció – A vibe codingtól az ágensalapú szoftverfejlesztésig</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../fejezetek/12-mobil.html" rel="next">
+<link href="../fejezetek/10-frontend.html" rel="prev">
+<link href="../assets/logo/pe-favicon.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-98d0e266bb69816ff6718be1db9b040a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nincs találat",
+    "search-matching-documents-text": "találat",
+    "search-copy-link-title": "Keresési hivatkozás másolása",
+    "search-hide-matches-text": "További találatok elrejtése",
+    "search-more-match-text": "további találat ebben a fejezetben",
+    "search-more-matches-text": "további találat ebben a fejezetben",
+    "search-clear-button-title": "Törlés",
+    "search-text-placeholder": "Keresés a könyvben",
+    "search-detached-cancel-button-title": "Mégse",
+    "search-submit-button-title": "Keresés",
+    "search-label": "Keresés"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+
+<meta property="og:title" content="11&nbsp; Middleware és integráció – A vibe codingtól az ágensalapú szoftverfejlesztésig">
+<meta property="og:description" content="Nyílt hozzáférésű kézikönyv az MI-ágensekkel támogatott szoftverfejlesztésről: vibe coding és fegyelmezett, specifikációvezérelt munka, git, tesztelés, CI/CD, frontend, backend, middleware, felhő és mobil, Claude Code-dal a teljes életcikluson át.">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/abrak/gen/terkep-11.svg">
+<meta property="og:site_name" content="A vibe codingtól az ágensalapú szoftverfejlesztésig">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/vibe-coding/">
+    <span class="navbar-title">A vibe codingtól az ágensalapú szoftverfejlesztésig</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Navigáció ki/be" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Kézikönyv</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/"> 
+<span class="menu-text">Gyakorlati útmutató</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/vibe-coding/oktatas/"> 
+<span class="menu-text">Órai anyagok</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">Összes tankönyv</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/tree/main/kezikonyv/" title="Forráskód" class="quarto-navigation-tool px-1" aria-label="Forráskód"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Letöltés" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Letöltés"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../vibe-coding.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Letöltés PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../vibe-coding.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Letöltés ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+            <div id="quarto-search" class="" title="Keresés"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Oldalsáv ki/be" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../fejezetek/09-backend.html">III. rész – Az alkalmazás rétegei</a></li><li class="breadcrumb-item"><a href="../fejezetek/11-middleware.html"><span class="chapter-number">11.</span>&nbsp; <span class="chapter-title">Middleware és integráció</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/vibe-coding/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="Pannon Egyetem" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="Pannon Egyetem" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Előszó</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. rész – Alapok</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/01-vibe-coding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1.</span>&nbsp; <span class="chapter-title">Mi a vibe coding, és mikor nem elég?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/02-modell-prompt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2.</span>&nbsp; <span class="chapter-title">A nyelvi modell, a prompt és a kontextus</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/03-claude-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3.</span>&nbsp; <span class="chapter-title">A Claude Code felületei és a fejlesztői környezet</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/04-munkarend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4.</span>&nbsp; <span class="chapter-title">Rendszerezett munka ágenssel: útmutató, eljárások, védőkorlátok</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. rész – Módszer és munkarend</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/05-modszertanok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5.</span>&nbsp; <span class="chapter-title">Szoftverfejlesztési módszertanok ágenssel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/06-git.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6.</span>&nbsp; <span class="chapter-title">Verziókezelés és együttműködés gittel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/07-specifikacio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7.</span>&nbsp; <span class="chapter-title">Követelmény és specifikáció: amit az ágensnek tudnia kell</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/08-architektura.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8.</span>&nbsp; <span class="chapter-title">Tervezés és architektúra</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. rész – Az alkalmazás rétegei</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/09-backend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9.</span>&nbsp; <span class="chapter-title">Backend: API, adatbázis, hitelesítés</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/10-frontend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10.</span>&nbsp; <span class="chapter-title">Frontend: felhasználói felület React-tel és TypeScripttel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/11-middleware.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">11.</span>&nbsp; <span class="chapter-title">Middleware és integráció</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/12-mobil.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12.</span>&nbsp; <span class="chapter-title">Mobil: a progresszív webalkalmazástól a natív appig</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">IV. rész – Minőség és szállítás</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/13-teszteles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13.</span>&nbsp; <span class="chapter-title">Tesztelés ágenssel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/14-minoseg-biztonsag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14.</span>&nbsp; <span class="chapter-title">Kódminőség, kódátnézés és biztonság</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/15-cicd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15.</span>&nbsp; <span class="chapter-title">CI/CD és automatizálás</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/16-felho.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16.</span>&nbsp; <span class="chapter-title">Felhőbe telepítés és üzemeltetés</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">V. rész – Csapat és szervezet</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/17-halado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17.</span>&nbsp; <span class="chapter-title">Ágensmunka csapatban: több ágens, munkafolyamatok, terjesztés</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/18-felelos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18.</span>&nbsp; <span class="chapter-title">Felelős működtetés: szabályzat, szerepek, mérés</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../zarszo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Zárszó</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../irodalom.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Irodalom</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Függelékek</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/a-sablonok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A.</span>&nbsp; <span class="chapter-title">Sablonok</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/b-mintapromptok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B.</span>&nbsp; <span class="chapter-title">Mintapromptok</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/c-mintaprojekt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C.</span>&nbsp; <span class="chapter-title">A mintaprojekt: rendezvénynaptár</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/d-tanulasi-utak.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D.</span>&nbsp; <span class="chapter-title">Tanulási utak és a tanulási eredmények igazolása</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/e-szoszedet.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E.</span>&nbsp; <span class="chapter-title">Fogalomtár</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/f-ellenorzolistak.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F.</span>&nbsp; <span class="chapter-title">Ellenőrzőlisták</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/g-bevezetes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">G.</span>&nbsp; <span class="chapter-title">Bevezetés csapatban: gyakori kérdések és módszertani mankó</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Ezen az oldalon</h2>
+   
+  <ul>
+  <li><a href="#sec-middleware-mi" id="toc-sec-middleware-mi" class="nav-link active" data-scroll-target="#sec-middleware-mi"><span class="header-section-number">11.1.</span> A middleware fogalma és az integráció specifikációja</a></li>
+  <li><a href="#sec-middleware-hatter" id="toc-sec-middleware-hatter" class="nav-link" data-scroll-target="#sec-middleware-hatter"><span class="header-section-number">11.2.</span> Háttérfolyamat és kimenő sor</a></li>
+  <li><a href="#sec-middleware-kulvilag" id="toc-sec-middleware-kulvilag" class="nav-link" data-scroll-target="#sec-middleware-kulvilag"><span class="header-section-number">11.3.</span> Kapcsolódás a külvilághoz</a>
+  <ul class="collapse">
+  <li><a href="#bejelentkezés-külső-azonosítási-szolgáltatóval-openid-connect" id="toc-bejelentkezés-külső-azonosítási-szolgáltatóval-openid-connect" class="nav-link" data-scroll-target="#bejelentkezés-külső-azonosítási-szolgáltatóval-openid-connect"><span class="header-section-number">11.3.1.</span> Bejelentkezés külső azonosítási szolgáltatóval: OpenID Connect</a></li>
+  <li><a href="#naptár-előfizetés-icalendar" id="toc-naptár-előfizetés-icalendar" class="nav-link" data-scroll-target="#naptár-előfizetés-icalendar"><span class="header-section-number">11.3.2.</span> Naptár-előfizetés: iCalendar</a></li>
+  <li><a href="#beágyazható-elem-más-honlapokra-és-a-cors" id="toc-beágyazható-elem-más-honlapokra-és-a-cors" class="nav-link" data-scroll-target="#beágyazható-elem-más-honlapokra-és-a-cors"><span class="header-section-number">11.3.3.</span> Beágyazható elem más honlapokra és a CORS</a></li>
+  </ul></li>
+  <li><a href="#sec-middleware-vedelem" id="toc-sec-middleware-vedelem" class="nav-link" data-scroll-target="#sec-middleware-vedelem"><span class="header-section-number">11.4.</span> A nyilvános felület védelme</a></li>
+  <li><a href="#sec-middleware-mcp" id="toc-sec-middleware-mcp" class="nav-link" data-scroll-target="#sec-middleware-mcp"><span class="header-section-number">11.5.</span> Az ágens és a rendszer: MCP</a>
+  <ul class="collapse">
+  <li><a href="#saját-mcp-szerver-lépésenként" id="toc-saját-mcp-szerver-lépésenként" class="nav-link" data-scroll-target="#saját-mcp-szerver-lépésenként"><span class="header-section-number">11.5.1.</span> Saját MCP-szerver lépésenként</a></li>
+  </ul></li>
+  <li><a href="#sec-middleware-valtozas" id="toc-sec-middleware-valtozas" class="nav-link" data-scroll-target="#sec-middleware-valtozas"><span class="header-section-number">11.6.</span> Változáskérés: amikor a döntés a folyamatot is átírja</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/edit/main/kezikonyv/fejezetek/11-middleware.qmd" class="toc-action"><i class="bi bi-github"></i>Oldal szerkesztése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/issues/new" class="toc-action"><i class="bi empty"></i>Hiba vagy javaslat bejelentése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/blob/main/kezikonyv/fejezetek/11-middleware.qmd" class="toc-action"><i class="bi empty"></i>Forrás megtekintése</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../fejezetek/09-backend.html">III. rész – Az alkalmazás rétegei</a></li><li class="breadcrumb-item"><a href="../fejezetek/11-middleware.html"><span class="chapter-number">11.</span>&nbsp; <span class="chapter-title">Middleware és integráció</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-middleware" class="quarto-section-identifier"><span class="chapter-number">11.</span>&nbsp; <span class="chapter-title">Middleware és integráció</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><img src="../abrak/gen/terkep-11.svg" class="img-fluid" style="width:100.0%"></p>
+<div class="doboz doboz-nyito"><div class="doboz-cim">Egy eset a gyakorlatból – Visszaigazolás egy meg nem történt vásárlásról</div><div class="doboz-tartalom">
+<p>Egy színház új jegyrendszerének első napján két panasz érkezik. Az egyik vásárló e-mailben visszaigazolást kapott a jegyeiről, a fiókjában viszont nincs nyoma a vásárlásnak: a kártyás fizetés az utolsó lépésben elbukott. A másik szerint a „Megveszem” gomb megnyomása után néha fél percig nem történik semmi, és ilyenkor nem tudja, megnyomja-e újra.</p>
+<p>A két panasznak ugyanaz az oka. A rendszer a visszaigazoló levelet a vásárlás közben, közvetlenül küldte el. Amikor a levelezőszerver lassú volt, a vásárló várt rá; amikor a vásárlás egy későbbi lépésben meghiúsult, a levél addigra már elment. A program saját logikája hibátlan volt – a gond ott keletkezett, ahol a rendszer a külvilággal érintkezik.</p>
+</div></div>
+<p>Minden valódi alkalmazás kapcsolatban áll más rendszerekkel: levelet küld, külső szolgáltatónál azonosítja a felhasználót, adatot ad naptárprogramoknak és más honlapoknak, és ma már MI-ágenseknek is. A belső logika tesztelhető és kiszámítható; a levelezőszerver, az azonosítási szolgáltató, a böngészők és a naptárprogramok nem. Ez a fejezet azt mutatja meg, hogyan építsük meg ezt a határréteget úgy, hogy a környezet hibái ne a felhasználó bajává váljanak – és hogyan vezessük végig a rendszeren azt a döntést, amely nemcsak egy beállítást, hanem a működést változtatja meg.</p>
+<div class="doboz doboz-cel"><div class="doboz-cim">Tanulási eredmények</div><div class="doboz-tartalom">
+<p>A fejezet végére képes leszel</p>
+<ul>
+<li>megkülönböztetni a middleware két jelentését, és a külső kapcsolatokra önálló specifikációt írni, a nyitott kérdéseket beállításként kezelve (<a href="#sec-middleware-mi" class="quarto-xref"><span>11.1</span></a>. szakasz);</li>
+<li>eldönteni, mi tartozik a kérés útjába és mi a háttérfolyamatba, és megbízható értesítést építeni kimenő sorral (<a href="#sec-middleware-hatter" class="quarto-xref"><span>11.2</span></a>. szakasz);</li>
+<li>külső szolgáltatásokhoz szabvánnyal kapcsolódni: OpenID Connect-bejelentkezés, iCalendar-közzététel, beágyazható webes elem CORS-szabályokkal (<a href="#sec-middleware-kulvilag" class="quarto-xref"><span>11.3</span></a>. szakasz);</li>
+<li>a nyilvános felületet sebességkorláttal és szabványos hibaválasszal védeni (<a href="#sec-middleware-vedelem" class="quarto-xref"><span>11.4</span></a>. szakasz);</li>
+<li>saját, csak olvasó MCP-szervert írni Pythonban, kipróbálni, a Claude Code-ban bekötni, és a valódi indítási módot integrációs teszttel ellenőrizni (<a href="#sec-middleware-mcp" class="quarto-xref"><span>11.5</span></a>. szakasz);</li>
+<li>egy működő rendszer folyamatát átíró döntést változáskérésként végigvezetni: felváltott követelmények, nem visszafelé kompatibilis szerződés, adatmigráció (<a href="#sec-middleware-valtozas" class="quarto-xref"><span>11.6</span></a>. szakasz).</li>
+</ul>
+</div></div>
+<div class="doboz doboz-mittudsz"><div class="doboz-cim">Mit tudsz már?</div><div class="doboz-tartalom">
+<p>Néhány kérdés a fejezet szakaszaiból. A válaszaid alapján megmutatjuk, melyik szakaszt futhatod át, és melyikkel érdemes alaposan foglalkozni.</p>
+<div class="kviz" data-mod="belepo" id="kviz-11-1" data-extra="{&quot;szakaszok&quot;:[{&quot;azon&quot;:&quot;sec-middleware-mi&quot;,&quot;cim&quot;:&quot;A middleware fogalma és az integráció specifikációja&quot;,&quot;sorszam&quot;:1},{&quot;azon&quot;:&quot;sec-middleware-hatter&quot;,&quot;cim&quot;:&quot;Háttérfolyamat és kimenő sor&quot;,&quot;sorszam&quot;:2},{&quot;azon&quot;:&quot;sec-middleware-kulvilag&quot;,&quot;cim&quot;:&quot;Kapcsolódás a külvilághoz&quot;,&quot;sorszam&quot;:3},{&quot;azon&quot;:&quot;sec-middleware-vedelem&quot;,&quot;cim&quot;:&quot;A nyilvános felület védelme&quot;,&quot;sorszam&quot;:4},{&quot;azon&quot;:&quot;sec-middleware-mcp&quot;,&quot;cim&quot;:&quot;Az ágens és a rendszer: MCP&quot;,&quot;sorszam&quot;:5},{&quot;azon&quot;:&quot;sec-middleware-valtozas&quot;,&quot;cim&quot;:&quot;Változáskérés: amikor a döntés a folyamatot is átírja&quot;,&quot;sorszam&quot;:6}]}"><script type="application/json">[{"helyes":0,"id":"11-01","kerdes":"Mit jelent a middleware szó tágabb értelemben?","magyarazat":"Szűkebb értelemben a kérés útjába illesztett réteg (például\nsebességkorlát, CORS). Közös bennük, hogy a rendszer határán\nhelyezkednek el.","szakasz":"sec-middleware-mi","tipus":"egy","valaszok":["mindazt, ami az alkalmazást a környezetével összeköti: üzenetsor,\nháttérfolyamat, azonosítási szolgáltató, levelezés, más rendszerek\nAPI-jai","csak az adatbázis-kezelő rendszert","a felhasználói felület komponenseit","a forráskód verziókezelését"]},{"helyes":0,"id":"11-06","kerdes":"Mi tartozzon a kérés útjába?","magyarazat":"A lassú vagy bizonytalan külső hívás – például a levélküldés –\nháttérfolyamatba kerül.","szakasz":"sec-middleware-hatter","tipus":"egy","valaszok":["csak az, ami a válaszhoz kell, és ami gyors és megbízható","minden, ami a kéréshez kapcsolódik, a levélküldést is","csak az adatbázis-olvasás","semmi, minden menjen háttérbe"]},{"helyes":0,"id":"11-13","kerdes":"Mire való az OpenID Connect?","magyarazat":"A protokoll részleteit (state, nonce, PKCE, tokenellenőrzés) bevált\nkönyvtár kezelje.","szakasz":"sec-middleware-kulvilag","tipus":"egy","valaszok":["arra, hogy egy alkalmazás a felhasználót egy külső szolgáltatónál –\npéldául az egyetemi központi bejelentkezésnél – azonosíttassa","a jelszavak titkosított tárolására a saját adatbázisban","naptáresemények cseréjére","a böngésző és a szerver közötti tömörítésre"]},{"helyes":0,"id":"11-20","kerdes":"Mi véd egy bejelentkezés nélkül elérhető API-t egy másodpercenként\nszázszor kérdező szkript ellen?","magyarazat":"A CORS csak a böngészőben futó szkripteket érinti; a terhelés ellen a\nsebességkorlát véd.","szakasz":"sec-middleware-vedelem","tipus":"egy","valaszok":["a sebességkorlát","a CORS-beállítás","a HTTPS","az OpenAPI-szerződés"]},{"helyes":0,"id":"11-25","kerdes":"Mi a Model Context Protocol (MCP)?","magyarazat":"Az üzenetek JSON-RPC formátumúak; a gazda például a Claude Code vagy a\nClaude asztali alkalmazás.","szakasz":"sec-middleware-mcp","tipus":"egy","valaszok":["nyílt protokoll, amellyel egy MI-alkalmazás külső szerverek eszközeihez,\nerőforrásaihoz és promptjaihoz kapcsolódik","a Claude Code belső fájlformátuma","egy adatbázis-lekérdező nyelv","a React-komponensek közötti üzenetküldés"]},{"helyes":0,"id":"11-33","kerdes":"Mikor beszélünk változáskérésről egy nyitott kérdés egyszerű lezárása\nhelyett?","magyarazat":"Például megszűnik egy jóváhagyási lépés, vagy megfordul a jogosultsági\nmodell.","szakasz":"sec-middleware-valtozas","tipus":"egy","valaszok":["amikor a döntés korábbi, megvalósított és tesztelt követelményeket vált\nfel, és a rendszer működését írja át","amikor egy beállítás alapértéke megváltozik","amikor új tesztet írunk","amikor a felület színe változik"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+<p><strong>Önálló tanuláshoz:</strong> <a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/11-middleware.html#sec-labor-11" target="_blank" rel="noopener">a fejezet tanulói útvonala a gyakorlati útmutatóban</a>, <a href="https://complexsystemsintelligence.github.io/vibe-coding/oktatas/oravazlat/11.html" target="_blank" rel="noopener">óravázlat</a>.</p>
+</div></div>
+<div class="doboz doboz-kitekintes"><div class="doboz-cim">Ebben a rétegben az ágenssel</div><div class="doboz-tartalom">
+<p>Itt a rendszer olyan szereplőkkel érintkezik, amelyeket nem mi írtunk, és nem mi irányítunk. Ennek négy következménye van az ágenssel végzett munkára.</p>
+<ul>
+<li><strong>Külső szolgáltatások.</strong> A levelezőszerver, az azonosítási szolgáltató vagy egy másik rendszer lassú lehet, kieshet, és másként viselkedhet, mint a dokumentációja. Az ágens a hiányzó részleteket magabiztosan kitölti; ezért az integráció saját specifikációt kap, a nyitott kérdések pedig beállításként, biztonságos alapértékkel várnak a döntésre (<a href="#sec-middleware-mi" class="quarto-xref"><span>11.1</span></a>. szakasz).</li>
+<li><strong>Titkok.</strong> A külső szolgáltatásokhoz hozzáférési adat kell. Ezek környezeti változóból érkeznek, és soha nem kerülnek a kódba, a promptba vagy a naplóba (<a href="09-backend.html#sec-backend-robusztus" class="quarto-xref"><span>9.5</span></a>. szakasz); hogy az ágens a titkos fájlt ne is olvashassa, azt beállítás és hook kényszeríti ki, nem kérés (<a href="04-munkarend.html#sec-munkarend-6" class="quarto-xref"><span>4.6</span></a>. szakasz).</li>
+<li><strong>Ismétlés és idempotencia.</strong> A külvilág felé minden művelet elbukhat, és újra kell próbálni. Az újrapróbálás ne okozzon kettőzést: egy esemény egy értesítést, egy emlékeztetőt jelentsen, és ezt adatbázis-kényszer őrizze, ne a kód emlékezete (<a href="#sec-middleware-hatter" class="quarto-xref"><span>11.2</span></a>. szakasz).</li>
+<li><strong>MCP: eszköz az ágensnek.</strong> Ha a rendszer maga ad eszközt egy MI-ágensnek, a legkisebb jogosultság elve itt is érvényes: csak olvasó eszköz, csak nyilvános adat, és a valódi indítási módot integrációs teszt ellenőrzi (<a href="#sec-middleware-mcp" class="quarto-xref"><span>11.5</span></a>. szakasz).</li>
+</ul>
+</div></div>
+<p>A fejezet hat lépésben halad. Először tisztázzuk, mit értünk middleware-en, és hogyan lesz az integrációból specifikáció (<a href="#sec-middleware-mi" class="quarto-xref"><span>11.1</span></a>. szakasz). Ezután a háttérfolyamatot és a kimenő sort (<a href="#sec-middleware-hatter" class="quarto-xref"><span>11.2</span></a>. szakasz), majd három külső kapcsolatot – bejelentkezés, naptár-előfizetés, beágyazott naptár – tárgyalunk (<a href="#sec-middleware-kulvilag" class="quarto-xref"><span>11.3</span></a>. szakasz). A negyedik szakasz a nyilvános felület védelméről szól (<a href="#sec-middleware-vedelem" class="quarto-xref"><span>11.4</span></a>. szakasz), az ötödik arról, hogyan adhat a saját rendszerünk eszközt egy MI-ágensnek az MCP-n keresztül, és hogyan írunk ehhez néhány sorban saját szervert (<a href="#sec-middleware-mcp" class="quarto-xref"><span>11.5</span></a>. szakasz). A hatodik szakasz egy nagyobb változáskérést vezet végig a specifikációtól a képernyőképig (<a href="#sec-middleware-valtozas" class="quarto-xref"><span>11.6</span></a>. szakasz).</p>
+<section id="sec-middleware-mi" class="level2" data-number="11.1">
+<h2 data-number="11.1" class="anchored" data-anchor-id="sec-middleware-mi"><span class="header-section-number">11.1.</span> A middleware fogalma és az integráció specifikációja</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel megkülönböztetni a middleware két jelentését, és a külső kapcsolatokra önálló specifikációt írni, a nyitott kérdéseket beállításként kezelve.</p>
+</div></div>
+<p>A <strong>middleware</strong> szó két dolgot is jelent. Szűkebb értelemben a kérés útjába illesztett réteg: a webes keretrendszerben minden kérésen átfutó kód, például a sebességkorlát vagy a más eredetű oldalak kéréseit kezelő CORS-réteg. Tágabb értelemben mindaz, ami az alkalmazást a környezetével összeköti: üzenetsor, háttérfolyamat, azonosítási szolgáltató, levelezés, más rendszerek API-jai. Ebben a fejezetben mindkettővel foglalkozunk. Közös bennük, hogy a rendszer határán helyezkednek el, ahol a hibák nem a saját kódunkból, hanem a környezetből érkeznek.</p>
+<p><strong>Külön specifikáció az integrációknak.</strong> Az első specifikáció többnyire csak jelzi a külső kapcsolatokat („értesítést kap”, „egyetemi azonosítóval lép be”), de nem mondja meg, mi történjen, ha a levelezőszerver nem válaszol, milyen adat mehet ki a rendszerből, és ki dönt a nyitott részletekről. Az ágens ezeket a réseket magabiztosan kitölti – ésszerűnek látszó határidővel, engedékeny beállítással. Az integrációk ezért a <a href="07-specifikacio.html" class="quarto-xref"><span>7</span></a>. fejezet módszerével önálló specifikációt kapnak, saját követelményekkel és elfogadási kritériumokkal: megbízhatóság (mi történik kiesésnél), adatvédelem (mi látszik kifelé) és a nyitott kérdések listája.</p>
+<p><strong>Nyitott kérdés beállításként.</strong> Ha egy üzleti részlet még nincs eldöntve – hány nap után menjen emlékeztető, mely honlapok ágyazhatják be a tartalmat –, a kód ne találjon ki rá értéket. Ilyenkor a részletből <em>beállítás</em> lesz, üzleti alapérték nélkül: amíg nincs döntés, a funkció ki van kapcsolva, vagy a legszűkebb, biztonságos módon működik. Így a kérdésnek kijelölt helye van, és a döntés később egyetlen, jól körülhatárolt változtatás lesz. A módosítás sorrendje ilyenkor is ugyanaz, mint egy új funkciónál: előbb a specifikáció (a kérdés lezárása dátummal és döntéshozóval, az érintett követelmények új szövege, új elfogadási kritériumok), aztán az API-szerződés, végül a kód és a tesztek.</p>
+<div id="fig-integraciok" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-integraciok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/integraciok.svg" class="img-fluid figure-img" style="width:88.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-integraciok-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">11.1. ábra.</span> A rendezvénynaptár kapcsolatai a külvilággal. Az azonosítás kétirányú; minden kifelé mutató csatorna – iCal, beágyazott naptár, MCP – csak a nyilvános adatot éri el.
+</figcaption>
+</figure>
+</div>
+<div class="doboz doboz-esetA"><div class="doboz-cim">Rendezvénynaptár: nyitott kérdésektől a döntésekig</div><div class="doboz-tartalom">
+<p>A rendezvénynaptár integrációi külön specifikációt kaptak (SPEC 002); a kapcsolatait a <a href="#fig-integraciok" class="quarto-xref"><span>11.1</span></a>. ábra mutatja. Három kérdés nyitva maradt: hány munkanap után menjen emlékeztető (K-03), mely honlapok ágyazhatják be a naptárat (K-08), és távolról is elérhető legyen-e az MCP-szerver (K-09). Az első változat mindhármat beállításként kezelte: az emlékeztető ki volt kapcsolva, a beágyazást csak felsorolt honlapok kapták meg, az MCP-szerver csak helyben futott. A termékgazda később döntött – 3 munkanap; a naptár bárhonnan beágyazható; az MCP-szerver távolról is elérhető –, és a változtatás egyetlen pull request lett: két új követelmény, új szerződésváltozat (0.4.0), új alapértékek. A lefedettségi szkript közben jelezte, hogy az egyik új követelményhez még nincs teszt, így az a pull request előtt elkészült.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-11-2"><script type="application/json">[{"helyes":0,"id":"11-02","kerdes":"Hogyan kezeljük a specifikációban azt az üzleti részletet, amelyről még\nnincs döntés (például hány nap után menjen emlékeztető)?","magyarazat":"Így a kérdésnek kijelölt helye van, és a döntés később egyetlen, jól\nkörülhatárolt változtatás lesz.","szakasz":"sec-middleware-mi","tipus":"egy","valaszok":["beállításként, üzleti alapérték nélkül: amíg nincs döntés, a funkció ki\nvan kapcsolva vagy a legszűkebb, biztonságos módon működik","az ágens által javasolt ésszerű értékkel","a funkció kihagyásával, amíg valaki nem kéri","egy gyakori iparági értékkel, amelyet később módosítunk"]},{"helyes":0,"id":"11-03","kerdes":"Milyen sorrendben módosítunk, amikor a termékgazda egy nyitott kérdésben\ndönt?","magyarazat":"A sorrend ugyanaz, mint egy új funkciónál; a specifikációban a kérdés\ndátummal és döntéshozóval zárul.","szakasz":"sec-middleware-mi","tipus":"egy","valaszok":["specifikáció → API-szerződés → kód és tesztek","kód → tesztek → specifikáció","szerződés → kód → specifikáció","csak a kód változik, a specifikáció maradhat"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Az 1. feladatban specifikációs interjúval megírod az integrációk specifikációját, és megnézed, mely nyitott kérdésekből lett beállítás.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/11-middleware.html#sec-labor-11-1" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 1. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-middleware-hatter" class="level2" data-number="11.2">
+<h2 data-number="11.2" class="anchored" data-anchor-id="sec-middleware-hatter"><span class="header-section-number">11.2.</span> Háttérfolyamat és kimenő sor</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel eldönteni, mi tartozik a kérés útjába és mi a háttérfolyamatba, és megbízható értesítést építeni kimenő sorral.</p>
+</div></div>
+<p>A szabály egyszerű: a kérés útjában csak az maradjon, ami a válaszhoz kell, és ami gyors és megbízható. A levélküldés egyik sem: lassú lehet, elbukhat, és a felhasználónak nem kell megvárnia. A kézenfekvő javítás – „küldjük a háttérben, a válasz után” – azonban csak félmegoldás. Ha a folyamat a küldés előtt leáll, a levél elvész; ha a tranzakció a küldés után visszagörgetődik, a levél egy meg nem történt eseményről szól. Pontosan ez történt a fejezet elején a jegyrendszerben.</p>
+<div class="doboz doboz-fogalom"><div class="doboz-cim">Kimenő sor (transactional outbox)</div><div class="doboz-tartalom">
+<p>A <strong>kimenő sor</strong> mintájában az értesítést nem küldjük el, hanem a kérés adatbázis-tranzakciójában egy táblába írjuk. Így pontosan akkor jön létre, amikor az állapotváltás is, és egy visszagörgetés mindkettőt eltünteti. Egy külön háttérfolyamat – a <strong>munkás</strong> – a véglegesített sorokat veszi ki és küldi el <span class="citation" data-cites="richardson2026outbox">(<a href="../irodalom.html#ref-richardson2026outbox" role="doc-biblioref">Richardson 2026</a>)</span>.</p>
+</div></div>
+<div id="fig-kimeno-sor" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-kimeno-sor-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/kimeno-sor.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-kimeno-sor-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">11.2. ábra.</span> Értesítés kimenő sorral. A sor az állapotváltással egy tranzakcióban jön létre; a munkás a véglegesítés után küldi, hibánál növekvő várakozással újrapróbálkozik.
+</figcaption>
+</figure>
+</div>
+<p>A munkás három részlete teszi a mintát megbízhatóvá (<a href="#fig-kimeno-sor" class="quarto-xref"><span>11.2</span></a>. ábra):</p>
+<ul>
+<li><strong>Zárolás kihagyással.</strong> A sorokat <code>SELECT … FOR UPDATE SKIP LOCKED</code> lekérdezéssel veszi ki <span class="citation" data-cites="postgres2026locking">(<a href="../irodalom.html#ref-postgres2026locking" role="doc-biblioref">The PostgreSQL Global Development Group 2026</a>)</span>. Ha két munkás fut, a második átugorja az első által zárolt sorokat, így senki nem kap két levelet ugyanarról.</li>
+<li><strong>Újrapróbálkozás növekvő várakozással.</strong> Hibánál egyre hosszabb szünet után próbál újra (például 1, 2, 4, 8, 16 perc), legfeljebb néhányszor. A hiba oka a sorban marad, de címzett és tartalom nélkül, és a naplóba sem kerül személyes adat.</li>
+<li><strong>Legalább egyszeri kézbesítés.</strong> Ha a munkás a küldés után, de a véglegesítés előtt áll le, a levél másodszor is elmehet. E-mailnél ez elfogadható; a döntést rögzítő feljegyzésnek (ADR) ezt ki kell mondania.</li>
+</ul>
+<p><strong>Időzített feladatok.</strong> Ugyanebben a folyamatban készülhetnek a határidőhöz kötött értesítések is („ha három munkanapja nincs döntés, emlékeztess”). Arról, hogy egy eseményhez csak egy emlékeztető menjen, egy egyedi kulcsú tábla gondoskodjon, ne a kód emlékezete: ha a munkás újraindul, a tábla akkor is tudja, mi ment már ki.</p>
+<div class="doboz doboz-hiba"><div class="doboz-cim">Időzítés tesztekben</div><div class="doboz-tartalom">
+<p>Az ágens a háttérfolyamat tesztjébe szívesen ír várakozást (<code>sleep</code>), vagy a valódi órára bízza, mikor „telik le” a határidő. Az ilyen teszt lassú és véletlenszerűen bukik. A jó megoldás: minden időfüggő függvény paraméterként kapja a „mostot”, így a teszt bármelyik pillanatot beállíthatja – a hétfői beküldést, a pénteki futást, a két perccel későbbi újrapróbálkozást.</p>
+</div></div>
+<p>Fejlesztés közben a levelek ne valódi címzetthez menjenek, hanem egy helyi <strong>levélfogóba</strong> (például Mailpit), amelyet a fejlesztői környezet indít, és amelynek böngészős felületén megnézhető, mit kapott volna a címzett. A valódi levélküldés a beállítások és az üzemeltetés kérdése (<a href="16-felho.html" class="quarto-xref"><span>16</span></a>. fejezet). A rendezvénynaptárban a munkás külön folyamatként fut (<code>python -m app.munkas</code>), a döntést az ADR-0005 rögzíti a megfontolt alternatívákkal (üzenetközvetítő, a keretrendszer háttérfeladata).</p>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-11-3"><script type="application/json">[{"helyes":0,"id":"11-07","kerdes":"Milyen két hibát okoz, ha az értesítést a kérés közben, közvetlenül\nküldjük?","magyarazat":"A kimenő sor mindkettőt megoldja.","szakasz":"sec-middleware-hatter","tipus":"egy","valaszok":["a felhasználó vár a lassú levelezőszerverre, és visszagörgetett\ntranzakció után is elmehet a levél","a levél mindig kétszer megy el","a levél soha nem megy el","a felhasználó nem tud bejelentkezni"]},{"helyes":0,"id":"11-08","kerdes":"Mi a kimenő sor (transactional outbox) lényege?","magyarazat":"Így az értesítés pontosan akkor létezik, amikor az állapotváltás is; egy\nvisszagörgetés mindkettőt eltünteti.","szakasz":"sec-middleware-hatter","tipus":"egy","valaszok":["az értesítés a kérés tranzakciójában egy táblába kerül, és egy\nháttérfolyamat a véglegesítés után küldi el","a levelet a böngésző küldi el","a levelet a címzett tölti le kézzel","az értesítést egy külső üzenetközvetítő tárolja a tranzakción kívül"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>A 2. feladatban kimenő sort és munkást építtetsz, leállítod a levélfogót, és megnézed, mi történik a sorral; az emlékeztető tesztjét várakozás nélkül írod meg.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/11-middleware.html#sec-labor-11-2" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 2. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-middleware-kulvilag" class="level2" data-number="11.3">
+<h2 data-number="11.3" class="anchored" data-anchor-id="sec-middleware-kulvilag"><span class="header-section-number">11.3.</span> Kapcsolódás a külvilághoz</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel külső szolgáltatásokhoz szabvánnyal kapcsolódni: OpenID Connect-bejelentkezés, iCalendar-közzététel, beágyazható webes elem CORS-szabályokkal.</p>
+</div></div>
+<p>A külső kapcsolatokban két szabály vezet. Az első: <em>szabvánnyal kapcsolódjunk</em>, mert a másik oldal is azt ismeri. A második: <em>a biztonsági protokollt bevált könyvtár kezelje</em>, ne kézzel írt kód – ezen a területen az ágens könnyen ír magabiztos, de hibás kódot. Három gyakori kapcsolatot nézünk meg.</p>
+<section id="bejelentkezés-külső-azonosítási-szolgáltatóval-openid-connect" class="level3" data-number="11.3.1">
+<h3 data-number="11.3.1" class="anchored" data-anchor-id="bejelentkezés-külső-azonosítási-szolgáltatóval-openid-connect"><span class="header-section-number">11.3.1.</span> Bejelentkezés külső azonosítási szolgáltatóval: OpenID Connect</h3>
+<p>Az <strong>OpenID Connect</strong> (OIDC) szabványos módja annak, hogy egy alkalmazás a felhasználót egy külső szolgáltatónál – egyetemen a központi bejelentkezésnél – azonosíttassa <span class="citation" data-cites="oidc2014core">(<a href="../irodalom.html#ref-oidc2014core" role="doc-biblioref">Sakimura és mtsai. 2023</a>)</span>. A böngészőt a rendszer a szolgáltatóhoz irányítja, egy egyszer használatos <code>state</code>, <code>nonce</code> és PKCE-kódkihívás kíséretében <span class="citation" data-cites="rfc7636">(<a href="../irodalom.html#ref-rfc7636" role="doc-biblioref">Sakimura és mtsai. 2015</a>)</span>; a visszahívásnál a backend a kapott kódot tokenre cseréli, az azonosító tokent ellenőrzi, és a felhasználót a saját adatbázisához köti. Ezután saját, rövid élettartamú munkamenetet ad ki, a szolgáltató tokenjét pedig nem tárolja. A protokoll részleteit bevált könyvtár (Pythonban például az Authlib) intézze <span class="citation" data-cites="rfc9700">(<a href="../irodalom.html#ref-rfc9700" role="doc-biblioref">Lodderstedt és mtsai. 2025</a>)</span>.</p>
+<p>A saját kódunkra így is marad néhány szabály, amelyet tesztelni kell: ha a szolgáltató nem ad <em>ellenőrzött</em> e-mail-címet, nincs bejelentkezés; a bejelentkezés utáni visszatérési cím csak helyi útvonal lehet, különben a rendszer <em>nyitott átirányítóvá</em> válik, amellyel a támadó a saját oldalára terelheti a felhasználót (<code>?vissza=//tamado.pelda</code>). A szolgáltatót a tesztekben helyettesítjük; a valódi szolgáltatóval a telepítéskor, kézzel próbáljuk ki a bejelentkezést.</p>
+</section>
+<section id="naptár-előfizetés-icalendar" class="level3" data-number="11.3.2">
+<h3 data-number="11.3.2" class="anchored" data-anchor-id="naptár-előfizetés-icalendar"><span class="header-section-number">11.3.2.</span> Naptár-előfizetés: iCalendar</h3>
+<p>Az <strong>iCalendar</strong> (RFC 5545) a naptárprogramok közös nyelve: egy szöveges fájl, amelyre a felhasználó egyszer előfizet, a programja pedig rendszeresen frissíti <span class="citation" data-cites="rfc5545">(<a href="../irodalom.html#ref-rfc5545" role="doc-biblioref">Desruisseaux 2009</a>)</span>. A formátum egyszerű, de van néhány szabálya, amelyet könnyű elrontani: a sorok legfeljebb 75 oktettesek, a folytatósor szóközzel kezdődik; a vessző, a pontosvessző és a fordított perjel külön jelölést kap; az esemény azonosítója (<code>UID</code>) eseményenként állandó, különben a módosításból új esemény lesz; a lemondott esemény <code>STATUS:CANCELLED</code>. Egy kis, kézzel írt generátor előnye, hogy minden szabály látható és külön tesztelhető – a sortörés tesztje például ékezetes szövegen ellenőrzi, hogy a hajtogatás nem vág ketté egy UTF-8 karaktert.</p>
+</section>
+<section id="beágyazható-elem-más-honlapokra-és-a-cors" class="level3" data-number="11.3.3">
+<h3 data-number="11.3.3" class="anchored" data-anchor-id="beágyazható-elem-más-honlapokra-és-a-cors"><span class="header-section-number">11.3.3.</span> Beágyazható elem más honlapokra és a CORS</h3>
+<p>Ha más honlapok a saját oldalukon szeretnék mutatni a tartalmunkat, a beágyazás korszerű eszköze az <strong>egyedi HTML-elem</strong> (<em>custom element</em>): a befogadó oldal szerkesztője egy szkriptet és egy saját nevű elemet helyez el, a többit az elem intézi <span class="citation" data-cites="whatwghtmlce">(<a href="../irodalom.html#ref-whatwghtmlce" role="doc-biblioref">WHATWG 2026b</a>)</span>. Az elem saját <em>árnyék-DOM</em>-ban rajzol, így a befogadó oldal stílusai nem rontják el, és ő sem rontja el a befogadót. A megjelenített adatot szövegként illeszti be, nem HTML-ként, így egy rosszindulatú cím sem futtathat kódot a befogadó oldalon.</p>
+<p>A böngésző egy másik eredetről (másik tartományról) érkező kérésre csak akkor adja át a választ az oldal szkriptjének, ha a szerver ezt a <strong>CORS</strong>-fejlécekkel (<em>Cross-Origin Resource Sharing</em>) kifejezetten engedi <span class="citation" data-cites="whatwgfetch">(<a href="../irodalom.html#ref-whatwgfetch" role="doc-biblioref">WHATWG 2026a</a>)</span>. A nyilvános, csak olvasható adatnál az <code>Access-Control-Allow-Origin: *</code> biztonságos, ha csak <code>GET</code>-re és süti nélkül szól: ugyanezt bárki bejelentkezés nélkül is megkapja. A CORS ugyanakkor nem jogosultsági eszköz – egy szerverről érkező kérést egyáltalán nem korlátoz –, a terhelés ellen ezért más védelem kell (<a href="#sec-middleware-vedelem" class="quarto-xref"><span>11.4</span></a>. szakasz).</p>
+<div class="doboz doboz-esetA"><div class="doboz-cim">Rendezvénynaptár: egy fordított perjel</div><div class="doboz-tartalom">
+<p>A rendezvénynaptár iCal-generátorának egyik sora <code>"\;"</code> alakban írta a pontosvessző jelölését. A Python ezt eltűri – az ismeretlen escape-szekvenciát betű szerint hagyja –, a tesztek zöldek voltak, csak egy figyelmeztetés jelent meg a tesztfuttatás végén. A javítás után a tesztkészlet <code>-W error::SyntaxWarning</code> kapcsolóval fut, így a következő ilyen hiba már bukó teszt. A naptár beágyazható eleme (<code>&lt;rn-naptar&gt;</code>, nagyjából 3 kilobájt, React nélkül) bárhonnan használható, de csak olvas, süti nélkül; a K-08 döntése szerint ez a beállítás felsorolt honlapokra szűkíthető, ha a döntés változik. A tanulság: a figyelmeztetéseket ugyanúgy olvasni kell, mint a hibákat, és amit csak lehet, hibává kell emelni.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-11-4"><script type="application/json">[{"helyes":0,"id":"11-14","kerdes":"Miért veszélyes, ha a bejelentkezés utáni visszatérési cím tetszőleges\nlehet (például //tamado.pelda)?","magyarazat":"A visszatérési cím csak helyi útvonal lehet.","szakasz":"sec-middleware-kulvilag","tipus":"egy","valaszok":["mert a rendszer nyitott átirányítóvá válik, amellyel adathalász oldalra\nlehet terelni a felhasználót","mert lassabb lesz a bejelentkezés","mert a süti elvész","nem veszélyes"]},{"helyes":0,"id":"11-15","kerdes":"Miért biztonságos az Access-Control-Allow-Origin: * egy nyilvános, csak\nolvasható API-n?","magyarazat":"A CORS nem jogosultsági eszköz, és szerverről érkező kérést nem\nkorlátoz; a terhelés ellen a sebességkorlát véd.","szakasz":"sec-middleware-kulvilag","tipus":"egy","valaszok":["mert csak olvasásra (GET) és süti nélkül szól, és a nyilvános végpontok\nbejelentkezés nélkül is ugyanezt adják","mert a csillag minden jogosulatlan hozzáférést kizár","mert a böngésző a csillagot figyelmen kívül hagyja","mert a CORS megakadályozza a túlterhelést"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>A 3. feladatban iCal-végpontot és beágyazható naptárelemet készíttetsz, előfizetsz rá egy naptárprogramban, és két CORS-beállítással megnézed a böngésző konzolját.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/11-middleware.html#sec-labor-11-3" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 3. feladatára</a></p>
+</div></div>
+</section>
+</section>
+<section id="sec-middleware-vedelem" class="level2" data-number="11.4">
+<h2 data-number="11.4" class="anchored" data-anchor-id="sec-middleware-vedelem"><span class="header-section-number">11.4.</span> A nyilvános felület védelme</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel a nyilvános felületet sebességkorláttal és szabványos hibaválasszal védeni.</p>
+</div></div>
+<p>A bejelentkezés nélkül elérhető API-t bárki hívhatja: a honlapok beágyazott elemei, a naptárprogramok, egy mobilalkalmazás – és egy hibásan megírt szkript is, amely másodpercenként százszor kérdez. Az ilyen túlterhelés ellen a <strong>sebességkorlát</strong> véd. Az egyik legegyszerűbb algoritmus a <strong>tokenvödör</strong>: kliensenként egy vödör, benne adott számú token; minden kérés elvesz egyet, a tokenek folyamatosan visszatöltődnek. Ha a vödör üres, a válasz <code>429 Too Many Requests</code> <span class="citation" data-cites="rfc6585">(<a href="../irodalom.html#ref-rfc6585" role="doc-biblioref">Nottingham és Fielding 2012</a>)</span>, a szokásos, szabványos hibaleírással és egy <code>Retry-After</code> fejléccel, amely megmondja, hány másodperc múlva érdemes újra próbálkozni.</p>
+<p>A korlát a kérés útjába illesztett middleware – a szó szűkebb értelmében –, és csak a nyilvános útvonalakra vonatkozik; a bejelentkezett felhasználók végpontjait nem érinti, és ezt külön teszt ellenőrzi. Két tervezési döntés teszi kezelhetővé:</p>
+<ul>
+<li><strong>Tiszta függvény.</strong> Az algoritmus a „mostot” paraméterként kapja, így a tesztje egy másodpercet sem vár – ugyanaz a fogás, mint a háttérfolyamatnál.</li>
+<li><strong>Kimondott határ.</strong> A memóriában tartott vödör egyetlen példánynál működik; több párhuzamos példány mögött a korlátot a fordított proxy vagy egy közös tár adja. Ez nem hiba, hanem tudatos határ, de le kell írni – a kód megjegyzésében és a telepítési döntésben (<a href="16-felho.html" class="quarto-xref"><span>16</span></a>. fejezet).</li>
+</ul>
+<p>A rendezvénynaptár nyilvános API-ja kliensenként percenként 120 kérést enged; ez technikai alapérték, nem üzleti szabály, ezért nem a termékgazda dönt róla, hanem a terv rögzíti.</p>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-11-5"><script type="application/json">[{"helyes":0,"id":"11-21","kerdes":"Mit ad vissza a nyilvános API, ha egy kliens túllépi a sebességkorlátot?","magyarazat":"A Retry-After megmondja, hány másodperc múlva érdemes újra próbálkozni.","szakasz":"sec-middleware-vedelem","tipus":"egy","valaszok":["429-es állapotkódot szabványos hibaleírással és Retry-After fejléccel","403-as állapotkódot","500-as állapotkódot","200-as állapotkódot üres válasszal"]},{"helyes":0,"id":"11-22","kerdes":"Hogyan működik a tokenvödör?","magyarazat":"Az algoritmus tiszta függvényként írható, a „mostot” paraméterként\nkapva.","szakasz":"sec-middleware-vedelem","tipus":"egy","valaszok":["kliensenként egy vödör tokenekkel; minden kérés elvesz egyet, a tokenek\nfolyamatosan visszatöltődnek; üres vödörnél a kérést elutasítja","minden kérést naplóz, és naponta egyszer letiltja a sokat kérdezőket","véletlenszerűen utasítja el a kérések egy részét","a kéréseket sorba állítja, és egyenként válaszol"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>A 4. feladatban tokenvödröt kérsz a nyilvános API-ra, majd egy rövid ciklussal kipróbálod, hányadik kérésnél érkezik a <code>429</code>-es válasz.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/11-middleware.html#sec-labor-11-4" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 4. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-middleware-mcp" class="level2" data-number="11.5">
+<h2 data-number="11.5" class="anchored" data-anchor-id="sec-middleware-mcp"><span class="header-section-number">11.5.</span> Az ágens és a rendszer: MCP</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel saját, csak olvasó MCP-szervert írni Pythonban, kipróbálni, a Claude Code-ban bekötni, és a valódi indítási módot integrációs teszttel ellenőrizni.</p>
+</div></div>
+<p>Eddig az ágens segített megírni a rendszert; most megfordítjuk a nézőpontot, és a rendszer ad eszközt az ágensnek.</p>
+<div class="doboz doboz-fogalom"><div class="doboz-cim">Model Context Protocol (MCP)</div><div class="doboz-tartalom">
+<p>A <strong>Model Context Protocol</strong> (MCP) nyílt protokoll, amellyel egy MI-alkalmazás – a <em>gazda</em>, például a Claude Code vagy a Claude asztali alkalmazás – külső <em>szerverekhez</em> kapcsolódik, JSON-RPC üzenetekkel <span class="citation" data-cites="m10mcpspec2026">(<a href="../irodalom.html#ref-m10mcpspec2026" role="doc-biblioref">Model Context Protocol 2026c</a>)</span>. A szerver háromféle dolgot kínálhat: <strong>eszközt</strong> (<em>tool</em>: függvényt, amelyet a modell hív meg), <strong>erőforrást</strong> (<em>resource</em>: olvasható adatot, amelyet a felhasználó vagy a modell a beszélgetéshez csatolhat) és <strong>promptot</strong> (előre megírt kérdéssablont). A 2. fejezetben említett konnektorok is ilyen szerverek.</p>
+</div></div>
+<p><strong>Helyi és távoli szerver.</strong> A <em>helyi</em> szerver a gazda gépén, külön folyamatként indul, és a szabványos bemenetén és kimenetén (<em>stdio</em>) beszélget a gazdával – a fejlesztő jogosultságaival. A <em>távoli</em> szerver HTTP-n érhető el (Streamable HTTP), bárhonnan, ezért ott a hitelesítés és a sebességkorlát is a mi dolgunk. A Claude Code oldaláról – bekötés, hatókörök, jóváhagyás, <code>/mcp</code> – a 4. fejezetben már bekötöttünk egy távoli dokumentációs szervert (<a href="04-munkarend.html#sec-munkarend-7" class="quarto-xref"><span>4.7</span></a>. szakasz); itt a másik oldalt nézzük: hogyan készül egy szerver.</p>
+<section id="saját-mcp-szerver-lépésenként" class="level3" data-number="11.5.1">
+<h3 data-number="11.5.1" class="anchored" data-anchor-id="saját-mcp-szerver-lépésenként"><span class="header-section-number">11.5.1.</span> Saját MCP-szerver lépésenként</h3>
+<p>Egy egyszerű MCP-szerver Pythonban néhány sorból áll. A hivatalos Python SDK-ban a szervert az <code>MCPServer</code> osztály adja; az SDK korábbi, 1.x változataiban ugyanez <code>FastMCP</code> néven szerepelt, ezért régebbi leírásokban – és egy ágens emlékezetében – azzal is találkozhatunk <span class="citation" data-cites="m10mcppythonsdk">(<a href="../irodalom.html#ref-m10mcppythonsdk" role="doc-biblioref">Model Context Protocol 2026b</a>)</span>. <span class="allapot">Állapot: 2026. december</span></p>
+<p>A lépéseket a <a href="#fig-sajat-mcp-szerver" class="quarto-xref"><span>11.3</span></a>. ábra foglalja össze; a példában egy tanszéki könyvtár kölcsönözhető könyveit kérdezheti le az ágens.</p>
+<div id="fig-sajat-mcp-szerver" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-sajat-mcp-szerver-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/sajat-mcp-szerver.svg" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-sajat-mcp-szerver-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">11.3. ábra.</span> Saját MCP-szerver nyolc lépésben. Az első négy lépés a megírás, a második négy a kipróbálás és a bekötés; ha az ágens rossz eszközt választ, a leírást kell pontosítani.
+</figcaption>
+</figure>
+</div>
+<ol type="1">
+<li><strong>Telepítés.</strong> Egy új vagy meglévő Python-projektben: <code>uv add "mcp[cli]"</code> (vagy <code>pip install "mcp[cli]"</code>). A <code>cli</code> kiegészítés adja az <code>mcp</code> parancsot a kipróbáláshoz.</li>
+<li><strong>Szerverobjektum.</strong> <code>mcp = MCPServer("konyvtar")</code> – ezen a néven látja a gazda a szervert.</li>
+<li><strong>Eszközök.</strong> Egy közönséges, típusjelölt függvény a <code>@mcp.tool()</code> dekorátorral. A paraméterek típusaiból készül a bemenet leírása, a <em>docstringből</em> az eszköz leírása: ebből dönti el a modell, mikor és hogyan hívja, ezért pontos legyen. Erőforrást a <code>@mcp.resource("konyv://{azonosito}")</code> dekorátor ad.</li>
+<li><strong>Indítás.</strong> <code>mcp.run()</code> – alapértelmezés szerint stdio-n.</li>
+<li><strong>Kipróbálás.</strong> <code>uv run mcp dev konyvtar.py</code> elindítja az <strong>MCP Inspectort</strong>, egy böngészős felületet, ahol a gazda nélkül is látszik, milyen eszközöket ad a szerver, és kézzel meghívhatók.</li>
+<li><strong>Bekötés.</strong> <code>claude mcp add konyvtar -- uv run konyvtar.py</code> (helyi hatókör), vagy <code>--scope project</code>, és akkor a <code>.mcp.json</code>-ba kerül – a hatókörök a 4. fejezetben megismert módon működnek (<a href="04-munkarend.html#sec-munkarend-7" class="quarto-xref"><span>4.7</span></a>. szakasz).</li>
+<li><strong>Jóváhagyás és ellenőrzés.</strong> Projekt-hatókörnél a szervert jóvá kell hagyni; a <code>/mcp</code> és a <code>claude mcp list</code> mutatja, fut-e, és milyen eszközöket lát a Claude Code <span class="citation" data-cites="anthropic2026mcp">(<a href="../irodalom.html#ref-anthropic2026mcp" role="doc-biblioref">Anthropic 2026</a>)</span>.</li>
+<li><strong>Kérdés.</strong> Természetes nyelven kérdezünk; az ágens a leírások alapján választ eszközt, és az eszköz hívása előtt engedélyt kér.</li>
+</ol>
+<div class="doboz doboz-pelda"><div class="doboz-cim">konyvtar.py – teljes, működő MCP-szerver</div><div class="doboz-tartalom">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">"""Egy tanszéki könyvtár kölcsönözhető könyvei – csak olvasó MCP-szerver."""</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mcp.server <span class="im">import</span> MCPServer</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>KONYVEK <span class="op">=</span> {</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"K-001"</span>: {<span class="st">"cim"</span>: <span class="st">"Adatbázis-kezelés"</span>, <span class="st">"szerzo"</span>: <span class="st">"Kiss Anna"</span>, <span class="st">"elerheto"</span>: <span class="va">True</span>},</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"K-002"</span>: {<span class="st">"cim"</span>: <span class="st">"Hálózatok"</span>, <span class="st">"szerzo"</span>: <span class="st">"Nagy Béla"</span>, <span class="st">"elerheto"</span>: <span class="va">False</span>},</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>mcp <span class="op">=</span> MCPServer(<span class="st">"konyvtar"</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="at">@mcp.tool</span>()</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> konyv_keresese(kifejezes: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">list</span>[<span class="bu">dict</span>]:</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Könyvek keresése a címben és a szerző nevében (kis- és nagybetű mindegy).</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co">    Visszaadja az azonosítót, a címet, a szerzőt és azt, hogy kölcsönözhető-e most."""</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    k <span class="op">=</span> kifejezes.casefold()</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [{<span class="st">"azonosito"</span>: a, <span class="op">**</span>adat} <span class="cf">for</span> a, adat <span class="kw">in</span> KONYVEK.items()</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> k <span class="kw">in</span> adat[<span class="st">"cim"</span>].casefold() <span class="kw">or</span> k <span class="kw">in</span> adat[<span class="st">"szerzo"</span>].casefold()]</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="at">@mcp.resource</span>(<span class="st">"konyv://</span><span class="sc">{azonosito}</span><span class="st">"</span>)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> konyv_adatlap(azonosito: <span class="bu">str</span>) <span class="op">-&gt;</span> <span class="bu">str</span>:</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Egy könyv adatlapja szövegként."""</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    adat <span class="op">=</span> KONYVEK[azonosito]</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="ss">f"</span><span class="sc">{</span>adat[<span class="st">'cim'</span>]<span class="sc">}</span><span class="ss"> – </span><span class="sc">{</span>adat[<span class="st">'szerzo'</span>]<span class="sc">}</span><span class="ss">"</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">"__main__"</span>:</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    mcp.run()  <span class="co"># alapértelmezés: stdio</span></span></code></pre></div><button title="Másolás a vágólapra" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A valódi szerverben a szótár helyét a meglévő szolgáltatásréteg hívása veszi át – ugyanaz, amelyet az API is használ.</p>
+</div></div>
+<div class="doboz doboz-hiba"><div class="doboz-cim">print() egy stdio-szerverben</div><div class="doboz-tartalom">
+<p>A stdio-n futó szerver a szabványos kimeneten beszélget a gazdával, ezért oda semmi más nem kerülhet. Egy hibakereséshez betett <code>print()</code> összezavarja az üzeneteket, és a szerver látszólag ok nélkül „nem válaszol” vagy le sem indul. Naplózni a <code>logging</code> modullal kell, amely a hibakimenetre (stderr) ír <span class="citation" data-cites="m10mcpbuildserver">(<a href="../irodalom.html#ref-m10mcpbuildserver" role="doc-biblioref">Model Context Protocol 2026a</a>)</span>. Az ágens a <code>print()</code>-et szívesen használja – az MCP Inspector és az integrációs teszt ezt azonnal megmutatja.</p>
+</div></div>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Saját MCP-szerver ágenssel</div><div class="doboz-tartalom">
+<pre class="text"><code>Írj MCP-szervert a hivatalos Python SDK-val (mcp csomag; előbb nézd meg a telepített
+változatot, és az annak megfelelő osztályt használd). Eszközök: [név, paraméterek, mit ad vissza].
+- Csak olvasson; az eszközöket jelöld csak olvasónak.
+- A meglévő szolgáltatásfüggvényt hívja, ne írjon saját lekérdezést.
+- A docstring mondja meg pontosan, mit ad vissza az eszköz, és mit nem.
+- Írj egy tesztet, amely a szervert külön folyamatként, stdio-n indítja, és MCP-kliensként kérdez.
+Utána mutasd meg a bekötés parancsát, és hogy a /mcp mit fog mutatni.</code></pre>
+</div></div>
+<p><strong>Két kérdés minden szervernél.</strong> Az első: <em>mit láthat az ágens?</em> Ha egy szerver mindent elér, amit a fejlesztő, akkor az ágens is mindent elér – a kéréseit pedig olyan szövegek is befolyásolhatják, amelyeket nem mi írtunk (a promptinjektálásról a 2. fejezetben volt szó). Az első változat ezért csak olvasson, és csak azt, amit az ágensnek látnia kell; egy írási eszköznek ugyanazokon a jogosultsági lépéseken és ugyanazon a naplón kellene átmennie, mint az API-nak. A specifikáció maga is figyelmeztet: a nem megbízható szervertől származó eszközleírásokat és jelöléseket gyanakvással kell kezelni, és az eszköz hívásához a felhasználó hozzájárulása kell <span class="citation" data-cites="m10mcpspec2026">(<a href="../irodalom.html#ref-m10mcpspec2026" role="doc-biblioref">Model Context Protocol 2026c</a>)</span>. A második: <em>hol fut?</em> A helyi szerver a fejlesztő jogosultságaival fut; a távoli szerver bárhonnan elérhető, ezért mielőtt írási eszközt kapna, hitelesítés kell elé, és a sebességkorlátnak rá is vonatkoznia kell. Távoli szervert ugyanúgy veszünk fel, mint a 4. fejezetben a dokumentációs szervert: <code>claude mcp add --transport http &lt;név&gt; &lt;URL&gt;</code> <span class="citation" data-cites="anthropic2026mcp">(<a href="../irodalom.html#ref-anthropic2026mcp" role="doc-biblioref">Anthropic 2026</a>)</span>.</p>
+<div class="doboz doboz-pelda"><div class="doboz-cim">A rendezvénynaptár MCP-szerverének regisztrálása (.mcp.json)</div><div class="doboz-tartalom">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"mcpServers"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"claude-code-docs"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"http"</span><span class="fu">,</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"url"</span><span class="fu">:</span> <span class="st">"https://code.claude.com/docs/mcp"</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">},</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"rendezvenynaptar"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"command"</span><span class="fu">:</span> <span class="st">"uv"</span><span class="fu">,</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>      <span class="dt">"args"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"run"</span><span class="ot">,</span> <span class="st">"--directory"</span><span class="ot">,</span> <span class="st">"api"</span><span class="ot">,</span> <span class="st">"python"</span><span class="ot">,</span> <span class="st">"-m"</span><span class="ot">,</span> <span class="st">"app.mcp_szerver"</span><span class="ot">]</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Másolás a vágólapra" class="code-copy-button"><i class="bi"></i></button></div>
+<p>A 4. fejezetben bekötött dokumentációs szerver mellé kerül a projekt saját szervere. A rendezvénynaptár szervere (<code>api/app/mcp_szerver.py</code>) három csak olvasó eszközt ad: rendezvények keresése időablakra, szövegre, egységre, témára és campusra; a témák és campusok listája; egy rendezvény részletei. Mindegyik ugyanazt a szolgáltatásfüggvényt hívja, mint a nyilvános API, így személyes adatot sem adhat ki. A K-09 döntése szerint távolról is elérhető, az API <code>POST /mcp</code> végpontján, a nyilvános API sebességkorlátjával.</p>
+</div></div>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Kérdés a naptárhoz az MCP-n keresztül</div><div class="doboz-tartalom">
+<pre class="text"><code>A rendezvénynaptár MCP-szerverével nézd meg, milyen nyilvános rendezvények lesznek
+a következő 30 napban a Gazdaságtudományi Karon. Csoportosítsd hetek szerint,
+a lemondottakat külön jelöld. Ha egy rendezvénynél hiányzik a leírás,
+ne találj ki helyette semmit.</code></pre>
+</div></div>
+<div class="doboz doboz-esetA"><div class="doboz-cim">Rendezvénynaptár: amit csak az integrációs teszt talált meg</div><div class="doboz-tartalom">
+<p>Az MCP-szerver eszközeinek egységtesztjei zöldek voltak: a tesztek ugyanabban a folyamatban hívták az eszközöket, ahol a tesztkörnyezet már minden adatbázis-modellt betöltött. Amikor a szervert külön folyamatként, stdio-n indítottuk – ahogy a Claude Code is indítja –, az első kérdésnél hibával leállt: önálló indításkor nem töltődött be minden modell, és az adatbázis-réteg nem tudta feloldani két tábla kapcsolatát. A javítás egyetlen import volt; a tanulságból egy új teszt lett, amely a szervert valódi alfolyamatként indítja, és MCP-kliensként kérdez tőle. Ugyanez a hiba a háttérfolyamatot is érintette volna. A távoli végpontnak külön tesztje van: MCP-üzenetekkel kérdez, és ugyanazt az eredményt várja, mint a helyi szervertől.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-11-6"><script type="application/json">[{"helyes":0,"id":"11-26","kerdes":"Mi a szerepe a docstringnek egy <span class=\"citation\"\ndata-cites=\"mcp.tool\">@mcp.tool<\/span>() dekorátorral jelölt\nfüggvényben?","magyarazat":"A paraméterek típusaiból a bemenet leírása, a docstringből az eszköz\nleírása készül – ezért legyen pontos.","szakasz":"sec-middleware-mcp","tipus":"egy","valaszok":["ebből lesz az eszköz leírása, ez alapján dönti el a modell, mikor és\nhogyan hívja az eszközt","csak a fejlesztőknek szóló megjegyzés, a modell nem látja","a függvény visszatérési értékét határozza meg","az eszköz jogosultságait állítja be"]},{"helyes":0,"id":"11-27","kerdes":"Miért kapjon egy saját MCP-szerver első változata csak olvasó\neszközöket?","magyarazat":"Egy írási eszköznek ugyanazokon a lépéseken kellene átmennie, mint az\nAPI-nak.","szakasz":"sec-middleware-mcp","tipus":"egy","valaszok":["mert az ágens mindent elér, amit a szerver, és a kéréseit külső szöveg\nis befolyásolhatja; az írás jogosultsági lépéseket és naplózást\nigényelne","mert az MCP nem támogatja az írást","mert a Python SDK-ban nincs írási funkció","mert az írás lassú"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Az 5. feladatban előbb a könyvtári példát írod meg és próbálod ki az MCP Inspectorral, aztán a rendezvénynaptár szerverét kötöd be a Claude Code-ba, és kérdezel tőle.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/11-middleware.html#sec-labor-11-5" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 5. feladatára</a></p>
+</div></div>
+</section>
+</section>
+<section id="sec-middleware-valtozas" class="level2" data-number="11.6">
+<h2 data-number="11.6" class="anchored" data-anchor-id="sec-middleware-valtozas"><span class="header-section-number">11.6.</span> Változáskérés: amikor a döntés a folyamatot is átírja</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel egy működő rendszer folyamatát átíró döntést változáskérésként végigvezetni: felváltott követelmények, nem visszafelé kompatibilis szerződés, adatmigráció.</p>
+</div></div>
+<p>Egy nyitott kérdés lezárása többnyire egy beállítás alapértékét változtatja meg. Előfordul azonban, hogy a döntés a rendszer működését írja át: megszűnik egy jóváhagyási lépés, megfordul a jogosultsági modell, új adatfajta kerül a rendszerbe. Ez már nem a meglévő specifikáció kiegészítése, hanem <strong>változáskérés</strong>: korábbi, megvalósított és tesztelt követelményeket vált fel.</p>
+<p><strong>Ami a változáskérésben új.</strong> A sorrend ugyanaz, mint egy új funkciónál – specifikáció, döntési feljegyzés, szerződés, kód és tesztek (<a href="#fig-valtozaskeres" class="quarto-xref"><span>11.4</span></a>. ábra) –, négy dolog viszont új:</p>
+<ul>
+<li><strong>A felváltott követelmények jelölése.</strong> A változáskérés saját specifikációt kap, amelynek elején tételesen szerepel, mit vált fel. A régi követelmények a régi specifikációban áthúzva, hivatkozással maradnak meg: a történet nem vész el, és a követelmény–teszt lefedettség ellenőrzése sem kér tesztet egy megszűnt követelményhez. Az új követelmények a szokásos EARS-formában, elfogadási kritériumokkal kerülnek be, és a kockázati osztály is újra eldől.</li>
+<li><strong>A meglévő adatok sorsa.</strong> Az éles adatbázisban a régi állapotokban lévő adatok vannak. A migrációnak ezért nemcsak a sémát kell átalakítania, hanem az adatokat is át kell vinnie az új állapotokba. Ha visszafelé nem veszteségmentes, ezt a migráció fejlécének ki kell mondania.</li>
+<li><strong>Nem visszafelé kompatibilis szerződés.</strong> Megszűnő végpontok, új kötelező mezők: a szerződés új változata ezt a változásnaplójában kimondja. A felületen a típusok újragenerálása után a fordító hibalistája nem kellemetlenség, hanem pontos munkalista – minden hely, ahol a felület még a régi folyamatot feltételezi.</li>
+<li><strong>A felelősség új helye.</strong> Ha a jóváhagyás megszűnik, és bárki szerkeszthet, a felelősséget nem a szerepkör, hanem a napló adja: ki, mikor, mely mezőket módosította – és ennek pontosnak kell lennie.</li>
+</ul>
+<div id="fig-valtozaskeres" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-valtozaskeres-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/valtozaskeres.svg" class="img-fluid figure-img" style="width:92.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-valtozaskeres-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">11.4. ábra.</span> Egy változáskérés útja a mintaprojektben. A sorrend ugyanaz, mint egy új funkciónál; ami új, az a felváltott követelmények jelölése, a nem visszafelé kompatibilis szerződés és a meglévő adatok átvitele.
+</figcaption>
+</figure>
+</div>
+<p><strong>Ami a döntésből nem következik, az nyitva marad.</strong> Egy nagy döntés mindig hagy maga után részleteket, amelyeket nem mondott ki. Ezeket az ágens hajlamos csendben eldönteni; a helyes út az, hogy kimondott feltételezésként vagy új nyitott kérdésként jelennek meg, és a termékgazda dönt róluk. Ha a változás új adatfajtát hoz – például feltöltött fájlt –, az a rendszer határán érkező, nem megbízható bemenet <span class="citation" data-cites="owaspfileupload">(<a href="../irodalom.html#ref-owaspfileupload" role="doc-biblioref">OWASP Cheat Sheet Series 2026</a>)</span>: a fájl <em>tartalmának</em> elejét is ellenőrizni kell (egy <code>.pdf</code> kiterjesztésű futtatható fájl nem mehet át), a méretet korlátozni, a fájlt véletlen kulccsal tárolni (a felhasználó adta név nem lehet útvonal), letöltéskor pedig mellékletként, <code>nosniff</code> fejléccel visszaadni, hogy a böngésző ne futtassa.</p>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Változáskérés indítása</div><div class="doboz-tartalom">
+<pre class="text"><code>Változáskérést kezelünk: a termékgazda döntése szerint [a döntés szövege].
+1. Ne írj kódot. Készítsd el a specs/&lt;azonosító&gt;-&lt;név&gt;/SPEC.md-t: mit vált fel
+   (REQ-azonosítókkal), az új követelmények EARS-formában, elfogadási kritériumokkal,
+   kockázati osztály, nyitott kérdések. Ami a döntésből nem következik, az nyitott
+   kérdés legyen, ne alapérték.
+2. Írd meg az ADR-t: a régi és az új modell, a következmények, a meglévő adatok sorsa.
+3. Sorold fel, mely fájlokat, végpontokat, táblákat és teszteket érinti, és
+   mi nem lesz visszafelé kompatibilis. Utána állj meg, és várd a jóváhagyásomat.</code></pre>
+</div></div>
+<div class="doboz doboz-esetA"><div class="doboz-cim">Rendezvénynaptár: közös karbantartás és amit a képernyőkép talált meg</div><div class="doboz-tartalom">
+<p>A rendezvénynaptárban a típuslistára vonatkozó kérdésre (K-10) érkezett válasz átírta a működést: a típus helyett a honlap öt <em>témája</em> és a campusok szerepelnek, tetszőleges kombinációban, és a naptárat <strong>közösen tartják karban</strong> – bármely munkatárs felvehet, szerkeszthet, közzétehet rendezvényt, jóváhagyás nincs. Ebből külön specifikáció (SPEC 003), döntési feljegyzés (ADR-0006) és R2-es kockázati osztály lett. A 0006-os migráció a jóváhagyott rendezvényeket közzétetté, a beküldötteket és a visszaküldötteket piszkozattá alakította, a naplóban is; visszafelé már nem tudható, melyik volt beküldött. A szerződés 0.5.0-s változata után a fordító kilenc fájlban 45 hibát jelzett – ez lett a munkalista.</p>
+<p>A végén minden teszt zöld volt, és az ágens böngészőben végigjátszotta a folyamatot: egy másik egység munkatársa csak a helyszínt módosította, a napló képernyőképén mégis tíz mező szerepelt. Az ok: az űrlap a teljes rendezvényt küldi, a szolgáltatás pedig minden <em>elküldött</em> mezőt naplózott, nem csak a <em>megváltozottat</em>; a tesztek egy-egy mezőt küldtek, ezért nem vették észre. A javítás előtt új teszt készült, amely a teljes űrlapot küldi (<a href="#fig-rn-kozos" class="quarto-xref"><span>11.5</span></a>. ábra). A döntés után nyitva maradt részletekből – az emlékeztető új címzettje, a következő évi munkarend, az egységen belüli láthatóság – új kérdések lettek (K-11–K-14), és a termékgazda válaszolt rájuk; az emlékeztető így a határidős teendők felelőseinek szól, munkanapokkal számolva <span class="citation" data-cites="mt2012 mt2026dec24 munkarend2026">(<a href="../irodalom.html#ref-mt2012" role="doc-biblioref">Magyarország Országgyűlése 2012</a>, <a href="../irodalom.html#ref-mt2026dec24" role="doc-biblioref">2026</a>; <a href="../irodalom.html#ref-munkarend2026" role="doc-biblioref">Nemzetgazdasági Minisztérium 2025</a>)</span>.</p>
+</div></div>
+<div id="fig-rn-kozos" class="quarto-layout-panel">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-rn-kozos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-rn-kozos" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-rn-kozos-a" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-rn-kozos-a-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/kepernyo/rn-kozos-urlap.png" class="img-fluid figure-img" data-ref-parent="fig-rn-kozos">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-rn-kozos-a-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(a) Az űrlap: a campus és a téma jelölőnégyzet-csoport, tetszőleges kombinációval; a szervező egység bármelyik lehet.
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-rn-kozos" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-rn-kozos-b" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-rn-kozos-b-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/kepernyo/rn-kozos-adatlap.png" class="img-fluid figure-img" data-ref-parent="fig-rn-kozos">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-rn-kozos-b-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(b) Az adatlap egy másik egység munkatársának szemével: közzététel visszavonása, lemondás, háttérdokumentum, és a napló a módosított mezővel.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rn-kozos-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">11.5. ábra.</span> A közös karbantartás a mintaprojekt felületén (m11-kozos-karbantartas)
+</figcaption>
+</figure>
+</div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-11-7"><script type="application/json">[{"helyes":0,"id":"11-34","kerdes":"Miért kap a változáskérés saját specifikációt, ahelyett hogy a régit\nátírnánk?","magyarazat":"Így a követelmények története nem vész el.","szakasz":"sec-middleware-valtozas","tipus":"egy","valaszok":["mert így látszik, mit és miért vált fel; a régi követelmények áthúzva,\nhivatkozással megmaradnak, és a lefedettség ellenőrzése nem kér tesztet\na megszűntekhez","mert a régi specifikáció már túl hosszú","mert minden új funkcióhoz új specifikáció kell","mert a régi specifikációt nem lehet módosítani"]},{"helyes":0,"id":"11-35","kerdes":"Miért nem elég egy folyamatot átíró döntésnél a sémát átalakítani?","magyarazat":"Ha a migráció visszafelé nem veszteségmentes, a fejlécének ezt ki kell\nmondania.","szakasz":"sec-middleware-valtozas","tipus":"egy","valaszok":["mert az éles adatbázisban a régi állapotokban lévő adatok vannak; ezeket\nadatmigrációval kell az új állapotokba vinni","mert a séma átalakítása lassú","mert a migrációt az ágens nem tudja megírni","elég a sémát átalakítani"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>A 6. feladatban a közös karbantartást vezeted végig: specifikáció, oda-vissza kipróbált adatmigráció, a fordító hibalistája mint munkalista, és a végén a napló képernyőképe.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/11-middleware.html#sec-labor-11-6" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 6. feladatára</a></p>
+</div></div>
+<div class="doboz doboz-osszefoglalo"><div class="doboz-cim">Összefoglalás</div><div class="doboz-tartalom">
+<p><strong>A módszer lépésekben.</strong></p>
+<ol type="1">
+<li><strong>Specifikáld az integrációt is.</strong> Saját specifikáció a külső kapcsolatokhoz; a nyitott kérdések beállításként, üzleti alapérték nélkül – a döntés után a specifikáció, a szerződés és a kód sorrendjében módosítva.</li>
+<li><strong>Válaszd szét a kérést és a hátteret.</strong> A kérés útjában csak a gyors és megbízható lépés; a lassú vagy bizonytalan külső hívás háttérfolyamatba kerül.</li>
+<li><strong>Kimenő sor a megbízhatósághoz.</strong> Az értesítés a kérés tranzakciójában jön létre; a munkás zárolással, újrapróbálkozással és személyes adat nélküli naplóval küldi. Az időt paraméterként kapja.</li>
+<li><strong>Kapcsolódj szabvánnyal és bevált könyvtárral.</strong> OIDC és PKCE könyvtárral; RFC 5545 az iCalhoz; egyedi HTML-elem árnyék-DOM-mal, szövegként beillesztett tartalommal; CORS csak olvasásra, süti nélkül.</li>
+<li><strong>Védd a nyilvános felületet.</strong> Sebességkorlát, <code>429</code> és <code>Retry-After</code>, a megoldás határai (egy példány) leírva.</li>
+<li><strong>Adj eszközt az ágensnek – szűken.</strong> Saját MCP-szerver a hivatalos SDK-val: pontos leírású, csak olvasó eszközök, ugyanazzal a szolgáltatásfüggvénnyel, mint az API; kipróbálás Inspectorral, bekötés helyben vagy projekt hatókörben, távolról sebességkorláttal.</li>
+<li><strong>Helyettesítsd a külvilágot, de próbáld ki a valódit is.</strong> A tesztekben helyettesített szolgáltató, levelező és óra; mellettük integrációs teszt a valódi indítási módra.</li>
+<li><strong>A folyamatot átíró döntés változáskérés.</strong> Külön specifikáció a felváltott követelmények jelölésével, ADR, nem visszafelé kompatibilis szerződésváltozat, adatmigráció a meglévő adatokra; a végén a felület képernyőképe is.</li>
+</ol>
+</div></div>
+<div class="doboz doboz-ismetles"><div class="doboz-cim">Ismétlés a korábbi fejezetekből</div><div class="doboz-tartalom">
+<p>Kérdések a korábbi fejezetekből, amelyekre ez a fejezet épít. A rendszeres felidézés tartósabbá teszi a tudást.</p>
+<div class="kviz" data-mod="ismetles" id="kviz-11-8"><script type="application/json">[{"helyes":0,"id":"04-35","kerdes":"Melyik hatókörbe kerüljön a csapat közös, titok nélküli dokumentációs\nMCP-szervere?","magyarazat":"A projekt-hatókörű szervert mindenki megkapja, aki a tárolót klónozza,\nés használat előtt jóváhagyja.","szakasz":"sec-munkarend-7","tipus":"egy","valaszok":["projekt-hatókörbe, a .mcp.json-ba","helyi hatókörbe, a ~/.claude.json-ba","felhasználói hatókörbe, minden projektre","a projekt CLAUDE.md-jébe, leírásként"]},{"helyes":0,"id":"07-17","kerdes":"Mi a legsúlyosabb hiba egy ágenssel készült specifikációban?","magyarazat":"Minden szám, határidő, jogosultsági szabály és kivétel, amely nem az\nérintettektől jön, nyitott kérdés lesz felelőssel, vagy forrást kap.","szakasz":"sec-spec-agenssel","tipus":"egy","valaszok":["a forrás nélküli, kitalált üzleti szabály","a túl rövid célleírás","a táblázatok hiánya","az angol szakszavak használata"]},{"helyes":0,"id":"08-09","kerdes":"Mit rögzít az API-szerződés?","magyarazat":"Ennek szabványos, gépileg olvasható leírási formája az OpenAPI.","szakasz":"sec-arch-szerzodes","tipus":"egy","valaszok":["milyen végpontok vannak, mit fogadnak és mit adnak vissza – a kliensek\nés a szerver közötti megállapodásként","a szerver forráskódjának felépítését és a modulok közötti hívásokat","az adatbázis tábláit, oszlopait és a köztük lévő kapcsolatokat","a felhasználói felület elrendezését, színeit és feliratait"]},{"helyes":0,"id":"09-29","kerdes":"Mit jelent, hogy egy művelet idempotens?","magyarazat":"A GET, a PUT és a DELETE idempotens; a POST nem az, de egyes műveleteket\nérdemes idempotensre tervezni.","szakasz":"sec-backend-robusztus","tipus":"egy","valaszok":["többszöri végrehajtása ugyanazt az eredményt adja, mint az egyszeri","csak egyszer hajtható végre, a második kísérlet hibát ad","semmilyen körülmények között nem módosít adatot","minden hívásra ugyanazt az állapotkódot adja vissza"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-onell"><div class="doboz-cim">Önellenőrzés</div><div class="doboz-tartalom">
+<ol type="1">
+<li>Milyen két hibát okozhat, ha az értesítést a kérés közben, közvetlenül küldjük?</li>
+<li>Mire való a háttérfolyamatban a <code>FOR UPDATE SKIP LOCKED</code>?</li>
+<li>Miért kell az iCal-esemény <code>UID</code>-jának eseményenként állandónak lennie?</li>
+<li>Miért biztonságos az <code>Access-Control-Allow-Origin: *</code> egy nyilvános, csak olvasható API-n, és mit nem véd ki?</li>
+<li>Mi a szerepe az MCP-eszköz docstringjének, és hogyan próbálható ki a szerver a Claude Code nélkül?</li>
+<li>Miért kapjon egy saját MCP-szerver első változata csak olvasó eszközöket?</li>
+<li>Mit talált meg a stdio-n indított MCP-szerver integrációs tesztje, amit az egységtesztek nem?</li>
+<li>Miért nem elég egy folyamatot átíró döntésnél a sémát átalakítani, és mi adja a felelősséget szerepkör helyett?</li>
+</ol>
+<details class="megoldas"><summary>Megoldás</summary>
+<ol type="1">
+<li>Lassú levelezőszervernél a felhasználó vár; ha a tranzakció a küldés után visszagörgetődik, a levél egy meg nem történt állapotváltásról szól.</li>
+<li>Lehetővé teszi, hogy több munkás fusson egyszerre anélkül, hogy ugyanazt a sort kétszer küldenék: a zárolt sorokat a többiek átugorják.</li>
+<li>Mert a naptárprogram ezzel azonosítja az eseményt; változó azonosítónál a módosításból új, kettőzött esemény lesz.</li>
+<li>Mert csak olvasásra (<code>GET</code>) és süti nélkül szól, a nyilvános végpontok pedig bejelentkezés nélkül is ugyanezt adják. A terhelést nem védi ki: a CORS szerverről érkező kérést nem korlátoz, ez a sebességkorlát dolga.</li>
+<li>A docstringből lesz az eszköz leírása, ebből dönti el a modell, mikor és hogyan hívja. Kipróbálni az MCP Inspectorral lehet (<code>uv run mcp dev szerver.py</code>).</li>
+<li>Mert az ágens mindent elér, amit a szerver, és a kéréseit külső szöveg is befolyásolhatja; egy írási eszköznek ugyanazokon a jogosultsági lépéseken és naplón kellene átmennie, mint az API-nak.</li>
+<li>Azt, hogy önálló indításkor nem töltődött be minden adatbázis-modell; a tesztkörnyezetben ez rejtve maradt, mert ott minden modell be volt töltve.</li>
+<li>Mert az éles adatbázisban a régi állapotokban lévő adatok vannak, ezeket adatmigrációval kell az új állapotokba vinni. A felelősséget a mindenki számára látható, pontos napló adja: ki, mikor, mely mezőket módosította.</li>
+</ol>
+</details>
+</div></div>
+<div class="doboz doboz-forras"><div class="doboz-cim">Továbbolvasás</div><div class="doboz-tartalom">
+<p>A kimenő sor mintáját Richardson írja le <span class="citation" data-cites="richardson2026outbox">(<a href="../irodalom.html#ref-richardson2026outbox" role="doc-biblioref">Richardson 2026</a>)</span>, a zárolást a PostgreSQL dokumentációja <span class="citation" data-cites="postgres2026locking">(<a href="../irodalom.html#ref-postgres2026locking" role="doc-biblioref">The PostgreSQL Global Development Group 2026</a>)</span>. A bejelentkezéshez az OpenID Connect Core <span class="citation" data-cites="oidc2014core">(<a href="../irodalom.html#ref-oidc2014core" role="doc-biblioref">Sakimura és mtsai. 2023</a>)</span>, a PKCE <span class="citation" data-cites="rfc7636">(<a href="../irodalom.html#ref-rfc7636" role="doc-biblioref">Sakimura és mtsai. 2015</a>)</span> és az OAuth 2.0 biztonsági gyakorlata <span class="citation" data-cites="rfc9700">(<a href="../irodalom.html#ref-rfc9700" role="doc-biblioref">Lodderstedt és mtsai. 2025</a>)</span>; az iCalendar-formátumhoz az RFC 5545 <span class="citation" data-cites="rfc5545">(<a href="../irodalom.html#ref-rfc5545" role="doc-biblioref">Desruisseaux 2009</a>)</span>; a beágyazáshoz a HTML egyedi elemei <span class="citation" data-cites="whatwghtmlce">(<a href="../irodalom.html#ref-whatwghtmlce" role="doc-biblioref">WHATWG 2026b</a>)</span> és a Fetch szabvány CORS-protokollja <span class="citation" data-cites="whatwgfetch">(<a href="../irodalom.html#ref-whatwgfetch" role="doc-biblioref">WHATWG 2026a</a>)</span>; a <code>429</code>-es állapotkódhoz az RFC 6585 <span class="citation" data-cites="rfc6585">(<a href="../irodalom.html#ref-rfc6585" role="doc-biblioref">Nottingham és Fielding 2012</a>)</span>; a fájlfeltöltéshez az OWASP ajánlása <span class="citation" data-cites="owaspfileupload">(<a href="../irodalom.html#ref-owaspfileupload" role="doc-biblioref">OWASP Cheat Sheet Series 2026</a>)</span>. Az MCP specifikációja <span class="citation" data-cites="m10mcpspec2026">(<a href="../irodalom.html#ref-m10mcpspec2026" role="doc-biblioref">Model Context Protocol 2026c</a>)</span>, a hivatalos Python SDK leírása <span class="citation" data-cites="m10mcppythonsdk">(<a href="../irodalom.html#ref-m10mcppythonsdk" role="doc-biblioref">Model Context Protocol 2026b</a>)</span>, a szerverírási útmutató <span class="citation" data-cites="m10mcpbuildserver">(<a href="../irodalom.html#ref-m10mcpbuildserver" role="doc-biblioref">Model Context Protocol 2026a</a>)</span> és a Claude Code MCP-dokumentációja <span class="citation" data-cites="anthropic2026mcp">(<a href="../irodalom.html#ref-anthropic2026mcp" role="doc-biblioref">Anthropic 2026</a>)</span> a szerver megírásának és bekötésének mérvadó forrásai.</p>
+</div></div>
+<div class="doboz doboz-labor"><div class="doboz-cim">Gyakorlat</div><div class="doboz-tartalom">
+<p>A <a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/11-middleware.html" target="_blank" rel="noopener">11. gyakorlatban</a> a rendezvénynaptár integrációit építjük meg: specifikáció, kimenő sor és munkás, iCal és beágyazható naptár, sebességkorlát, saját MCP-szerver lépésenként, végül egy változáskérés – a közös karbantartás – a specifikációtól a képernyőképig.</p>
+</div></div>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-anthropic2026mcp" class="csl-entry" role="listitem">
+Anthropic. 2026. <em>Connect Claude Code to tools via <span>MCP</span></em>. <a href="https://code.claude.com/docs/en/mcp" class="uri">Https://code.claude.com/docs/en/mcp</a>.
+</div>
+<div id="ref-rfc5545" class="csl-entry" role="listitem">
+Desruisseaux, Bernard. 2009. <em>Internet Calendaring and Scheduling Core Object Specification (<span>iCalendar</span>)</em>. RFC 5545, IETF. <a href="https://doi.org/10.17487/RFC5545">https://doi.org/10.17487/RFC5545</a>.
+</div>
+<div id="ref-rfc9700" class="csl-entry" role="listitem">
+Lodderstedt, T., J. Bradley, A. Labunets, és D. Fett. 2025. <em><span>Best Current Practice for OAuth 2.0 Security</span></em>. RFC 9700, BCP 240. <a href="https://www.rfc-editor.org/rfc/rfc9700" class="uri">Https://www.rfc-editor.org/rfc/rfc9700</a>. <a href="https://doi.org/10.17487/RFC9700">https://doi.org/10.17487/RFC9700</a>.
+</div>
+<div id="ref-mt2012" class="csl-entry" role="listitem">
+Magyarország Országgyűlése. 2012. <em>2012. évi I. törvény a munka törvénykönyvéről, 102. §</em>. <a href="https://njt.jog.gov.hu/jogszabaly/2012-1-00-00" class="uri">Https://njt.jog.gov.hu/jogszabaly/2012-1-00-00</a>.
+</div>
+<div id="ref-mt2026dec24" class="csl-entry" role="listitem">
+Magyarország Országgyűlése. 2026. <em>2026. évi LXXII. törvény egyes törvényeknek december 24-e munkaszüneti nappá nyilvánításával összefüggő módosításáról</em>. <a href="https://njt.jog.gov.hu/jogszabaly/2026-72-00-00" class="uri">Https://njt.jog.gov.hu/jogszabaly/2026-72-00-00</a>.
+</div>
+<div id="ref-m10mcpbuildserver" class="csl-entry" role="listitem">
+Model Context Protocol. 2026a. <em>Build an <span>MCP</span> server</em>. <a href="https://modelcontextprotocol.io/docs/develop/build-server" class="uri">Https://modelcontextprotocol.io/docs/develop/build-server</a>.
+</div>
+<div id="ref-m10mcppythonsdk" class="csl-entry" role="listitem">
+Model Context Protocol. 2026b. <em><span>MCP</span> Python <span>SDK</span> (2.x), README és migrációs útmutató</em>. <a href="https://github.com/modelcontextprotocol/python-sdk" class="uri">Https://github.com/modelcontextprotocol/python-sdk</a>.
+</div>
+<div id="ref-m10mcpspec2026" class="csl-entry" role="listitem">
+Model Context Protocol. 2026c. <em>Model Context Protocol Specification, 2026-07-28</em>. <a href="https://modelcontextprotocol.io/specification/2026-07-28" class="uri">Https://modelcontextprotocol.io/specification/2026-07-28</a>.
+</div>
+<div id="ref-munkarend2026" class="csl-entry" role="listitem">
+Nemzetgazdasági Minisztérium. 2025. <em>10/2025. (IV. 30.) NGM rendelet a 2026. év munkaszüneti napok körüli munkarendjéről</em>. <a href="https://njt.jog.gov.hu/jogszabaly/2025-10-20-2X" class="uri">Https://njt.jog.gov.hu/jogszabaly/2025-10-20-2X</a>.
+</div>
+<div id="ref-rfc6585" class="csl-entry" role="listitem">
+Nottingham, M., és R. Fielding. 2012. <em><span>Additional HTTP Status Codes</span></em>. RFC 6585. <a href="https://www.rfc-editor.org/rfc/rfc6585" class="uri">Https://www.rfc-editor.org/rfc/rfc6585</a>. <a href="https://doi.org/10.17487/RFC6585">https://doi.org/10.17487/RFC6585</a>.
+</div>
+<div id="ref-owaspfileupload" class="csl-entry" role="listitem">
+OWASP Cheat Sheet Series. 2026. <em>File Upload Cheat Sheet</em>. <a href="https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html" class="uri">Https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html</a>.
+</div>
+<div id="ref-richardson2026outbox" class="csl-entry" role="listitem">
+Richardson, Chris. 2026. <em>Pattern: Transactional outbox</em>. <a href="https://microservices.io/patterns/data/transactional-outbox.html" class="uri">Https://microservices.io/patterns/data/transactional-outbox.html</a>.
+</div>
+<div id="ref-rfc7636" class="csl-entry" role="listitem">
+Sakimura, N., J. Bradley, és N. Agarwal. 2015. <em><span>Proof Key for Code Exchange by OAuth Public Clients</span></em>. RFC 7636. <a href="https://www.rfc-editor.org/rfc/rfc7636" class="uri">Https://www.rfc-editor.org/rfc/rfc7636</a>. <a href="https://doi.org/10.17487/RFC7636">https://doi.org/10.17487/RFC7636</a>.
+</div>
+<div id="ref-oidc2014core" class="csl-entry" role="listitem">
+Sakimura, N., J. Bradley, M. Jones, B. de Medeiros, és C. Mortimore. 2023. <em><span>OpenID Connect Core</span> 1.0 incorporating errata set 2</em>. <a href="https://openid.net/specs/openid-connect-core-1_0.html" class="uri">Https://openid.net/specs/openid-connect-core-1_0.html</a>.
+</div>
+<div id="ref-postgres2026locking" class="csl-entry" role="listitem">
+The PostgreSQL Global Development Group. 2026. <em><span>PostgreSQL</span> Documentation: Explicit Locking; Date/Time Types</em>. <a href="https://www.postgresql.org/docs/current/explicit-locking.html" class="uri">Https://www.postgresql.org/docs/current/explicit-locking.html</a>.
+</div>
+<div id="ref-whatwgfetch" class="csl-entry" role="listitem">
+WHATWG. 2026a. <em>Fetch Standard: CORS protocol</em>. <a href="https://fetch.spec.whatwg.org/#http-cors-protocol" class="uri">Https://fetch.spec.whatwg.org/#http-cors-protocol</a>.
+</div>
+<div id="ref-whatwghtmlce" class="csl-entry" role="listitem">
+WHATWG. 2026b. <em>HTML Living Standard: Custom elements</em>. <a href="https://html.spec.whatwg.org/multipage/custom-elements.html" class="uri">Https://html.spec.whatwg.org/multipage/custom-elements.html</a>.
+</div>
+</div>
+</section>
+
+</main> <!-- /main -->
+<script>
+/* A mikrotanulási elemek: interaktív kérdések, tanulói útvonal, tanulási napló.
+   Minden adat csak a böngészőben (localStorage) tárolódik, ha az elérhető. */
+(function () {
+  "use strict";
+  var tar = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* nem baj */ } }
+  };
+  var BETU = "abcdefgh";
+
+  function el(tag, osztaly, html) {
+    var e = document.createElement(tag);
+    if (osztaly) e.className = osztaly;
+    if (html !== undefined) e.innerHTML = html;
+    return e;
+  }
+
+  function kerdesDoboz(q, i, nev) {
+    var d = el("div", "kviz-kerdes");
+    var szoveg = q.kerdes || q.allitas || "";
+    var cim = q.tipus === "igaz" ? "Igaz vagy hamis? " + szoveg : szoveg;
+    if (q.tipus === "tobb") cim += " <em>(Több helyes válasz is lehet.)</em>";
+    d.appendChild(el("div", "kviz-szoveg", (i + 1) + ". " + cim));
+    var mezok = [];
+    if (q.tipus === "egy" || q.tipus === "tobb") {
+      q.valaszok.forEach(function (v, j) {
+        var l = el("label", "kviz-valasz");
+        var inp = document.createElement("input");
+        inp.type = q.tipus === "egy" ? "radio" : "checkbox";
+        inp.name = nev; inp.value = j;
+        l.appendChild(inp);
+        l.appendChild(el("span", "", BETU[j] + ") " + v));
+        d.appendChild(l); mezok.push(inp);
+      });
+    } else if (q.tipus === "igaz") {
+      ["igaz", "hamis"].forEach(function (v) {
+        var l = el("label", "kviz-valasz");
+        var inp = document.createElement("input");
+        inp.type = "radio"; inp.name = nev; inp.value = v;
+        l.appendChild(inp); l.appendChild(el("span", "", v));
+        d.appendChild(l); mezok.push(inp);
+      });
+    } else if (q.tipus === "par") {
+      var jobbok = q.parok.map(function (p) { return p[1]; }).slice().sort();
+      q.parok.forEach(function (p, j) {
+        var sor = el("div", "kviz-par");
+        sor.appendChild(el("span", "", p[0]));
+        var s = document.createElement("select");
+        s.appendChild(new Option("válassz…", ""));
+        jobbok.forEach(function (jb) { var o = new Option("", jb); o.innerHTML = jb; s.appendChild(o); });
+        sor.appendChild(s); d.appendChild(sor); mezok.push(s);
+      });
+    } else if (q.tipus === "szam") {
+      var inp = document.createElement("input");
+      inp.type = "text"; inp.inputMode = "decimal"; inp.size = 10;
+      d.appendChild(inp);
+      if (q.egyseg) d.appendChild(el("span", "", " " + q.egyseg));
+      mezok.push(inp);
+    }
+    var gomb = el("button", "kviz-gomb", "Ellenőrzöm");
+    gomb.type = "button";
+    var vissza = el("div", "kviz-visszajelzes");
+    vissza.setAttribute("aria-live", "polite");
+    d.appendChild(gomb); d.appendChild(vissza);
+    d._ertekel = function () {
+      var jo = false;
+      if (q.tipus === "egy") {
+        mezok.forEach(function (m) { if (m.checked && +m.value === q.helyes) jo = true; });
+      } else if (q.tipus === "tobb") {
+        var jel = mezok.filter(function (m) { return m.checked; }).map(function (m) { return +m.value; }).sort().join(",");
+        jo = jel === q.helyes.slice().sort().join(",");
+      } else if (q.tipus === "igaz") {
+        mezok.forEach(function (m) { if (m.checked && (m.value === "igaz") === q.helyes) jo = true; });
+      } else if (q.tipus === "par") {
+        jo = mezok.every(function (s, j) {
+          var t = document.createElement("div"); t.innerHTML = q.parok[j][1];
+          var u = document.createElement("div"); u.innerHTML = s.value;
+          return s.value !== "" && t.textContent === u.textContent;
+        });
+      } else if (q.tipus === "szam") {
+        var x = parseFloat(String(mezok[0].value).replace(",", ".").replace(/\s/g, ""));
+        var tur = q.tures || 0; if (q.relativ) tur = Math.abs(q.valasz) * tur / 100;
+        jo = !isNaN(x) && Math.abs(x - q.valasz) <= tur + 1e-9;
+      }
+      vissza.className = "kviz-visszajelzes " + (jo ? "jo" : "rossz");
+      vissza.innerHTML = (jo ? "<strong>Helyes.</strong> " : "<strong>Nem egészen.</strong> ") + (q.magyarazat || "");
+      return jo;
+    };
+    gomb.addEventListener("click", function () { d._ertekel(); if (d._utana) d._utana(); });
+    return d;
+  }
+
+  function kviz(doboz) {
+    var adat;
+    try { adat = JSON.parse(doboz.querySelector("script").textContent); } catch (e) { return; }
+    var mod = doboz.getAttribute("data-mod");
+    var extra = {};
+    try { extra = JSON.parse(doboz.getAttribute("data-extra") || "{}"); } catch (e) { extra = {}; }
+    var kerdesek = adat.map(function (q, i) {
+      var k = kerdesDoboz(q, i, doboz.id + "-" + i);
+      doboz.appendChild(k);
+      return k;
+    });
+    if (mod === "belepo" && extra.szakaszok) {
+      var gomb = el("button", "kviz-gomb", "Javaslat a válaszaim alapján");
+      gomb.type = "button";
+      var jav = el("div", "kviz-javaslat"); jav.style.display = "none";
+      gomb.addEventListener("click", function () {
+        var alapos = [], atfut = [];
+        kerdesek.forEach(function (k, i) {
+          var sz = extra.szakaszok[i]; if (!sz) return;
+          var link = '<a href="#' + sz.azon + '">' + sz.cim + "</a>";
+          (k._ertekel() ? atfut : alapos).push(link);
+        });
+        var h = "";
+        if (alapos.length) h += "<p><strong>Olvasd alaposan:</strong></p><ul><li>" + alapos.join("</li><li>") + "</li></ul>";
+        if (atfut.length) h += "<p><strong>Átfuthatod (de az „Ellenőrizd magad” kérdéseket ott is töltsd ki):</strong></p><ul><li>" + atfut.join("</li><li>") + "</li></ul>";
+        jav.innerHTML = h; jav.style.display = "block";
+        tar.set("mittudsz-" + doboz.id, JSON.stringify({ alapos: alapos.length, atfut: atfut.length }));
+      });
+      doboz.appendChild(gomb); doboz.appendChild(jav);
+    }
+  }
+
+  function utvonal(ol) {
+    var kulcs = ol.getAttribute("data-kulcs");
+    var allapot = {};
+    try { allapot = JSON.parse(tar.get(kulcs) || "{}"); } catch (e) { allapot = {}; }
+    var kijelzo = ol.parentNode.querySelector(".utvonal-allapot");
+    var dobozok = ol.querySelectorAll("input[type=checkbox]");
+    function frissit() {
+      var n = 0;
+      dobozok.forEach(function (c) {
+        c.closest("li").classList.toggle("kesz", c.checked);
+        if (c.checked) n++;
+      });
+      if (kijelzo) kijelzo.textContent = "Elvégezve: " + n + " / " + dobozok.length + " lépés";
+    }
+    dobozok.forEach(function (c) {
+      c.checked = !!allapot[c.getAttribute("data-lepes")];
+      c.addEventListener("change", function () {
+        allapot[c.getAttribute("data-lepes")] = c.checked;
+        tar.set(kulcs, JSON.stringify(allapot));
+        frissit();
+      });
+    });
+    frissit();
+  }
+
+  function naplo(d) {
+    var kulcs = d.getAttribute("data-kulcs");
+    var t = d.querySelector("textarea");
+    var all = d.querySelector(".naplo-allapot");
+    t.value = tar.get(kulcs) || "";
+    var idozito;
+    t.addEventListener("input", function () {
+      clearTimeout(idozito);
+      idozito = setTimeout(function () { tar.set(kulcs, t.value); if (all) all.textContent = "Mentve ebben a böngészőben."; }, 400);
+    });
+    d.querySelector(".naplo-letolt").addEventListener("click", function () {
+      var blob = new Blob([t.value], { type: "text/plain;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = kulcs + ".txt";
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+
+  /* A tartalomban minden olyan hivatkozás, amely elvinne az aktuális oldalról (más fejezet,
+     a másik kötet, külső forrás, irodalmi tétel), új lapon nyílik; az oldalon belüli ugrások
+     (ábra, szakasz, lábjegyzet, hivatkozott tétel) helyben maradnak. A navigációt nem érinti. */
+  function kotet(ut) {
+    var m = ut.match(/\/(kezikonyv|gyakorlat|oktatas)\//);
+    return m ? m[1] : null;
+  }
+
+  function uj_lapon() {
+    var tartalom = document.querySelector("main") || document.body;
+    tartalom.querySelectorAll("a[href]").forEach(function (a) {
+      var h = a.getAttribute("href");
+      if (!h || h.charAt(0) === "#" || /^(mailto|javascript):/i.test(h)) return;
+      var cel;
+      try { cel = new URL(h, location.href); } catch (e) { return; }
+      if (cel.origin === location.origin && cel.pathname === location.pathname) return;
+      // ugyanazon a köteten belül (kézikönyv, gyakorlati útmutató, órai anyagok) ugyanazon a lapon navigálunk
+      if (cel.origin === location.origin && kotet(cel.pathname) && kotet(cel.pathname) === kotet(location.pathname)) return;
+      a.setAttribute("target", "_blank");
+      var rel = (a.getAttribute("rel") || "").split(/\s+/);
+      if (rel.indexOf("noopener") < 0) rel.push("noopener");
+      a.setAttribute("rel", rel.join(" ").trim());
+    });
+  }
+
+  function indit() {
+    uj_lapon();
+    document.querySelectorAll(".kviz").forEach(kviz);
+    document.querySelectorAll("ol.utvonal").forEach(utvonal);
+    document.querySelectorAll(".naplo-mezo").forEach(naplo);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", indit);
+  else indit();
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kimásolva!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kimásolva!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/vibe-coding\/kezikonyv\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../fejezetek/10-frontend.html" class="pagination-link" aria-label="Frontend: felhasználói felület React-tel és TypeScripttel">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">10.</span>&nbsp; <span class="chapter-title">Frontend: felhasználói felület React-tel és TypeScripttel</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../fejezetek/12-mobil.html" class="pagination-link" aria-label="Mobil: a progresszív webalkalmazástól a natív appig">
+        <span class="nav-page-text"><span class="chapter-number">12.</span>&nbsp; <span class="chapter-title">Mobil: a progresszív webalkalmazástól a natív appig</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2027 ifj. Abonyi János, dr. Abonyi János · Pannon Egyetem · CC BY-NC-SA 4.0</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/edit/main/kezikonyv/fejezetek/11-middleware.qmd" class="toc-action"><i class="bi bi-github"></i>Oldal szerkesztése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/issues/new" class="toc-action"><i class="bi empty"></i>Hiba vagy javaslat bejelentése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/blob/main/kezikonyv/fejezetek/11-middleware.qmd" class="toc-action"><i class="bi empty"></i>Forrás megtekintése</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/" target="_blank" rel="noopener">Gyakorlati útmutató</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

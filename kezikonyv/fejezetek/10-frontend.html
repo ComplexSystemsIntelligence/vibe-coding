@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="hu" xml:lang="hu"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Nyílt hozzáférésű kézikönyv az MI-ágensekkel támogatott szoftverfejlesztésről: vibe coding és fegyelmezett, specifikációvezérelt munka, git, tesztelés, CI/CD, frontend, backend, middleware, felhő és mobil, Claude Code-dal a teljes életcikluson át.">
+
+<title>10&nbsp; Frontend: felhasználói felület React-tel és TypeScripttel – A vibe codingtól az ágensalapú szoftverfejlesztésig</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../fejezetek/11-middleware.html" rel="next">
+<link href="../fejezetek/09-backend.html" rel="prev">
+<link href="../assets/logo/pe-favicon.png" rel="icon" type="image/png">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-18038207a4bfd50187eff2b2f0526436.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-98d0e266bb69816ff6718be1db9b040a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Nincs találat",
+    "search-matching-documents-text": "találat",
+    "search-copy-link-title": "Keresési hivatkozás másolása",
+    "search-hide-matches-text": "További találatok elrejtése",
+    "search-more-match-text": "további találat ebben a fejezetben",
+    "search-more-matches-text": "további találat ebben a fejezetben",
+    "search-clear-button-title": "Törlés",
+    "search-text-placeholder": "Keresés a könyvben",
+    "search-detached-cancel-button-title": "Mégse",
+    "search-submit-button-title": "Keresés",
+    "search-label": "Keresés"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+
+<meta property="og:title" content="10&nbsp; Frontend: felhasználói felület React-tel és TypeScripttel – A vibe codingtól az ágensalapú szoftverfejlesztésig">
+<meta property="og:description" content="Nyílt hozzáférésű kézikönyv az MI-ágensekkel támogatott szoftverfejlesztésről: vibe coding és fegyelmezett, specifikációvezérelt munka, git, tesztelés, CI/CD, frontend, backend, middleware, felhő és mobil, Claude Code-dal a teljes életcikluson át.">
+<meta property="og:image" content="https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/abrak/gen/terkep-10.svg">
+<meta property="og:site_name" content="A vibe codingtól az ágensalapú szoftverfejlesztésig">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="https://complexsystemsintelligence.github.io/vibe-coding/">
+    <span class="navbar-title">A vibe codingtól az ágensalapú szoftverfejlesztésig</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Navigáció ki/be" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../index.html" aria-current="page"> 
+<span class="menu-text">Kézikönyv</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/"> 
+<span class="menu-text">Gyakorlati útmutató</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/vibe-coding/oktatas/"> 
+<span class="menu-text">Órai anyagok</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://complexsystemsintelligence.github.io/#textbooks"> 
+<span class="menu-text">Összes tankönyv</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+    <a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/tree/main/kezikonyv/" title="Forráskód" class="quarto-navigation-tool px-1" aria-label="Forráskód"><i class="bi bi-github"></i></a>
+    <div class="dropdown">
+      <a href="" title="Letöltés" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Letöltés"><i class="bi bi-download"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../vibe-coding.pdf">
+              <i class="bi bi-file-pdf pe-1"></i>
+            Letöltés PDF
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="../vibe-coding.epub">
+              <i class="bi bi-journal pe-1"></i>
+            Letöltés ePub
+            </a>
+          </li>
+      </ul>
+    </div>
+</div>
+            <div id="quarto-search" class="" title="Keresés"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Oldalsáv ki/be" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../fejezetek/09-backend.html">III. rész – Az alkalmazás rétegei</a></li><li class="breadcrumb-item"><a href="../fejezetek/10-frontend.html"><span class="chapter-number">10.</span>&nbsp; <span class="chapter-title">Frontend: felhasználói felület React-tel és TypeScripttel</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="https://complexsystemsintelligence.github.io/vibe-coding/" class="sidebar-logo-link">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="Pannon Egyetem" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../assets/logo/pe-cimer-nevjel-fekvo-kek.svg" alt="Pannon Egyetem" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Előszó</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">I. rész – Alapok</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/01-vibe-coding.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1.</span>&nbsp; <span class="chapter-title">Mi a vibe coding, és mikor nem elég?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/02-modell-prompt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2.</span>&nbsp; <span class="chapter-title">A nyelvi modell, a prompt és a kontextus</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/03-claude-code.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3.</span>&nbsp; <span class="chapter-title">A Claude Code felületei és a fejlesztői környezet</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/04-munkarend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4.</span>&nbsp; <span class="chapter-title">Rendszerezett munka ágenssel: útmutató, eljárások, védőkorlátok</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">II. rész – Módszer és munkarend</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/05-modszertanok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5.</span>&nbsp; <span class="chapter-title">Szoftverfejlesztési módszertanok ágenssel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/06-git.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6.</span>&nbsp; <span class="chapter-title">Verziókezelés és együttműködés gittel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/07-specifikacio.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7.</span>&nbsp; <span class="chapter-title">Követelmény és specifikáció: amit az ágensnek tudnia kell</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/08-architektura.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8.</span>&nbsp; <span class="chapter-title">Tervezés és architektúra</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">III. rész – Az alkalmazás rétegei</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/09-backend.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9.</span>&nbsp; <span class="chapter-title">Backend: API, adatbázis, hitelesítés</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/10-frontend.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">10.</span>&nbsp; <span class="chapter-title">Frontend: felhasználói felület React-tel és TypeScripttel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/11-middleware.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11.</span>&nbsp; <span class="chapter-title">Middleware és integráció</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/12-mobil.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12.</span>&nbsp; <span class="chapter-title">Mobil: a progresszív webalkalmazástól a natív appig</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">IV. rész – Minőség és szállítás</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/13-teszteles.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13.</span>&nbsp; <span class="chapter-title">Tesztelés ágenssel</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/14-minoseg-biztonsag.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14.</span>&nbsp; <span class="chapter-title">Kódminőség, kódátnézés és biztonság</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/15-cicd.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15.</span>&nbsp; <span class="chapter-title">CI/CD és automatizálás</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/16-felho.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16.</span>&nbsp; <span class="chapter-title">Felhőbe telepítés és üzemeltetés</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">V. rész – Csapat és szervezet</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/17-halado.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17.</span>&nbsp; <span class="chapter-title">Ágensmunka csapatban: több ágens, munkafolyamatok, terjesztés</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fejezetek/18-felelos.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18.</span>&nbsp; <span class="chapter-title">Felelős működtetés: szabályzat, szerepek, mérés</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../zarszo.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Zárszó</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../irodalom.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Irodalom</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">Függelékek</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/a-sablonok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A.</span>&nbsp; <span class="chapter-title">Sablonok</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/b-mintapromptok.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B.</span>&nbsp; <span class="chapter-title">Mintapromptok</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/c-mintaprojekt.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C.</span>&nbsp; <span class="chapter-title">A mintaprojekt: rendezvénynaptár</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/d-tanulasi-utak.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D.</span>&nbsp; <span class="chapter-title">Tanulási utak és a tanulási eredmények igazolása</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/e-szoszedet.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">E.</span>&nbsp; <span class="chapter-title">Fogalomtár</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/f-ellenorzolistak.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">F.</span>&nbsp; <span class="chapter-title">Ellenőrzőlisták</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../fuggelek/g-bevezetes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">G.</span>&nbsp; <span class="chapter-title">Bevezetés csapatban: gyakori kérdések és módszertani mankó</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Ezen az oldalon</h2>
+   
+  <ul>
+  <li><a href="#sec-frontend-komponens" id="toc-sec-frontend-komponens" class="nav-link active" data-scroll-target="#sec-frontend-komponens"><span class="header-section-number">10.1.</span> Komponensek és állapot</a>
+  <ul class="collapse">
+  <li><a href="#háromféle-állapot" id="toc-háromféle-állapot" class="nav-link" data-scroll-target="#háromféle-állapot"><span class="header-section-number">10.1.1.</span> Háromféle állapot</a></li>
+  </ul></li>
+  <li><a href="#sec-frontend-adat" id="toc-sec-frontend-adat" class="nav-link" data-scroll-target="#sec-frontend-adat"><span class="header-section-number">10.2.</span> Adat a szerverről: a szerződéstől a felületig</a>
+  <ul class="collapse">
+  <li><a href="#típusos-kliens-a-szerződésből" id="toc-típusos-kliens-a-szerződésből" class="nav-link" data-scroll-target="#típusos-kliens-a-szerződésből"><span class="header-section-number">10.2.1.</span> Típusos kliens a szerződésből</a></li>
+  <li><a href="#hibák-üres-és-betöltési-állapot" id="toc-hibák-üres-és-betöltési-állapot" class="nav-link" data-scroll-target="#hibák-üres-és-betöltési-állapot"><span class="header-section-number">10.2.2.</span> Hibák, üres és betöltési állapot</a></li>
+  <li><a href="#időpont-a-határon" id="toc-időpont-a-határon" class="nav-link" data-scroll-target="#időpont-a-határon"><span class="header-section-number">10.2.3.</span> Időpont a határon</a></li>
+  <li><a href="#fejlesztés-a-backend-mellett" id="toc-fejlesztés-a-backend-mellett" class="nav-link" data-scroll-target="#fejlesztés-a-backend-mellett"><span class="header-section-number">10.2.4.</span> Fejlesztés a backend mellett</a></li>
+  </ul></li>
+  <li><a href="#sec-frontend-design" id="toc-sec-frontend-design" class="nav-link" data-scroll-target="#sec-frontend-design"><span class="header-section-number">10.3.</span> Felület ágenssel: követelmények, korlátok, visszajelzés</a>
+  <ul class="collapse">
+  <li><a href="#design-system-közös-szókincs" id="toc-design-system-közös-szókincs" class="nav-link" data-scroll-target="#design-system-közös-szókincs"><span class="header-section-number">10.3.1.</span> Design system: közös szókincs</a></li>
+  <li><a href="#vizuális-visszajelzés" id="toc-vizuális-visszajelzés" class="nav-link" data-scroll-target="#vizuális-visszajelzés"><span class="header-section-number">10.3.2.</span> Vizuális visszajelzés</a></li>
+  </ul></li>
+  <li><a href="#sec-frontend-a11y" id="toc-sec-frontend-a11y" class="nav-link" data-scroll-target="#sec-frontend-a11y"><span class="header-section-number">10.4.</span> Akadálymentesség a gyakorlatban</a></li>
+  <li><a href="#sec-frontend-ellenorzes" id="toc-sec-frontend-ellenorzes" class="nav-link" data-scroll-target="#sec-frontend-ellenorzes"><span class="header-section-number">10.5.</span> Ellenőrzés: felhasználói szemmel írt tesztek</a>
+  <ul class="collapse">
+  <li><a href="#felhasználói-szemmel" id="toc-felhasználói-szemmel" class="nav-link" data-scroll-target="#felhasználói-szemmel"><span class="header-section-number">10.5.1.</span> Felhasználói szemmel</a></li>
+  <li><a href="#hamis-api" id="toc-hamis-api" class="nav-link" data-scroll-target="#hamis-api"><span class="header-section-number">10.5.2.</span> Hamis API</a></li>
+  </ul></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/edit/main/kezikonyv/fejezetek/10-frontend.qmd" class="toc-action"><i class="bi bi-github"></i>Oldal szerkesztése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/issues/new" class="toc-action"><i class="bi empty"></i>Hiba vagy javaslat bejelentése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/blob/main/kezikonyv/fejezetek/10-frontend.qmd" class="toc-action"><i class="bi empty"></i>Forrás megtekintése</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../fejezetek/09-backend.html">III. rész – Az alkalmazás rétegei</a></li><li class="breadcrumb-item"><a href="../fejezetek/10-frontend.html"><span class="chapter-number">10.</span>&nbsp; <span class="chapter-title">Frontend: felhasználói felület React-tel és TypeScripttel</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-frontend" class="quarto-section-identifier"><span class="chapter-number">10.</span>&nbsp; <span class="chapter-title">Frontend: felhasználói felület React-tel és TypeScripttel</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><img src="../abrak/gen/terkep-10.svg" class="img-fluid" style="width:100.0%"></p>
+<div class="doboz doboz-nyito"><div class="doboz-cim">Egy eset a gyakorlatból – A szép felület, amely senkinek nem működik</div><div class="doboz-tartalom">
+<p>„Készíts egy szép felületet a teremfoglaló rendszerünkhöz.” Fél perc múlva ott a képernyő: kártyák, árnyékok, színátmenetes fejléc, apró ábrák minden gomb mellett. A bemutatón mindenki elégedett. Aztán az első valódi felhasználó üresen hagy egy kötelező mezőt, megnyomja a mentés gombot – és nem történik semmi. A szerver elutasította a kérést, de erről a felület semmit sem mutat.</p>
+<p>Egy kolléga lassú hálózaton nyitja meg az oldalt, és fél percig üres képernyőt lát. Egy másik képernyőolvasóval dolgozik: a mezőknek nincs felolvasható nevük, a hibát csak egy piros keret jelzi. A külföldi konferencián tartózkodó vezető pedig egy órával korábbi kezdést lát, mert a felület a laptopja időzónájában számol. A felület a bemutatón tökéletes volt – a valóságban senkinek nem működik jól.</p>
+</div></div>
+<p>Egy felület akkor jó, ha a felhasználó észre sem veszi: tudja, hol van, mit tehet, és mi történt. Az ágens szívesen rajzolja meg azt a helyzetet, amikor minden rendben megy, mert a kérés ezt írja le, és a képernyőképeken ez látszik. Az üres, a betöltési és a hibaállapot, a billentyűzetes használat, a képernyőolvasó és az időzóna csak akkor kerül bele, ha kérjük, és ha teszt őrzi. Ez a fejezet azt mutatja be, hogyan épül fel egy komponensalapú webes felület, hogyan kötjük a jóváhagyott API-szerződéshez, és hogyan tesszük akadálymentessé és ellenőrizhetővé – ágenssel.</p>
+<div class="doboz doboz-cel"><div class="doboz-cim">Tanulási eredmények</div><div class="doboz-tartalom">
+<p>A fejezet végére képes leszel</p>
+<ul>
+<li>React- és TypeScript-alapú felületet komponensekből felépíteni, és a szerveroldali, a felületi és a címben tárolt állapotot szétválasztani (<a href="#sec-frontend-komponens" class="quarto-xref"><span>10.1</span></a>. szakasz);</li>
+<li>az API-szerződésből típusos klienst generálni, a szerver hibáit mezőnként megjeleníteni, és a betöltési, az üres és a hibaállapotot, valamint az időzónát tudatosan kezelni (<a href="#sec-frontend-adat" class="quarto-xref"><span>10.2</span></a>. szakasz);</li>
+<li>felületet kérni az ágenstől követelményekkel, a meglévő design system korlátaival és vizuális visszajelzéssel (<a href="#sec-frontend-design" class="quarto-xref"><span>10.3</span></a>. szakasz);</li>
+<li>akadálymentes felületet készíteni a WCAG 2.2 AA szintjén: szemantikus HTML, címkék, fókuszkezelés, szöveges hibák (<a href="#sec-frontend-a11y" class="quarto-xref"><span>10.4</span></a>. szakasz);</li>
+<li>a felületet felhasználói szemmel írt tesztekkel, hamis API-val és automatikus akadálymentességi ellenőrzéssel ellenőrizni (<a href="#sec-frontend-ellenorzes" class="quarto-xref"><span>10.5</span></a>. szakasz).</li>
+</ul>
+</div></div>
+<div class="doboz doboz-mittudsz"><div class="doboz-cim">Mit tudsz már?</div><div class="doboz-tartalom">
+<p>Néhány kérdés a fejezet szakaszaiból. A válaszaid alapján megmutatjuk, melyik szakaszt futhatod át, és melyikkel érdemes alaposan foglalkozni.</p>
+<div class="kviz" data-mod="belepo" id="kviz-10-1" data-extra="{&quot;szakaszok&quot;:[{&quot;azon&quot;:&quot;sec-frontend-komponens&quot;,&quot;cim&quot;:&quot;Komponensek és állapot&quot;,&quot;sorszam&quot;:1},{&quot;azon&quot;:&quot;sec-frontend-adat&quot;,&quot;cim&quot;:&quot;Adat a szerverről: a szerződéstől a felületig&quot;,&quot;sorszam&quot;:2},{&quot;azon&quot;:&quot;sec-frontend-design&quot;,&quot;cim&quot;:&quot;Felület ágenssel: követelmények, korlátok, visszajelzés&quot;,&quot;sorszam&quot;:3},{&quot;azon&quot;:&quot;sec-frontend-a11y&quot;,&quot;cim&quot;:&quot;Akadálymentesség a gyakorlatban&quot;,&quot;sorszam&quot;:4},{&quot;azon&quot;:&quot;sec-frontend-ellenorzes&quot;,&quot;cim&quot;:&quot;Ellenőrzés: felhasználói szemmel írt tesztek&quot;,&quot;sorszam&quot;:5}]}"><script type="application/json">[{"helyes":0,"id":"10-01","kerdes":"Mi egy React-komponens?","magyarazat":"Az adat felülről lefelé áramlik, az események pedig alulról felfelé\njutnak el.","szakasz":"sec-frontend-komponens","tipus":"egy","valaszok":["egy függvény, amely a bemenetéből (props) és a saját állapotából leírja,\nmi jelenjen meg","egy stíluslap, amely a felület egy részének megjelenését határozza meg","egy adatbázistábla, amely a felületen megjelenő adatokat tárolja","a böngésző beépített eleme, amelyet a fejlesztő nem módosíthat"]},{"helyes":0,"id":"10-06","kerdes":"Mi a fő előnye annak, ha a felület API-típusai a jóváhagyott\nszerződésből generálódnak?","magyarazat":"A backendet a szerződésteszt, a felületet a fordító köti ugyanahhoz a\ndokumentumhoz.","szakasz":"sec-frontend-adat","tipus":"egy","valaszok":["a szerződés változását a fordító jelzi a felületen, és a felület nem\ntérhet el észrevétlenül a backendtől","a generált típusoktól a felület érezhetően gyorsabban töltődik be","a generált típusok miatt a felületet többé nem kell tesztelni","a szerződésből ugyanígy a backend teljes kódja is elkészül"]},{"helyes":0,"id":"10-13","kerdes":"Mi a design system?","magyarazat":"Kis alkalmazásnál néhány CSS-változó és néhány közös komponens is elég.","szakasz":"sec-frontend-design","tipus":"egy","valaszok":["a felület közös szókincse: színek, betűk, térközök és újrahasznosítható\nkomponensek a használatuk szabályaival","egy grafikai tervezőprogram, amelyben a képernyők készülnek","a felületről készült képernyőképek rendezett gyűjteménye","a backend API-jának géppel olvasható leírása"]},{"helyes":0,"id":"10-17","kerdes":"Mire szolgál a WCAG 2.2?","magyarazat":"A teljesítési feltételek három szintre tagolódnak (A, AA, AAA); a\nszokásos cél az AA szint.","szakasz":"sec-frontend-a11y","tipus":"egy","valaszok":["a webes tartalmak akadálymentességének mércéje: észlelhető, kezelhető,\nérthető és robusztus tartalom","a weboldalak betöltési sebességének mérésére és értékelésére","a JavaScript-kód stílusának és szerkezetének szabályozására","a böngészők közötti kompatibilitás követelményeinek rögzítésére"]},{"helyes":0,"id":"10-23","kerdes":"Mit ellenőrizzen elsősorban egy felületi teszt?","magyarazat":"A belső részletekre épülő teszt minden átszervezéskor eltörik, és a\nhasználhatóságról nem árul el semmit.","szakasz":"sec-frontend-ellenorzes","tipus":"egy","valaszok":["amit a felhasználó tapasztal: mi jelenik meg, mit tud megnyomni, mi\ntörténik utána","a komponensek belső állapotváltozóinak értékét","az elemekhez rendelt CSS-osztályok nevét","a komponensek forrásfájljainak szerkezetét"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+<p><strong>Önálló tanuláshoz:</strong> <a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/10-frontend.html#sec-labor-10" target="_blank" rel="noopener">a fejezet tanulói útvonala a gyakorlati útmutatóban</a>, <a href="https://complexsystemsintelligence.github.io/vibe-coding/oktatas/oravazlat/10.html" target="_blank" rel="noopener">óravázlat</a>.</p>
+</div></div>
+<div class="doboz doboz-kitekintes"><div class="doboz-cim">Ebben a rétegben az ágenssel</div><div class="doboz-tartalom">
+<p>A felület eredménye vizuális, és a felhasználó közvetlenül tapasztalja – ez az ágensnek egyszerre könnyű és nehéz terep. Négy sajátosságra érdemes kezdettől figyelni.</p>
+<ul>
+<li><strong>A vizuális eredményt ellenőrizni kell.</strong> Az ágens a kódot látja, a képernyőt csak akkor, ha módot adunk rá: böngészőt vezérel, képernyőképet készít a valódi szerverrel, és azt vizuális célhoz méri <span class="citation" data-cites="anthropic2026bestpractices">(<a href="../irodalom.html#ref-anthropic2026bestpractices" role="doc-biblioref">Anthropic 2026</a>)</span>. A „jól néz ki” állítás bizonyíték nélkül semmit nem ér (<a href="#sec-frontend-design" class="quarto-xref"><span>10.3</span></a>. szakasz).</li>
+<li><strong>Akadálymentesség kérés nélkül nem lesz.</strong> A billentyűzetes használat, a képernyőolvasó és a szöveges hibaüzenet csak akkor kerül a felületbe, ha a kérésben megadjuk a szintet, és teszt őrzi; az automatikus vizsgálat mellé kézi ellenőrzés kell (<a href="#sec-frontend-a11y" class="quarto-xref"><span>10.4</span></a>. szakasz).</li>
+<li><strong>Egységes elemkészlet.</strong> Megkötés nélkül az ágens minden nézethez új stílust, színt és díszítést talál ki. Az új nézet a meglévő közös komponensekből épüljön (<a href="#sec-frontend-design" class="quarto-xref"><span>10.3</span></a>. szakasz).</li>
+<li><strong>A kivételes állapotok és a határ.</strong> A betöltési, az üres és a hibaállapot, valamint az időzóna a kérés része; a felület pedig nem biztonsági határ: amit elrejt, azt a szerveroldal akkor is ellenőrzi (<a href="01-vibe-coding.html#sec-vibe-alkalmazas" class="quarto-xref"><span>1.5</span></a>. szakasz).</li>
+</ul>
+</div></div>
+<p>A fejezet öt lépésben halad. Először a komponensekről és az állapotról lesz szó (<a href="#sec-frontend-komponens" class="quarto-xref"><span>10.1</span></a>. szakasz), majd arról, hogyan jut el az adat a szerverről a felületre a szerződésen keresztül (<a href="#sec-frontend-adat" class="quarto-xref"><span>10.2</span></a>. szakasz). A harmadik szakasz azt tárgyalja, hogyan kérjünk felületet az ágenstől (<a href="#sec-frontend-design" class="quarto-xref"><span>10.3</span></a>. szakasz), a negyedik az akadálymentességet (<a href="#sec-frontend-a11y" class="quarto-xref"><span>10.4</span></a>. szakasz), az ötödik az ellenőrzést (<a href="#sec-frontend-ellenorzes" class="quarto-xref"><span>10.5</span></a>. szakasz). A felület a <a href="09-backend.html" class="quarto-xref"><span>9</span></a>. fejezet backendjére épül; a futó esetben a rendezvénynaptár nyilvános naptára, szerkesztő űrlapja és adatlapja készül el.</p>
+<section id="sec-frontend-komponens" class="level2" data-number="10.1">
+<h2 data-number="10.1" class="anchored" data-anchor-id="sec-frontend-komponens"><span class="header-section-number">10.1.</span> Komponensek és állapot</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel React- és TypeScript-alapú felületet komponensekből felépíteni, és a szerveroldali, a felületi és a címben tárolt állapotot szétválasztani.</p>
+</div></div>
+<p>A <strong>React</strong> a felületet <strong>komponensekből</strong> építi: egy komponens egy függvény, amely a bemenetéből (<em>props</em>) és a saját állapotából leírja, mi jelenjen meg. Az adat felülről lefelé áramlik, az események pedig alulról felfelé jutnak el. A <strong>TypeScript</strong> a JavaScript típusos változata: a fordító már a futtatás előtt jelzi, ha egy komponens rossz típusú adatot kap.</p>
+<p>A React dokumentációja ezt a gondolkodást lépésekben írja le: bontsd a felületet komponensekre, készítsd el először a statikus változatot, keresd meg a legkisebb szükséges állapotot, és döntsd el, melyik komponensben éljen <span class="citation" data-cites="react2026">(<a href="../irodalom.html#ref-react2026" role="doc-biblioref">Meta Open Source 2026</a>)</span>. Ez a sorrend ágenssel is jól működik: a komponensfát és az állapot helyét érdemes előbb terv formájában kérni, a kódot pedig csak a jóváhagyás után. Egy <strong>egyoldalas alkalmazásban</strong> (<em>single-page application</em>) a címek és az oldalak összerendelését egy útválasztó könyvtár (például React Router) végzi; a projektet ma jellemzően a Vite fejlesztői eszközzel hozzuk létre.</p>
+<section id="háromféle-állapot" class="level3" data-number="10.1.1">
+<h3 data-number="10.1.1" class="anchored" data-anchor-id="háromféle-állapot"><span class="header-section-number">10.1.1.</span> Háromféle állapot</h3>
+<p>A felületi hibák jelentős része abból fakad, hogy az állapotot rossz helyen tartjuk. Háromféle állapotot érdemes megkülönböztetni:</p>
+<ul>
+<li><strong>Szerveroldali adat</strong> – például a listázott bejegyzések vagy a bejelentkezett felhasználó. Ennek a gazdája a backend; a felület csak egy másolatot mutat, amely elavulhat.</li>
+<li><strong>Felületi állapot</strong> – az űrlap mezőinek értéke, egy nyitott párbeszédablak, a kiválasztott fül. Ez a komponensé.</li>
+<li><strong>Címben tárolt állapot</strong> – a nézet és a szűrő, ha meg akarjuk osztani, vagy könyvjelzővel el akarjuk menteni (<code>/?nezet=havi&amp;egyseg=2</code>). Ez nem komponensállapot, hanem az URL része.</li>
+</ul>
+<p>A bejelentkezett felhasználót, amelyre sok komponensnek szüksége van, egy közös környezet (<em>React context</em>) adhatja; a többi szerveroldali adatot az oldalak maguk kérhetik le. Kis alkalmazásnál ez elég. Ha nő a nézetek száma, és több oldal mutatja ugyanazt az adatot, érdemes szerveroldali állapotkezelő könyvtárra (például TanStack Query) váltani, amely gyorsítótárat, újrapróbálkozást és érvénytelenítést ad. Ez architekturális döntés, ezért ugyanúgy kell kezelni, mint a <a href="08-architektura.html#sec-arch-dontes" class="quarto-xref"><span>8.5</span></a>. szakasz döntéseit: az ágens szívesen hoz be könyvtárat, de minden függőség ára a karbantartás.</p>
+<div class="doboz doboz-hiba"><div class="doboz-cim">Effekt mindenre</div><div class="doboz-tartalom">
+<p>Az ágens által írt React-kódban gyakori, hogy minden származtatott értéket külön állapotba tesz, és egy <code>useEffect</code> szinkronizálja. Ez fölösleges újrarajzolást és nehezen követhető hibákat okoz. A React dokumentációja külön oldalon foglalkozik vele: ami a meglévő állapotból kiszámítható (például egy szűrt lista), azt rajzoláskor kell kiszámolni, nem tárolni <span class="citation" data-cites="react2026">(<a href="../irodalom.html#ref-react2026" role="doc-biblioref">Meta Open Source 2026</a>)</span>. A kódelemző a gyanús mintákra figyelmeztet; ezeket a figyelmeztetéseket érdemes az ágenssel együtt átnézni, nem elnyomni.</p>
+</div></div>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Komponensfa és állapotterv kód előtt</div><div class="doboz-tartalom">
+<p>Tervezd meg a nyilvános naptár oldalát, de még ne írj kódot. Sorold fel a komponenseket (melyik mit jelenít meg, milyen bemenetet kap), és minden állapotnál mondd meg, melyik fajta: szerveroldali adat, felületi állapot vagy az URL része. A nézet (lista vagy havi) és az egységszűrő legyen megosztható hivatkozással. Jelöld, mi számítható ki a meglévő állapotból, és ezt ne tárold külön.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-10-2"><script type="application/json">[{"id":"10-02","kerdes":"Párosítsd az állapotot a helyével!","magyarazat":"Az állapot rossz helye a felületi hibák gyakori oka.","parok":[["a szerverről lekért bejegyzések listája","szerveroldali adat (a backend a gazdája)"],["az űrlap mezőinek értéke","felületi (komponens-) állapot"],["a megosztható nézet és szűrő","az URL része"],["a sok komponens által használt bejelentkezett felhasználó","közös környezet (React context)"]],"szakasz":"sec-frontend-komponens","tipus":"par"},{"helyes":0,"id":"10-03","kerdes":"Mit javasol a React dokumentációja a meglévő állapotból kiszámítható\nértékekre (például egy szűrt listára)?","magyarazat":"A fölösleges effekt újrarajzolást és nehezen követhető hibákat okoz.","szakasz":"sec-frontend-komponens","tipus":"egy","valaszok":["rajzoláskor kell kiszámítani, nem külön állapotban tárolni és effekttel\nszinkronizálni","külön állapotban kell tárolni, és egy useEffect hívással szinkronizálni","a szerveren kell kiszámítani, és kész listaként lekérni","a böngésző helyi tárában (localStorage) kell megőrizni"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Hozd létre a felület vázát, és kérd az ágenstől a naptár komponensfáját és állapottervét kód előtt; utána építsd meg a statikus változatot.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/10-frontend.html#sec-labor-10-1" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 1. feladatára</a></p>
+</div></div>
+</section>
+</section>
+<section id="sec-frontend-adat" class="level2" data-number="10.2">
+<h2 data-number="10.2" class="anchored" data-anchor-id="sec-frontend-adat"><span class="header-section-number">10.2.</span> Adat a szerverről: a szerződéstől a felületig</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel az API-szerződésből típusos klienst generálni, a szerver hibáit mezőnként megjeleníteni, és a betöltési, az üres és a hibaállapotot, valamint az időzónát tudatosan kezelni.</p>
+</div></div>
+<p>A felület és a backend közötti határon dől el, hogy a kettő ugyanazt érti-e egy kérésen és egy válaszon. Ha a felület kézzel írt típusokkal dolgozik, a backend minden változása észrevétlen eltérést okozhat. Ha a típusok a jóváhagyott szerződésből készülnek (<a href="08-architektura.html#sec-arch-szerzodes" class="quarto-xref"><span>8.3</span></a>. szakasz), a két oldal ugyanahhoz a dokumentumhoz kötött, nem egymáshoz.</p>
+<section id="típusos-kliens-a-szerződésből" class="level3" data-number="10.2.1">
+<h3 data-number="10.2.1" class="anchored" data-anchor-id="típusos-kliens-a-szerződésből"><span class="header-section-number">10.2.1.</span> Típusos kliens a szerződésből</h3>
+<p>A <a href="#fig-szerzodes-felulet" class="quarto-xref"><span>10.1</span></a>. ábra a láncot mutatja. Az <code>openapi-typescript</code> a szerződésből TypeScript-típusokat generál, az <code>openapi-fetch</code> ezekre építve olyan klienst ad, amely csak a szerződésben szereplő útvonalakat, paramétereket és kéréstörzseket fogadja el <span class="citation" data-cites="openapits2026">(<a href="../irodalom.html#ref-openapits2026" role="doc-biblioref"><span class="nocase">openapi-ts contributors</span> 2026</a>)</span>. Ha egy végpont neve vagy egy mező típusa változik, a fordító azonnal megmutatja, hol kell a felületet igazítani. A backend oldalán ugyanezt a szerződésteszt teszi (<a href="09-backend.html#sec-backend-tdd" class="quarto-xref"><span>9.3</span></a>. szakasz).</p>
+<div id="fig-szerzodes-felulet" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-szerzodes-felulet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/gen/szerzodes-felulet.svg" class="img-fluid figure-img" style="width:96.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-szerzodes-felulet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">10.1. ábra.</span> A szerződéstől a felületig. A típusok a jóváhagyott szerződésből generálódnak; a felület és a felületi tesztek hamis API-ja ugyanazokat a típusokat használja, a backendet a szerződésteszt köti ugyanehhez a dokumentumhoz.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="hibák-üres-és-betöltési-állapot" class="level3" data-number="10.2.2">
+<h3 data-number="10.2.2" class="anchored" data-anchor-id="hibák-üres-és-betöltési-állapot"><span class="header-section-number">10.2.2.</span> Hibák, üres és betöltési állapot</h3>
+<p>Minden adatot kérő nézetnek van három olyan állapota, amelyre a bemutatón ritkán gondolunk: <strong>betöltés</strong> (amely a képernyőolvasónak is bejelentett szöveg), <strong>üres eredmény</strong> (értelmes mondat, például „A kiválasztott időszakban nincs nyilvános rendezvény.”) és <strong>hiba</strong> (szöveges üzenet, amelyet a képernyőolvasó azonnal felolvas). Ezeket a promptban kifejezetten kérni kell, mert különben jellemzően kimaradnak.</p>
+<p>A szerver egységes hibaformátuma (<a href="09-backend.html#sec-backend-robusztus" class="quarto-xref"><span>9.5</span></a>. szakasz) itt térül meg. A kliens egyetlen segédfüggvénnyel alakítja a választ adattá vagy hibává; az űrlap a mezőhibák listáját mezőnkénti szótárba rendezi, és minden hibaüzenet a saját mezője mellé kerül, a lap tetején pedig összegzés jelenik meg.</p>
+<p>A <strong>kliensoldali ellenőrzés</strong> (kötelező mezők, a befejezés a kezdés után) ugyanazt a szabályt követi, mint a szerver, de nem helyettesíti: kényelmi funkció, amely a fölösleges kéréseket takarítja meg. A szerver ettől függetlenül ellenőriz, és a felületnek az ő válaszát is meg kell tudnia jeleníteni. Ugyanez igaz a jogosultságra: a felület csak azokat a gombokat mutatja, amelyeket a felhasználó szerepköre alapján használhat, de a döntést mindig a backend hozza (<a href="09-backend.html#sec-backend-jog" class="quarto-xref"><span>9.4</span></a>. szakasz).</p>
+</section>
+<section id="időpont-a-határon" class="level3" data-number="10.2.3">
+<h3 data-number="10.2.3" class="anchored" data-anchor-id="időpont-a-határon"><span class="header-section-number">10.2.3.</span> Időpont a határon</h3>
+<p>A böngésző alapértelmezésben a <em>saját</em> időzónájában számol. Ha a követelmény rögzített zónát ír elő (például minden időpont budapesti idő szerint jelenjen meg), egy külföldről megnyitott oldal eltolva mutatná a kezdést. A megoldás: minden időpont egyetlen modulon megy át. A megjelenítéshez rögzített zónát használunk (<code>Intl.DateTimeFormat</code> a <code>timeZone</code> beállítással), a bevitt dátumot és időt pedig ebben a zónában értelmezett helyi időnek tekintjük, amelyet a kliens eltolással együtt küld el (<code>2027-03-28T10:00:00+02:00</code>). A modul tesztje az időszámítás-váltás napját is ellenőrzi.</p>
+</section>
+<section id="fejlesztés-a-backend-mellett" class="level3" data-number="10.2.4">
+<h3 data-number="10.2.4" class="anchored" data-anchor-id="fejlesztés-a-backend-mellett"><span class="header-section-number">10.2.4.</span> Fejlesztés a backend mellett</h3>
+<p>A Vite fejlesztői szervere az <code>/api</code> kéréseket a helyi backendhez továbbíthatja <span class="citation" data-cites="vite2026">(<a href="../irodalom.html#ref-vite2026" role="doc-biblioref">Vite contributors 2026</a>)</span>. Így a felület és az API ugyanarról a címről látszik, és a munkamenet-süti további beállítás nélkül működik; élesben ugyanezt a fordított proxy vagy a közös domain adja (<a href="16-felho.html" class="quarto-xref"><span>16</span></a>. fejezet).</p>
+<div class="doboz doboz-esetA"><div class="doboz-cim">Rendezvénynaptár: amikor a típusgenerátor nem indult el</div><div class="doboz-tartalom">
+<p>A rendezvénynaptár felülete a Vite friss sablonjával indult, amely már a TypeScript 7-es, natív fordítóját telepítette. A típusgenerátor már az első futáskor hibával leállt: a generátor a TypeScript JavaScript-programozói felületét használja, ez pedig a natív fordítóval nem volt elérhető. Az ágens első javaslata a projekt teljes visszaléptetése lett volna egy régebbi TypeScriptre. A választott megoldás szűkebb: a generátor egy saját, TypeScript 6-os környezetben fut (<code>pnpm api-tipusok</code>), a projekt fordítója marad a 7-es; a döntés és az oka a <code>web/README.md</code>-ben szerepel. A tanulság általános: a „legfrissebb minden” sablonok és az ágens által javasolt csomagok nem mindig működnek együtt, és a javításnál a legkisebb beavatkozást érdemes választani.</p>
+<p>Az időkezelés a <code>src/ido.ts</code> modulban van, kötött <code>Europe/Budapest</code> zónával. A fejezet képernyőképei szándékosan lisszaboni időzónájú böngészőben készültek – a felület mégis budapesti időt mutat.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-10-3"><script type="application/json">[{"helyes":[0,1,2],"id":"10-07","kerdes":"A sikeres megjelenítésen kívül melyik három állapotot kell kezelnie\nminden adatot kérő nézetnek?","magyarazat":"Ezeket a promptban kifejezetten kérni kell, mert különben jellemzően\nkimaradnak.","szakasz":"sec-frontend-adat","tipus":"tobb","valaszok":["betöltés","üres eredmény","hiba","sikeres mentés"]},{"helyes":0,"id":"10-08","kerdes":"Miért kell a felületnek a szerver 422-es válaszát is megjelenítenie, ha\nkliensoldalon már ellenőriz?","magyarazat":"A mezőhibák a szerver egységes hibaválaszából kerülnek a mezők mellé.","szakasz":"sec-frontend-adat","tipus":"egy","valaszok":["mert a kliensoldali ellenőrzés csak kényelmi funkció; a szerver a\nmérvadó, és olyat is ellenőriz, amit a kliens nem","mert a kliensoldali ellenőrzés a böngészők többségében nem fut le","mert a 422-es állapotkód hálózati hibát jelez, nem érvénytelen adatot","mert a szerver a kliens ellenőrzését is megismétli, és felülírja az\nüzeneteit"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Generálj típusos klienst a szerződésből, kösd be a naptárat, és kérd hozzá a betöltési, az üres és a hibaállapotot; az időmodulhoz írass tesztet az időszámítás-váltás napjára.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/10-frontend.html#sec-labor-10-2" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 2. feladatára</a></p>
+</div></div>
+</section>
+</section>
+<section id="sec-frontend-design" class="level2" data-number="10.3">
+<h2 data-number="10.3" class="anchored" data-anchor-id="sec-frontend-design"><span class="header-section-number">10.3.</span> Felület ágenssel: követelmények, korlátok, visszajelzés</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel felületet kérni az ágenstől követelményekkel, a meglévő design system korlátaival és vizuális visszajelzéssel.</p>
+</div></div>
+<p>A „Készíts egy szép felületet” kérésre az ágens mindig ad valamit – a kérdés az, hogy a mi felületünket-e. Egy jó felületkérés három dologban különbözik ettől: megnevezi a követelményeket, felsorolja a kivételes állapotokat (betöltés, üres eredmény, hiba), és korlátozza az eszköztárat.</p>
+<section id="design-system-közös-szókincs" class="level3" data-number="10.3.1">
+<h3 data-number="10.3.1" class="anchored" data-anchor-id="design-system-közös-szókincs"><span class="header-section-number">10.3.1.</span> Design system: közös szókincs</h3>
+<p>A <strong>design system</strong> a felület közös szókincse: színek, betűk, térközök és újrahasznosítható komponensek, a használatuk szabályaival. Nem kell nagynak lennie. Egy kis alkalmazásnál elég néhány CSS-változó a színekre, két betűcsalád, és néhány közös komponens: egy címkézett mező hibaüzenettel, egy hibaösszegzés, egy állapotcímke. Az ágensnek a CLAUDE.md-ben is megadjuk: új nézet ezekből épüljön, ne új, egyedi stílusokból. Ha minden nézet ugyanazt a mezőkomponenst használja, az akadálymentességi szabályokat is elég egyszer megoldani (<a href="#sec-frontend-a11y" class="quarto-xref"><span>10.4</span></a>. szakasz).</p>
+</section>
+<section id="vizuális-visszajelzés" class="level3" data-number="10.3.2">
+<h3 data-number="10.3.2" class="anchored" data-anchor-id="vizuális-visszajelzés"><span class="header-section-number">10.3.2.</span> Vizuális visszajelzés</h3>
+<p>Felületi munkánál a képernyőkép a leghasznosabb visszajelzés. A Claude Code ajánlott gyakorlata szerint adjunk vizuális célt (vázlatot vagy képernyőképet), és kérjük, hogy az ágens a saját eredményéről készült képet vesse össze vele <span class="citation" data-cites="anthropic2026bestpractices">(<a href="../irodalom.html#ref-anthropic2026bestpractices" role="doc-biblioref">Anthropic 2026</a>)</span>. Ehhez az ágensnek böngészőt kell tudnia vezérelni (például Playwright-szkripttel), és a felületet a valódi backenddel kell látnia, nem csak a tesztek hamis válaszaival.</p>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Nézet kérése a betöltési, üres és hibaállapottal együtt</div><div class="doboz-tartalom">
+<p>Készítsd el a rendezvény adatlapját (src/oldalak/Rendezveny.tsx) a meglévő komponensekből (Mezo, AllapotCimke, HibaOsszegzo) és a src/api/kliens.ts kliensével. Követelmények: REQ-020…027 a @specs/001-rendezvenyek/SPEC.md szerint. A műveletgombok az állapottól és a felhasználó szerepkörétől függenek (szervező: beküldés, visszavonás, lemondás; a szervező egység jóváhagyója: jóváhagyás, visszaküldés indoklással). Kezeld a betöltési, a „nincs ilyen rendezvény” és a hibaállapotot; a szerver 409-es és 422-es válaszát szövegesen mutasd. A lemondáshoz kérj megerősítést, böngészős párbeszédablak nélkül. Akadálymentesség: WCAG 2.2 AA, az állapotváltásról a képernyőolvasó is értesüljön. Írj hozzá Testing Library-teszteket MSW-vel, felhasználói szemmel (szerepkör és felirat szerinti keresés). Ikonokat és új színeket ne vezess be.</p>
+</div></div>
+<p>A prompt mindhárom elemet tartalmazza: a követelményeket azonosítóval, a kivételes állapotokat felsorolva, és az eszköztár korlátait. A teszteket és az akadálymentességi szintet is ugyanebben a kérésben adjuk meg, mert utólag ritkán kerülnek bele.</p>
+<div class="doboz doboz-esetA"><div class="doboz-cim">Rendezvénynaptár: kis design system, valódi képernyőképek</div><div class="doboz-tartalom">
+<p>A rendezvénynaptár design systemje szándékosan kicsi: a Pannon Egyetem színei CSS-változókként (<code>--kek</code>, <code>--narancs</code>), két betűcsalád, és három közös komponens – <code>Mezo</code> (címkézett mező hibaüzenettel), <code>HibaOsszegzo</code>, <code>AllapotCimke</code>. A <a href="#fig-rn-urlap" class="quarto-xref"><span>10.2</span></a>. ábra képernyőképei a valódi backenddel, böngészőautomatizálással készültek; az ágens ezeket vetette össze a kért viselkedéssel.</p>
+</div></div>
+<div id="fig-rn-urlap" class="quarto-layout-panel">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-rn-urlap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-rn-urlap" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-rn-urlap-a" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-rn-urlap-a-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/kepernyo/rn-urlap.png" class="img-fluid figure-img" data-ref-parent="fig-rn-urlap">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-rn-urlap-a-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(a) A rendezvény-űrlap üres beküldés után: a hibaösszegzés kap fókuszt, minden mező mellett szöveges hiba.
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-rn-urlap" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-rn-urlap-b" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-rn-urlap-b-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/kepernyo/rn-adatlap.png" class="img-fluid figure-img" data-ref-parent="fig-rn-urlap">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-rn-urlap-b-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(b) Az adatlap a jóváhagyó szemével: állapotcímke, jóváhagyás, visszaküldés kötelező indoklással.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rn-urlap-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">10.2. ábra.</span> A rendezvénynaptár szerkesztői felülete (képernyőkép a mintaprojektből, valódi backenddel).
+</figcaption>
+</figure>
+</div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-10-4"><script type="application/json">[{"helyes":[0,1,2],"id":"10-14","kerdes":"Mit tartalmaz egy jó felületkérés, ami a „Készíts egy szép felületet”\nkérésből hiányzik?","magyarazat":"Az akadálymentességi szintet és a teszteket is ugyanebben a kérésben\nérdemes megadni.","szakasz":"sec-frontend-design","tipus":"tobb","valaszok":["a követelmények megnevezését","a kivételes állapotok (betöltés, üres eredmény, hiba) felsorolását","az eszköztár korlátozását (meglévő komponensek, nincs új szín és ikon)","a kívánt animációk és átmenetek listáját"]},{"helyes":0,"id":"10-15","kerdes":"A Claude Code ajánlott gyakorlata szerint mi a leghasznosabb\nvisszajelzés az ágensnek felületi munkánál?","magyarazat":"Ehhez az ágensnek böngészőt kell vezérelnie, és a felületet a valódi\nbackenddel kell látnia.","szakasz":"sec-frontend-design","tipus":"egy","valaszok":["vizuális cél (vázlat vagy képernyőkép), amellyel az ágens a saját\neredményéről készült képet veti össze","a hibás felületi elem forráskódjának pontos sorszáma","a lefordított CSS-fájlok mérete és a betöltési idő","a kívánt színek és betűk részletes szöveges leírása"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Kérd az űrlapot és az adatlapot a fenti mintaprompt szerkezetében, majd vesd össze a böngészőben látott eredményt a kért viselkedéssel; az eltérést képernyőképpel add vissza az ágensnek.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/10-frontend.html#sec-labor-10-3" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 3. feladatára</a></p>
+</div></div>
+</section>
+</section>
+<section id="sec-frontend-a11y" class="level2" data-number="10.4">
+<h2 data-number="10.4" class="anchored" data-anchor-id="sec-frontend-a11y"><span class="header-section-number">10.4.</span> Akadálymentesség a gyakorlatban</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel akadálymentes felületet készíteni a WCAG 2.2 AA szintjén: szemantikus HTML, címkék, fókuszkezelés, szöveges hibák.</p>
+</div></div>
+<p>Az <strong>akadálymentesség</strong> (<em>accessibility</em>) nem külön funkció, hanem a jó felület tulajdonsága: ami képernyőolvasóval és billentyűzettel jól használható, az mindenkinek világosabb. A mérce a <strong>WCAG 2.2</strong> (<em>Web Content Accessibility Guidelines</em>), amely négy elvre épül: az információ legyen <em>észlelhető</em>, a felület <em>kezelhető</em>, a működés <em>érthető</em>, a tartalom <em>robusztus</em>, vagyis segédtechnológiával is értelmezhető <span class="citation" data-cites="wcag22">(<a href="../irodalom.html#ref-wcag22" role="doc-biblioref">W3C 2023</a>)</span>. A teljesítési feltételek három szintre (A, AA, AAA) tagolódnak <span class="citation" data-cites="wcag22">(<a href="../irodalom.html#ref-wcag22" role="doc-biblioref">W3C 2023</a>)</span>; a szokásos cél az AA szint.</p>
+<p>A legtöbb hiba néhány egyszerű szabállyal elkerülhető, és ezek jól átadhatók az ágensnek is:</p>
+<ul>
+<li><strong>Előbb szemantikus HTML, ARIA csak akkor, ha kell.</strong> A gomb <code>&lt;button&gt;</code>, a navigáció <code>&lt;nav&gt;</code>, a táblázatos adat <code>&lt;table&gt;</code> felirattal és oszlopfejlécekkel. Az <strong>ARIA</strong>-attribútumok (a segédtechnológiáknak szóló kiegészítő jelölések) a natív elemek hiányait pótolják, nem helyettesítik őket <span class="citation" data-cites="waiaria2024apg">(<a href="../irodalom.html#ref-waiaria2024apg" role="doc-biblioref">W3C Web Accessibility Initiative 2024</a>)</span>.</li>
+<li><strong>Minden mezőnek címkéje van</strong>, és a hibaüzenet szövegesen, a mezőhöz kötve (<code>aria-describedby</code>, <code>aria-invalid</code>) jelenik meg (WCAG 1.3.1, 3.3.1). Egy közös mezőkomponens ezt egyszer oldja meg, minden mezőre.</li>
+<li><strong>A fókusz követi a figyelmet.</strong> Sikertelen mentés után a hibaösszegzés kap fókuszt, így a képernyőolvasó azonnal felolvassa; az oldal elején „Ugrás a tartalomra” hivatkozás van; a fókusz mindig látható (2.4.7).</li>
+<li><strong>Az állapot nem csak színnel jelenik meg</strong> (1.4.1): az állapot neve szövegesen is olvasható, egy elmaradó esemény áthúzva <em>és</em> felirattal.</li>
+<li><strong>A változásról értesítés jár.</strong> Egy művelet utáni új állapotot élő terület (<code>aria-live</code>) jelenti be; a be-ki kapcsoló gombok <code>aria-pressed</code> állapotot hordoznak.</li>
+<li><strong>Elég nagy célterület</strong> (2.5.8): a gombok kényelmesen eltalálhatók; a rendezvénynaptárban legalább 44 képpont magasak.</li>
+</ul>
+<div class="doboz doboz-hiba"><div class="doboz-cim">Az automatikus ellenőrzés nem elég – de nélküle sem megy</div><div class="doboz-tartalom">
+<p>Az axe-core motor a gyakori, géppel felismerhető hibákat (hiányzó címke, rossz ARIA-használat, kontraszt) megbízhatóan megtalálja <span class="citation" data-cites="axecore2026">(<a href="../irodalom.html#ref-axecore2026" role="doc-biblioref">Deque Systems 2026</a>)</span>, de azt nem tudja megítélni, hogy egy hibaüzenet érthető-e, vagy hogy a fókusz logikus sorrendben halad-e. Ezért kettős ellenőrzés kell: minden fő nézetre automatikus vizsgálatot futtató teszt, mellette a pull requestben rövid kézi ellenőrzés billentyűzettel és képernyőolvasóval. A színkontrasztot a böngésző nélküli tesztkörnyezet (jsdom) nem tudja mérni, mert nem számol elrendezést; azt valódi böngészőben futó teszt ellenőrzi (<a href="13-teszteles.html" class="quarto-xref"><span>13</span></a>. fejezet).</p>
+</div></div>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Akadálymentességi átnézés</div><div class="doboz-tartalom">
+<p>Nézd át a src/oldalak/ nézeteit a WCAG 2.2 AA szerint. Minden találatnál add meg a feltétel számát, a fájlt és a javasolt javítást. Külön jelöld, mit tudsz ellenőrizni a kódból, és mit kell kézzel, billentyűzettel vagy képernyőolvasóval megnézni. Ahol natív HTML-elem megoldja, ne javasolj ARIA-t.</p>
+</div></div>
+<div id="fig-rn-havi" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-rn-havi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="../abrak/kepernyo/rn-havi.png" class="img-fluid figure-img" style="width:82.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rn-havi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<span class="abraszam">10.3. ábra.</span> A nyilvános naptár havi nézete a rendezvénynaptárban: valódi táblázat felirattal és oszlopfejlécekkel, a napok celláiban a rendezvényekkel (képernyőkép a mintaprojektből).
+</figcaption>
+</figure>
+</div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-10-5"><script type="application/json">[{"helyes":0,"id":"10-18","kerdes":"Mi a helyes sorrend a natív HTML és az ARIA között?","magyarazat":"Az ARIA a natív elemek hiányait pótolja, nem helyettesíti őket.","szakasz":"sec-frontend-a11y","tipus":"egy","valaszok":["először szemantikus HTML (button, nav, table), ARIA csak a hiányok\npótlására","először ARIA-attribútumok, mert mellettük a HTML-elem megválasztása\nmindegy","csak div elemek, mindegyik a megfelelő ARIA-szerepkörrel ellátva","ARIA egyáltalán ne legyen, mert a képernyőolvasók összezavarodnak tőle"]},{"helyes":0,"id":"10-19","kerdes":"Mit nem tud megítélni az automatikus akadálymentességi ellenőrzés\n(axe-core)?","magyarazat":"Ezért kézi ellenőrzés is kell billentyűzettel és képernyőolvasóval.","szakasz":"sec-frontend-a11y","tipus":"egy","valaszok":["hogy a hibaüzenet érthető-e, és a fókusz sorrendje logikus-e","hogy minden mezőnek van-e címkéje","hogy az ARIA-attribútumok használata helyes-e","hogy a képeknek van-e alternatív szövege"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Járd végig a naptárat és az űrlapot csak billentyűzettel, majd futtasd az automatikus akadálymentességi ellenőrzést; jegyezd fel, mit talált a gép, és mit csak te.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/10-frontend.html#sec-labor-10-4" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 4. feladatára</a></p>
+</div></div>
+</section>
+<section id="sec-frontend-ellenorzes" class="level2" data-number="10.5">
+<h2 data-number="10.5" class="anchored" data-anchor-id="sec-frontend-ellenorzes"><span class="header-section-number">10.5.</span> Ellenőrzés: felhasználói szemmel írt tesztek</h2>
+<div class="doboz doboz-egysegcel"><div class="doboz-cim">Egységcél</div><div class="doboz-tartalom">
+<p>E szakasz után képes leszel a felületet felhasználói szemmel írt tesztekkel, hamis API-val és automatikus akadálymentességi ellenőrzéssel ellenőrizni.</p>
+</div></div>
+<p>A felületi tesztnek azt kell ellenőriznie, amit a felhasználó tapasztal: mi jelenik meg, mit tud megnyomni, mi történik utána. A belső állapot és a CSS-osztályok a megvalósítás részletei; ha a teszt ezekre épül, minden átszervezéskor eltörik, és mégsem árul el semmit a használhatóságról.</p>
+<section id="felhasználói-szemmel" class="level3" data-number="10.5.1">
+<h3 data-number="10.5.1" class="anchored" data-anchor-id="felhasználói-szemmel"><span class="header-section-number">10.5.1.</span> Felhasználói szemmel</h3>
+<p>A Testing Library alapelve, hogy a teszt minél inkább úgy használja a felületet, ahogyan a felhasználó: szerepkör és felirat szerint keres („a <em>Mentés</em> gomb”, „a <em>Cím</em> mező”), nem CSS-osztály vagy belső állapot szerint <span class="citation" data-cites="testinglibrary2026">(<a href="../irodalom.html#ref-testinglibrary2026" role="doc-biblioref">Testing Library contributors 2026</a>)</span>. Ennek két haszna van. A teszt nem törik el egy átszervezéstől, és mellékesen az akadálymentességet is ellenőrzi: ha a teszt nem találja meg a mezőt a címkéje alapján, a képernyőolvasó sem fogja.</p>
+</section>
+<section id="hamis-api" class="level3" data-number="10.5.2">
+<h3 data-number="10.5.2" class="anchored" data-anchor-id="hamis-api"><span class="header-section-number">10.5.2.</span> Hamis API</h3>
+<p>A felületi tesztek a backend helyett <strong>hamis API-t</strong> használnak. A Mock Service Worker (MSW) a hálózati kéréseket a tesztkörnyezetben fogja el, és a forgatókönyvnek megfelelő választ ad <span class="citation" data-cites="msw2026">(<a href="../irodalom.html#ref-msw2026" role="doc-biblioref">Mock Service Worker contributors 2026</a>)</span>. Ha a hamis válaszok a szerződésből generált típusokat követik, nem térhetnek el észrevétlenül attól, amit a valódi backend ad. Minden teszt a saját forgatókönyvét állítja be: ki van bejelentkezve, mit ad vissza a szerver – például egy <code>422</code>-es választ mezőhibával vagy egy <code>409</code>-es ütközést.</p>
+<p>A tesztkörnyezetet úgy érdemes beállítani, hogy <strong>hangosan</strong> bukjon el: a kezeletlen hálózati kérés legyen hiba, ne figyelmeztetés. Különben a teszt észrevétlenül valódi – vagy nem létező – szervert hív, és a hiba félrevezető tünetként jelenik meg, vagy egyáltalán nem.</p>
+<p>A gyors, böngésző nélküli tesztek mellett érdemes egy valódi böngészőben, valódi backenddel futó forgatókönyvet is végigjátszani (például Playwrighttal): létrehozás, beküldés, jóváhagyás, megjelenés a nyilvános nézetben. Ebből a forgatókönyvből lesz később állandó, végponttól végpontig tartó teszt (<a href="13-teszteles.html" class="quarto-xref"><span>13</span></a>. fejezet).</p>
+<div class="doboz doboz-prompt"><div class="doboz-cim">Felületi tesztek hamis API-val</div><div class="doboz-tartalom">
+<p>Állítsd be a Vitestet jsdommal, a Testing Libraryt és az MSW-t. A hamis API válaszai a generált sématípusokat kövessék; a kezeletlen kérés legyen hiba. Írj teszteket a követelmények szerint (minden teszt nevében a követelmény azonosítója): üres beküldésnél a hiányzó mezők megnevezése és a fókusz az összegzésen; a szerver mezőhibája a mező mellett; indoklás nélkül nincs visszaküldési kérés; a jogosulatlan szerepkör nem lát műveletgombot. Szerepkör és felirat szerint keress, CSS-osztály szerint ne. Végül egy axe-core-alapú teszt a fő nézetekre: súlyos vagy kritikus hiba nem lehet.</p>
+</div></div>
+<div class="doboz doboz-esetA"><div class="doboz-cim">Rendezvénynaptár: a felület tesztjei és egy félrevezető hiba</div><div class="doboz-tartalom">
+<p>A rendezvénynaptár 24 felületi tesztje öt fájlban a követelményeket követi: időkezelés (az időszámítás-váltás napjával), nyilvános naptár (lista, havi nézet, egységszűrő, „Elmarad” jelölés), űrlap (hiányzó mezők és fókusz, a szerver mezőhibái, budapesti eltolással küldött időpont), adatlap (műveletek szerepkör és állapot szerint, a <code>409</code> szöveges megjelenítése) és axe-alapú ellenőrzés három nézeten.</p>
+<p>Az első futáskor egyetlen teszt sem érte el a hamis API-t: a kliens a modul betöltésekor elmentette a böngésző <code>fetch</code> függvényét, a tesztkörnyezet pedig csak ezután cserélte le a sajátjára. A tünet félrevezető volt (kapcsolódási hiba egy nem létező szerverhez), a javítás egy sor: a kliens hívásonként oldja fel a <code>fetch</code>-et. A kezeletlen kéréseket a tesztkörnyezet kezdetben csak figyelmeztetésként jelezte, mert a könyvtár új főváltozata átnevezte a beállítást; a helyes beállítással minden nem várt kérés hibát okoz.</p>
+</div></div>
+<div class="doboz doboz-ellenorizd"><div class="doboz-cim">Ellenőrizd magad</div><div class="doboz-tartalom">
+<div class="kviz" data-mod="ellenorizd" id="kviz-10-6"><script type="application/json">[{"helyes":0,"id":"10-24","kerdes":"Miért keresnek a Testing Library tesztjei szerepkör és felirat szerint,\nnem CSS-osztály szerint?","magyarazat":"Ha a teszt nem találja a mezőt a címkéje alapján, a képernyőolvasó sem\nfogja.","szakasz":"sec-frontend-ellenorzes","tipus":"egy","valaszok":["mert így a teszt úgy használja a felületet, mint a felhasználó: nem\ntörik el átszervezéskor, és a hiányzó címkét is jelzi","mert a CSS-osztály szerinti keresés túl lassú a tesztkörnyezetben","mert a React a futás közben eltávolítja a CSS-osztályokat","mert így kevesebb tesztet kell írni ugyanahhoz a lefedettséghez"]},{"helyes":0,"id":"10-25","kerdes":"Mire való a Mock Service Worker (MSW) a felületi tesztekben?","magyarazat":"Így egy 422-es vagy 409-es válasz is könnyen kipróbálható.","szakasz":"sec-frontend-ellenorzes","tipus":"egy","valaszok":["a hálózati kéréseket a tesztkörnyezetben fogja el, és a forgatókönyvnek\nmegfelelő, a szerződés típusait követő válaszokat ad","a tesztek előtt elindítja a valódi backendet és az adatbázist","egy valódi böngészőt vezérel, és képernyőképeket készít","a stíluslapokat ellenőrzi, és jelzi a hiányzó szabályokat"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-probald"><div class="doboz-cim">Próbáld ki</div><div class="doboz-tartalom">
+<p>Írass felhasználói szemmel írt teszteket hamis API-val, majd rontsd el szándékosan egy mező címkéjét, és nézd meg, melyik teszt jelez.</p>
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/10-frontend.html#sec-labor-10-5" target="_blank" rel="noopener">Tovább a gyakorlati útmutató 5. feladatára</a></p>
+</div></div>
+<div class="doboz doboz-osszefoglalo"><div class="doboz-cim">Összefoglalás</div><div class="doboz-tartalom">
+<p><strong>A módszer lépésekben.</strong></p>
+<ol type="1">
+<li><strong>Bontsd komponensekre, és tedd helyére az állapotot.</strong> Szerveroldali adat, felületi állapot, címben tárolt állapot; ami kiszámítható, azt nem tároljuk. A komponensfát és az állapottervet kód előtt kérjük.</li>
+<li><strong>Generálj klienst a szerződésből.</strong> Kézzel írt API-típus nincs; a szerződés változását a fordító jelzi.</li>
+<li><strong>Tervezz a kivételes állapotokra is.</strong> Betöltés, üres állapot, hiba; a szerver hibái a mezők mellett; a kliensoldali ellenőrzés kényelem, nem védelem.</li>
+<li><strong>Időpont csak egy helyen, kötött zónában.</strong> Megjelenítés és bevitel a követelmény szerinti zónában, az időszámítás-váltás napjára teszttel.</li>
+<li><strong>Kérj felületet követelményekkel és korlátokkal.</strong> Meglévő komponensek, megnevezett állapotok, akadálymentességi szint; képernyőkép mint visszajelzés.</li>
+<li><strong>Akadálymentesen építs.</strong> Szemantikus HTML, címkék, szöveges hibák, fókuszkezelés, állapot nem csak színnel; automatikus ellenőrzés minden fő nézetre, mellette kézi ellenőrzés.</li>
+<li><strong>Tesztelj felhasználói szemmel.</strong> Szerepkör és felirat szerinti keresés, hamis API a szerződés típusaival, a nem várt kérés legyen hiba.</li>
+</ol>
+</div></div>
+<div class="doboz doboz-ismetles"><div class="doboz-cim">Ismétlés a korábbi fejezetekből</div><div class="doboz-tartalom">
+<p>Kérdések a korábbi fejezetekből, amelyekre ez a fejezet épít. A rendszeres felidézés tartósabbá teszi a tudást.</p>
+<div class="kviz" data-mod="ismetles" id="kviz-10-7"><script type="application/json">[{"helyes":0,"id":"08-09","kerdes":"Mit rögzít az API-szerződés?","magyarazat":"Ennek szabványos, gépileg olvasható leírási formája az OpenAPI.","szakasz":"sec-arch-szerzodes","tipus":"egy","valaszok":["milyen végpontok vannak, mit fogadnak és mit adnak vissza – a kliensek\nés a szerver közötti megállapodásként","a szerver forráskódjának felépítését és a modulok közötti hívásokat","az adatbázis tábláit, oszlopait és a köztük lévő kapcsolatokat","a felhasználói felület elrendezését, színeit és feliratait"]},{"helyes":0,"id":"09-22","kerdes":"Mi a különbség a hitelesítés és a jogosultság között?","magyarazat":"A személyazonosságot gyakran külső szolgáltató igazolja; azt, hogy\nvalaki mit tehet a rendszerben, csak maga a rendszer tudhatja.","szakasz":"sec-backend-jog","tipus":"egy","valaszok":["a hitelesítés azt dönti el, ki a felhasználó; a jogosultság azt, mit\ntehet","a kettő ugyanazt jelenti, csak más szakterületek más néven használják","a hitelesítést a kliens, a jogosultságot az adatbázis ellenőrzi","a hitelesítés a belső, a jogosultság csak a nyilvános API-ra vonatkozik"]},{"helyes":0,"id":"09-29","kerdes":"Mit jelent, hogy egy művelet idempotens?","magyarazat":"A GET, a PUT és a DELETE idempotens; a POST nem az, de egyes műveleteket\nérdemes idempotensre tervezni.","szakasz":"sec-backend-robusztus","tipus":"egy","valaszok":["többszöri végrehajtása ugyanazt az eredményt adja, mint az egyszeri","csak egyszer hajtható végre, a második kísérlet hibát ad","semmilyen körülmények között nem módosít adatot","minden hívásra ugyanazt az állapotkódot adja vissza"]},{"helyes":0,"id":"02-20","kerdes":"Mit tegyél, ha ugyanabban a beszélgetésben kétszer sikertelenül\njavíttattad ugyanazt?","magyarazat":"A sikertelen kísérletek a kontextusban maradnak, és a modell újra meg\nújra elolvassa őket.","szakasz":"sec-modell-4","tipus":"egy","valaszok":["kezdj új beszélgetést egy olyan prompttal, amely tartalmazza, amit a két\nkísérletből megtanultál","írj harmadik, még határozottabb javítási kérést","válts kétszer modellt a beszélgetés közben","másold be újra az összes eddigi hibás választ"]}]</script><noscript>A kérdések kitöltéséhez JavaScript szükséges.</noscript></div>
+</div></div>
+<div class="doboz doboz-onell"><div class="doboz-cim">Önellenőrzés</div><div class="doboz-tartalom">
+<ol type="1">
+<li>Miért nem komponensállapot egy megosztható naptárnézet és szűrő?</li>
+<li>Mit nyerünk azzal, hogy az API-típusok a szerződésből generálódnak?</li>
+<li>Miért kell a felületnek a szerver <code>422</code>-es válaszát is megjelenítenie, ha kliensoldalon már ellenőriz?</li>
+<li>Hogyan érhető el, hogy egy külföldről megnyitott naptár is a követelmény szerinti zónában mutassa az időt?</li>
+<li>Mit nem tud ellenőrizni az axe-core, és mi egészíti ki?</li>
+<li>Miért keresnek a Testing Library tesztjei szerepkör és felirat szerint?</li>
+</ol>
+<details class="megoldas"><summary>Megoldás</summary>
+<ol type="1">
+<li>Mert megosztható és könyvjelzőzhető állapot: az URL része (például <code>?nezet=havi&amp;egyseg=2</code>).</li>
+<li>A szerződés változását a fordító jelzi a felületen; a felület és a hamis API nem térhet el észrevétlenül a backendtől, mert mindkettő ugyanahhoz a dokumentumhoz kötött.</li>
+<li>Mert a kliensoldali ellenőrzés csak kényelmi funkció; a szerver a mérvadó, további szabályokat is ellenőriz, és a döntés az övé.</li>
+<li>Minden időpont egy modulon megy át, amely kötött zónával formáz, és a bevitt helyi időt eltolással együtt küldi; a teszt az időszámítás-váltás napját is ellenőrzi.</li>
+<li>Az érthetőséget és a logikus használatot (például hogy a hibaüzenet világos-e, a fókusz sorrendje természetes-e), jsdomban a kontrasztot sem; kézi ellenőrzés billentyűzettel és képernyőolvasóval, valamint böngészős teszt egészíti ki.</li>
+<li>Mert így a teszt úgy használja a felületet, mint a felhasználó: nem törik el átszervezéskor, és ha egy mezőt nem talál a címkéje alapján, az akadálymentességi hiba is.</li>
+</ol>
+</details>
+</div></div>
+<div class="doboz doboz-forras"><div class="doboz-cim">Továbbolvasás</div><div class="doboz-tartalom">
+<p>A React gondolkodásmódjáról és az effektek helyes használatáról a React dokumentációja <span class="citation" data-cites="react2026">(<a href="../irodalom.html#ref-react2026" role="doc-biblioref">Meta Open Source 2026</a>)</span>, a fejlesztői proxyról a Vite dokumentációja <span class="citation" data-cites="vite2026">(<a href="../irodalom.html#ref-vite2026" role="doc-biblioref">Vite contributors 2026</a>)</span>, a szerződésből generált típusokról és kliensről az openapi-ts dokumentációja szól <span class="citation" data-cites="openapits2026">(<a href="../irodalom.html#ref-openapits2026" role="doc-biblioref"><span class="nocase">openapi-ts contributors</span> 2026</a>)</span>. Az akadálymentesség mércéje a WCAG 2.2 <span class="citation" data-cites="wcag22">(<a href="../irodalom.html#ref-wcag22" role="doc-biblioref">W3C 2023</a>)</span>, a komponensminták akadálymentes megvalósításáé a WAI-ARIA Authoring Practices Guide <span class="citation" data-cites="waiaria2024apg">(<a href="../irodalom.html#ref-waiaria2024apg" role="doc-biblioref">W3C Web Accessibility Initiative 2024</a>)</span>; az automatikus ellenőrzéshez az axe-core <span class="citation" data-cites="axecore2026">(<a href="../irodalom.html#ref-axecore2026" role="doc-biblioref">Deque Systems 2026</a>)</span>. A felhasználói szemmel írt tesztek elveit a Testing Library <span class="citation" data-cites="testinglibrary2026">(<a href="../irodalom.html#ref-testinglibrary2026" role="doc-biblioref">Testing Library contributors 2026</a>)</span>, a hálózat kiváltását az MSW dokumentációja írja le <span class="citation" data-cites="msw2026">(<a href="../irodalom.html#ref-msw2026" role="doc-biblioref">Mock Service Worker contributors 2026</a>)</span>. A vizuális visszajelzésről ágenses munkában a Claude Code legjobb gyakorlatai szólnak <span class="citation" data-cites="anthropic2026bestpractices">(<a href="../irodalom.html#ref-anthropic2026bestpractices" role="doc-biblioref">Anthropic 2026</a>)</span>.</p>
+</div></div>
+<div class="doboz doboz-labor"><div class="doboz-cim">Gyakorlat</div><div class="doboz-tartalom">
+<p>A <a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/10-frontend.html" target="_blank" rel="noopener">10. gyakorlatban</a> elkészítjük a rendezvénynaptár webes felületét: megtervezzük a komponenseket és az állapotot, típusos klienst generálunk a szerződésből, megépítjük a nyilvános naptárat, az űrlapot és az adatlapot a betöltési, üres és hibaállapotokkal együtt, akadálymentességi és felhasználói szemmel írt tesztekkel, végül a valódi backenddel, képernyőképpel ellenőrizzük az eredményt.</p>
+</div></div>
+
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list" style="display: none">
+<div id="ref-anthropic2026bestpractices" class="csl-entry" role="listitem">
+Anthropic. 2026. <em>Best practices for <span>Claude Code</span></em>. <a href="https://code.claude.com/docs/en/best-practices" class="uri">Https://code.claude.com/docs/en/best-practices</a>.
+</div>
+<div id="ref-axecore2026" class="csl-entry" role="listitem">
+Deque Systems. 2026. <em>axe-core: Accessibility engine for automated Web UI testing</em>. <a href="https://github.com/dequelabs/axe-core" class="uri">Https://github.com/dequelabs/axe-core</a>.
+</div>
+<div id="ref-react2026" class="csl-entry" role="listitem">
+Meta Open Source. 2026. <em><span>React</span> dokumentáció (react.dev): Thinking in React; You Might Not Need an Effect</em>. <a href="https://react.dev/learn" class="uri">Https://react.dev/learn</a>.
+</div>
+<div id="ref-msw2026" class="csl-entry" role="listitem">
+Mock Service Worker contributors. 2026. <em>Mock Service Worker (<span>MSW</span>) dokumentáció</em>. <a href="https://mswjs.io/docs/" class="uri">Https://mswjs.io/docs/</a>.
+</div>
+<div id="ref-openapits2026" class="csl-entry" role="listitem">
+<span class="nocase">openapi-ts contributors</span>. 2026. <em>openapi-typescript és openapi-fetch dokumentáció</em>. <a href="https://openapi-ts.dev/" class="uri">Https://openapi-ts.dev/</a>.
+</div>
+<div id="ref-testinglibrary2026" class="csl-entry" role="listitem">
+Testing Library contributors. 2026. <em>Testing Library: Guiding Principles; Which query should I use?</em> <a href="https://testing-library.com/docs/guiding-principles" class="uri">Https://testing-library.com/docs/guiding-principles</a>.
+</div>
+<div id="ref-vite2026" class="csl-entry" role="listitem">
+Vite contributors. 2026. <em><span>Vite</span> dokumentáció: Server Options – server.proxy</em>. <a href="https://vite.dev/config/server-options" class="uri">Https://vite.dev/config/server-options</a>.
+</div>
+<div id="ref-wcag22" class="csl-entry" role="listitem">
+W3C. 2023. <em>Web Content Accessibility Guidelines (<span>WCAG</span>) 2.2</em>. W3C Recommendation, <a href="https://www.w3.org/TR/WCAG22/" class="uri">https://www.w3.org/TR/WCAG22/</a>.
+</div>
+<div id="ref-waiaria2024apg" class="csl-entry" role="listitem">
+W3C Web Accessibility Initiative. 2024. <em><span>ARIA</span> Authoring Practices Guide (<span>APG</span>)</em>. <a href="https://www.w3.org/WAI/ARIA/apg/" class="uri">Https://www.w3.org/WAI/ARIA/apg/</a>.
+</div>
+</div>
+</section>
+</section>
+
+</main> <!-- /main -->
+<script>
+/* A mikrotanulási elemek: interaktív kérdések, tanulói útvonal, tanulási napló.
+   Minden adat csak a böngészőben (localStorage) tárolódik, ha az elérhető. */
+(function () {
+  "use strict";
+  var tar = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* nem baj */ } }
+  };
+  var BETU = "abcdefgh";
+
+  function el(tag, osztaly, html) {
+    var e = document.createElement(tag);
+    if (osztaly) e.className = osztaly;
+    if (html !== undefined) e.innerHTML = html;
+    return e;
+  }
+
+  function kerdesDoboz(q, i, nev) {
+    var d = el("div", "kviz-kerdes");
+    var szoveg = q.kerdes || q.allitas || "";
+    var cim = q.tipus === "igaz" ? "Igaz vagy hamis? " + szoveg : szoveg;
+    if (q.tipus === "tobb") cim += " <em>(Több helyes válasz is lehet.)</em>";
+    d.appendChild(el("div", "kviz-szoveg", (i + 1) + ". " + cim));
+    var mezok = [];
+    if (q.tipus === "egy" || q.tipus === "tobb") {
+      q.valaszok.forEach(function (v, j) {
+        var l = el("label", "kviz-valasz");
+        var inp = document.createElement("input");
+        inp.type = q.tipus === "egy" ? "radio" : "checkbox";
+        inp.name = nev; inp.value = j;
+        l.appendChild(inp);
+        l.appendChild(el("span", "", BETU[j] + ") " + v));
+        d.appendChild(l); mezok.push(inp);
+      });
+    } else if (q.tipus === "igaz") {
+      ["igaz", "hamis"].forEach(function (v) {
+        var l = el("label", "kviz-valasz");
+        var inp = document.createElement("input");
+        inp.type = "radio"; inp.name = nev; inp.value = v;
+        l.appendChild(inp); l.appendChild(el("span", "", v));
+        d.appendChild(l); mezok.push(inp);
+      });
+    } else if (q.tipus === "par") {
+      var jobbok = q.parok.map(function (p) { return p[1]; }).slice().sort();
+      q.parok.forEach(function (p, j) {
+        var sor = el("div", "kviz-par");
+        sor.appendChild(el("span", "", p[0]));
+        var s = document.createElement("select");
+        s.appendChild(new Option("válassz…", ""));
+        jobbok.forEach(function (jb) { var o = new Option("", jb); o.innerHTML = jb; s.appendChild(o); });
+        sor.appendChild(s); d.appendChild(sor); mezok.push(s);
+      });
+    } else if (q.tipus === "szam") {
+      var inp = document.createElement("input");
+      inp.type = "text"; inp.inputMode = "decimal"; inp.size = 10;
+      d.appendChild(inp);
+      if (q.egyseg) d.appendChild(el("span", "", " " + q.egyseg));
+      mezok.push(inp);
+    }
+    var gomb = el("button", "kviz-gomb", "Ellenőrzöm");
+    gomb.type = "button";
+    var vissza = el("div", "kviz-visszajelzes");
+    vissza.setAttribute("aria-live", "polite");
+    d.appendChild(gomb); d.appendChild(vissza);
+    d._ertekel = function () {
+      var jo = false;
+      if (q.tipus === "egy") {
+        mezok.forEach(function (m) { if (m.checked && +m.value === q.helyes) jo = true; });
+      } else if (q.tipus === "tobb") {
+        var jel = mezok.filter(function (m) { return m.checked; }).map(function (m) { return +m.value; }).sort().join(",");
+        jo = jel === q.helyes.slice().sort().join(",");
+      } else if (q.tipus === "igaz") {
+        mezok.forEach(function (m) { if (m.checked && (m.value === "igaz") === q.helyes) jo = true; });
+      } else if (q.tipus === "par") {
+        jo = mezok.every(function (s, j) {
+          var t = document.createElement("div"); t.innerHTML = q.parok[j][1];
+          var u = document.createElement("div"); u.innerHTML = s.value;
+          return s.value !== "" && t.textContent === u.textContent;
+        });
+      } else if (q.tipus === "szam") {
+        var x = parseFloat(String(mezok[0].value).replace(",", ".").replace(/\s/g, ""));
+        var tur = q.tures || 0; if (q.relativ) tur = Math.abs(q.valasz) * tur / 100;
+        jo = !isNaN(x) && Math.abs(x - q.valasz) <= tur + 1e-9;
+      }
+      vissza.className = "kviz-visszajelzes " + (jo ? "jo" : "rossz");
+      vissza.innerHTML = (jo ? "<strong>Helyes.</strong> " : "<strong>Nem egészen.</strong> ") + (q.magyarazat || "");
+      return jo;
+    };
+    gomb.addEventListener("click", function () { d._ertekel(); if (d._utana) d._utana(); });
+    return d;
+  }
+
+  function kviz(doboz) {
+    var adat;
+    try { adat = JSON.parse(doboz.querySelector("script").textContent); } catch (e) { return; }
+    var mod = doboz.getAttribute("data-mod");
+    var extra = {};
+    try { extra = JSON.parse(doboz.getAttribute("data-extra") || "{}"); } catch (e) { extra = {}; }
+    var kerdesek = adat.map(function (q, i) {
+      var k = kerdesDoboz(q, i, doboz.id + "-" + i);
+      doboz.appendChild(k);
+      return k;
+    });
+    if (mod === "belepo" && extra.szakaszok) {
+      var gomb = el("button", "kviz-gomb", "Javaslat a válaszaim alapján");
+      gomb.type = "button";
+      var jav = el("div", "kviz-javaslat"); jav.style.display = "none";
+      gomb.addEventListener("click", function () {
+        var alapos = [], atfut = [];
+        kerdesek.forEach(function (k, i) {
+          var sz = extra.szakaszok[i]; if (!sz) return;
+          var link = '<a href="#' + sz.azon + '">' + sz.cim + "</a>";
+          (k._ertekel() ? atfut : alapos).push(link);
+        });
+        var h = "";
+        if (alapos.length) h += "<p><strong>Olvasd alaposan:</strong></p><ul><li>" + alapos.join("</li><li>") + "</li></ul>";
+        if (atfut.length) h += "<p><strong>Átfuthatod (de az „Ellenőrizd magad” kérdéseket ott is töltsd ki):</strong></p><ul><li>" + atfut.join("</li><li>") + "</li></ul>";
+        jav.innerHTML = h; jav.style.display = "block";
+        tar.set("mittudsz-" + doboz.id, JSON.stringify({ alapos: alapos.length, atfut: atfut.length }));
+      });
+      doboz.appendChild(gomb); doboz.appendChild(jav);
+    }
+  }
+
+  function utvonal(ol) {
+    var kulcs = ol.getAttribute("data-kulcs");
+    var allapot = {};
+    try { allapot = JSON.parse(tar.get(kulcs) || "{}"); } catch (e) { allapot = {}; }
+    var kijelzo = ol.parentNode.querySelector(".utvonal-allapot");
+    var dobozok = ol.querySelectorAll("input[type=checkbox]");
+    function frissit() {
+      var n = 0;
+      dobozok.forEach(function (c) {
+        c.closest("li").classList.toggle("kesz", c.checked);
+        if (c.checked) n++;
+      });
+      if (kijelzo) kijelzo.textContent = "Elvégezve: " + n + " / " + dobozok.length + " lépés";
+    }
+    dobozok.forEach(function (c) {
+      c.checked = !!allapot[c.getAttribute("data-lepes")];
+      c.addEventListener("change", function () {
+        allapot[c.getAttribute("data-lepes")] = c.checked;
+        tar.set(kulcs, JSON.stringify(allapot));
+        frissit();
+      });
+    });
+    frissit();
+  }
+
+  function naplo(d) {
+    var kulcs = d.getAttribute("data-kulcs");
+    var t = d.querySelector("textarea");
+    var all = d.querySelector(".naplo-allapot");
+    t.value = tar.get(kulcs) || "";
+    var idozito;
+    t.addEventListener("input", function () {
+      clearTimeout(idozito);
+      idozito = setTimeout(function () { tar.set(kulcs, t.value); if (all) all.textContent = "Mentve ebben a böngészőben."; }, 400);
+    });
+    d.querySelector(".naplo-letolt").addEventListener("click", function () {
+      var blob = new Blob([t.value], { type: "text/plain;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = kulcs + ".txt";
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  }
+
+  /* A tartalomban minden olyan hivatkozás, amely elvinne az aktuális oldalról (más fejezet,
+     a másik kötet, külső forrás, irodalmi tétel), új lapon nyílik; az oldalon belüli ugrások
+     (ábra, szakasz, lábjegyzet, hivatkozott tétel) helyben maradnak. A navigációt nem érinti. */
+  function kotet(ut) {
+    var m = ut.match(/\/(kezikonyv|gyakorlat|oktatas)\//);
+    return m ? m[1] : null;
+  }
+
+  function uj_lapon() {
+    var tartalom = document.querySelector("main") || document.body;
+    tartalom.querySelectorAll("a[href]").forEach(function (a) {
+      var h = a.getAttribute("href");
+      if (!h || h.charAt(0) === "#" || /^(mailto|javascript):/i.test(h)) return;
+      var cel;
+      try { cel = new URL(h, location.href); } catch (e) { return; }
+      if (cel.origin === location.origin && cel.pathname === location.pathname) return;
+      // ugyanazon a köteten belül (kézikönyv, gyakorlati útmutató, órai anyagok) ugyanazon a lapon navigálunk
+      if (cel.origin === location.origin && kotet(cel.pathname) && kotet(cel.pathname) === kotet(location.pathname)) return;
+      a.setAttribute("target", "_blank");
+      var rel = (a.getAttribute("rel") || "").split(/\s+/);
+      if (rel.indexOf("noopener") < 0) rel.push("noopener");
+      a.setAttribute("rel", rel.join(" ").trim());
+    });
+  }
+
+  function indit() {
+    uj_lapon();
+    document.querySelectorAll(".kviz").forEach(kviz);
+    document.querySelectorAll("ol.utvonal").forEach(utvonal);
+    document.querySelectorAll(".naplo-mezo").forEach(naplo);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", indit);
+  else indit();
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kimásolva!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kimásolva!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/complexsystemsintelligence\.github\.io\/vibe-coding\/kezikonyv\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../fejezetek/09-backend.html" class="pagination-link" aria-label="Backend: API, adatbázis, hitelesítés">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">9.</span>&nbsp; <span class="chapter-title">Backend: API, adatbázis, hitelesítés</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../fejezetek/11-middleware.html" class="pagination-link" aria-label="Middleware és integráció">
+        <span class="nav-page-text"><span class="chapter-number">11.</span>&nbsp; <span class="chapter-title">Middleware és integráció</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2027 ifj. Abonyi János, dr. Abonyi János · Pannon Egyetem · CC BY-NC-SA 4.0</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/edit/main/kezikonyv/fejezetek/10-frontend.qmd" class="toc-action"><i class="bi bi-github"></i>Oldal szerkesztése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/issues/new" class="toc-action"><i class="bi empty"></i>Hiba vagy javaslat bejelentése</a></li><li><a href="https://github.com/ComplexSystemsIntelligence/vibe-coding/blob/main/kezikonyv/fejezetek/10-frontend.qmd" class="toc-action"><i class="bi empty"></i>Forrás megtekintése</a></li></ul></div></div>
+    <div class="nav-footer-right">
+<p><a href="https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/" target="_blank" rel="noopener">Gyakorlati útmutató</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
