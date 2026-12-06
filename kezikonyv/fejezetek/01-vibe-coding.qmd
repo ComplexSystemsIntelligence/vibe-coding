@@ -19,13 +19,14 @@ A fejezet végére képes leszel
 - értelmezni a független vizsgálatok eredményeit az MI-eszközök hatásáról, és felismerni az egyenetlen képességhatár jelenségét ([-@sec-vibe-2]. szakasz);
 - megnevezni az MI-vel készített kód öt leggyakoribb kockázatát és ellenszerüket ([-@sec-vibe-3]. szakasz);
 - kiválasztani a feladathoz illő munkamódot (felfedező, standard, kritikus) a lehetséges kár alapján ([-@sec-vibe-4]. szakasz);
+- megnevezni egy alkalmazás fő részeit (felület, szerveroldal, adatbázis, API, integrációk, mobil, futtatási környezet), végigkövetni egy kérés útját, és megindokolni a szétbontást ([-@sec-vibe-alkalmazas]. szakasz);
 - elhelyezni egy fejlesztési lépést a könyv útján az ötlettől az üzemeltetésig, és megtalálni a fejezetet, amely részletesen tárgyalja ([-@sec-vibe-5]. szakasz).
 :::
 
 ::: {.mittudsz}
 :::
 
-A fejezet öt lépésben halad. Először a fogalom születését és jelentésváltozását követjük nyomon ([-@sec-vibe-1]. szakasz), majd azt nézzük meg, mit mérnek a független vizsgálatok ([-@sec-vibe-2]. szakasz). A harmadik szakasz a kockázatokat és ellenszereiket veszi sorra ([-@sec-vibe-3]. szakasz), a negyedik a feladat kockázatához igazított munkamódokat ([-@sec-vibe-4]. szakasz). Az ötödik egy ábrán mutatja meg a könyv útját, amelyre a további fejezetek épülnek ([-@sec-vibe-5]. szakasz).
+A fejezet hat lépésben halad. Először a fogalom születését és jelentésváltozását követjük nyomon ([-@sec-vibe-1]. szakasz), majd azt nézzük meg, mit mérnek a független vizsgálatok ([-@sec-vibe-2]. szakasz). A harmadik szakasz a kockázatokat és ellenszereiket veszi sorra ([-@sec-vibe-3]. szakasz), a negyedik a feladat kockázatához igazított munkamódokat ([-@sec-vibe-4]. szakasz). Az ötödik szakasz azt mutatja meg, milyen részekből áll egy alkalmazás, és miért fejlesztjük ezeket külön ([-@sec-vibe-alkalmazas]. szakasz), a hatodik pedig egy ábrán a könyv útját, amelyre a további fejezetek épülnek ([-@sec-vibe-5]. szakasz).
 
 ## A vibe coding születése és jelentésváltozása {#sec-vibe-1}
 
@@ -218,6 +219,76 @@ A mintaprojekt hat specifikációja mind a kritikus munkamódba tartozik, és a 
 Sorolj munkamódba három valós kérést, majd a havi nézetet a standard munkamód szerint, rövid leírással és tesztekkel készítsd el újra.
 :::
 
+## Miből áll egy alkalmazás? {#sec-vibe-alkalmazas}
+
+::: {.egysegcel}
+E szakasz után képes leszel megnevezni egy webes alkalmazás fő részeit, végigkövetni egy kérés útját közöttük, és megindokolni, miért érdemes a fejlesztést ezek mentén szétbontani.
+:::
+
+Ebben a szakaszban azt nézzük meg, milyen részekből áll egy valódi alkalmazás, hogyan dolgoznak együtt, és miért nem egyetlen nagy programként készítjük el – különösen akkor nem, ha ágenssel dolgozunk.
+
+A nyitó történet naptára egyetlen fájl volt: az adat, a megjelenítés és a szabályok egy helyen, egymásba keverve. Ez egy eldobható kísérletnél rendben van. Egy alkalmazás azonban, amelyet sokan használnak, amelynek adatai megmaradnak, és amelyhez többen nyúlnak hozzá, több, jól elhatárolt részből áll. Ha tudjuk, melyik rész miért felel, azt is tudjuk, hol kell keresni egy hibát, és mit kell egy változtatás után ellenőrizni. A nyitó történet hibája például két rész határán született: az időpont egyezményes világidőben érkezett, a megjelenítés pedig nem fordította le helyi időre.
+
+Egy hasonlat segít eligazodni, ha nem visszük túl messzire. Egy étteremben a vendég a vendégtérben ül, onnan látja és kéri, amit kínálnak; a rendelés egy rögzített formájú rendelőlapon jut el a konyhára; a konyhán dől el, mi készülhet el és hogyan, ott tartják be az előírásokat; a hozzávalók a kamrában várnak; ami hiányzik, azt beszállítók hozzák; és ugyanaz a konyha házhoz szállítással is kiszolgálhat. Az alkalmazásban a vendégtér a felület, a rendelőlap az API és a szerződése, a konyha a szerveroldal, a kamra az adatbázis, a beszállítók a külső szolgáltatások – az épület pedig, amelyben mindez működik, a futtatási környezet. A hasonlat itt véget ér; a pontos fogalmak a következők.
+
+::: {.fogalom title="Az alkalmazás részei"}
+**Felület** (*frontend*): az alkalmazás látható része, amellyel a felhasználó dolgozik – webes alkalmazásnál a böngészőben futó program. Megjelenít, adatot kér be, és kéréseket küld a szerveroldalnak; arról, hogy mi megengedett, nem ő dönt.
+
+**Szerveroldal** (*backend*): a szerveren futó alkalmazásrész. Itt élnek az üzleti szabályok: ki mit tehet, milyen adat érvényes, mi történik, ha ketten egyszerre módosítanak valamit.
+
+**Adatbázis:** a tartós tárolás. Ami itt van, az a program újraindítása után is megmarad; a szerveroldal olvassa és írja.
+
+**API** (*application programming interface*, alkalmazásprogramozási felület): az a felület, amelyen egy program egy másiknak kínálja a szolgáltatásait. Webes alkalmazásban a szerveroldal bejárata: meghatározott címekre érkező kérések és rájuk adott válaszok. Az API **szerződése** írásban rögzíti, milyen kérések vannak, mit kell küldeni, és mi érkezik vissza; erre a megállapodásra épít mindenki, aki az API-t használja.
+
+**Integrációk** vagy **köztes réteg** (*middleware*): mindaz, ami az alkalmazást a környezetével összeköti – levélküldés, bejelentkezés egy külső azonosítási szolgáltatónál, adat más rendszereknek –, valamint a kérések útjába illesztett közös szolgáltatások.
+
+**Mobilalkalmazás:** a telefonra telepített kliens. Ugyanazt az API-t használja, mint a webes felület, csak más eszközön, más szabályok szerint jut el a felhasználóhoz.
+
+**Futtatási környezet:** ahol a részek ténylegesen futnak – fejlesztés közben a saját gépünk vagy egy elszigetelt fejlesztői környezet, élesben egy szerver vagy a **felhő**, vagyis bérelt, távoli számítási kapacitás.
+:::
+
+A részek együttműködését egy kérés útján érdemes végigkövetni ([-@fig-alkalmazas-retegek]. ábra). A látogató megnyitja a naptár havi nézetét. A felület kérést küld az API-nak: a nyilvános rendezvényeket kéri. A szerveroldal ellenőrzi, hogy a kérés érvényes-e, ki küldte, és mit láthat, majd lekérdezi az adatbázisból a nyilvános adatokat. A válasz ugyanezen az úton tér vissza: a szerveroldal a szerződésben rögzített formában adja át az adatot, a felület pedig a helyi idő szerint napokra sorolja és megjeleníti. A mobilalkalmazás ugyanezt az API-t hívja; az értesítő levelek és a külső bejelentkezés az integrációkon keresztül érik el a külvilágot.
+
+![Egy kérés útja a rendezvénynaptár rétegein át. A narancs nyilak a kérést mutatják a felhasználótól az adatbázisig (1–4), a kék nyilak a választ visszafelé (5–8). A felület a felhasználó eszközén fut, a többi rész a futtatási környezetben; a mobilalkalmazás ugyanazt az API-t használja, a külvilággal pedig az integrációk tartják a kapcsolatot.](../abrak/gen/alkalmazas-retegek.svg){#fig-alkalmazas-retegek width=100%}
+
+**Miért bontjuk szét?** Az elv régi. Dijkstra 1974-ben a gondolatok rendezésének egyetlen általa ismert hatékony technikájaként írta le, hogy egy probléma különböző szempontjaival külön-külön foglalkozzunk; ezt a **felelősségek szétválasztásának** (*separation of concerns*) nevezte [@dijkstra1974concerns]. Parnas két évvel korábban azt mutatta meg, hogy egy rendszert azok mentén érdemes részekre bontani, amelyek valószínűleg változni fognak: minden rész egy döntést rejtsen el a többi elől, így a döntés megváltoztatása csak azt az egy részt érinti [@parnas1972criteria]. Ebből öt gyakorlati haszon következik.
+
+- **Egy rész, egy felelősség.** A szabály egy helyen él, nem szétszórva; ha változik, egy helyen kell módosítani.
+- **Külön tesztelhető és cserélhető részek.** A szerveroldal szabályai felület nélkül, a felület valódi szerver nélkül is kipróbálható; az adatbázis vagy a levélküldő cserélhető anélkül, hogy a többi rész észrevenné.
+- **Párhuzamos munka.** Ha a szerződés rögzített, a felület és a szerveroldal egyszerre készülhet, más-más embertől vagy ágenstől.
+- **Biztonsági határok.** A felület a felhasználó gépén fut, tehát bármi átírható benne. Ami védelmet igényel – jogosultság, adatvédelem, érvényesség –, azt a szerveroldal dönti el, minden kérésnél újra.
+- **Skálázás.** A részek külön-külön bővíthetők: ha a nyilvános naptárat sokan nézik, a kiszolgálást lehet erősíteni anélkül, hogy a többi részhez hozzányúlnánk.
+
+**Mit nyer ebből az ágenssel végzett munka?** Hármat. Az első a **kisebb feladat**: ha az ágens egyszerre csak egy réteggel dolgozik, kevesebb anyagot kell egyszerre szem előtt tartania (ezt a 2. fejezet kontextusnak nevezi), és a figyelme sem aprózódik szét; a modellek pontossága a beadott szöveg hosszával romlik, ezért az ágensnek érdemes a lehető legkisebb, de elégséges anyagot adni [@rajasekaran2025context]. A második a **világos szerződés**: az ágens nem változtathatja meg csendben azt, amire a többi rész épít, és ha mégis eltér tőle, az ellenőrzés jelzi. A harmadik a **rétegenkénti leírás és ellenőrzés**: minden rétegnek megvan a maga tipikus hibája és a maga bizonyítéka – a szerveroldalnak a tesztek, a felületnek a böngészőben látott eredmény, az integrációknak a kiesés kipróbálása. A rétegeket a 8. fejezet részletesebben, a 9–12. fejezet pedig rétegenként, ágensre szabva tárgyalja.
+
+::: {.hiba title="Biztonság a felületen"}
+Ha egyetlen kérésben kérünk „egy naptárat jóváhagyással”, az ágens gyakran a legrövidebb utat választja: a felületen elrejti a jóváhagyás gombját annak, aki nem jogosult rá. A képernyőn minden rendben látszik – a szerveroldal viszont bárkitől elfogadja a kérést, aki a gomb nélkül, közvetlenül küldi el. Ellenszer: a szabályt a szerveroldalra írjuk, a felület csak tükrözi, és a tiltott esetre a szerveroldalon is teszt készül.
+:::
+
+::: {.prompt title="Egy alkalmazás részeinek feltérképezése – asszisztensnek"}
+```text
+Itt egy kis alkalmazás leírása [vagy a prototípus kódja beillesztve].
+Magyarázd el kezdőnek, szakszavakat csak magyarázattal használva:
+1. Mely részekből áll (vagy állna, ha valódi alkalmazás lenne): felület, szerveroldal,
+   adatbázis, API, integrációk, mobil, futtatási környezet? Ami hiányzik, azt is mondd ki.
+2. Kövesd végig egy jellemző kérés útját a felhasználótól az adatig és vissza.
+3. Melyik szabály melyik részbe tartozik (például ki láthatja az adatot, hogyan jelenik meg
+   az időpont)? Ha egy szabály most rossz helyen van, jelöld.
+Ne írj kódot; csak magyarázz, és jelöld, amiben bizonytalan vagy.
+```
+:::
+
+::: {.eset eset="A" title="Rendezvénynaptár: a rétegek a mintaprojektben"}
+A mintaprojekt tárolója a rétegek szerint tagolódik: a `web/` mappában a felület, az `api/` mappában a szerveroldal az integrációkkal együtt, a `mobile/` mappában a mobilalkalmazás; az adatbázis kész programként, külön fut. A közös szerződés egyetlen fájl, a `docs/api/openapi.yaml`. A projekt írásos szabályai rétegenként is kimondják a határokat, például: „a felületen elrejtett gomb nem jogosultság: a backend mindig ellenőriz”. A nyitó történet hibáját itt a rétegek munkamegosztása zárja ki: az adatbázis az időpontot időzónával együtt tárolja, a felület pedig egyetlen, erre kijelölt helyen, budapesti idő szerint sorolja napokra. A projekt naplója a sorrendet is megőrizte: előbb a szerződés készült el, utána a szerveroldal, majd a felület, az integrációk és végül a mobilalkalmazás.
+:::
+
+::: {.ellenorizd szakasz="sec-vibe-alkalmazas"}
+:::
+
+::: {.probald feladat="5"}
+Rajzold fel egy általad ismert alkalmazás részeit és egy kérés útját, majd vesd össze a prototípusod egyetlen fájljával: hová kerülne benne az időpont kezelése és a jogosultság?
+:::
+
 ## A könyv útja: az ötlettől az üzemeltetésig {#sec-vibe-5}
 
 ::: {.egysegcel}
@@ -232,8 +303,8 @@ Az út hét lépésből áll, és mindegyiknek megvan a maga írásos terméke, 
 
 1. **Megfogalmazzuk, mit akarunk.** Az ágens kikérdez, a válaszokból írásos specifikáció lesz: cél, elvárt viselkedés, elfogadási feltételek, nyitott kérdések ([-@sec-specifikacio]. fejezet).
 2. **Jóváhagyjuk.** A megrendelő (a könyvben: termékgazda) dönt a nyitott kérdésekről, és jóváhagyja a leírást; amit nem ő döntött el, az nem kerülhet a programba ([-@sec-specifikacio]. fejezet).
-3. **Megtervezzük.** Felépítés, a részek közötti felületek szerződése, a fontos döntések írásos indoklása; a tervet a vezető fejlesztő hagyja jóvá ([-@sec-architektura]. fejezet).
-4. **Megírjuk és teszteljük.** Kis lépésekben, minden lépés után ellenőrizve, a tesztekkel együtt; minden változtatásért az a fejlesztő felel, aki beküldi ([-@sec-backend]–[-@sec-teszteles]. fejezet).
+3. **Megtervezzük.** Felépítés – milyen részekből áll az alkalmazás ([-@sec-vibe-alkalmazas]. szakasz) –, a részek közötti szerződés, a fontos döntések írásos indoklása; a tervet a vezető fejlesztő hagyja jóvá ([-@sec-architektura]. fejezet).
+4. **Megírjuk és teszteljük.** Rétegenként – szerveroldal, felület, integrációk, mobil –, kis lépésekben, minden lépés után ellenőrizve, a tesztekkel együtt; minden változtatásért az a fejlesztő felel, aki beküldi ([-@sec-backend]–[-@sec-teszteles]. fejezet).
 5. **Más is átnézi.** Friss szemű ágens és legalább egy ember, a specifikáció ellen; mellettük automatikus ellenőrzés fut minden változtatásnál. Átnézés nélkül semmi nem kerül a közös termékbe ([-@sec-git]., [-@sec-minoseg]. és [-@sec-cicd]. fejezet).
 6. **Kiadjuk.** Változatszám, kiadási jegyzet, visszaállítási terv; a kiadást ember hozza létre ([-@sec-cicd]. és [-@sec-felho]. fejezet).
 7. **Üzemeltetjük és tanulunk.** Megfigyelés, hibakezelés, mérés, és a tapasztalat visszaírása szabályba, tesztbe, a csapat szabályzatába ([-@sec-munkarend]., [-@sec-felho]., [-@sec-halado]. és [-@sec-felelos]. fejezet).
@@ -243,7 +314,7 @@ Az út alatt az alapok állnak, amelyekre minden lépés épít: a nyelvi modell
 Az utat a mintaprojekt hét **alapelve** tartja egyben: a specifikáció az elsődleges termék; ellenőrizhetőség nélkül nincs kész; kis lépések; független ellenőrzés; a személyes adat védelme; hozzáférhetőség; legkisebb jogosultság. Ezek nem alku tárgyai: csak a csapat közös döntésével változhatnak. A fejezetek ezekre hivatkoznak, amikor egy szabály mellett érvelnek.
 
 ::: {.eset eset="A" title="Rendezvénynaptár: az út a projekt történetében"}
-A mintaprojekt változtatásainak naplója pontosan ezt a sorrendet mutatja. A kiinduló állapot után az első lépés a specifikáció volt, utána az architektúra és a terv, és csak ezután az első programkód – mindegyik külön munkaágon, átnézés után beolvasztva. Minden kódváltoztatás leírása megnevezi azt a követelményt, amelyet megvalósít, így bármelyik sorról visszakereshető, melyik jóváhagyott döntéshez tartozik. Amikor a megrendelő menet közben úgy döntött, hogy a naptárat közösen tartják karban, és a közzétételhez nem kell jóváhagyás, ez sem csendes kódmódosításként érkezett, hanem új, jóváhagyott leírásként, amely a régi követelményeket kifejezetten felváltotta.
+A mintaprojekt változtatásainak naplója pontosan ezt a sorrendet mutatja. A kiinduló állapot után az első lépés a specifikáció volt, utána az architektúra, a szerződés és a terv, és csak ezután az első programkód, rétegenként – mindegyik külön munkaágon, átnézés után beolvasztva. Minden kódváltoztatás leírása megnevezi azt a követelményt, amelyet megvalósít, így bármelyik sorról visszakereshető, melyik jóváhagyott döntéshez tartozik. Amikor a megrendelő menet közben úgy döntött, hogy a naptárat közösen tartják karban, és a közzétételhez nem kell jóváhagyás, ez sem csendes kódmódosításként érkezett, hanem új, jóváhagyott leírásként, amely a régi követelményeket kifejezetten felváltotta.
 :::
 
 Az út nem bürokrácia az ágens körül, hanem az a keret, amelyben az ágens gyorsasága biztonságosan kihasználható. A DORA eredményeivel összhangban: ahol a változtatások nyilvántartása, a kis lépések és az automatikus ellenőrzés rendben van, ott az MI ezt erősíti; ahol nincs, ott a hiányt nagyítja fel [@dora2025report].
@@ -264,7 +335,7 @@ Ne folytasd a kódját. Helyette:
 ::: {.ellenorizd szakasz="sec-vibe-5"}
 :::
 
-::: {.probald feladat="5"}
+::: {.probald feladat="6"}
 Hasonlítsd össze a két körben készült havi nézetedet a mintaprojekt valódi naptárával, és keresd meg, melyik lépés zárja ki ott a nyitó történet hibáját.
 :::
 
@@ -277,7 +348,8 @@ Hasonlítsd össze a két körben készült havi nézetedet a mintaprojekt való
 4. **Ne higgy a benyomásnak.** A gyorsulást és a minőséget mérd; a kimenetet teszt és átnézés igazolja, nem a meggyőző hangvétel.
 5. **Számolj az egyenetlen képességhatárral.** A homályt specifikáció oszlatja el; a tapasztalatot írásos szabály és teszt őrzi meg.
 6. **Fejezd ki a tilalmat jogosultságban.** Titok, éles adat és éles rendszer az ágens számára elérhetetlen, nem csak tiltott.
-7. **A prototípusból jóváhagyott leírással lépj tovább.** A feltételezésekből nyitott kérdés, a kérdésekből döntés, követelmény és teszt lesz.
+7. **Gondolkodj rétegekben.** Felület, szerveroldal, adatbázis, integrációk: minden szabálynak egy helye van, a védelmet a szerveroldal adja, a részek a szerződésen keresztül beszélnek.
+8. **A prototípusból jóváhagyott leírással lépj tovább.** A feltételezésekből nyitott kérdés, a kérdésekből döntés, követelmény és teszt lesz.
 :::
 
 ::: {.onell}
@@ -288,6 +360,7 @@ Hasonlítsd össze a két körben készült havi nézetedet a mintaprojekt való
 5. Miért teszi a csomaghallucinációt támadhatóvá, hogy a kitalált nevek ismétlődnek?
 6. Melyik munkamódba sorolnád a naptárexport egy új mezőjét, és melyikbe a szervezők e-mail-címének megjelenítését a nyilvános felületen? Miért?
 7. Mi az átlépés szabálya, és miért nem öröklődik a prototípus kódja?
+8. Miért nem elég, ha a felület elrejti a jóváhagyás gombját annak, aki nem jogosult rá?
 
 ::: {.megoldas}
 1. Az, hogy a kódot átnézi, teszteli és érti-e valaki. Vibe codingnál senki; ágenssel támogatott fejlesztésnél az ember felel érte.
@@ -297,13 +370,14 @@ Hasonlítsd össze a két körben készült havi nézetedet a mintaprojekt való
 5. Mert a támadó előre tudhatja, melyik nem létező nevet érdemes rosszindulatú csomaggal lefoglalnia; egy ellenőrizetlen telepítés azt tölti le.
 6. Az exportmező standard munkamód (új, nem kényes funkció); a nyilvános e-mail-cím kritikus, mert személyes adat kerülne nyilvános felületre – ezt a mintaprojekt alapelvei eleve tiltják.
 7. Kipróbált ötletből csak jóváhagyott leírással lesz termék. A prototípus kódját senki nem nézte át, nincs hozzá teszt, és nem tudjuk, milyen feltételezésekre épül.
+8. Mert a felület a felhasználó gépén fut, és a kérés gomb nélkül, közvetlenül is elküldhető az API-nak. A jogosultságot a szerveroldal dönti el, minden kérésnél, és teszt őrzi.
 :::
 :::
 
 ::: {.forras}
-A vibe coding eredetéhez Karpathy bejegyzése [@karpathy2025vibe] és Willison elemzése [@willison2025vibe], a jelentésváltozáshoz a Collins-díj híre [@collins2025vibe] és Karpathy 2026-os javaslata [@newstack2026agentic]. A termelékenységi vizsgálatok: Peng és munkatársai [@peng2023copilot], a METR 2025-ös kísérlete [@becker2025metr] és 2026-os folytatása [@metr2026uplift], Noy és Zhang írásfeladatos kísérlete [@noyC2023science], Brynjolfsson és munkatársai ügyfélszolgálati vizsgálata [@brynjolfssonC2025qje], Cui és munkatársai fejlesztői terepkísérletei [@cuiC2025mnsc], a DORA 2024-es és 2025-ös jelentése [@dora2024report; @dora2025report] és MI-képességmodellje [@dora2025aicap]; az egyenetlen képességhatárhoz Dell'Acqua és munkatársai terepkísérlete [@dellacqua2023jagged]. A kockázatokhoz a Veracode jelentése [@veracode2025genai], Spracklen és munkatársai csomaghallucinációs tanulmánya [@spracklen2025package], a GitGuardian titokszivárgási jelentése [@gitguardian2026secrets], az OWASP kockázati listája [@owasp2025llm], az éles adatbázis törléséről szóló beszámoló [@fortune2025replit] és Shen és Tamkin kísérlete a készségek kialakulásáról [@shen2026skills]. Az ágens engedélyeinek beállításához a Claude Code dokumentációja [@anthropic2026permissions].
+A vibe coding eredetéhez Karpathy bejegyzése [@karpathy2025vibe] és Willison elemzése [@willison2025vibe], a jelentésváltozáshoz a Collins-díj híre [@collins2025vibe] és Karpathy 2026-os javaslata [@newstack2026agentic]. A termelékenységi vizsgálatok: Peng és munkatársai [@peng2023copilot], a METR 2025-ös kísérlete [@becker2025metr] és 2026-os folytatása [@metr2026uplift], Noy és Zhang írásfeladatos kísérlete [@noyC2023science], Brynjolfsson és munkatársai ügyfélszolgálati vizsgálata [@brynjolfssonC2025qje], Cui és munkatársai fejlesztői terepkísérletei [@cuiC2025mnsc], a DORA 2024-es és 2025-ös jelentése [@dora2024report; @dora2025report] és MI-képességmodellje [@dora2025aicap]; az egyenetlen képességhatárhoz Dell'Acqua és munkatársai terepkísérlete [@dellacqua2023jagged]. A kockázatokhoz a Veracode jelentése [@veracode2025genai], Spracklen és munkatársai csomaghallucinációs tanulmánya [@spracklen2025package], a GitGuardian titokszivárgási jelentése [@gitguardian2026secrets], az OWASP kockázati listája [@owasp2025llm], az éles adatbázis törléséről szóló beszámoló [@fortune2025replit] és Shen és Tamkin kísérlete a készségek kialakulásáról [@shen2026skills]. Az ágens engedélyeinek beállításához a Claude Code dokumentációja [@anthropic2026permissions]. Az alkalmazás részekre bontásának elvéhez Dijkstra [@dijkstra1974concerns] és Parnas [@parnas1972criteria] klasszikus írásai, a kontextus szűkre szabásához az Anthropic mérnöki írása [@rajasekaran2025context].
 :::
 
 ::: {.labor}
-Az [1. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/01-vibe-coding.html) ugyanazt a kis feladatot – a rendezvénynaptár havi nézetének prototípusát – kétszer oldjuk meg: egyszer vibe codinggal, egyszer rövid leírással és tesztekkel. Az eredményt szélsőséges esetekkel vizsgáljuk, kockázatokat keresünk benne, munkamódba sorolunk három valós kérést, végül a mintaprojekt valódi naptárával vetjük össze. A gyakorlathoz elég egy böngésző és egy MI-csevegő; telepíteni nem kell semmit.
+Az [1. gyakorlatban](https://complexsystemsintelligence.github.io/vibe-coding/gyakorlat/laborok/01-vibe-coding.html) ugyanazt a kis feladatot – a rendezvénynaptár havi nézetének prototípusát – kétszer oldjuk meg: egyszer vibe codinggal, egyszer rövid leírással és tesztekkel. Az eredményt szélsőséges esetekkel vizsgáljuk, kockázatokat keresünk benne, munkamódba sorolunk három valós kérést, feltérképezzük egy alkalmazás rétegeit és egy kérés útját, végül a mintaprojekt valódi naptárával vetjük össze. A gyakorlathoz elég egy böngésző és egy MI-csevegő; telepíteni nem kell semmit.
 :::

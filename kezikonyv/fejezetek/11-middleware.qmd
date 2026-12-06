@@ -24,6 +24,15 @@ A fejezet végére képes leszel
 ::: {.mittudsz}
 :::
 
+::: {.kitekintes title="Ebben a rétegben az ágenssel"}
+Itt a rendszer olyan szereplőkkel érintkezik, amelyeket nem mi írtunk, és nem mi irányítunk. Ennek négy következménye van az ágenssel végzett munkára.
+
+- **Külső szolgáltatások.** A levelezőszerver, az azonosítási szolgáltató vagy egy másik rendszer lassú lehet, kieshet, és másként viselkedhet, mint a dokumentációja. Az ágens a hiányzó részleteket magabiztosan kitölti; ezért az integráció saját specifikációt kap, a nyitott kérdések pedig beállításként, biztonságos alapértékkel várnak a döntésre ([-@sec-middleware-mi]. szakasz).
+- **Titkok.** A külső szolgáltatásokhoz hozzáférési adat kell. Ezek környezeti változóból érkeznek, és soha nem kerülnek a kódba, a promptba vagy a naplóba ([-@sec-backend-robusztus]. szakasz); hogy az ágens a titkos fájlt ne is olvashassa, azt beállítás és hook kényszeríti ki, nem kérés ([-@sec-munkarend-6]. szakasz).
+- **Ismétlés és idempotencia.** A külvilág felé minden művelet elbukhat, és újra kell próbálni. Az újrapróbálás ne okozzon kettőzést: egy esemény egy értesítést, egy emlékeztetőt jelentsen, és ezt adatbázis-kényszer őrizze, ne a kód emlékezete ([-@sec-middleware-hatter]. szakasz).
+- **MCP: eszköz az ágensnek.** Ha a rendszer maga ad eszközt egy MI-ágensnek, a legkisebb jogosultság elve itt is érvényes: csak olvasó eszköz, csak nyilvános adat, és a valódi indítási módot integrációs teszt ellenőrzi ([-@sec-middleware-mcp]. szakasz).
+:::
+
 A fejezet hat lépésben halad. Először tisztázzuk, mit értünk middleware-en, és hogyan lesz az integrációból specifikáció ([-@sec-middleware-mi]. szakasz). Ezután a háttérfolyamatot és a kimenő sort ([-@sec-middleware-hatter]. szakasz), majd három külső kapcsolatot – bejelentkezés, naptár-előfizetés, beágyazott naptár – tárgyalunk ([-@sec-middleware-kulvilag]. szakasz). A negyedik szakasz a nyilvános felület védelméről szól ([-@sec-middleware-vedelem]. szakasz), az ötödik arról, hogyan adhat a saját rendszerünk eszközt egy MI-ágensnek az MCP-n keresztül, és hogyan írunk ehhez néhány sorban saját szervert ([-@sec-middleware-mcp]. szakasz). A hatodik szakasz egy nagyobb változáskérést vezet végig a specifikációtól a képernyőképig ([-@sec-middleware-valtozas]. szakasz).
 
 ## A middleware fogalma és az integráció specifikációja {#sec-middleware-mi}

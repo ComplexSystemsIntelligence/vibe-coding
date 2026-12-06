@@ -78,12 +78,44 @@ td.sz{white-space:nowrap;font-weight:700;color:var(--kek)}
 """
 
 
+SAV = ""
+
+SAV_CSS = """.sorozatsav{background:#285780;color:#fff;font-family:'IBM Plex Sans',system-ui,sans-serif;border-bottom:4px solid transparent;border-image:linear-gradient(100deg,#1B3A57 0 70%,#E07B39 70% 72%,#1B3A57 72% 100%) 1}
+.sorozatsav .belso-sav{max-width:1180px;margin:0 auto;padding:.5rem 1.2rem;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem 1.4rem}
+.sorozatsav a{color:#fff;text-decoration:none;font-size:.95rem;opacity:.9}
+.sorozatsav a:hover,.sorozatsav a:focus{opacity:1;text-decoration:underline;text-underline-offset:.3em}
+.sorozatsav .sav-cim{font-family:'Raleway','IBM Plex Sans',sans-serif;font-weight:800;font-size:1.05rem;opacity:1;margin-right:.4rem}
+.sorozatsav .sav-fo{margin-left:auto;border:1px solid rgba(255,255,255,.55);border-radius:3px;padding:.15rem .55rem}
+.lapozo{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;max-width:880px;margin:1.5rem auto 1.2rem;padding:0 1rem}
+.lapozo a{display:inline-block;border:1px solid var(--kek);color:var(--kek);border-radius:4px;padding:.4rem .8rem;text-decoration:none}
+.lapozo a:hover{background:var(--kek);color:#fff}
+@media (max-width:640px){.sorozatsav .sav-fo{margin-left:0}}"""
+
+
+def sav_html(cfg: dict, alap: str) -> str:
+    e = html.escape
+    return (f'<nav class="sorozatsav" aria-label="Sorozatnavigáció"><div class="belso-sav">'
+            f'<a class="sav-cim" href="{e(alap)}">{e(cfg["konyvcim"])}</a>'
+            f'<a href="{e(cfg["web"])}">Kézikönyv</a><a href="{e(cfg["gyakorlat_web"])}">Gyakorlati útmutató</a>'
+            f'<a href="{e(cfg["oktatas_web"])}">Órai anyagok</a>'
+            f'<a class="sav-fo" href="https://complexsystemsintelligence.github.io/#textbooks">Összes tankönyv</a></div></nav>')
+
+
+def lapozo(elozo: str | None, kovetkezo: str | None, elozo_szoveg: str, kov_szoveg: str) -> str:
+    bal = f'<a href="{elozo}">← {html.escape(elozo_szoveg)}</a>' if elozo else "<span></span>"
+    jobb = f'<a href="{kovetkezo}">{html.escape(kov_szoveg)} →</a>' if kovetkezo else "<span></span>"
+    return f'<nav class="lapozo" aria-label="Lapozás">{bal}<a href="../index.html">Órai anyagok</a>{jobb}</nav>'
+
+
 def logo_html(gy: Path, cfg: dict) -> str:
     for rel in cfg.get("logo_feher", []) + ["_shared/logo/pe-cimer-nevjel-fekvo-feher.svg", "assets/logo/pe-cimer-nevjel-fekvo-feher.svg"]:
         p = gy / rel
         if p.exists():
             b64 = base64.b64encode(p.read_bytes()).decode("ascii")
-            return (f'<a class="pe-logo" href="https://uni-pannon.hu/" target="_blank" rel="noopener" title="Pannon Egyetem">'
+            global SAV
+            alap = cfg.get("oktatas_web", "").rsplit("oktatas/", 1)[0]
+            SAV = sav_html(cfg, alap)
+            return (f'<a class="pe-logo" href="{alap}" title="A tankönyv nyitóoldala">'
                     f'<img src="data:image/svg+xml;base64,{b64}" alt="Pannon Egyetem – University of Pannonia"></a>')
     return ""
 
@@ -125,8 +157,9 @@ def ellenoriz(bank: dict, refs: dict, fajl: str) -> list[str]:
 def oldal(cim: str, alcim: str, torzs: str, logo: str, extra_head: str = "") -> str:
     return f"""<!DOCTYPE html>
 <html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(cim)}</title><style>{CSS}</style>{extra_head}</head>
-<body><header>{logo}<div class="szoveg"><h1>{html.escape(cim)}</h1><p>{html.escape(alcim)}</p></div></header>
+<title>{html.escape(cim)}</title><style>{CSS}
+{SAV_CSS}</style>{extra_head}</head>
+<body>{SAV}<header>{logo}<div class="szoveg"><h1>{html.escape(cim)}</h1><p>{html.escape(alcim)}</p></div></header>
 {torzs}
 </body></html>
 """
@@ -169,7 +202,8 @@ def fo(argv=None):
             kon = {"rovid": cfg["rovid"], "hivatkozasok": hiv}
             torzs = (f'<main><section id="bevezeto"><h2>{n}. fejezet: {html.escape(fej.cim)}</h2></section>'
                      f'<div id="tartalom"></div></main>'
-                     f'<footer><a href="../index.html">Az összes óra anyagai</a> · <a href="{html.escape(fej.url)}">A fejezet a tankönyvben</a> · '
+                     + lapozo(f"{n-1:02d}.html" if n > 1 else None, f"{n+1:02d}.html" if n < len(k.fejezetfajlok) else None, f"{n-1}. fejezet tesztje", f"{n+1}. fejezet tesztje") +
+                     f'<footer><a href="../index.html">Az összes óra anyagai</a> · <a href="{html.escape(fej.url)}">A fejezet a tankönyvben</a> · <a href="../oravazlat/{nn}.html">Óravázlat</a> · '
                      f'{html.escape(cfg["konyvcim"])} – {html.escape(cfg["szerzo"])}, Pannon Egyetem</footer>'
                      f'<script>window.BANK={json.dumps(bank, ensure_ascii=False)};window.KONYV={json.dumps(kon, ensure_ascii=False)};</script>'
                      f'<script>{js}</script>')

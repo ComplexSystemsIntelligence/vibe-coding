@@ -23,6 +23,16 @@ A fejezet végére képes leszel
 ::: {.mittudsz}
 :::
 
+::: {.kitekintes title="Ebben a rétegben az ágenssel"}
+A szerveroldal a rendszer döntéseinek helye, ezért itt a legdrágább, ha az ágens csendben dönt helyettünk. Öt dologra érdemes kezdettől figyelni.
+
+- **Üzleti szabály csak a specifikációból.** Ami nincs leírva – határidő, kivétel, jogosultság –, azt az ágens ésszerűnek látszó szabállyal tölti ki. Amit nem a megrendelő döntött el, az nyitott kérdés; a szabály a szolgáltatásrétegben, egy helyen él ([-@sec-backend-szerkezet]. szakasz).
+- **Adatintegritás.** Ami összetartozik, egy tranzakcióban történik; a legfontosabb szabályokat az adatbázis is őrzi, és két egyidejű döntés sem ronthatja el az adatot ([-@sec-backend-adat]. szakasz).
+- **Tesztvezérelt munka.** A bukó tesztet ember hagyja jóvá, és a zöld eredményért nem szabad átírni – a nyitó eset hibája éppen ez volt ([-@sec-backend-tdd]. szakasz).
+- **Nehezen visszafordítható lépések.** A kódot egy kiadással cseréljük, a tárolt adatot nem. A sémát csak átnézett, oda-vissza kipróbált migráció változtathatja; az adatot törlő lépés külön jóváhagyást kap, éles adatbázishoz pedig az ágens nem fér hozzá ([-@sec-vibe-3]. szakasz).
+- **Negatív esetek.** A jogosultságot az mutatja meg, hogy a tiltott kérés valóban elbukik: minden módosító végponthoz negatív teszt tartozik ([-@sec-backend-jog]. szakasz).
+:::
+
 A fejezet öt lépésben halad. Először azt nézzük meg, milyen utat jár be egy kérés az alkalmazásban, és hogyan tükrözi ezt a kód szerkezete ([-@sec-backend-szerkezet]. szakasz). Ezután az adatbázissal és a séma biztonságos változtatásával foglalkozunk ([-@sec-backend-adat]. szakasz). A harmadik szakasz a munkamódszerről szól: hogyan haladunk tesztvezérelten az ágenssel, és honnan tudjuk, hogy a kész kód a specifikációt teljesíti ([-@sec-backend-tdd]. szakasz). Ezt a módszert alkalmazzuk a hitelesítésre és a jogosultságra ([-@sec-backend-jog]. szakasz), végül azokra a tulajdonságokra, amelyek akkor nem látszanak, ha minden rendben megy: validáció, hibakezelés, idempotencia, adatvédelem ([-@sec-backend-robusztus]. szakasz). A példák Python nyelvűek, FastAPI-ra és PostgreSQL-re épülnek, de az elvek más nyelvre és keretrendszerre is érvényesek. A futó esetben a rendezvénynaptár első specifikációjának backendje készül el.
 
 ## Egy kérés útja: rétegek és felelősségek {#sec-backend-szerkezet}

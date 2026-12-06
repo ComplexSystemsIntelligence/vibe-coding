@@ -170,6 +170,11 @@
   /* A tartalomban minden olyan hivatkozás, amely elvinne az aktuális oldalról (más fejezet,
      a másik kötet, külső forrás, irodalmi tétel), új lapon nyílik; az oldalon belüli ugrások
      (ábra, szakasz, lábjegyzet, hivatkozott tétel) helyben maradnak. A navigációt nem érinti. */
+  function kotet(ut) {
+    var m = ut.match(/\/(kezikonyv|gyakorlat|oktatas)\//);
+    return m ? m[1] : null;
+  }
+
   function uj_lapon() {
     var tartalom = document.querySelector("main") || document.body;
     tartalom.querySelectorAll("a[href]").forEach(function (a) {
@@ -178,6 +183,8 @@
       var cel;
       try { cel = new URL(h, location.href); } catch (e) { return; }
       if (cel.origin === location.origin && cel.pathname === location.pathname) return;
+      // ugyanazon a köteten belül (kézikönyv, gyakorlati útmutató, órai anyagok) ugyanazon a lapon navigálunk
+      if (cel.origin === location.origin && kotet(cel.pathname) && kotet(cel.pathname) === kotet(location.pathname)) return;
       a.setAttribute("target", "_blank");
       var rel = (a.getAttribute("rel") || "").split(/\s+/);
       if (rel.indexOf("noopener") < 0) rel.push("noopener");

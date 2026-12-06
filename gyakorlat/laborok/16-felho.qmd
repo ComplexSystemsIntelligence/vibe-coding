@@ -105,6 +105,10 @@ docker compose -f compose.eles.yaml --env-file /tmp/proba.env config --quiet
 
 **Ezt kell látnod:** a `/api/ready` lemaradt sémánál 503-at ad, a válaszban a várt és a tényleges séma szerepel, jelszó és gépnév nem; a kitöltetlen mintafájllal a `config` a hiányzó kötelező változókat sorolja fel, próbaértékekkel hiba nélkül lefut; a `render.yaml`-ban és a `compose.eles.yaml`-ban egyetlen titokérték sincs.
 
+![A készenléti végpont a séma lemaradására: a friss sémánál 200-as válasz, egy migrációval visszaállítva 503-as, a várt és a tényleges sémaváltozattal, kapcsolati adatok nélkül. A 16. gyakorlat mintamegoldásán (`m16-dontesek`), 2026. december.](../kepek/16/ready.png){#fig-16-ready width=90%}
+
+![A virtuális gépes Compose-leírás ellenőrzése: a kitöltetlen mintafájllal a `config` felsorolja a hiányzó kötelező változókat (itt az egyetemi bejelentkezés adatait), próbaértékekkel hiba nélkül, 0-s kilépési kóddal fut le. A 16. gyakorlat mintamegoldásán (`m16-dontesek`), 2026. december.](../kepek/16/compose-config.png){#fig-16-compose-config width=90%}
+
 ::: {.bovito}
 Mérlegeld a költséget a PaaS-változatban: hány futó példányt jelent egy nyitott pull request, és mire való az `expireAfterDays`? Hasonlítsd össze egy virtuális gép havidíjával – az árakat a szolgáltatók aktuális oldaláról vedd, ne emlékezetből.
 :::
@@ -145,6 +149,8 @@ Indokold, miért az útvonal mintája a címke, és miért nem a processzor a te
 4. Ellenőrizd a szabályokat a `promtool` programmal (a parancs a fájl fejlécében).
 
 **Ezt kell látnod:** egy kérés után a naplóban egyetlen JSON-sort kérésazonosítóval és `"utvonal": "/api/rendezvenyek/{rendezvenyId}"` mintával; a válasz fejlécében ugyanezt az `X-Request-ID`-t; a metrikák végpontja beállított `METRIKA_TOKEN` nélkül 404-et, beállított tokennél hiányzó vagy rossz fejlécre 401-et ad; a `promtool` hibát nem jelez.
+
+![Napló és metrikák egyetlen kérés nyomán: a válasz fejlécében az `x-request-id`, a naplóban ugyanez a `keres` mezőben, az útvonal mintájával és személyes adat nélkül; a metrikavégpont token nélkül és rossz tokennel 401-et ad, jó tokennel a kérésszámlálókat útvonalminta és állapotosztály szerint. A 16. gyakorlat mintamegoldásán (`m16-dontesek`), `NAPLO_FORMATUM=json` és beállított `METRIKA_TOKEN` mellett, 2026. december.](../kepek/16/naplo-metrika.png){#fig-16-naplo-metrika width=90%}
 
 ::: {.bovito}
 Kérd meg az ágenst, hogy keressen a teljes kódban más naplózó könyvtárat vagy alapbeállítást, amely személyes adatot írhatna a naplóba (például kivételek szövege, adatbázis-meghajtó hibakeresési naplója). Melyiket tartod valós kockázatnak, és hogyan tesztelnéd?
@@ -227,7 +233,9 @@ $env:PG_ESZKOZ = "docker compose exec -T db"; make visszaallitas-proba
 3. Jegyezd be az eredményt a `docs/uzemeltetes.md` próbanaplójába. Mit nem bizonyít ez a próba az éles környezetről, és ki futtatja ott?
 4. Nézd meg a SPEC 004 K-18-as nyitott kérdését. Fogalmazd meg két-három mondatban, mit kell tudnia az adatvédelmi tisztviselőnek a döntéshez (milyen adat, hol, meddig, ki fér hozzá).
 
-**Ezt kell látnod:** a próba kimenetében táblánként egyező sorszámokat, egyező sémaváltozatot és a visszaállítás idejét; a próbanaplóban egy új, dátumozott sort.
+**Ezt kell látnod:** a próba összesítésében az egyező sorszámot és az üres eltéréslistát (`elteres: {}`), az egyező sémaváltozatot és a visszaállítás idejét; a próbanaplóban egy új, dátumozott sort.
+
+![A visszaállítási próba összesítése: `rendben: True`, a sémaváltozat, a táblák és a sorok száma, az eltérések listája (itt üres), a mentés mérete és a visszaállítás ideje másodpercben. A 16. gyakorlat mintamegoldásán (`m16-dontesek`), a mintaadatokkal feltöltött fejlesztői adatbázison, 2026. december.](../kepek/16/visszaallitas.png){#fig-16-visszaallitas width=90%}
 
 ::: {.bovito}
 Írj megőrzési javaslatot a mentési szolgáltatáshoz arra az esetre, ha a K-18 döntése korlátozott megőrzést ír elő (például napi mentések egy hónapig, havi mentések egy évig). Ne commitold: a döntés a termékgazdáé és az adatvédelmi tisztviselőé. Mi az a „sor”, amellyel a szolgáltatás kiegészülne?

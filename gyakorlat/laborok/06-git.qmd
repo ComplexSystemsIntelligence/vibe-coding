@@ -57,6 +57,8 @@ Az eredményt táblázatban add meg; minden állításhoz commitkivonat tartozzo
 
 **Ezt kell látnod:** a saját számaidat és az ágensét, amelyek egyeznek (ha mégsem, a különbség okát is), és egy rajzot, amelyen a commit egy tree-re és két szülőre mutat, a címke pedig a commitra.
 
+![A fő ág előzménye gráfként: a `*` egy commit, a `|\` és a `|/` egy ág leágazása és visszatérése; az összefésülő commitok üzenete a pull request számával (`(#16)`, `(#15)`…) végződik. Az ábra a mintaprojekt fő ágának első harminc sorát mutatja, 2026. december; a saját klónodban a legfrissebb commitok eltérhetnek.](../kepek/06/log-graph.png){#fig-06-log-graph width=90%}
+
 ::: {.bovito}
 Keress két commitot, amelyek között egy fájl nem változott, és mutasd meg a `git ls-tree` kimenetével, hogy mindkét tree ugyanarra a blobra hivatkozik. Mit jelent ez a tárhelyre nézve?
 :::
@@ -86,6 +88,10 @@ A docs/claude-md-b ág összefésülése ütközést jelez.
 4. Nézd meg az eredményt: `git log --oneline --graph -8`. Hány szülője van az utolsó commitnak?
 
 **Ezt kell látnod:** egy kétszülős összefésülő commitot, a fájlban ütközésjelölők nélkül, és a feloldott sort úgy, ahogy te döntöttél.
+
+![Az első összefésülés gyors előretolás (*fast-forward*), a második ütközik: a `git diff` a `<<<<<<<`, `=======` és `>>>>>>>` jelölők között mutatja a két ág eltérő sorát. Valódi futtatás a 6. gyakorlat kiinduló állapotán (`m06-start`), a feladat leírása szerinti két próbaággal, 2026. december.](../kepek/06/utkozes.png){#fig-06-utkozes width=90%}
+
+![Az ütközés feloldása és a commit után: a gráfon a két ág egy kétszülős összefésülő commitban találkozik, a `%p` formátum a két szülő kivonatát írja ki. Ugyanabban a próbafuttatásban, `m06-start` alapon, 2026. december.](../kepek/06/osszefesules.png){#fig-06-osszefesules width=90%}
 
 ::: {.bovito}
 Ismételd meg a 3. lépést egy eldobható klónban (`git clone . /tmp/proba-06`) átbázisolással: `git rebase docs/claude-md-a` a `docs/claude-md-b` ágon. Hasonlítsd össze a két gráfot. Mikor lett volna jobb választás az átbázisolás, és miért nem a már feltöltött ágakon?
@@ -193,6 +199,8 @@ Elvesztettem három commitot egy reset --hard után ezen az ágon.
 4. Válaszolj írásban: miért `revert`, és miért nem `reset`? Ha egy commitba titkos kulcs került, és fel is töltötted, mi az első lépés, és mit nem old meg az előzmény átírása?
 
 **Ezt kell látnod:** a `mentes-…` ágon a három visszahozott commitot, és a `main` ágon egy új, visszavonó commitot, amely mellett a hibás összefésülés is megmaradt az előzményben.
+
+![Visszaállás a reflog segítségével: a `reset --hard` után a három commit eltűnik a `git log` kimenetéből, de a `git reflog` még mutatja őket (`HEAD@{1}`–`HEAD@{3}`); a reset előtti állapotra állított mentő ágon mindhárom visszakerül. Valódi futtatás egy próbaágon a 6. gyakorlat kiinduló állapotából, 2026. december.](../kepek/06/reflog.png){#fig-06-reflog width=90%}
 
 ::: {.bovito}
 Keresd meg `git bisect`-tel, melyik commit vezetett be egy szándékosan elrontott sort a saját ágad tíz commitja közül. Hány lépésben találta meg? Miért működik ez jobban kis commitokkal?

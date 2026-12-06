@@ -57,9 +57,33 @@ E szakasz után képes leszel leírni egy webes alkalmazás rétegeit, összehas
 
 ### A webes alkalmazás rétegei
 
+Az 1. fejezetben egy kérés útján, köznyelven már végigjártuk, milyen részekből áll egy alkalmazás: felület, API, szerveroldal, adatbázis, integrációk, mobil és futtatási környezet ([-@sec-vibe-alkalmazas]. szakasz). Itt ugyanezt mérnöki szemmel nézzük: hol húzódnak a határok, ki kitől függhet, és melyik határon mit kell ellenőrizni.
+
 Egy mai webes alkalmazás jellemzően négy rétegből áll. A **kliens** (böngészőben futó egyoldalas alkalmazás, mobilalkalmazás, más oldalba beágyazott elem) adja a felhasználói felületet. Az **API-réteg** fogadja a kéréseket, ellenőrzi a hitelesítést és a bemenetet, és összeállítja a választ. Az **üzleti logika** (szolgáltatásréteg) valósítja meg a követelményeket: itt dől el, ki mit tehet, és milyen állapotváltás megengedett. Az **adatelérés** az adatbázissal és a külső szolgáltatásokkal tart kapcsolatot. A rétegek között szerződések vannak: a kliens és az API között a HTTP-alapú API-szerződés ([-@sec-arch-szerzodes]. szakasz), a szolgáltatásréteg és az adatelérés között a modellek és a lekérdezések felülete.
 
+**Réteg és telepítési egység.** A réteg a kód felelősségi határa, nem feltétlenül külön futó program. Egy moduláris monolit egyetlen telepítési egység, és mégis szigorúan rétegezett; a felület és a szerveroldal viszont külön folyamatban, sőt külön gépen fut. A kettőt érdemes külön kezelni: a réteghatár a kód tagolásáról, a telepítési határ az üzemeltetésről szól.
+
+**A függés iránya.** A rétegek csak egy irányba függhetnek egymástól: a felület az API-t hívja, az API a szolgáltatásréteget, az pedig az adatelérést – visszafelé soha. Az üzleti logika nem tud arról, melyik felület hívja, és az adatelérés sem az üzleti szabályokról. Ettől lesz a felső réteg cserélhető: ugyanazt a szolgáltatásréteget a webes felület, a mobilalkalmazás és egy MI-ágens is használhatja. Fowler a megjelenítés, az üzleti terület és az adatforrás szétválasztását alapvetőnek tartja, de figyelmeztet, hogy egy nagyobb rendszer felső szintű tagolása az üzleti területeket kövesse, a rétegek pedig ezeken belül jelenjenek meg [@fowler2015layering] – ez a moduláris monolit szerkezete.
+
+**Bizalmi határ.** A kliens és az API közötti határ egyben bizalmi határ: ami a kliensből érkezik, azt a felhasználó tetszése szerint átírhatja. Ezért a formai ellenőrzés, a hitelesítés és a jogosultság az API mögött történik, minden kérésnél, akkor is, ha a felület ugyanezt már ellenőrizte. A felületi ellenőrzés a felhasználó kényelmét szolgálja, a szerveroldali a rendszer védelmét.
+
+**A köztes réteg helye.** A middleware két helyen jelenik meg ebben a képben ([-@sec-middleware]. fejezet). Szűkebb értelemben a kérés útjában, az API-réteg előtt: sebességkorlát, a más eredetű oldalak kéréseinek kezelése, kérésazonosító. Tágabb értelemben a szolgáltatásréteg mögött, az adateléréssel egy szinten: a külső szolgáltatások (levelezés, azonosítás, naptárprogramok) elérése egy-egy interfész mögött, hogy a tesztekben helyettesíthető legyen.
+
 A rétegek határa az ágenses munkában különösen fontos. Ha az üzleti szabály az API-rétegbe vagy az adatbázis-lekérdezésbe csúszik, nehéz tesztelni, és az ágens a következő módosításnál könnyen megkettőzi. Az ilyen határt ezért érdemes a projekt állandó szabályai közé (CLAUDE.md) is felvenni, például így: „az útvonalkezelőben nincs üzleti logika”.
+
+A [-@tbl-retegek-mi]. táblázat rétegenként összefoglalja, mi a réteg felelőssége, mire kell az ágenssel végzett munkában figyelni, milyen hibát követ el jellemzően az ágens, és mivel ellenőrizzük. A 9–12. fejezet ezeket rétegenként részletezi.
+
+| Réteg | Felelőssége | Mire figyelj az ágenssel? | Tipikus ágenshiba | Mivel ellenőrizd? |
+|:--|:--|:--|:--|:--|
+| felület (kliens) | megjelenítés, bevitel, a felhasználó tájékoztatása | a betöltési, üres és hibaállapotot és az akadálymentességet a kérésben add meg; a meglévő elemkészletből építsen | csak a sikeres esetet rajzolja meg; a jogosultságot a gomb elrejtésével „oldja meg” | felhasználói szemmel írt tesztek, automatikus akadálymentességi vizsgálat, képernyőkép a valódi szerverrel ([-@sec-frontend]. fejezet) |
+| API és szerződés | a kérések fogadása, a bemenet és a hitelesítés ellenőrzése, a válasz formája | a szerződés előbb készül és jóváhagyott; eltérni csak a szerződés módosításával lehet | csendben átnevez egy mezőt vagy végpontot, vagy a kódból utólag igazítja a szerződést | szerződésteszt, követelmény–végpont táblázat ([-@sec-arch-szerzodes]. szakasz) |
+| üzleti logika (szolgáltatásréteg) | szabályok, jogosultság, állapotátmenetek | a szabály egy helyen éljen; bukó tesztből indulj, és a tesztet ember hagyja jóvá | az útvonalba vagy a lekérdezésbe írja a szabályt, és a következő módosításnál megkettőzi; a tesztet igazítja a kódhoz | tesztvezérelt lépések, negatív jogosultsági tesztek ([-@sec-backend]. fejezet) |
+| adatelérés és adatbázis | tartós tárolás, adatintegritás, a séma változtatása | sémát csak visszafordítható, átnézett migráció változtathat; éles adathoz az ágens nem fér hozzá | a modellt módosítja, de migrációt nem készít; a visszafordítást nem próbálja ki | migrációs teszt oda-vissza, modell és migráció egyezésének ellenőrzése, valódi adatbázis a tesztekben |
+| integrációk (köztes réteg) | kapcsolat a külvilággal: levelezés, azonosítás, más rendszerek | külső szolgáltatás kiesésére tervezz; titok soha a kódba vagy a promptba; az ismételt kérés ne kettőzzön | a levelet a kérés közben, közvetlenül küldi; ésszerűnek látszó, de ki nem mondott alapértéket talál ki | a külső szolgáltatás helyettesítése tesztben, kiesés kipróbálása, integrációs teszt a valódi indítási móddal ([-@sec-middleware]. fejezet) |
+| mobil kliens | ugyanaz az API más eszközön, platformszabályok szerint | a telepített változat dokumentációjából dolgozzon; hálózat nélküli működés és áruházi kiadás a specifikációban | elavult könyvtárváltozatot vagy megszűnt API-t javasol magabiztosan | tesztek emulátoron, kézi ellenőrzés valódi eszközön ellenőrzőlistával ([-@sec-mobil]. fejezet) |
+| futtatási környezet | ahol a részek futnak: fejlesztői gép vagy konténer, éles szerver vagy felhő | az ágens a fejlesztői környezetben dolgozik; éles rendszerhez és titokhoz ember nyúl | fejlesztői beállítást hagy élesben; egy példányra méretezett megoldást több példányra is alkalmaz | indításkor ellenőrzött beállítások, telepítési próba, megfigyelés ([-@sec-felho]. fejezet) |
+
+: Rétegek az ágenssel végzett munkában: felelősség, figyelmeztetés, tipikus hiba, ellenőrzés {#tbl-retegek-mi}
 
 ### Architektúrastílusok
 
@@ -354,7 +378,7 @@ Készíttesd el a tervet és a feladatlistát a fejlesztői készlet `/plan-from
 :::
 
 ::: {.forras}
-A C4-modell hivatalos leírása a c4model.com oldalon érhető el [@brown2026c4]; az architekturális döntésnaplók eredeti javaslata Nygard rövid írása [@nygard2011adr]. A REST alapjaihoz Fielding értekezése [@fielding2000rest], a HTTP szemantikájához az RFC 9110 [@rfc9110], a hibaformátumhoz az RFC 9457 [@rfc9457], az API-leíráshoz az OpenAPI 3.2 specifikáció [@openapi32; @openapi321] a mérvadó. A monolittal kezdés melletti érveket Fowler foglalja össze [@fowler2015monolithfirst]. Az architektúraleírás fogalmait az ISO/IEC/IEEE 42010 szabvány rögzíti [@iso42010]. A plan mód működését a Claude Code dokumentációja írja le [@anthropic2026permissions].
+A C4-modell hivatalos leírása a c4model.com oldalon érhető el [@brown2026c4]; az architekturális döntésnaplók eredeti javaslata Nygard rövid írása [@nygard2011adr]. A REST alapjaihoz Fielding értekezése [@fielding2000rest], a HTTP szemantikájához az RFC 9110 [@rfc9110], a hibaformátumhoz az RFC 9457 [@rfc9457], az API-leíráshoz az OpenAPI 3.2 specifikáció [@openapi32; @openapi321] a mérvadó. A monolittal kezdés melletti érveket Fowler foglalja össze [@fowler2015monolithfirst], a rétegek szétválasztásáról és a függés irányáról ugyancsak ő ír röviden [@fowler2015layering]. Az architektúraleírás fogalmait az ISO/IEC/IEEE 42010 szabvány rögzíti [@iso42010]. A plan mód működését a Claude Code dokumentációja írja le [@anthropic2026permissions].
 :::
 
 ::: {.labor}

@@ -14,7 +14,7 @@ import urllib.parse
 from pathlib import Path
 
 from . import kerdesek
-from .teszt import CSS, logo_html, oldal
+from .teszt import CSS, logo_html, oldal, lapozo
 
 ALAP = "https://complexsystemsintelligence.github.io/vibe-coding/"
 TAROLO = "https://github.com/ComplexSystemsIntelligence/vibe-coding"
@@ -23,7 +23,7 @@ MINTAPROJEKT = "https://github.com/ComplexSystemsIntelligence/rendezvenynaptar"
 EXTRA_CSS = """
 .vazlat h3{font-family:'Raleway','Segoe UI',sans-serif;font-weight:700;font-size:1.02rem;color:var(--kek);margin:1rem 0 .4rem}
 .vazlat ol.menet>li{margin:.55rem 0}
-.egyseg{border:1px solid #dbe2ea;border-radius:5px;padding:10px 14px;margin:10px 0;background:#fbfcfe}
+.egyseg{white-space:normal;color:inherit;border:1px solid #dbe2ea;border-radius:5px;padding:10px 14px;margin:10px 0;background:#fbfcfe}
 .egyseg h4{margin:.1rem 0 .4rem;font-size:1rem;color:var(--sotet)}
 .egyseg dl{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:4px 12px;margin:0}
 .egyseg dd{min-width:0;overflow-wrap:anywhere}
@@ -31,6 +31,7 @@ EXTRA_CSS = """
 .egyseg dt{font-weight:600;color:var(--szurke);font-size:.9rem}
 .egyseg dd{margin:0}
 table.lefed{border-collapse:collapse;width:100%;font-size:.92rem}
+@media (max-width:600px){table.lefed{display:block;overflow-x:auto}}
 table.lefed th,table.lefed td{border-bottom:1px solid #e1e7ee;padding:5px 6px;text-align:left;vertical-align:top}
 details.valasz summary{cursor:pointer;color:var(--zold);font-size:.9rem}
 .javaslat{font-size:.9rem}
@@ -237,9 +238,16 @@ def fo(argv=None):
     ki = gy / "oktatas" / "oravazlat"
     ki.mkdir(parents=True, exist_ok=True)
     db = 0
-    for f in sorted((gy / "oktatas" / "modulok").glob("*.yml")):
+    fajlok = sorted((gy / "oktatas" / "modulok").glob("*.yml"))
+    for i, f in enumerate(fajlok):
         m = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
-        (ki / f"{f.stem}.html").write_text(egy_vazlat(f.stem, m, gy, cimek, bankok, cfg, logo), encoding="utf-8")
+        lap = egy_vazlat(f.stem, m, gy, cimek, bankok, cfg, logo)
+        e_ = fajlok[i - 1].stem if i > 0 else None
+        k_ = fajlok[i + 1].stem if i + 1 < len(fajlok) else None
+        nav = lapozo(f"{e_}.html" if e_ else None, f"{k_}.html" if k_ else None,
+                     f"{int(e_)}. modul" if e_ else "", f"{int(k_)}. modul" if k_ else "")
+        lap = lap.replace('<footer><a href="../index.html">', nav + '<footer><a href="../index.html">', 1)
+        (ki / f"{f.stem}.html").write_text(lap, encoding="utf-8")
         db += 1
     print(f"óravázlatok: {db}")
     return 0

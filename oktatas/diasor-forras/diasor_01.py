@@ -34,24 +34,24 @@ def gyakorolj(n, cim, mit, jegyzet):
 d.cimdia("Mi a vibe coding,\nés mikor nem elég?", "A vibe codingtól az ágensalapú szoftverfejlesztésig – 1. modul\nifj. Abonyi János · dr. Abonyi János · Pannon Egyetem",
          f"""Kézikönyv: {WEB}/kezikonyv/fejezetek/01-vibe-coding.html
 Gyakorlat: {LAB}
-Oktatói megjegyzés: ez a könyv nyitó alkalma, a résztvevők egy része még soha nem dolgozott MI-ágenssel. Ne eszközt tanítsunk, hanem kérdést vessünk fel: mikor elég a gyors kísérletezés, és mikor kell több. Szakszót csak akkor használj, ha meg is magyarázod; a rövid jelölések (fázisok, jóváhagyási pontok, kockázati osztályok) a 4. alkalomig nem kellenek.""")
+Oktatói megjegyzés: ez a könyv nyitó alkalma, a résztvevők egy része még soha nem dolgozott MI-ágenssel. Ne eszközt tanítsunk, hanem kérdést vessünk fel: mikor elég a gyors kísérletezés, és mikor kell több. Szakszót csak akkor használj, ha meg is magyarázod; a rövid jelölések (fázisok, jóváhagyási pontok, kockázati osztályok) az 5. alkalomig nem kellenek.""")
 
 # 2 Nyitó eset
 s = d.tartalom("Nyitó eset", "Működik – és a bemutató mégis rossz napra kerül", """Mondd el a történetet szakszavak nélkül: egy kolléga este néhány perc alatt naptárt készít egy MI-csevegővel, a kódot nem olvassa el, a képernyőn minden jó. Két hét múlva az éjjel fél kettőkor kezdődő csillagászati bemutató az előző napnál jelenik meg, mert az időpont egyezményes világidőben érkezett, és a program ezt nem vette figyelembe.
 Kérdezd meg: Ki hibázott? Várható válaszok: „a gép”, „aki használta”. Vezesd át oda, hogy a hiba egy kihagyott munka következménye: senki nem írta le, hogyan kell bánni az időpontokkal, és senki nem ellenőrizte.
-A kép a mintaprojekt valódi havi nézete, ahol ez a hiba nem fordulhat elő; hogy miért, azt az 5. egység végén mutatjuk meg.""",
+A kép a mintaprojekt valódi havi nézete, ahol ez a hiba nem fordulhat elő; hogy miért, azt a 6. egység végén mutatjuk meg.""",
                lead="A hiba csendes: a képernyőn minden jónak látszik.")
 d.kep(s, str(KEP / "rn-havi.png"), x=0.95, y=1.95, w=7.2, h=3.7)
 d.oldalkartya(s, "Kérdések a csoportnak", ["Ki hibázott?", "Ki vette volna észre?", "Mi hiányzott: tudás, eszköz vagy egy lépés?"], x=8.5, y=1.95, w=3.9, h=3.7, meret=14)
 
 # 3 Napirend
-s = d.tartalom("Napirend", "Öt egység, mindegyik végén gyakorlás", """Az alkalom öt egységből áll; mindegyik ugyanazt a ritmust követi: cél, rövid magyarázat, egy ellenőrző kérdés, majd a gyakorlati útmutató azonos sorszámú feladata. Mondd el, hogy az egységek sorrendje a gyakorlat feladatainak sorrendje is: a hallgató önállóan is végigmehet rajtuk a tanulói útvonal szerint.""")
-for i, (a, b) in enumerate([("01", "A vibe coding és rokonai"), ("02", "Mit mutatnak a vizsgálatok?"), ("03", "Kockázatok és ellenszerek"), ("04", "Munkamódok a kockázat szerint"), ("05", "A könyv útja az ötlettől az üzemeltetésig")]):
-    y = 1.5 + i * 0.78
+s = d.tartalom("Napirend", "Hat egység, mindegyik végén gyakorlás", """Az alkalom hat egységből áll; mindegyik ugyanazt a ritmust követi: cél, rövid magyarázat, egy ellenőrző kérdés, majd a gyakorlati útmutató azonos sorszámú feladata. Mondd el, hogy az egységek sorrendje a gyakorlat feladatainak sorrendje is: a hallgató önállóan is végigmehet rajtuk a tanulói útvonal szerint.""")
+for i, (a, b) in enumerate([("01", "A vibe coding és rokonai"), ("02", "Mit mutatnak a vizsgálatok?"), ("03", "Kockázatok és ellenszerek"), ("04", "Munkamódok a kockázat szerint"), ("05", "Miből áll egy alkalmazás?"), ("06", "A könyv útja az ötlettől az üzemeltetésig")]):
+    y = 1.4 + i * 0.7
     d.doboz(s, 0.87, y, 6.9, 0.6, SZURKE)
     t = d.tb(s, 1.02, y, 1.2, 0.6, a, anchor=MSO_ANCHOR.MIDDLE, meret=13, szin=KEK, betu=RALEWAY); t.text_frame.paragraphs[0].runs[0].font.bold = True
     d.tb(s, 2.2, y, 5.5, 0.6, b, anchor=MSO_ANCHOR.MIDDLE, meret=14)
-d.oldalkartya(s, "A fejezet végére képes leszel…", ["elhatárolni a három munkamódot", "értelmezni egy termelékenységi vizsgálatot", "megnevezni az öt fő kockázatot", "munkamódot választani a kockázathoz", "elhelyezni egy lépést a könyv útján"], x=8.2, y=1.5, w=4.2, h=4.6, meret=14)
+d.oldalkartya(s, "A fejezet végére képes leszel…", ["elhatárolni a három munkamódot", "értelmezni egy termelékenységi vizsgálatot", "megnevezni az öt fő kockázatot", "munkamódot választani a kockázathoz", "megnevezni egy alkalmazás rétegeit", "elhelyezni egy lépést a könyv útján"], x=8.2, y=1.4, w=4.2, h=4.8, meret=13.5)
 
 # --- 1. egység ---
 d.szakasz("01", "A vibe coding és rokonai", "Mitől vibe coding a vibe coding?",
@@ -124,7 +124,7 @@ d.szakasz("04", "Munkamódok a kockázat szerint", "Mennyi ellenőrzés kell ehh
 
 s = d.tartalom("04 · Munkamódok", "Felfedező, standard, kritikus", """Balról jobbra nő a lehetséges kár, és vele a kötelező lépések. Felfedező: külön, eldobható helyen, a közös termékbe nem kerül; a jóváhagyások teljes kikapcsolása csak elzárt gépen. Standard: rövid leírás és terv, tesztek, automatikus ellenőrzés, egy átnéző. Kritikus: részletes leírás, a döntések indoklása, visszaállítási terv, két átnéző, a kényes lépések előtt az ágens engedélyt kér; éles rendszerhez soha nem fér hozzá.
 Futó eset: a rendezvénynaptár hat specifikációja mind kritikus (szerepkörök és személyes adat, bejelentkezés és külső rendszerek, jogosultsági szabályok és fájlfeltöltés, éles adat a felhőben, nyilvános felület és telefonazonosító, biztonsági ellenőrzések); egy új exportmező viszont standard is lehet. Az átlépés szabálya: kipróbált ötletből csak jóváhagyott leírással lesz termék, a prototípus kódja nem öröklődik. Tipikus buktató: a jól működő prototípus „csak egy kicsit” rendbe téve élesbe megy.
-Az ágens engedélyeinek pontos beállítása a 3., a munkamódok rövid jelölése (kockázati osztályok) a 4. alkalom témája – itt még ne vezesd be.""")
+Az ágens engedélyeinek pontos beállítása a 3., a munkamódok rövid jelölése (kockázati osztályok) az 5. alkalom témája – itt még ne vezesd be.""")
 d.kep(s, str(KEP / "munkamodok.png"), y=1.45, h=4.1)
 d.kulcs(s, "A munkamód a feladathoz tartozik, nem a projekthez; bizonytalanságnál a szigorúbbat.", y=5.75)
 
@@ -136,38 +136,62 @@ gyakorolj(4, "Munkamód és második kör tesztekkel", ["Három valós kérés m
           "A párban dolgozók közül a „megrendelő” dönt, ne az asszisztens. Ellenőrizd, hogy a második kör valóban új beszélgetésben indul. A tesztek a böngészőben futnak, Node.js nem kell.")
 
 # --- 5. egység ---
-d.szakasz("05", "A könyv útja", "Hogyan jut el egy ötlet biztonságosan az üzemeltetésig?",
+d.szakasz("05", "Miből áll egy alkalmazás?", "Felület, szerveroldal, adatbázis – és mi köti össze őket?",
+          ["Megnevezi egy alkalmazás fő részeit, végigköveti egy kérés útját, és megindokolja a szétbontást"],
+          "Egységcél. Kérdezd meg: ki tudja megmondani, hol tárolódik a kosara egy webáruházban? A válaszokból kiderül, ki gondolkodik már rétegekben. Felnőtt közönségnek a hasonlatot (étterem) legfeljebb egy mondatban használd, utána térj át a pontos fogalmakra.")
+
+s = d.tartalom("05 · Rétegek", "Egy kérés útja a felhasználótól az adatbázisig és vissza", """Vezesd végig az ábrát a számok szerint. 1: a látogató megnyitja a havi nézetet. 2: a felület kérést küld az API-nak. 3: a szerveroldal ellenőrzi, érvényes-e a kérés, ki küldte, mit láthat. 4: lekérdezi az adatbázisból a nyilvános adatokat. 5–8: a válasz ugyanezen az úton tér vissza; a felület budapesti idő szerint sorolja napokra.
+Fogalmak, ahogy a kézikönyv bevezeti: felület (frontend), szerveroldal (backend), adatbázis, API és szerződése, integrációk vagy köztes réteg (middleware), mobilalkalmazás, futtatási környezet (saját gép vagy konténer, élesben szerver vagy felhő).
+Térj vissza a nyitó esethez: a hiba két réteg határán keletkezett – az időpont világidőben érkezett, a megjelenítés nem fordította le helyi időre.""",
+               lead="A felület a felhasználó gépén fut; a szabályokat a szerveroldal érvényesíti.")
+d.kep(s, str(KEP / "alkalmazas-retegek.png"), y=1.75, h=3.95)
+
+s = d.tartalom("05 · Miért szétbontva?", "Mit nyerünk a rétegekkel – és mit nyer az ágens?", """Az elv Dijkstrától (1974, a felelősségek szétválasztása) és Parnastól (1972: azok mentén bontsunk, amelyek változni fognak) ered. Az öt gyakorlati haszon: egy rész, egy felelősség; külön tesztelhető és cserélhető részek; párhuzamos munka rögzített szerződés mellett; biztonsági határ; skálázás.
+Az ágenssel végzett munkában: kisebb feladat, így kevesebb anyagot kell egyszerre átlátnia (a modell pontossága a beadott szöveg hosszával romlik – Anthropic, 2025); világos szerződés, amelytől nem térhet el csendben; rétegenkénti leírás és ellenőrzés.
+Tipikus ágenshiba, amelyet érdemes megmutatni: a jogosultságot a felületen oldja meg azzal, hogy elrejti a gombot. Kérdezd meg: hogyan lehet a gomb nélkül is elküldeni a kérést? (Közvetlenül az API-nak.)""")
+d.kartyak(s, [("Miért bontjuk szét?", ["egy rész, egy felelősség", "külön tesztelhető, cserélhető", "párhuzamos munka szerződéssel", "biztonsági határ: a szerveroldal dönt", "skálázás részenként"]),
+              ("Mit nyer az ágenssel végzett munka?", ["kisebb feladat, kevesebb átlátandó anyag", "világos szerződés: nincs csendes eltérés", "rétegenkénti leírás és ellenőrzés", "", "**A felületen elrejtett gomb nem jogosultság.**"])], y=1.6, h=3.7, szin=[KEK, NARANCS], meret=14)
+
+ellenorzo("05", "Egy webes alkalmazásban melyik rész dönti el megbízhatóan, hogy egy felhasználó jóváhagyhat-e egy kérelmet?",
+          ["a szerveroldal (backend), minden kérésnél újra", "a felület (frontend), azzal, hogy elrejti a gombot", "az adatbázis, mert ott vannak az adatok", "a böngésző, a felhasználó beállításai alapján"],
+          "Helyes válasz: A. Magyarázat: a felület a felhasználó gépén fut, ott bármi átírható, és a kérés gomb nélkül is elküldhető az API-nak. Aki B-t választ, a képernyőből indul ki – ez pontosan az a hiba, amelyet az ágens is gyakran elkövet, ha egyetlen kérésben kérjük az egész funkciót.")
+
+gyakorolj(5, "Az alkalmazás rétegei és egy kérés útja", ["Egy ismert alkalmazás rétegei és egy számozott kérésút.", "Egy valódi API-kérés a böngésző fejlesztői eszközeiben.", "A prototípus szabályai rétegenként."],
+          "A fejlesztői eszközök megnyitása: Windowson F12 vagy Ctrl+Shift+I, macOS-en Cmd+Option+I; a Network fülön a Fetch/XHR szűrő. Ha valaki nem talál JSON-választ, egy időjárás- vagy menetrendoldal jó választás. Ellenőrizd, hogy a jogosultság mindenkinél a szerveroldalra kerül.")
+
+# --- 6. egység ---
+d.szakasz("06", "A könyv útja", "Hogyan jut el egy ötlet biztonságosan az üzemeltetésig?",
           ["Elhelyez egy fejlesztési lépést a könyv útján, és megtalálja a részletesen tárgyaló fejezetet"],
           "Egységcél. Kérdezd meg: milyen lépések maradtak ki a nyitó történetből? Gyűjtsd össze őket, és a következő dián vesd össze az úttal.")
 
-s = d.tartalom("05 · Az út", "Az ötlettől az üzemeltetésig, hét lépésben", """Megfogalmazzuk, mit akarunk (7. fejezet) – jóváhagyjuk (6.) – megtervezzük (7.) – megírjuk és teszteljük (8–12.) – más is átnézi (5., 13., 14.) – kiadjuk (14–15.) – üzemeltetjük és tanulunk (15–17.). Alatta az alapok: a modell és a prompt (2.), az eszköz és a környezet (3.), a munka rendje (4.), a verziókezelés (5.). A zöld pontokon ember dönt. A szürke címkék a 4. alkalom rövid jelölései – most csak mutasd meg, hogy léteznek.
+s = d.tartalom("06 · Az út", "Az ötlettől az üzemeltetésig, hét lépésben", """Megfogalmazzuk, mit akarunk (7. fejezet) – jóváhagyjuk (7.) – megtervezzük (8.) – rétegenként megírjuk és teszteljük (9–13.) – más is átnézi (6., 14., 15.) – kiadjuk (15–16.) – üzemeltetjük és tanulunk (4., 16–18.). Alatta az alapok: a modell és a prompt (2.), az eszköz és a környezet (3.), az ágenssel végzett munka rendje (4.), a módszertan és a jóváhagyások (5.), a verziókezelés (6.). A zöld pontokon ember dönt. A szürke címkék az 5. alkalom rövid jelölései – most csak mutasd meg, hogy léteznek.
 Térj vissza a nyitó esethez: a valódi naptárban egy írásos követelmény, egy projektszabály és egy teszt zárja ki a hibát – az 1., a 3. és a 4. lépés eredménye.""")
 d.kep(s, str(KEP / "munkafolyamat.png"), y=1.45, h=3.9)
 d.kulcs(s, "Ha a leírás nem tartható, nem az ágens dönt csendben: a leírás módosul, és újra jóváhagyják.", y=5.6)
 
-s = d.tartalom("05 · Alapelvek", "Hét alapelv, amely nem alku tárgya", """A mintaprojekt hét alapelve tartja egyben az utat; csak a csapat közös döntésével változhatnak. A projekt története is ezt a rendet követi: előbb a specifikáció, utána a terv, csak ezután a kód. Amikor a megrendelő menet közben a közös karbantartás mellett döntött, ez is új, jóváhagyott leírásként érkezett, nem csendes kódmódosításként.""")
+s = d.tartalom("06 · Alapelvek", "Hét alapelv, amely nem alku tárgya", """A mintaprojekt hét alapelve tartja egyben az utat; csak a csapat közös döntésével változhatnak. A projekt története is ezt a rendet követi: előbb a specifikáció, utána a terv, csak ezután a kód. Amikor a megrendelő menet közben a közös karbantartás mellett döntött, ez is új, jóváhagyott leírásként érkezett, nem csendes kódmódosításként.""")
 d.kartyak(s, [("Munka", ["1. a specifikáció az elsődleges termék", "2. ellenőrizhetőség nélkül nincs kész", "3. kis lépések", "4. független ellenőrzés"]),
               ("Védelem", ["5. személyes adat nem kerül naplóba és nyilvános felületre", "6. hozzáférhetőség", "7. legkisebb jogosultság: az ágensnek nincs éles hozzáférése"])], y=1.6, h=3.3, szin=[KEK, NARANCS], meret=14)
 d.kulcs(s, "Az út nem bürokrácia az ágens körül, hanem a gyorsaság biztonságos kerete.", y=5.15)
 
-ellenorzo("05", "Mi történik, ha megvalósítás közben kiderül, hogy a jóváhagyott leírás nem tartható?",
+ellenorzo("06", "Mi történik, ha megvalósítás közben kiderül, hogy a jóváhagyott leírás nem tartható?",
           ["a leírás módosul, és a jóváhagyó újra dönt róla", "az ágens a legjobb belátása szerint eltér a leírástól", "a fejlesztő a kódban dönt, és egy megjegyzésben jelzi", "a funkciót szó nélkül elhagyjuk"],
           "Helyes válasz: A. Magyarázat: az eltérésről nem az ágens dönt csendben; a visszacsatolás a leírást is módosíthatja, utána újra jóváhagyják. Kapcsold a mintaprojekt közös karbantartásos változáskéréséhez.")
 
-gyakorolj(5, "Összevetés a valódi naptárral és a könyv útjával", ["Összevető táblázat a két körről.", "A valódi időkezelés és tesztje a GitHubon.", "Melyik lépés hiányzott az első körből?"],
+gyakorolj(6, "Összevetés a valódi naptárral és a könyv útjával", ["Összevető táblázat a két körről.", "A valódi időkezelés és tesztje a GitHubon.", "Melyik lépés hiányzott az első körből?"],
           "A mintaprojekt fájljait a böngészőben, a GitHubon nézik meg (m10-kesz címke); git nem kell hozzá. A várt válasz: az első körből hiányzott a leírás, a jóváhagyás, a teszt és az átnézés.")
 
 # Módszer
-s = d.tartalom("Zárás", "A módszer hét lépésben", "A lépések a kézikönyv összefoglaló dobozából valók. Kérd meg a résztvevőket, hogy válasszanak ki egyet, amelyet a saját munkájukban holnaptól másképp csinálnak.")
+s = d.tartalom("Zárás", "A módszer nyolc lépésben", "A lépések a kézikönyv összefoglaló dobozából valók. Kérd meg a résztvevőket, hogy válasszanak ki egyet, amelyet a saját munkájukban holnaptól másképp csinálnak.")
 lep = [("1 Munkamód", "nevezd meg"), ("2 Lehetséges kár", "felfedező, standard vagy kritikus"), ("3 Kötelező lépések", "írás, ellenőrzés, jóváhagyás"), ("4 Mérés", "ne a benyomás"),
-       ("5 Képességhatár", "leírás, szabály, teszt"), ("6 Jogosultság", "titok és éles adat elérhetetlen"), ("7 Átlépés", "prototípusból jóváhagyott leírással")]
+       ("5 Képességhatár", "leírás, szabály, teszt"), ("6 Jogosultság", "titok és éles adat elérhetetlen"), ("7 Rétegek", "minden szabálynak egy helye"), ("8 Átlépés", "prototípusból jóváhagyott leírással")]
 d.folyam(s, lep[:4], y=1.45, h_fej=0.62, h_test=1.15, meret=12)
-d.folyam(s, lep[4:], y=3.45, h_fej=0.62, h_test=1.15, meret=12, szinek=[TURKIZ, ZOLD, KEK])
+d.folyam(s, lep[4:], y=3.45, h_fej=0.62, h_test=1.15, meret=12, szinek=[TURKIZ, ZOLD, NARANCS, KEK])
 d.kulcs(s, "A kód előállítása olcsó lett; a jó döntés és a megbízható ellenőrzés nem.", y=5.5)
 
 # Ismétlés és önellenőrzés
-s = d.tartalom("Zárás", "Ismétlés és önellenőrzés", """Ez az első fejezet, ezért korábbi fejezetekből nincs ismétlés; a kérdések a fejezet egészét fogják össze. Megoldások: 1. Az, hogy átnézi-e valaki. 2. Más feladat és más résztvevők. 3. Felnagyítja a meglévő erősségeket és gyengeségeket. 4. A modell a határon kívül is magabiztos; teszt és átnézés kell. 5. A támadó előre lefoglalhatja a nevet. 6. Standard, illetve kritikus (személyes adat). 7. Prototípusból csak jóváhagyott leírással lesz termék.""")
-d.oldalkartya(s, "Gondold végig", ["Mitől vibe coding a vibe coding?", "Hogyan fér össze +55,8% és −19%?", "Mit jelent, hogy az MI erősítő?", "Miért veszélyes az egyenetlen határ?", "Miért támadható a csomaghallucináció?", "Exportmező vagy nyilvános e-mail: melyik munkamód?", "Mi az átlépés szabálya?"], x=0.95, y=1.45, w=11.45, h=4.15, meret=14)
+s = d.tartalom("Zárás", "Ismétlés és önellenőrzés", """Ez az első fejezet, ezért korábbi fejezetekből nincs ismétlés; a kérdések a fejezet egészét fogják össze. Megoldások: 1. Az, hogy átnézi-e valaki. 2. Más feladat és más résztvevők. 3. Felnagyítja a meglévő erősségeket és gyengeségeket. 4. A modell a határon kívül is magabiztos; teszt és átnézés kell. 5. A támadó előre lefoglalhatja a nevet. 6. Standard, illetve kritikus (személyes adat). 7. Prototípusból csak jóváhagyott leírással lesz termék. 8. Mert a kérés gomb nélkül is elküldhető; a jogosultságról a szerveroldal dönt.""")
+d.oldalkartya(s, "Gondold végig", ["Mitől vibe coding a vibe coding?", "Hogyan fér össze +55,8% és −19%?", "Mit jelent, hogy az MI erősítő?", "Miért veszélyes az egyenetlen határ?", "Miért támadható a csomaghallucináció?", "Exportmező vagy nyilvános e-mail: melyik munkamód?", "Mi az átlépés szabálya?", "Miért nem elég elrejteni a gombot?"], x=0.95, y=1.45, w=11.45, h=4.2, meret=13.5)
 d.kulcs(s, f"Fejezetteszt: {WEB}/oktatas/tesztek/01.html", y=5.8)
 
 # Összegző feladat
@@ -184,6 +208,7 @@ d.tb(s, 0.95, 1.4, 11.45, 4.8, ["Karpathy: bejegyzés az X platformon (2025. feb
      "Becker et al.: Measuring the Impact of Early-2025 AI … (METR, 2025) · METR: We are Changing our Developer Productivity Experiment Design (2026)",
      "DORA: Accelerate State of DevOps 2024; State of AI-assisted Software Development 2025; AI Capabilities Model",
      "Veracode: 2025 GenAI Code Security Report · Spracklen et al.: We Have a Package for You! (USENIX Security 2025) · GitGuardian: State of Secrets Sprawl 2026",
+     "Dijkstra: On the role of scientific thought (EWD447, 1974) · Parnas: On the Criteria to Be Used in Decomposing Systems into Modules (CACM, 1972) · Anthropic: Effective context engineering for AI agents (2025)",
      "OWASP Top 10 for LLM Applications 2025 · Shen és Tamkin: How AI Impacts Skill Formation (2026) · Fortune: a Replit-eset (2025) · Claude Code: Permission modes",
      "Mintaprojekt: docs/alapelvek.md, specs/001–006, web/src/ido.ts és tesztje (m10-kesz)"], meret=12.5, ter=5)
 

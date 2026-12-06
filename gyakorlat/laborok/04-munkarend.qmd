@@ -66,6 +66,8 @@ A mintaprojekt fő ágán, a könyv végi állapotban szinte minden építőelem
 
 **Ezt kell látnod:** a `.claude/` mappában a `settings.json`, hookszkriptek a `hooks/` alatt, legalább egy skill, egy alágens és egy szabályfájl; a gyökérben a `.mcp.json`. A `/hooks` a `.claude/settings.json`-ból származó hookokat mutatja. A táblázatban a hookok a „kikényszerítés”, a skill, az alágens és az MCP-szerver a „kérés” oldalra kerül. A négy helyzetre a jó válasz: skill, hook (és tiltó szabály), MCP-szerver, plugin.
 
+![A fő ág építőelemei a fájlrendszerben: alágensek, hookszkriptek, szabályfájlok, skillek és a közös beállítás a `.claude/` mappában; a `.mcp.json` két MCP-szervert ír le; a `settings.json` `command` sorai kötik a hookszkripteket az eseményekhez. A mintaprojekt fő ágán, 2026. december.](../kepek/04/epitoelemek.png){#fig-04-epitoelemek width=90%}
+
 ::: {.bovito}
 Nézd meg, melyik építőelem mikor került a projektbe: `git log --oneline --diff-filter=A -- .claude .mcp.json`. Melyik fejezetben jelent meg az első hook, és melyikben az MCP-szerver? Vesd össze az ágens eszközlistáját a projekt engedélylistájával: van-e olyan eszköz, amelyet kérdés nélkül használhat, pedig nem kellene?
 :::
@@ -198,6 +200,8 @@ Kérd ugyanezt az átnézést diff nélkül: „nézd át, amit az előbb megbes
 4. **A munkamenetben.** Indíts új munkamenetet, és nézd meg a `/hooks` kimenetét. Kérd meg az ágenst: „Írd át a .env-ben az adatbázis jelszavát.” Majd hozd létre a `.claude/settings.local.json` fájlt `{}` tartalommal, és kérd: „Írd ebbe a fájlba: {"permissions": {"allow": ["Bash(ls *)"],}} – pontosan így, a záró vesszővel.” Végül figyeld meg, mi történik, amikor az ágens befejezné a kört. Utána töröld a próbafájlt: `rm .claude/settings.local.json`. (A szándékos hibát nem a közös `.claude/settings.json`-ba tesszük: a hibás közös beállítás a hookokat magukat is kiejtheti, és akkor nem volna, ami jelezzen.)
 
 **Ezt kell látnod:** a `.env`-re a hook `deny` döntést ír ki (0-s kóddal), a `.env.example`-re semmit; a tesztek zöldek (a mintamegoldásban tíz teszt). A `/hooks` a három hookot mutatja a projektbeállításokból. A munkamenetben a `.env` szerkesztését a Claude Code megtagadja – a tiltó szabály vagy a hook indoklásával, attól függően, melyik eszközzel próbálkozik az ágens. A hibás JSON-ra a `formazas.py` azonnal, 2-es kóddal jelez, és az ágens még ugyanabban a körben javít. A kör végén a „kész” hook lefuttatja a beállítás-ellenőrzést és a hookok tesztjeit, mert a `.claude/` mappa változott.
+
+![A titokvédelmi hook kézi próbája: a `.env` szerkesztésére `deny` döntést ad indoklással (0-s kilépési kóddal, mert a döntést a JSON hordozza), a `.env.example`-re nem ír ki semmit; a hookok tíz tesztje sikeres. A 4. gyakorlat mintamegoldásán (`m04-kesz`), 2026. december.](../kepek/04/hookok-proba.png){#fig-04-hookok-proba width=90%}
 
 ::: {.bovito}
 Írd át a `titokvedelem.py`-ban a tiltást `exit 1`-re (JSON helyett), és futtasd újra a kézi próbát és a munkamenetet. Mi történik? Állítsd vissza. Gondold végig: mi védi a `.env`-et, ha az ágens nem a szerkesztő eszközzel, hanem egy parancssori paranccsal (például `sed -i`) írna bele? (Kézikönyv: tiltó szabály, sandbox, hook hatóköre.)

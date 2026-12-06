@@ -10,6 +10,7 @@ A gyakorlat végére képes leszel
 - egy prototípus viselkedését szélsőséges esetekkel ellenőrizni, és az első benyomást a vizsgálat eredményével összevetni;
 - egy prototípus kódjában az MI-vel készített kód tipikus kockázatait felismerni, és a feltételezéseiből nyitott kérdéseket írni;
 - egy kérést munkamódba (felfedező, standard, kritikus) sorolni, és ugyanazt a feladatot rövid leírással és tesztekkel újra megoldani;
+- egy alkalmazás részeit felrajzolni, egy kérés útját végigkövetni, és a prototípus szabályait a megfelelő réteghez rendelni;
 - a két megoldást a mintaprojekt valódi naptárával összevetni, és megmutatni, a könyv útjának melyik lépése hiányzott az első körből.
 :::
 
@@ -17,7 +18,7 @@ A gyakorlat végére képes leszel
 
 **Eszköz:** egy böngésző és egy MI-csevegő. A böngészős Claude (claude.ai) mellett bármely más asszisztens is megfelel. A gyakorlathoz semmit nem kell telepíteni, és a Claude Code sem kell: azt a 3. gyakorlatban állítjuk be. Ha a böngészős Claude-ot használod, a kért HTML-oldal a beszélgetés mellett, külön panelen is megjelenhet, és onnan letölthető [@anthropic2026artifacts]; más asszisztensnél másold ki a kódot egy `havi-nezet.html` nevű fájlba, és nyisd meg a böngészőben.
 
-A gyakorlat folyamata: **vibe coding → vizsgálat → kockázatok és kérdések → munkamód és második kör tesztekkel → összevetés a valódi naptárral.**
+A gyakorlat folyamata: **vibe coding → vizsgálat → kockázatok és kérdések → munkamód és második kör tesztekkel → rétegek és a kérés útja → összevetés a valódi naptárral.**
 
 A két körben ugyanezt a mintaadatot használd. Az időpontok szándékosan vegyesen érkeznek: van, amelyik a helyi eltolással (`+02:00`), és van, amelyik egyezményes világidőben (`Z`), ahogy egy valódi rendszerben is előfordul.
 
@@ -177,9 +178,41 @@ Ezt kell látnod: a három kérés indokolt munkamódja, egy aláírt rövid le�
 Szándékosan ronts el egy sort a `napokraBont` függvényben (például vedd ki az időzóna kezelését), és töltsd újra az oldalt. Melyik teszt jelez? Ha egyik sem, milyen teszt hiányzik?
 :::
 
-## 5. feladat: összevetés a valódi naptárral és a könyv útjával {#sec-labor-01-5}
+## 5. feladat: az alkalmazás rétegei és egy kérés útja {#sec-labor-01-5}
 
-::: {.feladatfej szakasz="sec-vibe-5" eredmeny="5"}
+::: {.feladatfej szakasz="sec-vibe-alkalmazas" eredmeny="5"}
+:::
+
+A prototípusod egyetlen fájl. Ebben a feladatban megnézed, hogyan festene ugyanez egy valódi alkalmazásban, és egy működő weboldalon a saját szemeddel is megfigyeled, ahogy a felület az API-val beszél.
+
+1. Válassz egy alkalmazást, amelyet jól ismersz (például egy webáruházat, a tanulmányi rendszert vagy egy jegyfoglalót). Rajzold fel papíron vagy egy egyszerű ábrán a részeit a kézikönyv [rétegábrája](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/01-vibe-coding.html#fig-alkalmazas-retegek) mintájára: felület, API, szerveroldal, adatbázis, integrációk, mobilalkalmazás, futtatási környezet. Melyiket nem tudod biztosan, és melyik hiányzik talán?
+2. Kövesd végig rajta egy jellemző kérés útját (például: megnyitod a kosaradat) számozott lépésekben, oda és vissza. Hol dől el, hogy a kosár valóban a tiéd?
+3. Nézd meg élőben egy kérést. Nyisd meg egy tetszőleges, adatot betöltő weboldalon a böngésző fejlesztői eszközeit (Chrome és Edge alatt Windowson `F12` vagy `Ctrl+Shift+I`, macOS-en `Cmd+Option+I` [@r2026devtools]), válaszd a **Network** (Hálózat) fület, szűrj a **Fetch/XHR** típusra, és töltsd újra az oldalt. Kattints egy kérésre: milyen címre ment, és mi jött vissza? Ha a válasz szerkezetes adat (JSON), akkor egy API-hívást látsz.
+4. Rendeld rétegekhez a prototípusod szabályait az asszisztens segítségével.
+
+::: {.prompt title="A prototípus szabályai rétegenként – asszisztensnek"}
+```text
+Itt a havi-nezet-2.html kódja [beillesztve]. Ez most egyetlen fájl; képzeld el, hogy
+valódi alkalmazás lesz belőle felülettel, szerveroldallal (API-val) és adatbázissal.
+Kezdőnek magyarázd el, szakszót csak magyarázattal használva:
+1. Melyik rétegbe kerülne a rendezvények tárolása, a napokra sorolás és a lemondott
+   rendezvény megjelölése? Indokold.
+2. Hová kerülne az a szabály, hogy lemondott rendezvényt csak a szervezője állíthat vissza,
+   és miért nem elég, ha a felület elrejti ehhez a gombot?
+3. Milyen formában érkezne az időpont a szerveroldalról, és hol kell helyi időre fordítani?
+Ne írj kódot; csak magyarázz, és jelöld, amiben bizonytalan vagy.
+```
+:::
+
+Ezt kell látnod: egy ábra a választott alkalmazás részeivel, rajta egy számozott kérésút, egy képernyőkép vagy jegyzet egy valódi API-kérésről (cím és a válasz néhány mezője), valamint egy rövid lista arról, melyik szabály melyik rétegbe tartozik – a jogosultság a szerveroldalra.
+
+::: {.bovito}
+Nézd meg a mintaprojekt közös szerződésében ([`docs/api/openapi.yaml`](https://github.com/ComplexSystemsIntelligence/rendezvenynaptar/blob/m10-kesz/docs/api/openapi.yaml)) a `/api/public/events` leírását és a `NyilvanosRendezveny` sémát. Milyen mezőket ad vissza a nyilvános naptár? Mi hiányzik belőle a szervezőről, és melyik alapelv miatt? Milyen formátumú a `kezdes` mező, és mit jelent ez a nyitó történet hibájára nézve?
+:::
+
+## 6. feladat: összevetés a valódi naptárral és a könyv útjával {#sec-labor-01-6}
+
+::: {.feladatfej szakasz="sec-vibe-5" eredmeny="6"}
 :::
 
 1. Töltsd ki a táblázatot a két körről:
@@ -193,7 +226,7 @@ Szándékosan ronts el egy sort a `napokraBont` függvényben (például vedd ki
 | ki döntött a nyitott kérdésekről | | |
 | a könyv útjának mely lépései történtek meg | | |
 
-2. Nézd meg a böngészőben a mintaprojekt valódi időkezelését: a [`web/src/ido.ts`](https://github.com/ComplexSystemsIntelligence/rendezvenynaptar/blob/m10-kesz/web/src/ido.ts) fájl `napKulcs` függvényét és a [`web/src/teszt/ido.test.ts`](https://github.com/ComplexSystemsIntelligence/rendezvenynaptar/blob/m10-kesz/web/src/teszt/ido.test.ts) fájl „késő esti UTC már másnap” tesztjét. Melyik követelmény (a [`specs/001-rendezvenyek/SPEC.md`](https://github.com/ComplexSystemsIntelligence/rendezvenynaptar/blob/m10-kesz/specs/001-rendezvenyek/SPEC.md) fájlban) és a projekt írásos szabályai közül ([`CLAUDE.md`](https://github.com/ComplexSystemsIntelligence/rendezvenynaptar/blob/m10-kesz/CLAUDE.md)) melyik indokolja? (A specifikációról a kézikönyv 7. fejezete, a projekt írásos szabályairól a 3. fejezete szól részletesen.)
+2. Nézd meg a böngészőben a mintaprojekt valódi időkezelését: a [`web/src/ido.ts`](https://github.com/ComplexSystemsIntelligence/rendezvenynaptar/blob/m10-kesz/web/src/ido.ts) fájl `napKulcs` függvényét és a [`web/src/teszt/ido.test.ts`](https://github.com/ComplexSystemsIntelligence/rendezvenynaptar/blob/m10-kesz/web/src/teszt/ido.test.ts) fájl „késő esti UTC már másnap” tesztjét. Melyik követelmény (a [`specs/001-rendezvenyek/SPEC.md`](https://github.com/ComplexSystemsIntelligence/rendezvenynaptar/blob/m10-kesz/specs/001-rendezvenyek/SPEC.md) fájlban) és a projekt írásos szabályai közül ([`CLAUDE.md`](https://github.com/ComplexSystemsIntelligence/rendezvenynaptar/blob/m10-kesz/CLAUDE.md)) melyik indokolja? (A specifikációról a kézikönyv 7. fejezete, a projekt írásos szabályairól a 3. és a 4. fejezete szól részletesen.)
 3. A valódi naptár ([`web/src/oldalak/Naptar.tsx`](https://github.com/ComplexSystemsIntelligence/rendezvenynaptar/blob/m10-kesz/web/src/oldalak/Naptar.tsx)) melyik időpont szerint teszi napra a rendezvényt? Hogyan jelenne meg ott a doktori konferencia? Benne van-e ez a döntés a specifikációban, vagy nyitott kérdés volna?
 4. A kézikönyv [útábrája](https://complexsystemsintelligence.github.io/vibe-coding/kezikonyv/fejezetek/01-vibe-coding.html#fig-munkafolyamat) hét lépése közül melyik zárja ki a valódi naptárban a nyitó történet hibáját? Melyik lépés hiányzott az első körödből, és melyik a másodikból is?
 
@@ -233,7 +266,8 @@ Mi a gond (legalább hármat találsz)? Hogyan javítanád a kódot, az assziszt
 1. a választott munkamódot és az indoklását (a lehetséges kár alapján);
 2. a 3. feladat nyitott kérdéseit, és mindegyiknél azt, ki döntött vagy ki dönt róla;
 3. a könyv útjának hét lépését erre a funkcióra szabva: mi készül az egyes lépésekben, és ki hagyja jóvá;
-4. egy bekezdést arról, mit tartasz meg a prototípusból, és mit nem, és miért.
+4. egy vázlatot arról, melyik rétegbe kerül a funkció egyes része (adattárolás, napokra sorolás, jogosultság), és milyen ellenőrzés tartozik hozzájuk;
+5. egy bekezdést arról, mit tartasz meg a prototípusból, és mit nem, és miért.
 
 ::: {.prompt title="Az átlépési javaslat átnézése – asszisztensnek"}
 ```text
@@ -259,16 +293,19 @@ Csak kérdezz és jelezz; a javaslatot ne írd át.
 - A három kérés munkamódja indokolt; a harmadiknál szerepel, hogy a mintaprojekt alapelvei eleve tiltják a személyes adat nyilvános megjelenítését.
 - A rövid leírásban minden elvárt viselkedésnek van sorszáma és példája; a nyitott kérdésekről a megrendelő döntött, nem az asszisztens.
 - A második kör új beszélgetésben készült, és az oldal alján minden teszt megfelelt.
+- A rétegábrán szerepel egy számozott kérésút; a valódi API-kérésről van jegyzet; a jogosultság a szerveroldalhoz került, nem a felülethez.
 - Az összevető táblázat ki van töltve; a válasz megnevezi a valódi naptár időzóna-követelményét és a hozzá tartozó írásos szabályt.
 
 ::: {.onell}
 1. Mit hagytál ki az első körben, amit a második körben elvégeztél – és melyik hiányzott volna leginkább, ha a prototípus élesbe kerül?
 2. Miért kell új beszélgetésben kezdeni a második kört?
 3. Miért nem az asszisztens dönti el, hogy a több napos rendezvény minden napján megjelenjen-e?
+4. A böngésző fejlesztői eszközeiben látott API-kérés alapján: mit tud a felület a szerveroldal adatbázisáról?
 
 ::: {.megoldas}
 1. A kód megértését, a leírást, a teszteket és a döntést a nyitott kérdésekről. Élesben leginkább az időzóna-kezelés és a tesztek hiánya fájna: a hiba csendes, és csak a felhasználó veszi észre.
 2. Mert az első kör kontextusa (a kész prototípus, a hibás feltételezések) befolyásolná az asszisztenst; a második kör csak a jóváhagyott leírásból induljon.
 3. Mert üzleti döntés: azt határozza meg, mit lát a látogató. Az asszisztens javasolhat, és megmutathatja a következményeket, de a döntés a megrendelőé, és a leírásba kerül.
+4. Csak annyit, amennyit az API a válaszban kiad. Az adatbázishoz a felület nem fér hozzá közvetlenül; a szerveroldal dönti el, mi kerül a válaszba – ezért a személyes adat védelme is ott dől el.
 :::
 :::

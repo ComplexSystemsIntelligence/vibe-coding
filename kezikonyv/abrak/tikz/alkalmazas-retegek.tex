@@ -1,0 +1,42 @@
+\documentclass[tikz,border=6pt]{standalone}
+\usepackage{peabra}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,
+  l/.style={font=\scriptsize, text=peSzoveg, inner sep=1pt, align=center, text width=19mm},
+  v/.style={font=\scriptsize, text=peKek, inner sep=1pt, align=center, text width=19mm},
+  sz/.style={circle, fill=peKiemel, text=white, font=\scriptsize\bfseries, inner sep=0.6pt, minimum size=4mm},
+  szv/.style={circle, fill=peKek, text=white, font=\scriptsize\bfseries, inner sep=0.6pt, minimum size=4mm},
+  r/.style={font=\scriptsize, minimum height=24mm, align=center}]
+  % --- keretek
+  \draw[peSzurke, line width=0.7pt, rounded corners=4pt, fill=peSzurkeH!60] (-1.55,-4.55) rectangle (5.75,2.45);
+  \node[font=\small\bfseries, text=peSzurke, anchor=south west] at (-1.45,-4.5) {A felhasználó eszköze};
+  \draw[peZold, line width=0.8pt, rounded corners=4pt, fill=peZoldH!40] (7.45,-4.55) rectangle (19.95,2.45);
+  \node[font=\small\bfseries, text=peZold, anchor=south west, align=left] at (7.55,-4.5) {Futtatási környezet\\[-1pt]\normalfont\scriptsize fejlesztéskor saját gép vagy konténer,\\[-2pt]\normalfont\scriptsize élesben szerver vagy felhő};
+  % --- a kérés útjának szereplői
+  \node[sotetdoboz=24mm, r] (u) at (0,0) {\textbf{Felhasználó}\\[2pt]böngészőben\\vagy telefonon};
+  \node[doboz=24mm, r] (f) at (4.4,0) {\textbf{Felület}\\(frontend)\\[2pt]a böngészőben fut\\[2pt]\texttt{web/src}};
+  \node[kiemeltdoboz=24mm, r] (a) at (8.8,0) {\textbf{API}\\a szerveroldal\\bejárata, a\\szerződés szerint\\[2pt]\texttt{/api/public/}\\\texttt{events}};
+  \node[doboz=24mm, r] (b) at (13.2,0) {\textbf{Szerveroldal}\\(backend)\\[2pt]szabályok,\\jogosultság\\[2pt]\texttt{api/app}};
+  \node[doboz=24mm, r] (d) at (17.6,0) {\textbf{Adatbázis}\\[2pt]tartós tárolás\\[2pt]PostgreSQL};
+  % --- oda: 1-4
+  \foreach \x/\y/\n/\lbl in {u/f/1/megnyitja a\\havi nézetet, f/a/2/{kérés az\\API-nak}, a/b/3/{érvényes-e,\\ki kérdez,\\mit láthat?}, b/d/4/lekérdezés:\\csak a nyilvános\\adat}{
+    \draw[nyil, draw=peKiemel] ([yshift=4mm]\x.east) -- coordinate[midway] (m\n) ([yshift=4mm]\y.west);
+    \node[sz] at ([yshift=3.2mm]m\n) {\n};
+    \node[l, anchor=south] at ([yshift=5.6mm]m\n) {\lbl};
+  }
+  % --- vissza: 5-8
+  \foreach \x/\y/\n/\lbl in {d/b/5/a talált\\sorok, b/a/6/válasz a\\szerződés\\szerint, a/f/7/{adat\\(JSON)}, f/u/8/naptár\\budapesti idő\\szerint}{
+    \draw[nyil, draw=peKek] ([yshift=-4mm]\x.west) -- coordinate[midway] (n\n) ([yshift=-4mm]\y.east);
+    \node[szv] at ([yshift=-3.2mm]n\n) {\n};
+    \node[v, anchor=north] at ([yshift=-5.6mm]n\n) {\lbl};
+  }
+  % --- mobil: ugyanaz az API
+  \node[doboz=34mm, font=\scriptsize, minimum height=12mm, align=center] (m) at (3.2,-2.85) {\textbf{Mobilalkalmazás}\\ugyanazt az API-t hívja\\\texttt{mobile/}};
+  \draw[nyil, szaggatott] (m.east) -| ([xshift=-6mm]a.south);
+  % --- integrációk és külső szolgáltatások
+  \node[liladoboz=46mm, font=\scriptsize, minimum height=12mm, align=center] (i) at (14.2,-2.85) {\textbf{Integrációk} (köztes réteg, middleware)\\levélküldés, egyetemi bejelentkezés,\\naptár-előfizetés, MCP};
+  \draw[ketnyil] (b.south) -- (b.south |- i.north);
+  \node[szurkedoboz=46mm, font=\scriptsize, minimum height=11mm, align=center] (k) at (14.2,-5.6) {\textbf{Külső szolgáltatások}\\levelezőszerver, azonosítási szolgáltató,\\naptárprogramok, MI-ágensek};
+  \draw[ketnyil, draw=peLila] (i.south) -- (k.north);
+\end{tikzpicture}
+\end{document}

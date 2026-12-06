@@ -169,6 +169,53 @@ E: Mi az átlépés szabálya?
 I-: Kritikus munkamódban az ágens a jóváhagyások teljes kikapcsolásával is dolgozhat, ha a tesztek zöldek.
 = A jóváhagyások teljes kikapcsolása csak a valódi géptől elzárt környezetben, felfedező munkánál fogadható el; kritikus munkánál a kényes lépések előtt az ágens engedélyt kér.
 
+@ sec-vibe-alkalmazas
+E: Egy webes alkalmazásban melyik rész dönti el megbízhatóan, hogy egy felhasználó jóváhagyhat-e egy kérelmet?
++ a szerveroldal (backend), minden kérésnél újra
+- a felület (frontend), azzal, hogy elrejti a gombot
+- az adatbázis, mert ott vannak az adatok
+- a böngésző, a felhasználó beállításai alapján
+= A felület a felhasználó gépén fut, ott bármi átírható, és a kérés gomb nélkül is elküldhető; a jogosultságról a szerveroldal dönt.
+
+E: Mi az API szerződése?
++ írásos megállapodás arról, milyen kérések vannak, mit kell küldeni, és mi érkezik vissza
+- a szolgáltató és a felhasználó közötti felhasználási feltételek
+- az adatbázis tábláinak listája
+- a felület képernyőterveinek gyűjteménye
+= Erre a megállapodásra épít mindenki, aki az API-t használja: a webes felület, a mobilalkalmazás és más rendszerek is.
+
+T: Miért érdemes egy alkalmazást rétegekre bontva fejleszteni?
++ minden szabálynak egy helye van, így a változtatás egy helyen történik
++ a részek külön tesztelhetők és cserélhetők
++ rögzített szerződés mellett a felület és a szerveroldal párhuzamosan készülhet
+- így a felületen is elég ellenőrizni a jogosultságot
+- így nincs szükség tesztekre
+= A felelősségek szétválasztása régi elv (Dijkstra, Parnas); ágenssel azért is hasznos, mert egyszerre kisebb feladatot kell átlátni, és a szerződés megakadályozza a csendes eltérést.
+
+E: Egy rendezvény kezdési időpontja egyezményes világidőben érkezik a szerveroldalról. Hol a helye a helyi időre fordításnak egy jól felépített webes alkalmazásban?
++ a megjelenítésnél, egyetlen, erre kijelölt helyen, rögzített időzóna szerint
+- minden komponensben külön, ahol időpont jelenik meg
+- az adatbázisban, szövegként tárolva a helyi időt
+- sehol, mert a böngésző automatikusan jól kezeli
+= Az adat egyértelmű, időzónás formában utazik; a helyi időre fordítás a felület dolga, egyetlen helyen és teszttel őrizve. A nyitó történet hibája éppen ezen a határon keletkezett.
+
+E: Mi a köztes réteg (middleware) szerepe egy alkalmazásban?
++ összeköti az alkalmazást a környezetével: levélküldés, külső bejelentkezés, adat más rendszereknek
+- ez a felület és az adatbázis közötti egyetlen kapcsolat
+- ez tárolja tartósan az adatokat
+- ez rajzolja meg a felhasználói felületet
+= Tágabb értelemben mindaz, ami az alkalmazást a külvilággal összeköti, szűkebb értelemben a kérések útjába illesztett közös szolgáltatás.
+
+I+: A mobilalkalmazás és a webes felület ugyanazt az API-t használhatja.
+= Mindkettő kliens: ugyanazokat a kéréseket küldik a szerveroldalnak, csak más eszközön jutnak el a felhasználóhoz.
+
+E: Mit nyer az ágenssel végzett munka abból, ha az ágens egyszerre csak egy réteggel dolgozik?
++ kevesebb anyagot kell egyszerre átlátnia, így pontosabban dolgozik, és a munkája rétegenként ellenőrizhető
+- az ágens így nem hibázhat
+- így nincs szükség emberi átnézésre
+- az ágens így gyorsabban ír több kódot
+= A modell pontossága a beadott szöveg hosszával romlik; a kisebb, jól körülhatárolt feladat és a világos szerződés a hibák esélyét csökkenti, de az ellenőrzést nem váltja ki.
+
 @ sec-vibe-5
 E: Mivel kezdünk, amikor egy ötletből működő szoftvert szeretnénk készíteni?
 + leírjuk, mit akarunk elérni: a célt, az elvárt működést és azt, miből látjuk, hogy kész
