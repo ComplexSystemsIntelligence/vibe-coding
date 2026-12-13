@@ -158,7 +158,8 @@ def oldal(cim: str, alcim: str, torzs: str, logo: str, extra_head: str = "") -> 
     return f"""<!DOCTYPE html>
 <html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(cim)}</title><style>{CSS}
-{SAV_CSS}</style>{extra_head}</head>
+{SAV_CSS}</style>{extra_head}<script data-goatcounter="https://complexsystemsintelligence.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
 <body>{SAV}<header>{logo}<div class="szoveg"><h1>{html.escape(cim)}</h1><p>{html.escape(alcim)}</p></div></header>
 {torzs}
 </body></html>
